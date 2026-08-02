@@ -1,0 +1,40 @@
+# Task handoffs are shared out-of-band, never committed (planning-flow)
+docs/tasks/
+
+# Data — large, re-downloadable, credential-gated. Keep the folder structure only.
+# The `!data/**/` line is load-bearing: git cannot re-include a file whose parent
+# directory is excluded, so the directories must be un-excluded before .gitkeep can be.
+data/**
+!data/**/
+!data/**/.gitkeep
+
+# Model artifacts and run output
+models/**
+!models/.gitkeep
+logs/**
+!logs/.gitkeep
+reports/figs/**
+!reports/figs/.gitkeep
+
+# Credentials — never commit these. NASA Earthdata and Copernicus both write to $HOME.
+.netrc
+.env
+*.pem
+secrets.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
