@@ -1,0 +1,100 @@
+# Gulf of Aqaba chlorophyll forecasting
+
+Probabilistic 1–4 week forecasts of chlorophyll-a **anomaly** for the northern Gulf of
+Aqaba, from satellite ocean colour.
+
+> **Status:** skeleton. The data contract and fixture are done (`A1`); everything else is
+> stubbed and assigned. **Last verified:** 2026-08-02.
+
+## Start here (2 minutes)
+
+```bash
+git clone https://github.com/Khaled-Saleh-KL1/Ocean_Hakathon_The_Core.git
+cd Ocean_Hakathon_The_Core
+make install     # core + dev deps only, ~20 s
+make test        # 8 tests, all should pass
+make fixture     # prints a summary of the synthetic dataset
+```
+
+No credentials needed for any of that. You are now able to write and test code for your
+workstream against realistic data. Add heavier deps only when your task needs them:
+
+```bash
+pip install -e ".[ingest]"   # Dev A, and Dev B for GEBCO
+pip install -e ".[model]"    # Dev D
+pip install -e ".[app]"      # Dev E
+```
+
+## What this forecasts, and what it does not
+
+**Target: the log₁₀ chlorophyll *anomaly*, not the absolute level.** This basin's
+chlorophyll is dominated by its annual cycle — winter convective mixing injects nutrients
+and drives a late-winter bloom; summer stratification depletes the surface. That cycle is
+predictable from a calendar with zero modelling, so a model scored on the raw series looks
+excellent while having learned nothing. Removing the cycle from the target makes the skill
+score honest by construction.
+
+**Every output carries uncertainty.** A prediction without quantified uncertainty is not a
+forecast (Carey et al. 2025, *Ambio* 54:475–487). Scoring is CRPS against climatology,
+persistence and damped persistence — never a bare correlation.
+
+⚠ **Known limitation, stated up front.** In the stratified season (~May–Oct) the surface
+depletes to ~0.1 mg m⁻³ while biomass moves to a deep chlorophyll maximum near 80 m at
+~1.1 mg m⁻³. Satellites see only the first optical depth. **A summer surface-chlorophyll
+forecast describes the depleted surface layer, not total biomass.**
+
+## Two gates decide whether this ships
+
+Neither is a meeting; both are tasks that end in a written PASS/FAIL.
+
+| Gate | Question | Task | Fails when |
+| --- | --- | --- | --- |
+| **G1** | How many valid ocean-colour pixels/day survive over a 5–25 km basin? | `B2` | No sensor clears one usable day per ~5 |
+| **G2** | How much variance does climatology alone explain? | `D1` | Baselines leave no headroom |
+
+If either fails, the named fallback is a coral-bleaching / Degree-Heating-Weeks product,
+which needs only SST. That is recorded in [docs/decisions.md](docs/decisions.md), not
+improvised later.
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `aqaba_chl/` | The package. Each stub module's docstring names the task that fills it |
+| `tests/` | Contract tests. Add yours alongside |
+| `data/` | Gitignored. Structure tracked via `.gitkeep` |
+| `reports/` | Findings — `g1_pixel_census.md`, `c3_validation.md`, `d3_forecast_skill.md` |
+| [docs/plans/aqaba-chl-forecast.md](docs/plans/aqaba-chl-forecast.md) | The plan: topology, gates, risks, segmentation |
+| [docs/decisions.md](docs/decisions.md) | Non-goals and rejected approaches — **read before proposing an alternative** |
+| [docs/follow-up/](docs/follow-up/) | Round-two research briefs (the market/decision question) |
+
+Task files live in `docs/tasks/` and are **gitignored on purpose** — handed over chat, one
+per dev. Ask the team lead for yours.
+
+## Who owns what
+
+| Dev | Workstream | Tasks |
+| --- | --- | --- |
+| A | Data spine — **everyone else depends on this** | `A1` ✅ · `A2` · `A3` |
+| B | Masking, pixel census (**gate G1**) | `B1` · `B2` · `B3` |
+| C | In-situ ground truth and validation | `C1` · `C2` · `C3` |
+| D | Baselines (**gate G2**), features, model | `D1` · `D2` · `D3` |
+| E | Registry, dashboard, operational loop | `E1` · `E2` · `E3` |
+
+`A1` is done, so **`A2`, `C1` and `E1` are all unblocked right now** — three people can
+start without waiting on anyone.
+
+## House rules
+
+Three prohibitions that cost the most if broken. Each is repeated at the point of
+temptation in the relevant module.
+
+- **Never ship a point prediction as a forecast.** Intervals or nothing.
+- **Never report a score without its baseline on the same line.** `CRPS 0.164` means
+  nothing; `0.164 vs 0.191 for damped persistence` is a result.
+- **Never gap-fill during ingest.** Missing days are the measurement `B2` depends on.
+
+## Source material
+
+- [docs/phytoplankton-forecasting-system.md](docs/phytoplankton-forecasting-system.md) — Carey et al. 2025, the framework this is scored against (CC BY 4.0)
+- [docs/Claude-deep-research.md](docs/Claude-deep-research.md) · [docs/ChatGPT-deep-research.md](docs/ChatGPT-deep-research.md) — the two research reports. **They contradict each other on three points**; see [docs/follow-up/README.md](docs/follow-up/README.md)
