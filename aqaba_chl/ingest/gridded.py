@@ -24,6 +24,7 @@ import os
 import re
 import ssl
 import sys
+import warnings
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
@@ -341,7 +342,7 @@ def _read_one(ea, granule, handle, name: str, spec: dict, box: dict, keep_cache:
         log.warning("no parseable date in %s — skipping", name)
         return None, False
     if isinstance(handle, BaseException):
-        return None, True
+        handle = None  # fall through to the download path below
     try:
         g, downloaded = _open_granule(ea, granule, handle, name, spec)
         try:
@@ -417,6 +418,18 @@ def _fetch_variable(
 
         # Reads are network-bound, so threads help even under the GIL.
         def run(pairs, handles_, n_workers):
+            # ⚠ earthaccess.open() can return FEWER handles than granules requested — under
+            # sustained load it drops failures instead of raising. zip() would then silently
+            # truncate, so those granules are never attempted, never logged and never retried.
+            # That cost ~a third of a decade-scale pull before it was caught: the only visible
+            # symptom was the progress counter advancing by 20 per batch of 40.
+            handles_ = list(handles_)
+            if len(handles_) < len(pairs):
+                log.warning(
+                    "open() returned %d handles for %d granules — downloading the other %d",
+                    len(handles_), len(pairs), len(pairs) - len(handles_),
+                )
+                handles_ += [None] * (len(pairs) - len(handles_))
             out, retry = [], []
             with ThreadPoolExecutor(max_workers=n_workers) as pool:
                 futures = {
@@ -567,6 +580,9 @@ def main(argv: list[str] | None = None) -> int:
     # decade-scale run completely silent.
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
                         datefmt="%H:%M:%S")
+    # earthaccess emits a DataGranule.size deprecation via `warnings`, not `logging`, once per
+    # batch — ~130 lines of noise in a decade-scale log that no logger config can suppress.
+    warnings.filterwarnings("ignore", category=FutureWarning, module="earthaccess")
     for noisy in ("fsspec", "fsspec.implementations.http", "urllib3", "botocore", "s3fs"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
