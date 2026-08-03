@@ -1,13 +1,3 @@
-# Task handoffs stay local — only the per-person folders are shared.
-# `docs/tasks/*` (single star) excludes direct children including the folders themselves,
-# so each folder must be re-included by name before git will descend into it. Same trap as
-# the data/ block below: a parent that stays excluded silently swallows every negation.
-docs/tasks/*
-!docs/tasks/Khaled/
-!docs/tasks/Yaman/
-!docs/tasks/Ezz/
-!docs/tasks/Mahmoud/
-!docs/tasks/Hamzeh/
 
 # Data — large, re-downloadable, credential-gated. Keep the folder structure only.
 # The `!data/**/` line is load-bearing: git cannot re-include a file whose parent
@@ -46,3 +36,17 @@ dist/
 .DS_Store
 .vscode/
 .idea/
+
+# >>> planning-flow tasks handoff >>>
+# Task files stay local until assigned; per-person folders are tracked, so the
+# team sees who holds what without committing an unassigned backlog.
+# `docs/tasks/*` excludes direct children INCLUDING the folders themselves, so each
+# folder is re-included by name — git will not descend into a directory whose parent
+# pattern excluded it, and a negation under an excluded parent silently does nothing.
+docs/tasks/*
+!docs/tasks/Khaled/
+!docs/tasks/Yaman/
+!docs/tasks/Ezz/
+!docs/tasks/Mahmoud/
+!docs/tasks/Hamzeh/
+# <<< planning-flow tasks handoff <<<
