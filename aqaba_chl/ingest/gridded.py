@@ -457,7 +457,11 @@ def main(argv: list[str] | None = None) -> int:
                    help="stop after N granules — use for a fast smoke test")
     args = p.parse_args(argv)
 
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    # Only our own logs at INFO. Root at INFO turns on fsspec's per-block chatter
+    # ("BlockCache fetching block ..." for every byte-range read), which buries the
+    # progress lines that actually matter during a multi-hour pull.
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
+    logging.getLogger("aqaba_chl").setLevel(logging.INFO)
 
     box = getattr(config, args.region)
     start, end = f"{args.years[0]}-01-01", f"{args.years[1]}-12-31"
