@@ -292,3 +292,54 @@ def test_availability_summary_counts_days_with_data():
     )
     out = gridded.finalize(ds, sensor="modis_aqua", algorithm="OCx", source_product="test")
     assert int(gridded.availability_summary(out).iloc[0]) == 2
+
+
+class TestDedupeByDate:
+    """CMR lists every granule twice from 2023 onward — verified live 2026-08-03.
+
+    2016-06 and 2020-06 return 30 granules for 30 dates; 2023-06, 2024-06 and 2025-06 return
+    60 for the same 30. Left unhandled this crashed a completed hour-long pull at the reindex,
+    and would otherwise have double-weighted three years of any climatology fitted on it.
+    """
+
+    def test_collapses_identical_duplicate_listings(self):
+        n = "AQUA_MODIS.20230601.L3m.DAY.CHL.chlor_a.4km.nc"
+        assert len(gridded.dedupe_by_date([("g1", n), ("g2", n)])) == 1
+
+    def test_keeps_one_per_distinct_date(self):
+        pairs = [
+            ("a", "AQUA_MODIS.20230601.L3m.DAY.CHL.chlor_a.4km.nc"),
+            ("b", "AQUA_MODIS.20230601.L3m.DAY.CHL.chlor_a.4km.nc"),
+            ("c", "AQUA_MODIS.20230602.L3m.DAY.CHL.chlor_a.4km.nc"),
+        ]
+        out = gridded.dedupe_by_date(pairs)
+        assert len(out) == 2
+        assert [gridded.granule_date(n) for _, n in out] == [
+            pd.Timestamp("2023-06-01"), pd.Timestamp("2023-06-02")
+        ]
+
+    def test_prefers_science_quality_over_nrt(self):
+        pairs = [
+            ("nrt", "AQUA_MODIS.20230601.L3m.DAY.CHL.chlor_a.NRT.4km.nc"),
+            ("sci", "AQUA_MODIS.20230601.L3m.DAY.CHL.chlor_a.4km.nc"),
+        ]
+        assert gridded.dedupe_by_date(pairs)[0][0] == "sci"
+
+    def test_output_is_date_ordered(self):
+        pairs = [
+            ("c", "AQUA_MODIS.20230603.L3m.DAY.CHL.chlor_a.4km.nc"),
+            ("a", "AQUA_MODIS.20230601.L3m.DAY.CHL.chlor_a.4km.nc"),
+        ]
+        assert [g for g, _ in gridded.dedupe_by_date(pairs)] == ["a", "c"]
+
+    def test_undated_names_are_dropped_not_crashed_on(self):
+        assert gridded.dedupe_by_date([("x", "garbage.nc")]) == []
+
+
+def test_daily_axis_survives_duplicate_timestamps():
+    """The guard that stops an hour of downloads dying at the final reindex."""
+    times = pd.to_datetime(["2020-01-01", "2020-01-01", "2020-01-03"])
+    ds = _l3m_like(times)
+    out = gridded.to_daily_axis(ds, "2020-01-01", "2020-01-05")
+    assert out.sizes["time"] == 5
+    assert not out.indexes["time"].has_duplicates

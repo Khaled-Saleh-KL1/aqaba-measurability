@@ -196,6 +196,29 @@ def is_daily_composite(filename: str) -> bool:
     return ".DAY." in filename
 
 
+def dedupe_by_date(pairs: list[tuple]) -> list[tuple]:
+    """One granule per date, preferring science-quality over near-real-time.
+
+    ⚠ CMR lists the same granule twice from 2023 onward — identical filenames, duplicated
+    entries. 2016-2022 return one per date, 2023-2025 return two, which is why a 10-year
+    window yielded 5,239 granules for 3,653 days. Concatenating both put duplicate timestamps
+    on the time axis and made the whole dataset unreindexable; it would also have silently
+    double-weighted three years of a climatology had it not crashed.
+    """
+    chosen: dict = {}
+    for granule, name in pairs:
+        stamp = granule_date(name)
+        if stamp is None:
+            continue
+        if stamp in chosen:
+            # NRT is provisional; prefer the science-quality twin when both are listed.
+            if "NRT" in chosen[stamp][1] and "NRT" not in name:
+                chosen[stamp] = (granule, name)
+            continue
+        chosen[stamp] = (granule, name)
+    return [chosen[k] for k in sorted(chosen)]
+
+
 def bbox_subset(ds: xr.Dataset, box: dict[str, float]) -> xr.Dataset:
     """Subset to a lon/lat box, tolerating either latitude ordering.
 
@@ -217,6 +240,12 @@ def to_daily_axis(ds: xr.Dataset, start: str, end: str) -> xr.Dataset:
     different things: a baseline model computing "yesterday's value" over compacted rows
     would silently treat a day five weeks back as adjacent.
     """
+    if ds.indexes["time"].has_duplicates:
+        # Should be unreachable once dedupe_by_date has run; keeping the first occurrence
+        # beats crashing after an hour of downloads.
+        log.warning("dropping %d duplicate timestamps before reindex",
+                    len(ds.time) - len(ds.indexes["time"].unique()))
+        ds = ds.isel(time=np.unique(ds.indexes["time"].values, return_index=True)[1])
     full = pd.date_range(start, end, freq="D")
     return ds.reindex(time=full)
 
@@ -388,6 +417,12 @@ def _fetch_variable(
         len(kept),
         resolution,
     )
+    before = len(kept)
+    kept = dedupe_by_date(kept)
+    if before != len(kept):
+        log.info("  deduped %d duplicate CMR listings -> %d unique dates", before - len(kept),
+                 len(kept))
+
     if limit:
         kept = kept[:limit]
         log.info("  --limit %d applied", limit)
