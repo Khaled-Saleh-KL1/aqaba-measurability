@@ -1,0 +1,338 @@
+"""Level-3/Level-4 gridded chlorophyll and SST ingest for the northern Gulf of Aqaba.
+
+Task A2. The fast path: L3m products are already mapped to a regular lat/lon grid, one file
+per day, so this unblocks the baseline and dashboard workstreams without the L2 swath work.
+
+Run it::
+
+    python -m aqaba_chl.ingest.gridded --years 2003 2025
+    python -m aqaba_chl.ingest.gridded --years 2003 2025 --source cmems
+
+**Never gap-fill, interpolate or smooth here.** Task B2 measures how many observation days
+actually exist; any filling in ingest corrupts that measurement and the corruption is not
+detectable downstream. Missing days are kept as all-NaN slices with ``n_valid == 0``.
+
+Coarse output is expected. The basin is 5-25 km wide and these products are 4 km, so a handful
+of pixels per day is the honest result — see ``docs/tasks/B2-pixel-census-gate-g1.md``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import re
+import sys
+from datetime import UTC, datetime
+
+import numpy as np
+import pandas as pd
+import xarray as xr
+
+from .. import config, schema
+
+log = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------------------
+# Product registry
+# ---------------------------------------------------------------------------------------
+# Verified 2026-08-03 by querying NASA CMR through earthaccess.search_datasets().
+#
+# ⚠ Two things here cost an afternoon to discover and are easy to get wrong again:
+#
+#   1. Ocean-colour chlorophyll lives under provider **OB_CLOUD**, not OB_DAAC. Searching
+#      OB_DAAC returns SST products only and no chlorophyll at all, which looks like the
+#      product was withdrawn rather than moved.
+#   2. PACE chlorophyll is inside **PACE_OCI_L3M_BGC** (ocean biogeochemical properties).
+#      There is no PACE_OCI_L3M_CHL collection.
+#
+# Re-verify with:
+#   python -c "import earthaccess as e; [print(d['umm']['ShortName']) for d in
+#              e.search_datasets(keyword='ocean color chlorophyll concentration level 3', count=120)]"
+PRODUCTS_VERIFIED_ON = "2026-08-03"
+
+CHL_PRODUCTS = {
+    "modis_aqua": {"short_name": "MODISA_L3m_CHL", "version": "2022.0", "var": "chlor_a"},
+    "viirs_snpp": {"short_name": "VIIRSN_L3m_CHL", "version": "2022.0", "var": "chlor_a"},
+    "viirs_j1": {"short_name": "VIIRSJ1_L3m_CHL", "version": "2022.0", "var": "chlor_a"},
+    "olci_s3a": {"short_name": "OLCIS3A_L3m_ERR_CHL", "version": "2022.0", "var": "chlor_a"},
+    "olci_s3b": {"short_name": "OLCIS3B_L3m_ERR_CHL", "version": "2022.0", "var": "chlor_a"},
+    "pace_oci": {"short_name": "PACE_OCI_L3M_BGC", "version": "3.2", "var": "chlor_a"},
+    "seawifs": {"short_name": "SeaWiFS_L3m_CHL", "version": "2022.0", "var": "chlor_a"},
+}
+
+SST_PRODUCTS = {
+    "modis_aqua": {"short_name": "MODISA_L3m_SST", "version": "R2019.0", "var": "sst"},
+}
+
+# CMEMS multi-sensor gap-free L4. ⚠ NOT verified against `copernicusmarine describe` — no
+# account was available when this was written. Run `copernicusmarine describe --contains
+# chlorophyll` and correct this before trusting the --source cmems path.
+CMEMS_DATASETS = {
+    "chl": "cmems_obs-oc_glo_bgc-plankton_my_l4-gapfree-multi-4km_P1D",
+}
+
+_GRANULE_DATE = re.compile(r"\.(\d{8})(?:T\d{6})?\.")
+
+
+class CredentialsMissing(RuntimeError):
+    """Raised with an actionable message rather than a library traceback."""
+
+
+# ---------------------------------------------------------------------------------------
+# Pure helpers — unit-tested without network
+# ---------------------------------------------------------------------------------------
+def granule_date(name: str) -> pd.Timestamp | None:
+    """Pull the date out of an L3m filename, e.g. ``AQUA_MODIS.20030101.L3m.DAY...``."""
+    m = _GRANULE_DATE.search(name)
+    return pd.Timestamp(m.group(1)) if m else None
+
+
+def bbox_subset(ds: xr.Dataset, box: dict[str, float]) -> xr.Dataset:
+    """Subset to a lon/lat box, tolerating either latitude ordering.
+
+    L3m products ship latitude descending. Slicing a descending axis with an ascending
+    slice silently returns an empty selection, which downstream looks like "no data that
+    day" rather than a bug — hence the explicit orientation check.
+    """
+    lat_desc = bool(ds.lat.size > 1 and ds.lat[0] > ds.lat[-1])
+    lat_slice = (
+        slice(box["lat_max"], box["lat_min"]) if lat_desc else slice(box["lat_min"], box["lat_max"])
+    )
+    return ds.sel(lat=lat_slice, lon=slice(box["lon_min"], box["lon_max"]))
+
+
+def to_daily_axis(ds: xr.Dataset, start: str, end: str) -> xr.Dataset:
+    """Reindex onto a complete daily axis; absent days become all-NaN slices.
+
+    The schema requires a gap-free daily axis. Absent *rows* and all-NaN *rows* mean
+    different things: a baseline model computing "yesterday's value" over compacted rows
+    would silently treat a day five weeks back as adjacent.
+    """
+    full = pd.date_range(start, end, freq="D")
+    return ds.reindex(time=full)
+
+
+def finalize(
+    ds: xr.Dataset,
+    *,
+    sensor: str,
+    algorithm: str,
+    source_product: str,
+    region: str = "GOA_NORTH",
+) -> xr.Dataset:
+    """Apply dtypes, compute ``n_valid``, attach required attrs, and validate."""
+    out = xr.Dataset(
+        {
+            "chlor_a": ds["chlor_a"].astype("float32"),
+            "sst": ds["sst"].astype("float32"),
+        },
+        coords={
+            "time": ds["time"],
+            "lat": ds["lat"].astype("float32"),
+            "lon": ds["lon"].astype("float32"),
+        },
+    )
+    out["chlor_a"].attrs["units"] = "mg m-3"
+    out["sst"].attrs["units"] = "degree_Celsius"
+
+    n_valid = np.isfinite(out["chlor_a"].values).sum(axis=(1, 2)).astype("int32")
+    out["n_valid"] = xr.DataArray(n_valid, dims=("time",), attrs={"units": "count"})
+
+    out.attrs.update(
+        sensor=sensor,
+        algorithm=algorithm,
+        source_product=source_product,
+        region=region,
+        created_utc=datetime.now(UTC).isoformat(timespec="seconds"),
+        pipeline_version="0.1.0",
+        products_verified_on=PRODUCTS_VERIFIED_ON,
+    )
+    schema.validate(out)
+    return out
+
+
+def availability_summary(ds: xr.Dataset) -> pd.Series:
+    """Days with at least one valid pixel, per year. The number B2 and D1 both need first."""
+    s = ds["n_valid"].to_pandas()
+    return s.resample("YE").apply(lambda x: int((x > 0).sum()))
+
+
+# ---------------------------------------------------------------------------------------
+# NASA path
+# ---------------------------------------------------------------------------------------
+def _login_earthaccess():
+    import earthaccess
+
+    try:
+        auth = earthaccess.login(persist=True)
+    except Exception as exc:
+        raise CredentialsMissing(
+            "NASA Earthdata login failed. Register free at https://urs.earthdata.nasa.gov "
+            "then run `python -c \"import earthaccess; earthaccess.login(persist=True)\"` once. "
+            f"Underlying error: {exc}"
+        ) from exc
+    if auth is None or not getattr(auth, "authenticated", False):
+        raise CredentialsMissing(
+            "NASA Earthdata credentials not found. Register at https://urs.earthdata.nasa.gov "
+            'then run `python -c "import earthaccess; earthaccess.login(persist=True)"` once.'
+        )
+    return earthaccess
+
+
+def _fetch_variable(ea, spec: dict, start: str, end: str, box: dict, resolution: str) -> xr.Dataset:
+    """Search, stream and concatenate one L3m variable over the box."""
+    results = ea.search_data(
+        short_name=spec["short_name"],
+        version=spec["version"],
+        temporal=(start, end),
+        bounding_box=(box["lon_min"], box["lat_min"], box["lon_max"], box["lat_max"]),
+    )
+    results = [g for g in results if resolution in str(g)]
+    log.info("%s: %d granules", spec["short_name"], len(results))
+    if not results:
+        return xr.Dataset()
+
+    files = ea.open(results)
+    slices = []
+    for handle, granule in zip(files, results):
+        stamp = granule_date(str(granule))
+        if stamp is None:
+            continue
+        try:
+            with xr.open_dataset(handle, engine="h5netcdf") as g:
+                sub = bbox_subset(g[[spec["var"]]], box).load()
+        except Exception as exc:  # noqa: BLE001 — one bad granule must not kill a 20-year pull
+            log.warning("skipping unreadable granule %s: %s", stamp.date(), exc)
+            continue
+        slices.append(sub.expand_dims(time=[stamp]))
+
+    if not slices:
+        return xr.Dataset()
+    return xr.concat(slices, dim="time").sortby("time")
+
+
+def fetch_nasa(
+    start: str, end: str, *, sensor: str, box: dict, resolution: str = "4km"
+) -> xr.Dataset:
+    """Build the gridded store from NASA L3m chlorophyll + MODIS-Aqua SST."""
+    ea = _login_earthaccess()
+
+    chl = _fetch_variable(ea, CHL_PRODUCTS[sensor], start, end, box, resolution)
+    if not chl:
+        raise RuntimeError(f"no chlorophyll granules returned for {sensor} over {start}..{end}")
+
+    sst = _fetch_variable(ea, SST_PRODUCTS["modis_aqua"], start, end, box, resolution)
+    if sst:
+        # Both are standard L3m grids and should align exactly; nearest-reindex is a guard,
+        # not a resampling step, and it never invents a value where none exists.
+        sst = sst.reindex_like(chl, method="nearest", tolerance=1e-6)
+    else:
+        log.warning("no SST granules — writing an all-NaN sst field")
+        sst = xr.Dataset({"sst": xr.full_like(chl["chlor_a"], np.nan)})
+
+    merged = xr.Dataset({"chlor_a": chl["chlor_a"], "sst": sst["sst"]})
+    merged = to_daily_axis(merged, start, end)
+    return finalize(
+        merged,
+        sensor=sensor,
+        algorithm="OCx/OCI (product default)",
+        source_product=(
+            f"{CHL_PRODUCTS[sensor]['short_name']} v{CHL_PRODUCTS[sensor]['version']} + "
+            f"{SST_PRODUCTS['modis_aqua']['short_name']} v{SST_PRODUCTS['modis_aqua']['version']}"
+        ),
+    )
+
+
+# ---------------------------------------------------------------------------------------
+# CMEMS path
+# ---------------------------------------------------------------------------------------
+def fetch_cmems(start: str, end: str, *, box: dict) -> xr.Dataset:
+    """Build the store from the CMEMS multi-sensor gap-free L4 product.
+
+    A deliberate second opinion on the same variable: NASA and CMEMS disagreeing is the
+    cheapest available check that neither is systematically wrong. Note the product is
+    *gap-filled by the provider*, so its ``n_valid`` is not comparable to the NASA path's —
+    task B2 must use the NASA/L2 numbers for the pixel census.
+    """
+    try:
+        import copernicusmarine
+    except ImportError as exc:
+        raise CredentialsMissing(
+            "copernicusmarine is not installed. `pip install -e \".[ingest]\"`"
+        ) from exc
+
+    try:
+        ds = copernicusmarine.open_dataset(
+            dataset_id=CMEMS_DATASETS["chl"],
+            variables=["CHL"],
+            minimum_longitude=box["lon_min"],
+            maximum_longitude=box["lon_max"],
+            minimum_latitude=box["lat_min"],
+            maximum_latitude=box["lat_max"],
+            start_datetime=start,
+            end_datetime=end,
+        )
+    except Exception as exc:
+        raise CredentialsMissing(
+            "Copernicus Marine access failed. Register free at https://marine.copernicus.eu "
+            "then run `copernicusmarine login` once. Also re-check CMEMS_DATASETS against "
+            "`copernicusmarine describe --contains chlorophyll` — the id in this module is "
+            f"UNVERIFIED. Underlying error: {exc}"
+        ) from exc
+
+    ds = ds.rename({"CHL": "chlor_a", "latitude": "lat", "longitude": "lon"})
+    if ds.lat.size > 1 and ds.lat[0] < ds.lat[-1]:
+        ds = ds.isel(lat=slice(None, None, -1))
+    ds["sst"] = xr.full_like(ds["chlor_a"], np.nan)
+    ds = to_daily_axis(ds, start, end)
+    return finalize(
+        ds,
+        sensor="cmems_multi",
+        algorithm="CMEMS gap-free L4 multi-sensor",
+        source_product=CMEMS_DATASETS["chl"],
+    )
+
+
+# ---------------------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------------------
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--years", nargs=2, type=int, metavar=("START", "END"), required=True)
+    p.add_argument("--sensor", default="modis_aqua", choices=sorted(CHL_PRODUCTS))
+    p.add_argument("--source", default="nasa", choices=["nasa", "cmems"])
+    p.add_argument("--resolution", default="4km", choices=["4km", "9km"])
+    p.add_argument("--region", default="GOA_NORTH", choices=["GOA_NORTH", "GOA_FULL"])
+    p.add_argument("--out", default=None)
+    args = p.parse_args(argv)
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+
+    box = getattr(config, args.region)
+    start, end = f"{args.years[0]}-01-01", f"{args.years[1]}-12-31"
+    out = args.out or config.GRIDDED_STORE
+
+    try:
+        if args.source == "nasa":
+            ds = fetch_nasa(start, end, sensor=args.sensor, box=box, resolution=args.resolution)
+        else:
+            ds = fetch_cmems(start, end, box=box)
+    except CredentialsMissing as exc:
+        log.error("%s", exc)
+        return 2
+
+    config.PROCESSED.mkdir(parents=True, exist_ok=True)
+    ds.chunk({"time": 365}).to_zarr(out, mode="w")
+    log.info("wrote %s  dims=%s", out, dict(ds.sizes))
+
+    print("\nDays with at least one valid pixel, per year:")
+    print(availability_summary(ds).to_string())
+    print(
+        "\nHand this table to whoever owns B2 (pixel census) and D1 (baselines) — "
+        "both need it before their own work means anything."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

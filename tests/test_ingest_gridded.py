@@ -1,0 +1,138 @@
+"""Tests for the gridded ingest (task A2).
+
+Network- and credential-free by design: the pure helpers carry the logic that is easy to get
+silently wrong (latitude orientation, the daily axis, n_valid), so they are tested directly
+rather than through an integration run nobody can execute without a NASA account.
+"""
+
+import numpy as np
+import pandas as pd
+import pytest
+import xarray as xr
+
+from aqaba_chl import config, schema
+from aqaba_chl.ingest import gridded
+
+
+def _l3m_like(times, *, lat_descending=True):
+    """A miniature stand-in for an L3m granule subset: global-ish grid, lat descending."""
+    lat = np.linspace(30.0, 28.0, 9, dtype="float32")
+    if not lat_descending:
+        lat = lat[::-1]
+    lon = np.linspace(34.0, 36.0, 9, dtype="float32")
+    shape = (len(times), len(lat), len(lon))
+    rng = np.random.default_rng(0)
+    return xr.Dataset(
+        {
+            "chlor_a": (("time", "lat", "lon"), rng.uniform(0.1, 0.6, shape).astype("float32")),
+            "sst": (("time", "lat", "lon"), rng.uniform(21, 27, shape).astype("float32")),
+        },
+        coords={"time": times, "lat": lat, "lon": lon},
+    )
+
+
+class TestGranuleDate:
+    @pytest.mark.parametrize(
+        "name,expected",
+        [
+            ("AQUA_MODIS.20030101.L3m.DAY.CHL.chlor_a.4km.nc", "2003-01-01"),
+            ("SNPP_VIIRS.20220315.L3m.DAY.CHL.chlor_a.4km.nc", "2022-03-15"),
+            ("PACE_OCI.20240401T120000.L3m.DAY.BGC.chlor_a.4km.nc", "2024-04-01"),
+        ],
+    )
+    def test_parses(self, name, expected):
+        assert gridded.granule_date(name) == pd.Timestamp(expected)
+
+    def test_returns_none_when_absent(self):
+        assert gridded.granule_date("no_date_here.nc") is None
+
+
+class TestBboxSubset:
+    def test_descending_latitude(self):
+        """L3m ships lat descending; an ascending slice would silently return nothing."""
+        ds = _l3m_like(pd.date_range("2020-01-01", periods=2), lat_descending=True)
+        out = gridded.bbox_subset(ds, config.GOA_NORTH)
+        assert out.sizes["lat"] > 0 and out.sizes["lon"] > 0
+        assert float(out.lat.max()) <= config.GOA_NORTH["lat_max"]
+        assert float(out.lat.min()) >= config.GOA_NORTH["lat_min"]
+
+    def test_ascending_latitude_also_works(self):
+        ds = _l3m_like(pd.date_range("2020-01-01", periods=2), lat_descending=False)
+        out = gridded.bbox_subset(ds, config.GOA_NORTH)
+        assert out.sizes["lat"] > 0
+
+    def test_longitude_bounds_respected(self):
+        ds = _l3m_like(pd.date_range("2020-01-01", periods=1))
+        out = gridded.bbox_subset(ds, config.GOA_NORTH)
+        assert float(out.lon.min()) >= config.GOA_NORTH["lon_min"]
+        assert float(out.lon.max()) <= config.GOA_NORTH["lon_max"]
+
+
+class TestDailyAxis:
+    def test_absent_days_become_all_nan_rows(self):
+        """Compacting missing days would make a 5-week-old value look like 'yesterday'."""
+        times = pd.to_datetime(["2020-01-01", "2020-01-05", "2020-01-09"])
+        ds = gridded.to_daily_axis(_l3m_like(times), "2020-01-01", "2020-01-10")
+        assert ds.sizes["time"] == 10
+        assert bool(ds.chlor_a.sel(time="2020-01-02").isnull().all())
+        assert not bool(ds.chlor_a.sel(time="2020-01-05").isnull().all())
+
+    def test_axis_is_gap_free(self):
+        ds = gridded.to_daily_axis(
+            _l3m_like(pd.to_datetime(["2020-01-01"])), "2020-01-01", "2020-01-31"
+        )
+        assert (np.diff(ds.time.values) == np.timedelta64(1, "D")).all()
+
+
+class TestFinalize:
+    def test_output_satisfies_the_contract(self):
+        ds = gridded.to_daily_axis(
+            _l3m_like(pd.to_datetime(["2020-01-01", "2020-01-03"])), "2020-01-01", "2020-01-05"
+        )
+        out = gridded.finalize(ds, sensor="modis_aqua", algorithm="OCx", source_product="test")
+        schema.validate(out)  # raises on any violation
+
+    def test_n_valid_counts_real_pixels(self):
+        ds = gridded.to_daily_axis(
+            _l3m_like(pd.to_datetime(["2020-01-01", "2020-01-03"])), "2020-01-01", "2020-01-05"
+        )
+        out = gridded.finalize(ds, sensor="modis_aqua", algorithm="OCx", source_product="test")
+        assert int(out.n_valid.sel(time="2020-01-02")) == 0
+        assert int(out.n_valid.sel(time="2020-01-01")) == out.sizes["lat"] * out.sizes["lon"]
+
+    def test_nothing_is_gap_filled(self):
+        """B2's pixel census is only meaningful if ingest never invents an observation."""
+        ds = gridded.to_daily_axis(
+            _l3m_like(pd.to_datetime(["2020-01-01"])), "2020-01-01", "2020-01-05"
+        )
+        out = gridded.finalize(ds, sensor="modis_aqua", algorithm="OCx", source_product="test")
+        assert int((out.n_valid == 0).sum()) == 4
+
+
+class TestProductRegistry:
+    def test_every_sensor_in_config_that_we_ingest_has_a_product(self):
+        for sensor in ("modis_aqua", "viirs_snpp", "olci_s3a", "olci_s3b", "pace_oci"):
+            assert sensor in gridded.CHL_PRODUCTS
+            assert gridded.CHL_PRODUCTS[sensor]["short_name"]
+            assert gridded.CHL_PRODUCTS[sensor]["version"]
+
+    def test_verification_date_is_recorded(self):
+        """A product id with no verification date is a guess that will fail silently later."""
+        assert pd.Timestamp(gridded.PRODUCTS_VERIFIED_ON)
+
+
+class TestCredentialErrors:
+    def test_missing_credentials_raise_an_actionable_message(self, monkeypatch):
+        import earthaccess
+
+        monkeypatch.setattr(earthaccess, "login", lambda **_: None)
+        with pytest.raises(gridded.CredentialsMissing, match="urs.earthdata.nasa.gov"):
+            gridded._login_earthaccess()
+
+
+def test_availability_summary_counts_days_with_data():
+    ds = gridded.to_daily_axis(
+        _l3m_like(pd.to_datetime(["2020-01-01", "2020-06-01"])), "2020-01-01", "2020-12-31"
+    )
+    out = gridded.finalize(ds, sensor="modis_aqua", algorithm="OCx", source_product="test")
+    assert int(gridded.availability_summary(out).iloc[0]) == 2
