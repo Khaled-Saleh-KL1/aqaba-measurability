@@ -24,6 +24,7 @@ import os
 import re
 import ssl
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -303,12 +304,15 @@ def _open_granule(ea, granule, handle, name: str, spec: dict):
     non-seekable stream and HDF5 fails with ``Cannot seek streaming HTTP file``. Verified on
     2026-08-03 — the first credentialed run lost 20/20 SST granules to exactly this.
 
-    Downloads are cached under ``data/raw/l3/<short_name>/`` so a re-run costs nothing.
+    Returns ``(dataset, downloaded_path_or_None)``. The caller deletes the file after
+    subsetting unless ``--keep-cache`` is given: these are *global* granules (~12 MB each) and
+    we keep 143 pixels from each, so a decade of SST would otherwise leave ~45 GB on disk to
+    show for ~40 MB of wanted data.
     """
     short = spec["short_name"]
     if short not in _NEEDS_DOWNLOAD and handle is not None:
         try:
-            return xr.open_dataset(handle, engine="h5netcdf")
+            return xr.open_dataset(handle, engine="h5netcdf"), None
         except Exception as exc:
             if "seek" not in str(exc).lower():
                 raise
@@ -320,12 +324,35 @@ def _open_granule(ea, granule, handle, name: str, spec: dict):
     path = cache / name
     if not path.exists():
         ea.download([granule], str(cache))
-    return xr.open_dataset(path)
+    return xr.open_dataset(path), path
+
+
+
+def _read_one(ea, granule, handle, name: str, spec: dict, box: dict, keep_cache: bool):
+    """Subset one granule to the box. Returns a time-stamped slice, or None if unusable."""
+    stamp = granule_date(name)
+    if stamp is None:
+        log.warning("no parseable date in %s — skipping", name)
+        return None
+    try:
+        g, downloaded = _open_granule(ea, granule, handle, name, spec)
+        try:
+            sub = bbox_subset(g[[spec["var"]]], box).load()
+        finally:
+            g.close()
+            if downloaded and not keep_cache:
+                downloaded.unlink(missing_ok=True)
+    except Exception as exc:
+        if hint := explain_if_ssl(exc):
+            raise hint from exc
+        log.warning("skipping unreadable granule %s: %s", stamp.date(), exc)
+        return None
+    return sub.expand_dims(time=[stamp])
 
 
 def _fetch_variable(
     ea, spec: dict, start: str, end: str, box: dict, resolution: str,
-    *, limit: int | None = None, batch_size: int = 40,
+    *, limit: int | None = None, batch_size: int = 40, keep_cache: bool = False, workers: int = 8,
 ) -> xr.Dataset:
     """Search, stream and concatenate one L3m variable over the box."""
     results = ea.search_data(
@@ -371,20 +398,25 @@ def _fetch_variable(
             log.warning("batch %d-%d failed to open: %s", start_i, start_i + len(batch), exc)
             continue
 
-        for handle, (granule, name) in zip(handles, batch):
-            stamp = granule_date(name)
-            if stamp is None:
-                log.warning("no parseable date in %s — skipping", name)
-                continue
-            try:
-                with _open_granule(ea, granule, handle, name, spec) as g:
-                    sub = bbox_subset(g[[spec["var"]]], box).load()
-            except Exception as exc:
-                if hint := explain_if_ssl(exc):
-                    raise hint from exc
-                log.warning("skipping unreadable granule %s: %s", stamp.date(), exc)
-                continue
-            slices.append(sub.expand_dims(time=[stamp]))
+        # Pre-download the whole batch when this product cannot stream: one bulk call is
+        # far faster than N sequential ones, and earthaccess parallelises internally.
+        if spec["short_name"] in _NEEDS_DOWNLOAD:
+            cache = config.RAW / "l3" / spec["short_name"]
+            cache.mkdir(parents=True, exist_ok=True)
+            missing = [g for g, n in batch if not (cache / n).exists()]
+            if missing:
+                ea.download(missing, str(cache))
+
+        # Reads are network-bound, so threads help even under the GIL.
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [
+                pool.submit(_read_one, ea, granule, handle, name, spec, box, keep_cache)
+                for handle, (granule, name) in zip(handles, batch)
+            ]
+            for fut in futures:
+                got = fut.result()  # a SetupProblem propagates and aborts the run
+                if got is not None:
+                    slices.append(got)
 
         log.info("  %d/%d granules read", len(slices), len(kept))
 
@@ -395,16 +427,16 @@ def _fetch_variable(
 
 def fetch_nasa(
     start: str, end: str, *, sensor: str, box: dict, resolution: str = "4km",
-    limit: int | None = None,
+    limit: int | None = None, keep_cache: bool = False, workers: int = 8,
 ) -> xr.Dataset:
     """Build the gridded store from NASA L3m chlorophyll + MODIS-Aqua SST."""
     ea = _login_earthaccess()
 
-    chl = _fetch_variable(ea, CHL_PRODUCTS[sensor], start, end, box, resolution, limit=limit)
+    chl = _fetch_variable(ea, CHL_PRODUCTS[sensor], start, end, box, resolution, limit=limit, keep_cache=keep_cache, workers=workers)
     if not chl:
         raise RuntimeError(f"no chlorophyll granules returned for {sensor} over {start}..{end}")
 
-    sst = _fetch_variable(ea, SST_PRODUCTS["modis_aqua"], start, end, box, resolution, limit=limit)
+    sst = _fetch_variable(ea, SST_PRODUCTS["modis_aqua"], start, end, box, resolution, limit=limit, keep_cache=keep_cache, workers=workers)
     if sst:
         # Both are standard L3m grids and should align exactly; nearest-reindex is a guard,
         # not a resampling step, and it never invents a value where none exists.
@@ -487,6 +519,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--resolution", default="4km", choices=["4km", "9km"])
     p.add_argument("--region", default="GOA_NORTH", choices=["GOA_NORTH", "GOA_FULL"])
     p.add_argument("--out", default=None)
+    p.add_argument("--workers", type=int, default=8,
+                   help="concurrent granule reads (network-bound; 8 is a good default)")
+    p.add_argument("--keep-cache", action="store_true",
+                   help="keep downloaded granules under data/raw/l3 (debugging; ~12 MB each)")
     p.add_argument("--limit", type=int, default=None,
                    help="stop after N granules — use for a fast smoke test")
     args = p.parse_args(argv)
@@ -506,6 +542,7 @@ def main(argv: list[str] | None = None) -> int:
             ds = fetch_nasa(
                 start, end, sensor=args.sensor, box=box,
                 resolution=args.resolution, limit=args.limit,
+                keep_cache=args.keep_cache, workers=args.workers,
             )
         else:
             ds = fetch_cmems(start, end, box=box)
