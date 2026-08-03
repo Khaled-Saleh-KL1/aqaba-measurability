@@ -1,6 +1,6 @@
 # TASK — A1 · Scaffold the repo and publish the data contract
 
-> Cut from: [aqaba-chl-forecast](../plans/aqaba-chl-forecast.md) §A (provenance — this file stands alone)
+> Cut from: [aqaba-chl-forecast](../../plans/aqaba-chl-forecast.md) §A (provenance — this file stands alone)
 > Assignee: Dev A · Priority: **urgent — four people are blocked on this** · Created: 2026-08-02
 > Done when: `pytest tests/test_schema.py` passes, and any teammate can run `python -c "from aqaba_chl.fixtures import load_fixture; print(load_fixture())"` and get a 3-year daily xarray Dataset with the documented shape.
 

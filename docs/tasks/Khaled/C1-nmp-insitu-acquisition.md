@@ -1,6 +1,6 @@
 # TASK — C1 · Acquire and parse the Israel NMP in-situ record
 
-> Cut from: [aqaba-chl-forecast](../plans/aqaba-chl-forecast.md) §C (provenance — this file stands alone)
+> Cut from: [aqaba-chl-forecast](../../plans/aqaba-chl-forecast.md) §C (provenance — this file stands alone)
 > Assignee: Dev C · Priority: **urgent — start immediately, no dependencies** · Created: 2026-08-02
 > Done when: `data/processed/nmp_insitu.parquet` holds a tidy long-format table (`datetime, station, lat, lon, depth_m, variable, value, units, source_file`) covering the NMP chlorophyll record, **or** `reports/c1_nmp_access.md` documents precisely why it could not be obtained.
 
@@ -10,9 +10,9 @@
 
 This is the **only independent ground truth in the project.** Everything else is satellite data, and if we train on satellite chlorophyll and validate on satellite chlorophyll we have validated nothing about reality — we have only shown a model can reproduce another model's output.
 
-The Israel National Monitoring Program at the Gulf of Eilat (`iui-eilat.huji.ac.il`) reportedly publishes a long-term in-situ record — CTD, nutrients, chlorophyll, *Synechococcus* counts, meteorology — as downloadable text ([Claude:95](../Claude-deep-research.md#L95)). ⚠ **That claim is unverified.** It came from a research report, not from anyone opening the site. Your first hour either confirms it or kills it.
+The Israel National Monitoring Program at the Gulf of Eilat (`iui-eilat.huji.ac.il`) reportedly publishes a long-term in-situ record — CTD, nutrients, chlorophyll, *Synechococcus* counts, meteorology — as downloadable text ([Claude:95](../../Claude-deep-research.md#L95)). ⚠ **That claim is unverified.** It came from a research report, not from anyone opening the site. Your first hour either confirms it or kills it.
 
-Jordan's Marine Science Station "Station A" is the other candidate, but is described as available only on request ([ChatGPT:72](../ChatGPT-deep-research.md#L72)) — treat it as a secondary, slow path.
+Jordan's Marine Science Station "Station A" is the other candidate, but is described as available only on request ([ChatGPT:72](../../ChatGPT-deep-research.md#L72)) — treat it as a secondary, slow path.
 
 **This task is allowed to fail.** A clear, fast "the data is not obtainable, here is what I tried and who to email" is a genuine deliverable — it changes what Dev D can claim about the model and it changes what goes on the dashboard.
 
