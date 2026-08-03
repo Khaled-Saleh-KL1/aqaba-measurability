@@ -153,6 +153,34 @@ class TestInventory:
         assert int(inv.iloc[0]["pixels"]) == 84
 
 
+class TestRealGranuleNames:
+    """Verbatim from a live CMR response on 2026-08-03 — these are the names the fetch sees."""
+
+    def test_olci_l2_name_yields_a_date_and_a_stable_id(self):
+        from aqaba_chl.ingest.gridded import granule_date
+
+        name = "S3A_OLCI_EFRNT.20240103T080440.L2.OC.nc"
+        assert granule_date(name) == pd.Timestamp("2024-01-03")
+        assert l2.granule_path("olci_s3a", granule_date(name), name.removesuffix(".nc")).name == (
+            "S3A_OLCI_EFRNT.20240103T080440.L2.OC.nc"
+        )
+
+    def test_filename_comes_from_data_links_not_the_repr(self):
+        from aqaba_chl.ingest.gridded import granule_filename
+
+        class FakeGranule:
+            def data_links(self):
+                return [
+                    "https://obdaac-tea.earthdatacloud.nasa.gov/"
+                    + "ob-cumulus-prod-public/S3A_OLCI_EFRNT.20240103T080440.L2.OC.nc"
+                ]
+
+            def __str__(self):
+                return "Collection: {'ShortName': 'OLCIS3A_L2_EFR_OC'}\nSpatial coverage: {...}"
+
+        assert granule_filename(FakeGranule()) == "S3A_OLCI_EFRNT.20240103T080440.L2.OC.nc"
+
+
 def test_granule_path_is_partitioned_by_sensor_and_year():
     path = l2.granule_path("olci_s3a", pd.Timestamp("2024-03-15"), "S3A_OL_2_EFR_x")
     assert path.parent.name == "2024"

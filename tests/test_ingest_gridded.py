@@ -49,6 +49,71 @@ class TestGranuleDate:
         assert gridded.granule_date("no_date_here.nc") is None
 
 
+class TestGranuleFilename:
+    """Regression tests for two bugs found by querying CMR before the first real run.
+
+    Both filenames below are verbatim from a live CMR response on 2026-08-03.
+    """
+
+    def test_uses_data_links_not_the_repr(self):
+        class FakeGranule:
+            def data_links(self):
+                return [
+                    "https://obdaac-tea.earthdatacloud.nasa.gov/"
+                    + "ob-cumulus-prod-public/AQUA_MODIS.20030101.L3m.DAY.CHL.chlor_a.4km.nc"
+                ]
+
+            def __str__(self):
+                # What earthaccess actually renders — no filename anywhere in it.
+                return "Collection: {'ShortName': 'MODISA_L3m_CHL'}\nSpatial coverage: {...}"
+
+        assert gridded.granule_filename(FakeGranule()) == (
+            "AQUA_MODIS.20030101.L3m.DAY.CHL.chlor_a.4km.nc"
+        )
+
+    def test_falls_back_to_str_when_no_links(self):
+        class NoLinks:
+            def data_links(self):
+                raise RuntimeError("no links")
+
+            def __str__(self):
+                return "fallback"
+
+        assert gridded.granule_filename(NoLinks()) == "fallback"
+
+
+class TestDailyCompositeFilter:
+    def test_accepts_a_daily_file(self):
+        assert gridded.is_daily_composite("AQUA_MODIS.20030101.L3m.DAY.CHL.chlor_a.4km.nc")
+
+    def test_rejects_the_mission_long_cumulative_composite(self):
+        """`.CU.` spans 2002-2025 in one file; concatenating it would smear the whole record."""
+        assert not gridded.is_daily_composite(
+            "AQUA_MODIS.20020704_20250228.L3m.CU.CHL.chlor_a.9km.nc"
+        )
+
+    @pytest.mark.parametrize("period", ["8D", "MO", "YR", "CU"])
+    def test_rejects_every_other_composite_period(self, period):
+        assert not gridded.is_daily_composite(
+            f"AQUA_MODIS.20030101_20030108.L3m.{period}.CHL.chlor_a.4km.nc"
+        )
+
+    def test_resolution_is_matchable_on_the_filename(self):
+        """The 9 km twin ships alongside the 4 km file; the filter must separate them."""
+        name4 = "AQUA_MODIS.20030101.L3m.DAY.CHL.chlor_a.4km.nc"
+        name9 = "AQUA_MODIS.20030101.L3m.DAY.CHL.chlor_a.9km.nc"
+        assert "4km" in name4 and "4km" not in name9
+
+    def test_date_parses_from_a_real_daily_filename(self):
+        assert gridded.granule_date("AQUA_MODIS.20030101.L3m.DAY.CHL.chlor_a.4km.nc") == (
+            pd.Timestamp("2003-01-01")
+        )
+
+    def test_date_does_not_parse_from_a_cumulative_range(self):
+        """`20020704_20250228` must not be read as a single day."""
+        assert gridded.granule_date("AQUA_MODIS.20020704_20250228.L3m.CU.CHL.chlor_a.9km.nc") is None
+
+
 class TestBboxSubset:
     def test_descending_latitude(self):
         """L3m ships lat descending; an ascending slice would silently return nothing."""

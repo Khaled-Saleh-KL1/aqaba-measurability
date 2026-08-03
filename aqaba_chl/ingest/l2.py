@@ -30,7 +30,7 @@ import pandas as pd
 import xarray as xr
 
 from .. import config
-from .gridded import CredentialsMissing, granule_date
+from .gridded import CredentialsMissing, granule_date, granule_filename
 
 log = logging.getLogger(__name__)
 
@@ -178,7 +178,8 @@ def fetch_sensor(sensor: str, start: str, end: str, *, box: dict, overwrite: boo
 
     kept = skipped_empty = 0
     for handle, granule in zip(ea.open(results), results):
-        name = str(granule)
+        # Must be the real filename — str(granule) is an earthaccess summary block, not a name.
+        name = granule_filename(granule)
         stamp = granule_date(name)
         if stamp is None:
             log.warning("no parseable date in %s — skipping", name[:60])

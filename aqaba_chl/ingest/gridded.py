@@ -87,6 +87,32 @@ def granule_date(name: str) -> pd.Timestamp | None:
     return pd.Timestamp(m.group(1)) if m else None
 
 
+def granule_filename(granule) -> str:
+    """The granule's actual filename.
+
+    ⚠ ``str(granule)`` is **not** the filename — earthaccess renders a multi-line summary
+    starting ``Collection: {...}``. Matching a resolution or parsing a date out of that finds
+    nothing (or something wrong), and the failure looks like "the archive has no data for this
+    period". Verified against CMR 2026-08-03.
+    """
+    try:
+        links = granule.data_links()
+    except Exception:  # noqa: BLE001 — fall back rather than lose the granule
+        links = []
+    return links[0].rsplit("/", 1)[-1] if links else str(granule)
+
+
+def is_daily_composite(filename: str) -> bool:
+    """True for a single-day L3m file.
+
+    A CMR search returns every temporal composite in the collection, mixed together: ``DAY``,
+    ``8D``, ``MO``, ``YR`` and ``CU``. That last one is a *cumulative* mission-long mean —
+    ``AQUA_MODIS.20020704_20250228.L3m.CU.CHL...`` spans 23 years in a single file. Concatenating
+    it into a daily time series would silently smear the entire record into one timestep.
+    """
+    return ".DAY." in filename
+
+
 def bbox_subset(ds: xr.Dataset, box: dict[str, float]) -> xr.Dataset:
     """Subset to a lon/lat box, tolerating either latitude ordering.
 
@@ -193,16 +219,31 @@ def _fetch_variable(ea, spec: dict, start: str, end: str, box: dict, resolution:
         temporal=(start, end),
         bounding_box=(box["lon_min"], box["lat_min"], box["lon_max"], box["lat_max"]),
     )
-    results = [g for g in results if resolution in str(g)]
-    log.info("%s: %d granules", spec["short_name"], len(results))
-    if not results:
+    # Filter on the real filename, and to single-day composites only. Both matter — see
+    # granule_filename() and is_daily_composite() for what goes wrong otherwise.
+    named = [(g, granule_filename(g)) for g in results]
+    kept = [(g, n) for g, n in named if is_daily_composite(n) and resolution in n]
+    log.info(
+        "%s: %d granules from CMR, %d daily @%s",
+        spec["short_name"],
+        len(named),
+        len(kept),
+        resolution,
+    )
+    if not kept:
+        log.warning(
+            "no %s granules matched .DAY. + %s — sample names: %s",
+            spec["short_name"],
+            resolution,
+            [n for _, n in named[:3]],
+        )
         return xr.Dataset()
 
-    files = ea.open(results)
     slices = []
-    for handle, granule in zip(files, results):
-        stamp = granule_date(str(granule))
+    for handle, (_granule, name) in zip(ea.open([g for g, _ in kept]), kept):
+        stamp = granule_date(name)
         if stamp is None:
+            log.warning("no parseable date in %s — skipping", name)
             continue
         try:
             with xr.open_dataset(handle, engine="h5netcdf") as g:
