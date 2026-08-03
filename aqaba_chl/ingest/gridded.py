@@ -329,11 +329,19 @@ def _open_granule(ea, granule, handle, name: str, spec: dict):
 
 
 def _read_one(ea, granule, handle, name: str, spec: dict, box: dict, keep_cache: bool):
-    """Subset one granule to the box. Returns a time-stamped slice, or None if unusable."""
+    """Subset one granule to the box.
+
+    Returns ``(slice_or_None, retryable)``. ``retryable`` marks a failure worth another
+    attempt — under concurrency the archive intermittently refuses a request, and earthaccess
+    surfaces that by returning the *exception object* in place of a file handle rather than
+    raising, which is why such failures used to log a blank reason.
+    """
     stamp = granule_date(name)
     if stamp is None:
         log.warning("no parseable date in %s — skipping", name)
-        return None
+        return None, False
+    if isinstance(handle, BaseException):
+        return None, True
     try:
         g, downloaded = _open_granule(ea, granule, handle, name, spec)
         try:
@@ -345,9 +353,9 @@ def _read_one(ea, granule, handle, name: str, spec: dict, box: dict, keep_cache:
     except Exception as exc:
         if hint := explain_if_ssl(exc):
             raise hint from exc
-        log.warning("skipping unreadable granule %s: %s", stamp.date(), exc)
-        return None
-    return sub.expand_dims(time=[stamp])
+        log.debug("granule %s failed (%s): %s", stamp.date(), type(exc).__name__, exc)
+        return None, True
+    return sub.expand_dims(time=[stamp]), False
 
 
 def _fetch_variable(
@@ -408,15 +416,38 @@ def _fetch_variable(
                 ea.download(missing, str(cache))
 
         # Reads are network-bound, so threads help even under the GIL.
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            futures = [
-                pool.submit(_read_one, ea, granule, handle, name, spec, box, keep_cache)
-                for handle, (granule, name) in zip(handles, batch)
-            ]
-            for fut in futures:
-                got = fut.result()  # a SetupProblem propagates and aborts the run
-                if got is not None:
-                    slices.append(got)
+        def run(pairs, handles_, n_workers):
+            out, retry = [], []
+            with ThreadPoolExecutor(max_workers=n_workers) as pool:
+                futures = {
+                    pool.submit(_read_one, ea, g, h, n, spec, box, keep_cache): (g, n)
+                    for h, (g, n) in zip(handles_, pairs)
+                }
+                for fut, (g, n) in futures.items():
+                    got, retryable = fut.result()  # a SetupProblem propagates and aborts
+                    if got is not None:
+                        out.append(got)
+                    elif retryable:
+                        retry.append((g, n))
+            return out, retry
+
+        got, retry = run(batch, handles, workers)
+        slices.extend(got)
+
+        # One retry at reduced concurrency. The archive throttles under load and drops
+        # requests; without this ~10% of an otherwise-good decade is lost silently.
+        if retry:
+            log.info("  retrying %d granules at lower concurrency", len(retry))
+            try:
+                got2, still_failing = run(retry, ea.open([g for g, _ in retry]),
+                                          max(2, workers // 4))
+                slices.extend(got2)
+            except Exception as exc:
+                if hint := explain_if_ssl(exc):
+                    raise hint from exc
+                still_failing = retry
+            for _, n in still_failing:
+                log.warning("gave up on %s after retry", n)
 
         log.info("  %d/%d granules read", len(slices), len(kept))
 
