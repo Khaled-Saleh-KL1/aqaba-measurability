@@ -289,6 +289,40 @@ def _login_earthaccess():
     return earthaccess
 
 
+#: Products whose granules cannot be streamed and must be downloaded first. Populated at
+#: runtime the first time a stream turns out to be non-seekable, so the cost is one granule.
+_NEEDS_DOWNLOAD: set[str] = set()
+
+
+def _open_granule(ea, granule, handle, name: str, spec: dict):
+    """Open a granule, falling back to a cached local download when streaming can't seek.
+
+    Chlorophyll (provider ``OB_CLOUD``, host ``obdaac-tea.earthdatacloud.nasa.gov``) supports
+    HTTP range requests, so it streams and only the study box crosses the network. SST
+    (provider ``OB_DAAC``, host ``oceandata.sci.gsfc.nasa.gov``) does not: fsspec hands back a
+    non-seekable stream and HDF5 fails with ``Cannot seek streaming HTTP file``. Verified on
+    2026-08-03 — the first credentialed run lost 20/20 SST granules to exactly this.
+
+    Downloads are cached under ``data/raw/l3/<short_name>/`` so a re-run costs nothing.
+    """
+    short = spec["short_name"]
+    if short not in _NEEDS_DOWNLOAD and handle is not None:
+        try:
+            return xr.open_dataset(handle, engine="h5netcdf")
+        except Exception as exc:
+            if "seek" not in str(exc).lower():
+                raise
+            log.info("%s cannot be streamed — switching to cached download", short)
+            _NEEDS_DOWNLOAD.add(short)
+
+    cache = config.RAW / "l3" / short
+    cache.mkdir(parents=True, exist_ok=True)
+    path = cache / name
+    if not path.exists():
+        ea.download([granule], str(cache))
+    return xr.open_dataset(path)
+
+
 def _fetch_variable(
     ea, spec: dict, start: str, end: str, box: dict, resolution: str,
     *, limit: int | None = None, batch_size: int = 40,
@@ -337,13 +371,13 @@ def _fetch_variable(
             log.warning("batch %d-%d failed to open: %s", start_i, start_i + len(batch), exc)
             continue
 
-        for handle, (_granule, name) in zip(handles, batch):
+        for handle, (granule, name) in zip(handles, batch):
             stamp = granule_date(name)
             if stamp is None:
                 log.warning("no parseable date in %s — skipping", name)
                 continue
             try:
-                with xr.open_dataset(handle, engine="h5netcdf") as g:
+                with _open_granule(ea, granule, handle, name, spec) as g:
                     sub = bbox_subset(g[[spec["var"]]], box).load()
             except Exception as exc:
                 if hint := explain_if_ssl(exc):
