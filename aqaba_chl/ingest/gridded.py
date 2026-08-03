@@ -66,7 +66,12 @@ CHL_PRODUCTS = {
 }
 
 SST_PRODUCTS = {
-    "modis_aqua": {"short_name": "MODISA_L3m_SST", "version": "R2019.0", "var": "sst"},
+    # streamable=False is a verified fact, not a default: oceandata.sci.gsfc.nasa.gov does not
+    # serve HTTP range requests. Probing for it costs a batch and, at scale, hung a run
+    # indefinitely — ea.open() opened ~120 sockets at 0% CPU with no timeout. Declared here so
+    # the download path is taken from the first granule.
+    "modis_aqua": {"short_name": "MODISA_L3m_SST", "version": "R2019.0", "var": "sst",
+                   "streamable": False},
 }
 
 # CMEMS multi-sensor gap-free L4. ⚠ NOT verified against `copernicusmarine describe` — no
@@ -293,7 +298,9 @@ def _login_earthaccess():
 
 #: Products whose granules cannot be streamed and must be downloaded first. Populated at
 #: runtime the first time a stream turns out to be non-seekable, so the cost is one granule.
-_NEEDS_DOWNLOAD: set[str] = set()
+_NEEDS_DOWNLOAD: set[str] = {
+    spec["short_name"] for spec in SST_PRODUCTS.values() if not spec.get("streamable", True)
+}
 
 
 def _open_granule(ea, granule, handle, name: str, spec: dict):
@@ -399,9 +406,15 @@ def _fetch_variable(
     slices = []
     for start_i in range(0, len(kept), batch_size):
         batch = kept[start_i : start_i + batch_size]
-        try:
+        # Products flagged non-streamable must NOT go through ea.open(): it issues a range
+        # request per granule to a host that does not serve them, opens ~120 sockets and hangs
+        # with no timeout. That stalled a decade-scale run indefinitely at 0% CPU.
+        if spec["short_name"] in _NEEDS_DOWNLOAD:
+            handles = [None] * len(batch)
+        else:
+          try:
             handles = ea.open([g for g, _ in batch])
-        except Exception as exc:
+          except Exception as exc:
             if hint := explain_if_ssl(exc):
                 raise hint from exc
             log.warning("batch %d-%d failed to open: %s", start_i, start_i + len(batch), exc)
@@ -472,6 +485,7 @@ def _fetch_variable(
 def fetch_nasa(
     start: str, end: str, *, sensor: str, box: dict, resolution: str = "4km",
     limit: int | None = None, keep_cache: bool = False, workers: int = 8,
+    skip_sst: bool = False, checkpoint=None,
 ) -> xr.Dataset:
     """Build the gridded store from NASA L3m chlorophyll + MODIS-Aqua SST."""
     ea = _login_earthaccess()
@@ -480,7 +494,25 @@ def fetch_nasa(
     if not chl:
         raise RuntimeError(f"no chlorophyll granules returned for {sensor} over {start}..{end}")
 
-    sst = _fetch_variable(ea, SST_PRODUCTS["modis_aqua"], start, end, box, resolution, limit=limit, keep_cache=keep_cache, workers=workers)
+    # Bank chlorophyll before SST is attempted. Nothing is written until the whole pull
+    # finishes, so a stall in the second variable used to destroy an hour of work in the
+    # first — twice. The checkpoint makes that unlosable.
+    if checkpoint is not None:
+        checkpoint(finalize(
+            to_daily_axis(
+                xr.Dataset({"chlor_a": chl["chlor_a"],
+                            "sst": xr.full_like(chl["chlor_a"], np.nan)}),
+                start, end),
+            sensor=sensor, algorithm="OCx/OCI (product default)",
+            source_product=f"{CHL_PRODUCTS[sensor]['short_name']} (chlorophyll only, checkpoint)",
+        ))
+
+    if skip_sst:
+        log.info("--skip-sst given: writing an all-NaN sst field")
+        sst = xr.Dataset()
+    else:
+        sst = _fetch_variable(ea, SST_PRODUCTS["modis_aqua"], start, end, box, resolution,
+                              limit=limit, keep_cache=keep_cache, workers=workers)
     if sst:
         # Both are standard L3m grids and should align exactly; nearest-reindex is a guard,
         # not a resampling step, and it never invents a value where none exists.
@@ -563,6 +595,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--resolution", default="4km", choices=["4km", "9km"])
     p.add_argument("--region", default="GOA_NORTH", choices=["GOA_NORTH", "GOA_FULL"])
     p.add_argument("--out", default=None)
+    p.add_argument("--skip-sst", action="store_true",
+                   help="chlorophyll only — bank it without risking it on the SST pull")
     p.add_argument("--workers", type=int, default=8,
                    help="concurrent granule reads (network-bound; 8 is a good default)")
     p.add_argument("--keep-cache", action="store_true",
@@ -590,12 +624,20 @@ def main(argv: list[str] | None = None) -> int:
     start, end = f"{args.years[0]}-01-01", f"{args.years[1]}-12-31"
     out = args.out or config.GRIDDED_STORE
 
+    config.PROCESSED.mkdir(parents=True, exist_ok=True)
+
+    def _checkpoint(ds_partial):
+        ds_partial.chunk({"time": 365}).to_zarr(out, mode="w")
+        log.info("checkpoint: chlorophyll written to %s (%d days with data)",
+                 out, int((ds_partial.n_valid > 0).sum()))
+
     try:
         if args.source == "nasa":
             ds = fetch_nasa(
                 start, end, sensor=args.sensor, box=box,
                 resolution=args.resolution, limit=args.limit,
                 keep_cache=args.keep_cache, workers=args.workers,
+                skip_sst=args.skip_sst, checkpoint=_checkpoint,
             )
         else:
             ds = fetch_cmems(start, end, box=box)
