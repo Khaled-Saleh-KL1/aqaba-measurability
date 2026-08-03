@@ -48,11 +48,36 @@ SENSORS = list(SENSOR_PIXEL_KM)
 # --------------------------------------------------------------------------------------
 # In-situ stations
 # --------------------------------------------------------------------------------------
-# ⚠ EMPTY ON PURPOSE. Task C1 fills this from the Israel NMP portal's own station
-# metadata. Do not populate it with estimated coordinates: in a basin this narrow a 2 km
-# error selects an entirely different satellite pixel, and every validation statistic
-# downstream would be quietly wrong.
-NMP_STATIONS: dict[str, dict[str, float]] = {}
+# Filled by task C1 on 2026-08-03 from the NMP methods page's own station table
+# (iui-eilat.huji.ac.il/nmp-methods), converted from degrees-decimal-minutes. Not estimated.
+# Provenance and the verbatim source rows: reports/c1_nmp_access.md
+#
+# ⚠ The source table lists latitude BEFORE longitude while the longitude is numerically
+# larger (34° E vs 29° N), so the obvious reading is backwards. A first automated pass
+# transcribed them swapped, which put every station in the eastern Mediterranean. If you
+# ever re-derive these, check the Hebrew header: קו רוחב = latitude, קו אורך = longitude.
+NMP_STATIONS: dict[str, dict[str, float]] = {
+    "IUI": {"lat": 29.50117, "lon": 34.91700},     # Interuniversity Institute
+    "NR": {"lat": 29.50550, "lon": 34.92100},      # nature reserve / Japanese Gardens
+    "KATZAA": {"lat": 29.52283, "lon": 34.93400},  # Katza'a
+    "FF": {"lat": 29.53750, "lon": 34.92917},      # fish cages
+    "NB": {"lat": 29.54900, "lon": 34.97050},      # north beach, opposite Dan Hotel
+    "N": {"lat": 29.54250, "lon": 34.95600},       # northern
+    "PT": {"lat": 29.52933, "lon": 34.95150},      # phosphate terminal
+    "WPC": {"lat": 29.51450, "lon": 34.94233},     # pollution-prevention station
+    "T": {"lat": 29.49017, "lon": 34.90400},       # Taba border
+    "OS": {"lat": 29.50183, "lon": 34.94200},      # open sea, opposite the IUI
+}
+
+# The whole network fits in 6.4 x 6.6 km, so a 4 km sensor spans it in FOUR pixels and the
+# closest pair (IUI-NR, 0.62 km) is unresolvable on anything but OLCI. Treating ten stations
+# as ten independent matchups is pseudo-replication that inflates every validation statistic.
+#
+# Worse for C2/C3: nine of the ten are coastal by their own descriptions — reef, beach, fish
+# cages, phosphate terminal — which is exactly what B1's land-adjacency buffer exists to
+# delete. Plan the matchup count on the open-sea station and treat any coastal survivor as
+# a bonus, not as a baseline assumption.
+NMP_OPEN_SEA_STATIONS: tuple[str, ...] = ("OS",)
 
 # --------------------------------------------------------------------------------------
 # Seasons — defined by physics, not calendar quarters
