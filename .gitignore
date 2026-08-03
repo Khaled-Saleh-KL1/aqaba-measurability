@@ -1,5 +1,13 @@
-# Task handoffs are shared out-of-band, never committed (planning-flow)
-docs/tasks/
+# Task handoffs stay local — only the per-person folders are shared.
+# `docs/tasks/*` (single star) excludes direct children including the folders themselves,
+# so each folder must be re-included by name before git will descend into it. Same trap as
+# the data/ block below: a parent that stays excluded silently swallows every negation.
+docs/tasks/*
+!docs/tasks/Khaled/
+!docs/tasks/Yaman/
+!docs/tasks/Ezz/
+!docs/tasks/Mahmoud/
+!docs/tasks/Hamzeh/
 
 # Data — large, re-downloadable, credential-gated. Keep the folder structure only.
 # The `!data/**/` line is load-bearing: git cannot re-include a file whose parent

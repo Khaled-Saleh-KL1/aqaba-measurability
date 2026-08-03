@@ -68,8 +68,9 @@ improvised later.
 | [docs/decisions.md](docs/decisions.md) | Non-goals and rejected approaches — **read before proposing an alternative** |
 | [docs/follow-up/](docs/follow-up/) | Round-two research briefs (the market/decision question) |
 
-Task files live in `docs/tasks/` and are **gitignored on purpose** — handed over chat, one
-per dev. Ask the team lead for yours.
+Task files live in `docs/tasks/` and are **gitignored until assigned** — the lead hands yours over
+chat. Once it's yours, drop it in `docs/tasks/<YourName>/` and it becomes tracked, so the team can
+see who holds what without the unassigned backlog cluttering the repo.
 
 ## Who owns what
 
