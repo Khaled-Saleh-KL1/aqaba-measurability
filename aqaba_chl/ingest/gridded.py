@@ -527,11 +527,17 @@ def main(argv: list[str] | None = None) -> int:
                    help="stop after N granules — use for a fast smoke test")
     args = p.parse_args(argv)
 
-    # Only our own logs at INFO. Root at INFO turns on fsspec's per-block chatter
-    # ("BlockCache fetching block ..." for every byte-range read), which buries the
-    # progress lines that actually matter during a multi-hour pull.
-    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
-    logging.getLogger("aqaba_chl").setLevel(logging.INFO)
+    # Root handler at INFO so our progress actually prints, then silence the one library
+    # that is genuinely noisy: fsspec logs "BlockCache fetching block" for every byte-range
+    # read — two per granule, ~7,000 lines for a decade.
+    #
+    # Setting the *logger* to INFO while leaving the *handler* at WARNING does not work:
+    # records propagate to the root handler and are dropped there. That mistake made a
+    # decade-scale run completely silent.
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
+                        datefmt="%H:%M:%S")
+    for noisy in ("fsspec", "fsspec.implementations.http", "urllib3", "botocore", "s3fs"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
 
     box = getattr(config, args.region)
     start, end = f"{args.years[0]}-01-01", f"{args.years[1]}-12-31"
