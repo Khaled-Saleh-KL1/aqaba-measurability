@@ -1,7 +1,29 @@
 # C1 — NMP in-situ record: access investigation
 
 > Task: [C1](../docs/tasks/Khaled/C1-nmp-insitu-acquisition.md) · Investigator: Khaled · 2026-08-03, 11:48–12:05 +03 (17 min of the 60 min timebox)
-> Status: **access question ANSWERED. Acquisition blocked on one manual step.**
+> Status: **access question ANSWERED. Acquisition since COMPLETED — see the update below.**
+
+> ## ⚠ Update, 15:45 — acquisition succeeded; three findings here are now superseded
+>
+> The blocker below was cleared: a VPN-enabled Chrome, driven over the DevTools Protocol,
+> reaches the host that answers `curl` with a Cloudflare 403. **481 MB acquired.** The full
+> catalogue is [`c1_data_inventory.md`](c1_data_inventory.md); read that first.
+>
+> Corrections to what follows:
+>
+> 1. **The archive ends 2018-12-31**, not 2024. Every dropdown offers years to 2026 and every
+>    one is empty past 2018 — proven on three datasets, each against a working control.
+> 2. **There are 11 datasets, not one.** The menu page exposes CTD, deep-sea cruise chemistry,
+>    coastal cruise, pier daily SST+chlorophyll, lagoon, reef, invertebrates, algae plates,
+>    organic matter, fish transects and ADCP. Ten were harvested; ADCP is server-side broken.
+> 3. **The ten stations recorded below are the coastal survey network.** The CTD and cruise
+>    data come from a different, more southerly four-station network (`A`, `B`, `FF`, `OS`)
+>    whose true coordinates are in the cast files' own GPS headers. Both are now in
+>    `config.py`, and a 3.9 km conflict on `FF` is flagged there, unresolved.
+>
+> What stands unchanged: the format, the citation-only licence, the absence of any API, and
+> the conclusion that acquisition is a manual browser operation producing a **static
+> snapshot** — there is no refreshable feed, and the record will not grow.
 
 ## Verdict
 

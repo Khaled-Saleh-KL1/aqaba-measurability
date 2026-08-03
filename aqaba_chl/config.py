@@ -80,6 +80,39 @@ NMP_STATIONS: dict[str, dict[str, float]] = {
 NMP_OPEN_SEA_STATIONS: tuple[str, ...] = ("OS",)
 
 # --------------------------------------------------------------------------------------
+# CTD / open-water cruise stations — a DIFFERENT network from NMP_STATIONS above
+# --------------------------------------------------------------------------------------
+# NMP_STATIONS comes from the methods page and describes the *coastal survey* network.
+# The downloadable CTD casts and open-water cruise chemistry come from only four stations,
+# and they sit further south. Coordinates below are the median of the NMEA GPS headers
+# carried inside the cast files themselves — the most authoritative source we have.
+#
+# ⚠ Position is present on only 260 of 510 casts. A parser must fall back to these medians
+# for the rest and COUNT how often it does; a silent fallback invents half the geometry.
+#
+# ⚠ These are not fixed points. Cast-to-cast scatter is 1.4-3.3 km (ship station-keeping),
+# which exceeds a 300 m OLCI pixel and approaches a 4 km one. C2 must match on each cast's
+# own coordinates where present, not on the station nominal.
+NMP_CTD_STATIONS: dict[str, dict[str, float]] = {
+    "A": {"lat": 29.46683, "lon": 34.92842},   # deep station, casts to ~760 m
+    "B": {"lat": 29.37850, "lon": 34.90050},   # southernmost, deepest casts (~860 m)
+    "FF": {"lat": 29.53633, "lon": 34.96900},  # fish cages, shallow (~46 m)
+    "OS": {"lat": 29.50341, "lon": 34.94517},  # open sea (~400 m)
+}
+
+# Cast-to-cast scatter in km, so a matchup protocol can size its search box from measured
+# spread rather than a guess.
+NMP_CTD_STATION_SPREAD_KM: dict[str, float] = {
+    "A": 1.41, "B": 1.86, "FF": 2.63, "OS": 3.28,
+}
+
+# ⚠ UNRESOLVED CONFLICT. "FF" appears in both networks at materially different longitudes:
+# the methods page puts it at 34.92917, the cast GPS at 34.96900 — about 3.9 km apart, which
+# is a different pixel on every sensor. Latitude agrees to ~130 m. Do not silently merge the
+# two "FF"s. "OS" by contrast agrees between sources to ~0.3 km, which is reassuring about
+# the rest. Resolve before any FF matchup is published.
+
+# --------------------------------------------------------------------------------------
 # Seasons — defined by physics, not calendar quarters
 # --------------------------------------------------------------------------------------
 # Winter convective mixing injects nutrients and drives the late-winter bloom; summer
