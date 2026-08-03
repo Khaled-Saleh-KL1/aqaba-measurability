@@ -30,7 +30,13 @@ import pandas as pd
 import xarray as xr
 
 from .. import config
-from .gridded import CredentialsMissing, granule_date, granule_filename
+from .gridded import (
+    CredentialsMissing,
+    SetupProblem,
+    explain_if_ssl,
+    granule_date,
+    granule_filename,
+)
 
 log = logging.getLogger(__name__)
 
@@ -161,7 +167,10 @@ def build_inventory(root: Path = L2_ROOT) -> pd.DataFrame:
 # ---------------------------------------------------------------------------------------
 # Fetch
 # ---------------------------------------------------------------------------------------
-def fetch_sensor(sensor: str, start: str, end: str, *, box: dict, overwrite: bool = False) -> int:
+def fetch_sensor(
+    sensor: str, start: str, end: str, *, box: dict,
+    overwrite: bool = False, limit: int | None = None,
+) -> int:
     """Download, subset and store every granule intersecting the box. Returns granules kept."""
     from .gridded import _login_earthaccess
 
@@ -175,9 +184,19 @@ def fetch_sensor(sensor: str, start: str, end: str, *, box: dict, overwrite: boo
         bounding_box=(box["lon_min"], box["lat_min"], box["lon_max"], box["lat_max"]),
     )
     log.info("%s: %d candidate granules from CMR", spec["short_name"], len(results))
+    if limit:
+        results = results[:limit]
+        log.info("  --limit %d applied", limit)
 
     kept = skipped_empty = 0
-    for handle, granule in zip(ea.open(results), results):
+    try:
+        handles = ea.open(results)
+    except Exception as exc:
+        if hint := explain_if_ssl(exc):
+            raise hint from exc
+        raise
+
+    for handle, granule in zip(handles, results):
         # Must be the real filename — str(granule) is an earthaccess summary block, not a name.
         name = granule_filename(granule)
         stamp = granule_date(name)
@@ -200,7 +219,9 @@ def fetch_sensor(sensor: str, start: str, end: str, *, box: dict, overwrite: boo
                     continue
                 sub = crop_to_mask(geo[select_variables(geo)], mask).load()
                 nav_sub = crop_to_mask(nav[["latitude", "longitude"]], mask).load()
-        except Exception as exc:  # noqa: BLE001 — one bad granule must not kill a 12-month pull
+        except Exception as exc:
+            if hint := explain_if_ssl(exc):
+                raise hint from exc
             log.warning("unreadable granule %s: %s", granule_id[:50], exc)
             continue
 
@@ -234,6 +255,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--end", help="YYYY-MM-DD")
     p.add_argument("--region", default="GOA_NORTH", choices=["GOA_NORTH", "GOA_FULL"])
     p.add_argument("--overwrite", action="store_true")
+    p.add_argument("--limit", type=int, default=None,
+                   help="stop after N granules — use for a fast smoke test")
     p.add_argument("--inventory", action="store_true", help="print the sensor x month table and exit")
     args = p.parse_args(argv)
 
@@ -259,8 +282,11 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         for sensor in sensors:
-            fetch_sensor(sensor, args.start, args.end, box=box, overwrite=args.overwrite)
-    except CredentialsMissing as exc:
+            fetch_sensor(
+                sensor, args.start, args.end, box=box,
+                overwrite=args.overwrite, limit=args.limit,
+            )
+    except (CredentialsMissing, SetupProblem) as exc:
         log.error("%s", exc)
         return 2
 

@@ -5,6 +5,8 @@ silently wrong (latitude orientation, the daily axis, n_valid), so they are test
 rather than through an integration run nobody can execute without a NASA account.
 """
 
+import os
+import ssl
 import sys
 
 import numpy as np
@@ -186,6 +188,85 @@ class TestProductRegistry:
     def test_verification_date_is_recorded(self):
         """A product id with no verification date is a guess that will fail silently later."""
         assert pd.Timestamp(gridded.PRODUCTS_VERIFIED_ON)
+
+
+class TestEnsureCaBundle:
+    """Verified against the live host on 2026-08-03: TLS to obdaac-tea.earthdatacloud.nasa.gov
+    fails on a bare macOS python.org interpreter and succeeds once certifi is applied."""
+
+    def test_sets_certifi_when_the_system_bundle_is_absent(self, monkeypatch):
+        monkeypatch.delenv("SSL_CERT_FILE", raising=False)
+        monkeypatch.delenv("REQUESTS_CA_BUNDLE", raising=False)
+        monkeypatch.setattr(
+            gridded.ssl,
+            "get_default_verify_paths",
+            lambda: ssl.DefaultVerifyPaths(None, None, "", "/nonexistent/cert.pem", "", ""),
+        )
+        bundle = gridded.ensure_ca_bundle()
+        assert bundle is not None
+        assert os.environ["SSL_CERT_FILE"] == bundle
+
+    def test_never_overrides_a_deliberate_choice(self, monkeypatch):
+        """A corporate proxy root set by the user must win over ours."""
+        monkeypatch.setenv("SSL_CERT_FILE", "/my/corporate/root.pem")
+        assert gridded.ensure_ca_bundle() is None
+        assert os.environ["SSL_CERT_FILE"] == "/my/corporate/root.pem"
+
+    def test_no_op_when_the_system_bundle_exists(self, monkeypatch, tmp_path):
+        real = tmp_path / "cert.pem"
+        real.write_text("")
+        monkeypatch.delenv("SSL_CERT_FILE", raising=False)
+        monkeypatch.setattr(
+            gridded.ssl,
+            "get_default_verify_paths",
+            lambda: ssl.DefaultVerifyPaths(None, None, "", str(real), "", ""),
+        )
+        assert gridded.ensure_ca_bundle() is None
+        assert "SSL_CERT_FILE" not in os.environ
+
+
+class TestSslTranslation:
+    """The real failure shape from a macOS python.org build, 2026-08-03.
+
+    earthaccess buries the cert error ~120 lines down and re-raises it as FileNotFoundError on
+    the granule URL, so the user reads "the file is missing" when the truth is "your Python has
+    no CA bundle". The translation is what makes that recoverable without help.
+    """
+
+    def _real_shape(self):
+        inner = ssl.SSLCertVerificationError(
+            1, "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: "
+               "unable to get local issuer certificate (_ssl.c:992)"
+        )
+        try:
+            try:
+                raise inner
+            except Exception as e:
+                raise FileNotFoundError(
+                    "https://obdaac-tea.earthdatacloud.nasa.gov/ob-cumulus-prod-public/"
+                    "AQUA_MODIS.20200101.L3m.DAY.CHL.chlor_a.4km.nc"
+                ) from e
+        except FileNotFoundError as outer:
+            return outer
+
+    def test_detects_a_cert_failure_through_the_cause_chain(self):
+        hint = gridded.explain_if_ssl(self._real_shape())
+        assert hint is not None
+        assert isinstance(hint, gridded.SetupProblem)
+
+    def test_names_the_fix_command(self):
+        msg = str(gridded.explain_if_ssl(self._real_shape()))
+        # The path is shell-escaped (`Python\ 3.11`), so match the unambiguous tail only.
+        assert "Certificates.command" in msg
+        assert "SSL_CERT_FILE" in msg
+
+    def test_says_it_is_not_a_missing_file(self):
+        """The whole point: contradict the misleading FileNotFoundError."""
+        assert "not a missing file" in str(gridded.explain_if_ssl(self._real_shape()))
+
+    def test_unrelated_errors_pass_through_untouched(self):
+        assert gridded.explain_if_ssl(ValueError("something else")) is None
+        assert gridded.explain_if_ssl(FileNotFoundError("genuinely missing")) is None
 
 
 class TestCredentialErrors:

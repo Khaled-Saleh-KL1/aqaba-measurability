@@ -20,9 +20,12 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import re
+import ssl
 import sys
 from datetime import UTC, datetime
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -76,6 +79,79 @@ _GRANULE_DATE = re.compile(r"\.(\d{8})(?:T\d{6})?\.")
 
 class CredentialsMissing(RuntimeError):
     """Raised with an actionable message rather than a library traceback."""
+
+
+class SetupProblem(RuntimeError):
+    """A local environment fault — not a credential fault and not our bug."""
+
+
+def ensure_ca_bundle() -> str | None:
+    """Point OpenSSL at certifi's CA bundle when the interpreter has none. Idempotent.
+
+    macOS python.org builds ship *without* a usable CA bundle —
+    ``ssl.get_default_verify_paths().openssl_cafile`` names a path that does not exist — so every
+    HTTPS fetch from NASA dies with ``CERTIFICATE_VERIFY_FAILED``. The documented cure is to run
+    ``/Applications/Python 3.11/Install Certificates.command``, but that is a manual step on a
+    system directory, and every dev on this team would hit it independently.
+
+    ``certifi`` is already installed as a transitive dependency, and OpenSSL honours
+    ``SSL_CERT_FILE``, so we can repair the process in-place. Called before any network access.
+    Returns the bundle path if it set one, else ``None``.
+
+    An explicit ``SSL_CERT_FILE`` in the environment always wins — never override a deliberate
+    choice, e.g. a corporate proxy's own root.
+    """
+    if os.environ.get("SSL_CERT_FILE"):
+        return None
+
+    default = ssl.get_default_verify_paths().openssl_cafile
+    if default and Path(default).exists():
+        return None
+
+    try:
+        import certifi
+    except ImportError:
+        return None
+
+    bundle = certifi.where()
+    os.environ["SSL_CERT_FILE"] = bundle
+    os.environ.setdefault("REQUESTS_CA_BUNDLE", bundle)
+    log.info("no system CA bundle at %s — using certifi (%s)", default, bundle)
+    return bundle
+
+
+def explain_if_ssl(exc: BaseException) -> SetupProblem | None:
+    """Turn an SSL trust failure into the one command that fixes it.
+
+    macOS python.org builds ship *without* a CA bundle: ``ssl.get_default_verify_paths()``
+    points at ``.../etc/openssl/cert.pem``, which does not exist, so every HTTPS fetch from
+    NASA fails with ``CERTIFICATE_VERIFY_FAILED``. The traceback surfaces ~120 lines down as a
+    ``FileNotFoundError`` on the granule URL, which reads as "the file is missing" rather than
+    "your Python cannot verify certificates". Hence this translation.
+    """
+    chain, seen = [], set()
+    cur: BaseException | None = exc
+    while cur is not None and id(cur) not in seen:
+        seen.add(id(cur))
+        chain.append(cur)
+        cur = cur.__cause__ or cur.__context__
+    if not any(
+        isinstance(e, ssl.SSLCertVerificationError) or "CERTIFICATE_VERIFY_FAILED" in str(e)
+        for e in chain
+    ):
+        return None
+
+    paths = ssl.get_default_verify_paths()
+    return SetupProblem(
+        "SSL certificate verification failed talking to NASA — this is a local Python setup "
+        "fault, not a credential problem and not a missing file.\n"
+        f"  Python is looking for a CA bundle at: {paths.openssl_cafile}\n"
+        f"  It exists: {Path(paths.openssl_cafile).exists() if paths.openssl_cafile else False}\n"
+        "  Fix (macOS, python.org build), once and permanently:\n"
+        "      /Applications/Python\\ 3.11/Install\\ Certificates.command\n"
+        "  Or for this shell only:\n"
+        '      export SSL_CERT_FILE=$(python -c "import certifi; print(certifi.where())")'
+    )
 
 
 # ---------------------------------------------------------------------------------------
@@ -187,6 +263,8 @@ def availability_summary(ds: xr.Dataset) -> pd.Series:
 # NASA path
 # ---------------------------------------------------------------------------------------
 def _login_earthaccess():
+    ensure_ca_bundle()  # before anything opens a socket
+
     try:
         import earthaccess
     except ImportError as exc:
@@ -211,7 +289,10 @@ def _login_earthaccess():
     return earthaccess
 
 
-def _fetch_variable(ea, spec: dict, start: str, end: str, box: dict, resolution: str) -> xr.Dataset:
+def _fetch_variable(
+    ea, spec: dict, start: str, end: str, box: dict, resolution: str,
+    *, limit: int | None = None, batch_size: int = 40,
+) -> xr.Dataset:
     """Search, stream and concatenate one L3m variable over the box."""
     results = ea.search_data(
         short_name=spec["short_name"],
@@ -230,6 +311,10 @@ def _fetch_variable(ea, spec: dict, start: str, end: str, box: dict, resolution:
         len(kept),
         resolution,
     )
+    if limit:
+        kept = kept[:limit]
+        log.info("  --limit %d applied", limit)
+
     if not kept:
         log.warning(
             "no %s granules matched .DAY. + %s — sample names: %s",
@@ -239,19 +324,35 @@ def _fetch_variable(ea, spec: dict, start: str, end: str, box: dict, resolution:
         )
         return xr.Dataset()
 
+    # Open in batches. earthaccess.open() HEADs every URL up front, so opening 367 granules at
+    # once means one transient failure discards the whole pull before a single byte is written.
     slices = []
-    for handle, (_granule, name) in zip(ea.open([g for g, _ in kept]), kept):
-        stamp = granule_date(name)
-        if stamp is None:
-            log.warning("no parseable date in %s — skipping", name)
-            continue
+    for start_i in range(0, len(kept), batch_size):
+        batch = kept[start_i : start_i + batch_size]
         try:
-            with xr.open_dataset(handle, engine="h5netcdf") as g:
-                sub = bbox_subset(g[[spec["var"]]], box).load()
-        except Exception as exc:  # noqa: BLE001 — one bad granule must not kill a 20-year pull
-            log.warning("skipping unreadable granule %s: %s", stamp.date(), exc)
+            handles = ea.open([g for g, _ in batch])
+        except Exception as exc:
+            if hint := explain_if_ssl(exc):
+                raise hint from exc
+            log.warning("batch %d-%d failed to open: %s", start_i, start_i + len(batch), exc)
             continue
-        slices.append(sub.expand_dims(time=[stamp]))
+
+        for handle, (_granule, name) in zip(handles, batch):
+            stamp = granule_date(name)
+            if stamp is None:
+                log.warning("no parseable date in %s — skipping", name)
+                continue
+            try:
+                with xr.open_dataset(handle, engine="h5netcdf") as g:
+                    sub = bbox_subset(g[[spec["var"]]], box).load()
+            except Exception as exc:
+                if hint := explain_if_ssl(exc):
+                    raise hint from exc
+                log.warning("skipping unreadable granule %s: %s", stamp.date(), exc)
+                continue
+            slices.append(sub.expand_dims(time=[stamp]))
+
+        log.info("  %d/%d granules read", len(slices), len(kept))
 
     if not slices:
         return xr.Dataset()
@@ -259,16 +360,17 @@ def _fetch_variable(ea, spec: dict, start: str, end: str, box: dict, resolution:
 
 
 def fetch_nasa(
-    start: str, end: str, *, sensor: str, box: dict, resolution: str = "4km"
+    start: str, end: str, *, sensor: str, box: dict, resolution: str = "4km",
+    limit: int | None = None,
 ) -> xr.Dataset:
     """Build the gridded store from NASA L3m chlorophyll + MODIS-Aqua SST."""
     ea = _login_earthaccess()
 
-    chl = _fetch_variable(ea, CHL_PRODUCTS[sensor], start, end, box, resolution)
+    chl = _fetch_variable(ea, CHL_PRODUCTS[sensor], start, end, box, resolution, limit=limit)
     if not chl:
         raise RuntimeError(f"no chlorophyll granules returned for {sensor} over {start}..{end}")
 
-    sst = _fetch_variable(ea, SST_PRODUCTS["modis_aqua"], start, end, box, resolution)
+    sst = _fetch_variable(ea, SST_PRODUCTS["modis_aqua"], start, end, box, resolution, limit=limit)
     if sst:
         # Both are standard L3m grids and should align exactly; nearest-reindex is a guard,
         # not a resampling step, and it never invents a value where none exists.
@@ -351,6 +453,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--resolution", default="4km", choices=["4km", "9km"])
     p.add_argument("--region", default="GOA_NORTH", choices=["GOA_NORTH", "GOA_FULL"])
     p.add_argument("--out", default=None)
+    p.add_argument("--limit", type=int, default=None,
+                   help="stop after N granules — use for a fast smoke test")
     args = p.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -361,10 +465,13 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.source == "nasa":
-            ds = fetch_nasa(start, end, sensor=args.sensor, box=box, resolution=args.resolution)
+            ds = fetch_nasa(
+                start, end, sensor=args.sensor, box=box,
+                resolution=args.resolution, limit=args.limit,
+            )
         else:
             ds = fetch_cmems(start, end, box=box)
-    except CredentialsMissing as exc:
+    except (CredentialsMissing, SetupProblem) as exc:
         log.error("%s", exc)
         return 2
 
