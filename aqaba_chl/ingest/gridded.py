@@ -161,7 +161,13 @@ def availability_summary(ds: xr.Dataset) -> pd.Series:
 # NASA path
 # ---------------------------------------------------------------------------------------
 def _login_earthaccess():
-    import earthaccess
+    try:
+        import earthaccess
+    except ImportError as exc:
+        raise CredentialsMissing(
+            'earthaccess is not installed. Run `pip install -e ".[ingest]"` — the ingest '
+            "dependencies are an extra so CI and the other workstreams stay light."
+        ) from exc
 
     try:
         auth = earthaccess.login(persist=True)

@@ -5,6 +5,8 @@ silently wrong (latitude orientation, the daily axis, n_valid), so they are test
 rather than through an integration run nobody can execute without a NASA account.
 """
 
+import sys
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -122,9 +124,16 @@ class TestProductRegistry:
 
 
 class TestCredentialErrors:
-    def test_missing_credentials_raise_an_actionable_message(self, monkeypatch):
-        import earthaccess
+    """A dev without an account, or without the ingest extra, must get a next step — not a
+    library traceback. Both paths are tested because both are the *normal* first experience."""
 
+    def test_missing_extra_says_how_to_install_it(self, monkeypatch):
+        monkeypatch.setitem(sys.modules, "earthaccess", None)
+        with pytest.raises(gridded.CredentialsMissing, match=r"\[ingest\]"):
+            gridded._login_earthaccess()
+
+    def test_missing_credentials_point_at_registration(self, monkeypatch):
+        earthaccess = pytest.importorskip("earthaccess")  # skipped unless the extra is installed
         monkeypatch.setattr(earthaccess, "login", lambda **_: None)
         with pytest.raises(gridded.CredentialsMissing, match="urs.earthdata.nasa.gov"):
             gridded._login_earthaccess()
