@@ -195,6 +195,7 @@ class TestEnsureCaBundle:
     fails on a bare macOS python.org interpreter and succeeds once certifi is applied."""
 
     def test_sets_certifi_when_the_system_bundle_is_absent(self, monkeypatch):
+        pytest.importorskip("certifi")  # ships with the [ingest] extra, not with [dev]
         monkeypatch.delenv("SSL_CERT_FILE", raising=False)
         monkeypatch.delenv("REQUESTS_CA_BUNDLE", raising=False)
         monkeypatch.setattr(
