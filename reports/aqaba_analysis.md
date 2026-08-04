@@ -47,6 +47,18 @@ I originally reported April R² = 27.7 % as evidence the product was viable. Tha
 pooled figure and it is 86 % between-year. **The correction matters more than the original
 finding.**
 
+**The result survives every fix applied since.** `[V]` After quarantining the corrupted pier
+years and re-deriving on the cleaned table:
+
+```
+Apr–Jun   pooled −0.372  |  between-year −0.669 (44.8%, p=0.0124, n=13)
+                         |  within-year  −0.088 (0.8%,  p=0.096, ns)
+excluding the 2022–23 archive gap:  between-year −0.655 (p=0.0151)
+```
+
+So the interannual link is robust to data cleaning and to dropping the archive hole, and the
+day-to-day null is robust too. **This is the most stable conclusion in the analysis.**
+
 ---
 
 ## 2 · What suppresses phytoplankton here
@@ -128,6 +140,16 @@ built on a quarter of the usual sampling.
 **Validation is thinner than it looks.** `[A]` 1,195 matchup days exist but **92 % are a single
 shore pier**; only 97 include any open-water station. And there are only **13 independent bloom
 seasons, 7 with in-situ validation.**
+
+**But on the *correct* target the satellite validates cleanly.** `[V]` Against open-water
+stations only (A/B/FF/OS), satellite vs in-situ in log₁₀ space gives **r = +0.545, p = 0.0001,
+n = 48 matchups**. Small, but this is the honest validation number — and it is the first one
+computed on a target that is actually the basin rather than a shore pier.
+
+**The pier really is a different population — the structural concern was right.** `[V]` Even
+after quarantining the corrupted 2010 year, pier chlorophyll still reaches **12.95 mg m⁻³
+against an open-water maximum of 1.14** — an 11× difference in the tail, on medians that are
+otherwise similar (0.303 vs 0.259). Use `openwater_*`, not `insitu_*`.
 
 **The DINEOF gap-filled product has 36 % of the observed variance** `[A]` — it is smoothed
 interpolation, and using it inflates apparent seasonal skill. Never count it as observation.
@@ -227,9 +249,11 @@ a dozen examples.
 
 ## 7 · Next steps, in priority order
 
-1. **Fix the target variable, in this order:** mask 2010 and Jun–Oct 2008 *first* (the 2010
-   corruption is what manufactured the apparent pier-vs-open-water gap), then decide whether to
-   drop the pier, then separate the coastal "Open Sea" station from true open water.
+1. ~~Fix the target variable~~ — **DONE.** `nmp.py` now quarantines pier 2010 and Jun–Oct 2008
+   (389 values, counted under `quarantined_*`, never silently), and `consolidate.py` emits
+   `openwater_*`, `pier_*` and `coastal_*` separately instead of pooling 13 stations into one
+   median. `daily_analysis.parquet` also carries a `chl_archive_gap` flag for 2022-06→2023-10.
+   **Train on `openwater_*`.**
 2. **Reframe the product as a seasonal outlook, not a daily forecast.** The evidence supports
    "will this spring be weak?" It does not support "will chlorophyll drop next week?"
 3. **Always decompose within- vs between-year** before reporting any correlation. This single

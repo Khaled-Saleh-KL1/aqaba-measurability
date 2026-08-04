@@ -150,10 +150,30 @@ def build(out_path: str | None = None) -> pd.DataFrame:
         d = pd.read_parquet(insitu_path)
         d["date"] = pd.to_datetime(d.datetime).dt.normalize()
         surface = d[(d.depth_m.isna()) | (d.depth_m <= 25)]
-        wide = (surface.pivot_table(index="date", columns="variable", values="value",
-                                    aggfunc="median")
-                .add_prefix("insitu_"))
-        daily = daily.join(wide, how="outer")
+
+        # ⚠ Pooling every station into one per-day median is what made a single shore pier the
+        # project's ground truth: the pier reports ~285 days/yr while the open-water cruises are
+        # monthly, so 99.8% of the pooled series was the pier. The groups are emitted separately
+        # so a modeller chooses deliberately instead of inheriting that by accident.
+        #
+        #   openwater_*  stations A/B/FF/OS -- the deep cruise network, the correct basin target
+        #   pier_*       the IUI shore pier -- near-daily but coastal and shallow
+        #   coastal_*    the 8 named coastal-cruise stations, also near-shore
+        #   insitu_*     all of the above pooled, kept only so existing code keeps running
+        OPEN_WATER = {"A", "B", "FF", "OS"}
+        groups = {
+            "openwater_": surface[surface.station.isin(OPEN_WATER)],
+            "pier_": surface[surface.station == "IUI_pier"],
+            "coastal_": surface[~surface.station.isin(OPEN_WATER | {"IUI_pier"})],
+            "insitu_": surface,
+        }
+        for prefix, sub in groups.items():
+            if sub.empty:
+                continue
+            wide = (sub.pivot_table(index="date", columns="variable", values="value",
+                                    aggfunc="median").add_prefix(prefix))
+            daily = daily.join(wide, how="outer")
+            print(f"  {prefix:11} {sub.station.nunique():2d} stations, {len(sub):6,} values")
 
         deep = d[(d.depth_m >= 60) & (d.depth_m <= 120) & (d.variable == "chlor_a")]
         if not deep.empty:
@@ -171,6 +191,14 @@ def build(out_path: str | None = None) -> pd.DataFrame:
     daily["season"] = np.select(
         [daily.month.isin([12, 1, 2, 3]), daily.month.isin([4, 11])],
         ["mixed", "transition"], default="stratified")
+
+    # The VIIRS source archive has a 16-month hole: 517 missing granule-days, so observing days
+    # fall to 96 in 2022 and 55 in 2023 against 191-263 in every other year. The gap is in the
+    # archive, not the download. Flagged rather than filled, so any epoch comparison or
+    # train/test split can exclude it deliberately instead of averaging over a quarter-sampled
+    # period without noticing.
+    daily["chl_archive_gap"] = (
+        (daily.index >= pd.Timestamp("2022-06-01")) & (daily.index <= pd.Timestamp("2023-10-31")))
 
     out_path = out_path or os.path.join(ROOT, "data", "processed", "daily_analysis.parquet")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)

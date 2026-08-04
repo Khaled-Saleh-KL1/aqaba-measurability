@@ -78,6 +78,31 @@ COASTAL_NAME_TO_CODE = {
 #: Sea-Bird writes this for missing data. It is not -999, and it is not NaN.
 CTD_BAD_FLAG = -9.99e-29
 
+#: Windows of the raw record that are instrument artifacts rather than ocean, established by
+#: adversarial verification and re-checked here. Values inside a window are dropped and
+#: COUNTED under ``quarantined_<reason>`` -- never removed silently, and never edited in the
+#: raw file, so the exclusion stays visible and reversible.
+#:
+#: (source-file substring, variable or None for all, start, end-inclusive, reason)
+QUARANTINE = [
+    # Pier chlorophyll 2010 sits at median 7.737 mg m-3 against 0.301 in every other year of
+    # the same series -- a 25.7x step that preserves the seasonal phase, i.e. a units or
+    # calibration change, not a bloom. Keeping it corrupts any trend or training run.
+    ("Pier_SST_Chla", "chlor_a", "2010-01-01", "2010-12-31", "pier_2010_calibration"),
+    # Jun-Oct 2008: 35 of 115 pier values below 0.05 and 5 at or below zero (min -0.041).
+    # Negative chlorophyll is physically impossible; this is a blank/baseline failure, and it
+    # generates the largest apparent "collapse" in the whole 15-year daily record.
+    ("Pier_SST_Chla", "chlor_a", "2008-06-01", "2008-10-31", "pier_2008_blank"),
+]
+
+
+def _quarantined(source: str, var: str, when) -> str | None:
+    """Return the quarantine reason if this value falls in a known-bad window."""
+    for pat, v, lo, hi, reason in QUARANTINE:
+        if pat in source and (v is None or v == var) and pd.Timestamp(lo) <= when <= pd.Timestamp(hi):
+            return reason
+    return None
+
 #: Physically impossible or sentinel values, per canonical variable. Values outside the
 #: range are set to NaN and counted -- never silently kept, never silently dropped.
 PLAUSIBLE = {
@@ -233,6 +258,10 @@ def _melt(df: pd.DataFrame, kind: str, source: str, report: ParseReport) -> list
                 continue
             v = _clean(var, row.get(col), report, f"{source}@{dt:%Y-%m-%d}")
             if v is None:
+                continue
+            bad = _quarantined(source, var, dt)
+            if bad:
+                report.fail(f"quarantined_{bad}", f"{source}@{dt:%Y-%m-%d}: {v}")
                 continue
             records.append({"datetime": dt, "station": station, "lat": lat, "lon": lon,
                             "depth_m": depth, "variable": var, "value": v,
