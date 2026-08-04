@@ -1,9 +1,10 @@
 # Gulf of Aqaba — what suppresses phytoplankton, and what can actually be predicted
 
 > 2026-08-04 · Khaled · analysis of 816 MB assembled for this project
-> **Method:** 8 independent analysts produced 114 findings. 68 were put through adversarial
-> verification — **34 survived, 34 were refuted.** The three load-bearing conclusions were then
-> re-derived a third time by hand for this report.
+> **Method:** 8 independent analysts produced 114 findings. 94 were put through adversarial
+> verification — **47 survived, 47 were refuted.** The load-bearing conclusions were then
+> re-derived a third time by hand for this report. Verification stopped 12 agents short of
+> complete when the run hit a billing cap; the unverified remainder are marked `[U]`.
 > Data: [`c1_data_inventory.md`](c1_data_inventory.md) · Access: [`c1_nmp_access.md`](c1_nmp_access.md)
 
 **Half the findings did not survive verification.** That is the most important thing to know
@@ -103,12 +104,26 @@ Roughly half the satellite-visible decline is water moving. **A satellite-only "
 decline" detector will over-fire every summer, systematically.**
 
 **At daily resolution the satellite has *negative* skill against a monthly climatology.** `[A]`
-Raw log-space r = 0.72 with in-situ looks respectable; de-seasonalised it falls to r = 0.37 —
-the raw number overstates usefulness ~4× in variance terms. **A weekly product is feasible; a
-daily one is not.** `[A]`
+**A weekly product is feasible; a daily one is not.** `[A]`
 
-**The record is contaminated by sensor drift.** `[A]` SNPP-VIIRS drifts **1.04× → 2.11×** against
-NOAA-20 over the same water. **No satellite chlorophyll trend for this basin is defensible.**
+The mechanism is now nailed down `[A]`: same-day satellite and in-situ daily *increments* are
+uncorrelated — **r = 0.027, p = 0.49, n = 628.** Day-to-day satellite change carries literally no
+biological information. And the noise is a coverage artefact: mean |Δlog₁₀ chl| is **0.273 when
+the box has ≤9 valid pixels vs 0.090 at ≥30.**
+
+⚠ *Correction:* my earlier "use 8-day composites, 8 days is optimal" recommendation was
+**refuted** `[A]`. Compositing does help and daily is unusable, but the specific optimal window
+is not established. Choose the window from your own skill test, not from this report.
+
+**The record is contaminated by sensor drift.** `[A]` SNPP-VIIRS and NOAA-20 diverge over the
+same water. **No satellite chlorophyll trend for this basin is defensible.** *(The specific
+"~60 % high in 2025-26" figure was refuted; the divergence itself survived.)*
+
+**A 16-month hole in the archive: 2022-06 to 2023-10.** `[A]` `[V]` Independently confirmed —
+517 missing granule-days out of 5,288, and observing days collapse to **2022 = 96, 2023 = 55**
+against 191–263 in every other year. This is the source archive, not the download (all 174
+monthly files are present). Any trend, epoch comparison or training split spanning 2022–23 is
+built on a quarter of the usual sampling.
 
 **Validation is thinner than it looks.** `[A]` 1,195 matchup days exist but **92 % are a single
 shore pier**; only 97 include any open-water station. And there are only **13 independent bloom
@@ -151,9 +166,11 @@ outside the Gulf).
 
 | Defect | Impact | Status |
 | --- | --- | --- |
-| `insitu_chlor_a` is **99.8 % one shore pier** | 4× different mean, 25× spread; **reverses the chl–SST sign** | `[A]` **critical** |
-| Pier **2010 scaled ~30×** | propagated into `daily_analysis.parquet` | `[U]` mask it |
-| Pier **Jun–Oct 2008**: 5 negative values | drives the largest fake "collapse" in the record | `[U]` mask it |
+| `insitu_chlor_a` is **99.8 % one shore pier** — 4,250 of 4,258 values, 93.1 % bit-identical to the pier median, only 4.2 % of days touch an open-water station | still fix it, but the **magnitudes I quoted before were wrong**: the "4× mean / 25× spread / sign reversal" was largely an artefact of the corrupted 2010 year, not of the pier's location | structure `[A]`, magnitudes **refuted** |
+| Pier **2010 scaled ~30×** | propagated into `daily_analysis.parquet`; **this is what produced the spurious pier-vs-open-water contrast above** | `[A]` **mask it first** |
+| Pier **Jun–Oct 2008**: 5 negative values | drives the largest fake "collapse" in the record | `[A]` mask it |
+| **16-month archive hole 2022-06→2023-10** | 517 missing granule-days; 2022–23 have ¼ the usual sampling | `[A]` `[V]` |
+| Pixel census **depends on the box definition**, and the two boxes in this repo disagree | quote which box, always | `[A]` |
 | **CTD fluorescence in three incomparable unit eras** | never usable as a biomass time series | `[A]` |
 | **SNPP drift** after 2021 | phantom chlorophyll rise; nothing post-2018 can arbitrate | `[A]` |
 | In-situ **frozen 2018-12-31** | validation cannot extend past 2018 | verified 3× |
@@ -210,14 +227,15 @@ a dozen examples.
 
 ## 7 · Next steps, in priority order
 
-1. **Fix the target variable.** Drop the pier from `insitu_chlor_a`, mask 2010 and Jun–Oct 2008,
-   and separate the coastal "Open Sea" station from true open water. Everything downstream
-   inherits this today.
+1. **Fix the target variable, in this order:** mask 2010 and Jun–Oct 2008 *first* (the 2010
+   corruption is what manufactured the apparent pier-vs-open-water gap), then decide whether to
+   drop the pier, then separate the coastal "Open Sea" station from true open water.
 2. **Reframe the product as a seasonal outlook, not a daily forecast.** The evidence supports
    "will this spring be weak?" It does not support "will chlorophyll drop next week?"
 3. **Always decompose within- vs between-year** before reporting any correlation. This single
    step is what separated a viable-looking product from an honest one.
-4. **Move to 8-day composites; use NOAA-20 after 2021.**
+4. **Composite before modelling — but pick the window from your own skill test.** Daily is
+   unusable (increment r = 0.027); the specific "8 days" figure did not survive verification.
 5. **Get ERA5** (free Copernicus CDS) — ASCAT is empty here and surface heat flux is the
    mechanism the product targets.
 6. **Treat the warming result as its own deliverable.** +0.27 °C/decade with ×8.6 heatwave
@@ -228,7 +246,8 @@ a dozen examples.
 
 ## Appendix — provenance and honesty note
 
-114 findings · 68 adversarially verified · **34 survived, 34 refuted** · 3 re-derived by hand.
+114 findings · 94 adversarially verified · **47 survived, 47 refuted** · load-bearing ones
+re-derived by hand. The run stopped 12 agents short of complete on a billing cap.
 Raw findings and verdicts: `.claude/projects/…/workflows/wf_388b6545-39b/journal.jsonl`.
 A hand-verified earlier draft is preserved at `aqaba_analysis_handverified.md` — its April
 headline is superseded by §1 here.
