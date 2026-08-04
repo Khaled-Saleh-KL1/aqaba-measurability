@@ -29,9 +29,17 @@ import xarray as xr
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RAW = os.path.join(ROOT, "data", "raw")
 
-#: Northern basin, where the in-situ stations sit. Basin means are taken over this box
-#: so the satellite series is comparable to the ground truth rather than to the whole gulf.
-NORTH = dict(lat_min=29.20, lat_max=29.60, lon_min=34.70, lon_max=35.10)
+#: Northern basin, where every in-situ station sits. Basin means are taken over this box so
+#: the satellite series is comparable to the ground truth rather than to the whole gulf.
+#:
+#: ⚠ This is ~16 CRW pixels at the head of the gulf, NOT the whole basin. Columns built from
+#: it (dhw_*, crw_sst_*, sst_anom_*, hotspot_*, baa_*) describe Aqaba/Eilat only. Gulf-wide
+#: heat stress is emitted separately with a `gulf_` prefix — a warming or bleaching statistic
+#: quoted for "the Gulf of Aqaba" must come from those, not from the northern box.
+NORTH = {"lat_min": 29.20, "lat_max": 29.60, "lon_min": 34.70, "lon_max": 35.10}
+
+#: The full basin, for gulf-wide statistics.
+GULF = {"lat_min": 27.90, "lat_max": 29.60, "lon_min": 34.20, "lon_max": 35.25}
 
 
 def _open_many(pattern: str) -> xr.Dataset | None:
@@ -53,10 +61,11 @@ def _open_many(pattern: str) -> xr.Dataset | None:
         return None
 
 
-def _basin_series(ds: xr.Dataset, var: str, prefix: str) -> pd.DataFrame:
-    """Reduce a gridded variable to daily basin statistics over the northern box."""
+def _basin_series(ds: xr.Dataset, var: str, prefix: str, box: dict | None = None) -> pd.DataFrame:
+    """Reduce a gridded variable to daily basin statistics over ``box`` (default NORTH)."""
     if ds is None or var not in ds:
         return pd.DataFrame()
+    box = box or NORTH
     da = ds[var]
     for extra in ("altitude", "zlev", "level"):
         if extra in da.dims:
@@ -66,8 +75,8 @@ def _basin_series(ds: xr.Dataset, var: str, prefix: str) -> pd.DataFrame:
     lonname = "longitude" if "longitude" in da.coords else "lon"
     lat, lon = da[latname], da[lonname]
     da = da.where(
-        (lat >= NORTH["lat_min"]) & (lat <= NORTH["lat_max"])
-        & (lon >= NORTH["lon_min"]) & (lon <= NORTH["lon_max"]), drop=True)
+        (lat >= box["lat_min"]) & (lat <= box["lat_max"])
+        & (lon >= box["lon_min"]) & (lon <= box["lon_max"]), drop=True)
     if da.size == 0:
         return pd.DataFrame()
 
@@ -106,14 +115,21 @@ def build(out_path: str | None = None) -> pd.DataFrame:
     print("coral reef watch heat stress ...")
     ds = _open_many(f"{RAW}/crw/crw5km_goa_*.nc")
     if ds is not None:
-        for v, pfx in [("CRW_DHW", "dhw"), ("CRW_SST", "crw_sst"),
-                       ("CRW_SSTANOMALY", "sst_anom"), ("CRW_HOTSPOT", "hotspot"),
-                       ("CRW_BAA", "baa")]:
-            f = _basin_series(ds, v, pfx)
+        crw_vars = [("CRW_DHW", "dhw"), ("CRW_SST", "crw_sst"),
+                    ("CRW_SSTANOMALY", "sst_anom"), ("CRW_HOTSPOT", "hotspot"),
+                    ("CRW_BAA", "baa")]
+        for v, pfx in crw_vars:
+            f = _basin_series(ds, v, pfx, NORTH)
             if not f.empty:
-                keep = [c for c in f.columns if c.endswith(("_mean", "_max"))]
-                print(f"  {pfx}: {len(f)} days")
-                frames.append(f[keep])
+                print(f"  {pfx}: {len(f)} days (northern head)")
+                frames.append(f[[c for c in f.columns if c.endswith(("_mean", "_max"))]])
+        # Gulf-wide, so a basin-scale warming or bleaching statistic is never quoted from a
+        # 16-pixel box at the head. Kept as separate columns rather than replacing the
+        # northern ones, which are the correct comparison for the in-situ stations.
+        for v, pfx in crw_vars:
+            f = _basin_series(ds, v, f"gulf_{pfx}", GULF)
+            if not f.empty:
+                frames.append(f[[c for c in f.columns if c.endswith(("_mean", "_max"))]])
 
     print("OISST long baseline ...")
     ds = _open_many(f"{RAW}/oisst/oisst_goa_*.nc")
