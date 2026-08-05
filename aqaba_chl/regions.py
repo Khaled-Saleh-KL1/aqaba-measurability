@@ -48,6 +48,37 @@ REGIONS: dict[str, dict] = {
         "lat_min": 11.00, "lat_max": 13.50, "lon_min": 43.00, "lon_max": 45.50,
         "country": "Djibouti / Yemen",
         "note": "Bab el-Mandeb, monsoon-driven, high productivity, narrow strait",},
+
+    # ---- Temperate and high-latitude, i.e. everything the Aqaba findings assumed away.
+    # ⚠ Degree Heating Weeks is a CORAL-REEF metric built on a tropical climatology. Outside
+    # the tropics it is not merely small, it is meaningless — do not compare DHW between
+    # these regions and the Red Sea ones. CRW_SST and CRW_SSTANOMALY remain valid globally.
+    # ⚠ Above ~60 deg N, winter ocean-colour coverage collapses toward polar night; the
+    # Norway box is included partly to show where a satellite-only method stops working.
+    "Ireland_CelticSea": {
+        "lat_min": 50.50, "lat_max": 53.50, "lon_min": -11.00, "lon_max": -7.00,
+        "country": "Ireland",
+        "note": "temperate NE Atlantic shelf, strong spring bloom, tidally mixed",},
+    "Scotland_Hebrides": {
+        "lat_min": 56.00, "lat_max": 59.00, "lon_min": -8.00, "lon_max": -5.00,
+        "country": "Scotland (UK)",
+        "note": "high-latitude shelf, very strong seasonal bloom, deep winter mixing",},
+    "USA_California": {
+        "lat_min": 34.00, "lat_max": 38.00, "lon_min": -125.00, "lon_max": -121.00,
+        "country": "USA (California)",
+        "note": "eastern-boundary upwelling; wind-driven productivity, the textbook case",},
+    "USA_GulfOfMaine": {
+        "lat_min": 42.00, "lat_max": 44.50, "lon_min": -70.50, "lon_max": -66.50,
+        "country": "USA (Maine) / Canada",
+        "note": "temperate shelf, spring + autumn blooms, one of the fastest-warming seas",},
+    "Peru_Humboldt": {
+        "lat_min": -16.00, "lat_max": -12.00, "lon_min": -80.00, "lon_max": -76.00,
+        "country": "Peru",
+        "note": "Humboldt upwelling — SOUTHERN hemisphere, so the seasonal cycle is inverted",},
+    "Norway_Lofoten": {
+        "lat_min": 67.00, "lat_max": 70.00, "lon_min": 11.00, "lon_max": 16.00,
+        "country": "Norway",
+        "note": "subarctic; winter ocean colour fails to polar night — shows the method's limit",},
 }
 
 
