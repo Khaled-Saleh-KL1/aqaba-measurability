@@ -208,9 +208,17 @@ Reported because they affect how the table should be read. **No rule was changed
   when summer nitrate is fully drawn down.** Since first match wins, four basins with clear
   summer drawdown are labelled `iron_hnlc`: Ireland (winter 7.16 → summer 0.65),
   Scotland (7.67 → 1.08), North Sea (7.24 → 0.61), Norway (10.12 → 0.59). Summer drawdown is
-  the signature clause 2 exists to detect. Gulf of Alaska (15.12 → 3.03) and the two
-  Southern Ocean sectors are *not* affected — they genuinely fail to draw down, so their
-  `iron_hnlc` calls are unambiguous.
+  the signature clause 2 exists to detect. Gulf of Alaska and the two Southern Ocean sectors
+  are *not* affected by the same fault.
+
+  > **Wording correction, added 2026-08-05 after v1 was frozen.** This paragraph originally
+  > said Gulf of Alaska "genuinely fails to draw down". That is wrong. Gulf of Alaska **does**
+  > draw down — 15.12 → 3.03 µmol/kg, about **80 %**. What it does not do is **exhaust**: it
+  > retains ~3 µmol/kg of surface nitrate through the growing season, which is the HNLC
+  > signature. Drawdown and exhaustion are different things, and that distinction is the
+  > entire basis of rule v2's use of an annual *minimum* rather than a seasonal contrast.
+  > The v1 numbers and calls above are unchanged; only this sentence is corrected.
+  > See `rule_amendment_v2_2026-08-05.md` §4.3.
 * **The canonical HNLC region is not labelled `iron_hnlc`.** SouthernOcean_Atlantic has
   winter nitrate 24.67 falling only to 24.49 in summer — textbook iron limitation — but is
   seasonally ice-covered, so clause 1 cannot fire and it lands in
