@@ -79,6 +79,57 @@ REGIONS: dict[str, dict] = {
         "lat_min": 67.00, "lat_max": 70.00, "lon_min": 11.00, "lon_max": 16.00,
         "country": "Norway",
         "note": "subarctic; winter ocean colour fails to polar night — shows the method's limit",},
+
+    # ---- Round three. The first twelve regions varied width, depth and latitude but every
+    # one of them was nitrogen-or-phosphorus limited, ice-free, and optically clear enough
+    # for a standard chlorophyll algorithm. These seven break those remaining assumptions,
+    # which are precisely the ones the Aqaba conclusions never had to state.
+    #
+    # ⚠ SEA ICE masks BOTH ocean colour and SST. Barents, Labrador, Bering and the Southern
+    #   Ocean box all ice over seasonally, so a "missing" winter there is not the same
+    #   missing as a cloudy day and must never be interpolated across.
+    # ⚠ POLAR NIGHT. Above the Arctic Circle (66.6 deg) there is no ocean colour at all for
+    #   part of the year — Barents loses roughly November-February outright. That is a
+    #   physical limit on any satellite-only method, not a data-quality problem to fix.
+    # ⚠ CASE-2 WATER. The Baltic and North Sea boxes carry heavy CDOM and suspended
+    #   sediment. Standard blue/green band-ratio chlorophyll is known to overestimate badly
+    #   there, sometimes several-fold. Their absolute concentrations are NOT comparable with
+    #   the open-ocean boxes; only their year-to-year and seasonal STRUCTURE is.
+    "Baltic_Proper": {
+        "lat_min": 56.00, "lat_max": 59.50, "lon_min": 17.50, "lon_max": 21.00,
+        "country": "Sweden / Finland / Estonia / Latvia",
+        "note": "brackish (~7 PSU), CDOM-rich Case-2 water, summer cyanobacteria — tests "
+                "whether satellite chlorophyll is even VALID, not just whether it correlates",},
+    "NorthSea_Dogger": {
+        "lat_min": 54.00, "lat_max": 57.50, "lon_min": 2.00, "lon_max": 6.50,
+        "country": "UK / Netherlands / Denmark / Germany",
+        "note": "shallow (~30-50 m) and permanently tidally mixed — no seasonal "
+                "stratification to break down, so the winter-mixing mechanism cannot apply",},
+    "Barents_Sea": {
+        "lat_min": 72.00, "lat_max": 76.00, "lon_min": 30.00, "lon_max": 40.00,
+        "country": "Norway / Russia",
+        "note": "Arctic, seasonally ice-covered, months of polar night — the extreme test of "
+                "where a satellite-only method stops working at all",},
+    "Labrador_Sea": {
+        "lat_min": 55.00, "lat_max": 59.00, "lon_min": -55.00, "lon_max": -50.00,
+        "country": "Canada / Greenland",
+        "note": "deep winter convection to >1000 m — the closest MECHANISTIC analogue to "
+                "Aqaba's winter mixing anywhere on Earth, at 30 deg higher latitude",},
+    "Bering_Shelf": {
+        "lat_min": 56.00, "lat_max": 60.00, "lon_min": -175.00, "lon_max": -168.00,
+        "country": "USA (Alaska) / Russia",
+        "note": "subarctic shelf with an ICE-EDGE bloom — productivity timed by ice retreat "
+                "rather than by warming, so the temperature-chlorophyll sign should break",},
+    "SouthernOcean_Atlantic": {
+        "lat_min": -58.00, "lat_max": -54.00, "lon_min": -2.00, "lon_max": 4.00,
+        "country": "none (Antarctic Circumpolar Current)",
+        "note": "HNLC: high nutrients, low chlorophyll — IRON-limited, not N or P. Directly "
+                "tests whether Aqaba's nitrogen-limitation finding generalises. It should not",},
+    "GreatBarrierReef": {
+        "lat_min": -20.00, "lat_max": -16.00, "lon_min": 146.00, "lon_max": 150.00,
+        "country": "Australia",
+        "note": "tropical coral, SOUTHERN hemisphere — the one new box where DHW is "
+                "meaningful, and a hemisphere check on the tropical sign",},
 }
 
 
