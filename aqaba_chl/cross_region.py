@@ -172,7 +172,11 @@ def analyse(region: str, min_pixels: int = 5) -> dict:
         out["clim_r2_sst"] = round(_loyo_r2(sd.dropna(subset=["sst"]), "sst"), 3)
         yr = sd.groupby(sd.index.year).sst.mean()
         yr = yr[(yr.index >= 1986) & (yr.index <= 2025)]
-        if len(yr) >= 8:
+        # A "warming rate" from a handful of recent years is short-term variability, not
+        # climate. Aqaba's +0.27 degC/decade rests on 40 years; anything under 25 is
+        # withheld rather than reported with a caveat nobody would read.
+        out["sst_years"] = int(len(yr))
+        if len(yr) >= 25:
             sl, _, _, pp, _ = stats.linregress(yr.index, yr.values)
             out["warming_per_decade"] = round(sl * 10, 3)
             out["warming_p"] = float(f"{pp:.2g}")
@@ -183,7 +187,9 @@ def analyse(region: str, min_pixels: int = 5) -> dict:
         sd = None
 
     # --- seasonality of chlorophyll + THE decomposition
-    if len(cd) > 200:
+    # A day-of-year climatology fitted on 2-3 years is unstable and can score worse than
+    # the mean; require enough years before reporting either it or the decomposition.
+    if len(cd) > 200 and out.get("chl_years", 0) >= 5:
         cd["lchl"] = np.log10(cd.chl.clip(lower=1e-4))
         out["clim_r2_chl"] = round(_loyo_r2(cd, "lchl"), 3)
         mon = cd.groupby(cd.index.month).chl.median()
@@ -191,9 +197,9 @@ def analyse(region: str, min_pixels: int = 5) -> dict:
         out["chl_trough_month"] = int(mon.idxmin())
         out["chl_seasonal_amp_x"] = round(float(mon.max() / max(mon.min(), 1e-6)), 1)
 
-    if sd is not None and len(cd) > 200:
+    if sd is not None and len(cd) > 200 and out.get("chl_years", 0) >= 5:
         j = cd.join(sd, how="inner").dropna(subset=["lchl", "sst"])
-        if len(j) > 150 and j.index.year.nunique() >= 4:
+        if len(j) > 150 and j.index.year.nunique() >= 5:
             j = j.assign(ca=_anomaly(j, "lchl"), sa=_anomaly(j, "sst"),
                          year=j.index.year, month=j.index.month)
             best = None
