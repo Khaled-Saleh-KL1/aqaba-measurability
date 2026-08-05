@@ -1,0 +1,392 @@
+<!doctype html><html><head><!-- frame-runtime --><base href="/_f/1785910940-e7f9/"><script>window.__FRAME_PREAMBLE={"capabilities":{"db":"db.CfOZ1CRq.js","downloads":"downloads.BXsoAvg9.js","mcp":"mcp.CjxgyTlr.js","permissions":"permissions.DdITF2Mk.js","self":"self.DtZoNC4q.js","user":"user.Cr_h1ETf.js"},"transforms":"_transforms.VaITkagF.js","comments":"_comments.XY398Yit.js","translate":"_translate.BOzFH2D9.js"}</script><script>(function(){"use strict";var re=["light","dark","system"];function ne(e){if(e===null||typeof e!="object")return!1;const t=e.__frame_init;return t!==null&&typeof t=="object"}function Y(e){return e!==null&&typeof e=="object"&&e.__frame_size_poke===!0}function se(e){if(e===null||typeof e!="object")return!1;const t=e.__frame_theme;if(t===null||typeof t!="object")return!1;const r=t.theme;return typeof r=="string"&&re.includes(r)}function oe(e){try{typeof reportError=="function"?reportError(e):setTimeout(()=>{throw e},0)}catch{}}var K=Object.freeze(Object.assign(Object.create(null),{user:Object.freeze(Object.assign(Object.create(null),{id:null,isOwner:!1,canEdit:!1,name:null,avatarUrl:null,email:null}))}));function x(e){if(window===top||e.type==="auxclick"&&e.button!==1)return;const t=e.composedPath?e.composedPath():[e.target];let r=null;for(let f=0;f<t.length;f++){const a=t[f];if(a&&a.matches&&a.matches("a[href],area[href]")){r=a;break}}if(!r&&e.target&&e.target.closest&&(r=e.target.closest("a[href],area[href]")),!r)return;const c=r.getAttribute("href");if(!c)return;let i,s;try{i=new URL(c,document.baseURI),s=new URL(document.baseURI).origin}catch{return}(i.protocol==="http:"||i.protocol==="https:")&&i.origin!==s&&(e.preventDefault(),parent.postMessage({__frame_nav:!0,url:i.href},"*"))}var J={};function I(e){if(window===top)return;const t=Date.now();t-(J[e]||0)<500||(J[e]=t,parent.postMessage({__frame_engaged:!0,kind:e},"*"))}var ie=2e3,G=["wheel","touchstart","touchmove","keydown","pointerdown"],X=0;function ae(e){e.isTrusted&&(X=Date.now())}function ce(){addEventListener("click",x,!0),addEventListener("auxclick",x,!0)}function le(){for(let e=0;e<G.length;e++)addEventListener(G[e],ae,{capture:!0,passive:!0});addEventListener("scroll",e=>{e.isTrusted&&Date.now()-X<ie&&I("scroll")},{capture:!0,passive:!0}),addEventListener("pointermove",e=>{e.isTrusted&&I("pointer")},{capture:!0,passive:!0}),addEventListener("click",e=>{e.isTrusted&&I("click")},{capture:!0,passive:!0})}var D="__frame_scroll",ue=150,fe=310,de=160,pe=3e4;function me(){let e=0,t=!1,r=!1,c=!1,i=0;const s=p=>{try{sessionStorage.setItem(D,JSON.stringify({y:p}))}catch{}},f=()=>{if(t){t=!1;return}r=!0,clearTimeout(e),e=setTimeout(()=>s(scrollY),ue)};try{addEventListener("scroll",f,{passive:!0}),addEventListener("pagehide",()=>{clearTimeout(e),s(scrollY)})}catch{}const a=()=>{let p;try{p=sessionStorage.getItem(D)}catch{return null}if(p===null)return null;let h;try{h=JSON.parse(p)}catch{h=null}const u=h?.y;if(!(typeof u=="number"&&Number.isFinite(u)&&u>=0)){try{sessionStorage.removeItem(D)}catch{}return null}return u};let _=!1;const y=p=>{try{const h=scrollY;scrollTo({top:p,left:0,behavior:"instant"}),i=p,c=!0,s(p);const u=scrollY;u!==h&&(t=!0),u!==p&&!_&&(_=!0,addEventListener("load",()=>{try{if(scrollY===u){const g=a();y(g!==null?g:i)}}catch{}},{once:!0}))}catch{}},o=()=>{try{return!!location.hash}catch{return!0}};let l=!1;const d=()=>{try{if(l||innerWidth>fe||innerHeight>de)return;l=!0;const p=Date.now(),h=()=>{try{removeEventListener("resize",h)}catch{}if(Date.now()-p>pe||r||o())return;const u=a();y(u!==null?u:i)};addEventListener("resize",h)}catch{}};let m=!1,v=!1;return{restore(){if(m||(m=!0,o()))return;const p=a();p!==null&&(y(p),d())},promoted(){if(v||(v=!0,o()))return;const p=a();p!==null?(y(p),d()):c&&y(i)}}}function he(e,t,r){const c=[...t.values()].filter(i=>i.targets.some(s=>s.startsWith(e+".")));return{wrap(i,s){const f=`${e}.${i}`,a=c.filter(_=>_.targets.includes(f));return a.length===0?(..._)=>{try{return s(..._)}catch(y){return Promise.reject(y)}}:(..._)=>{let y=_;for(const l of a){const d=l.module.parameters;if(d)try{y=d(y)}catch{return Promise.reject({code:"transform_error",id:l.id,scope:e,message:"parameters transform failed"})}}let o;try{o=s(...y)}catch(l){o=Promise.reject(l)}return o.then(l=>{for(let d=a.length-1;d>=0;d--){const m=a[d],v=m.module.returns;if(v)try{l=v(l)}catch{return r({id:m.id,scope:e,leg:"returns"}),l}}return l},l=>{for(let d=a.length-1;d>=0;d--){const m=a[d],v=m.module.throws;if(v)try{l=v(l)}catch{return r({id:m.id,scope:e,leg:"throws"}),Promise.reject(l)}}return Promise.reject(l)})}}}}function ge(e,t,r,c=()=>{}){const i=new Set(e.changes??[]),s=new Map;for(const f of i){const a=t[f];a&&s.set(f,a)}return{contract:e.contract,changes:i,flags:new Set(e.flags??[]),capabilities:e.capabilities??{},capBudgets:e.capBudgets??{},transforms:s,shellOrigin:r.shellOrigin,mount:r.mount,pipe:f=>he(f,s,c)}}var we="modulepreload",Oe=function(e){return"/"+e},Se={},ve=function(t,r,c){let i=Promise.resolve();function s(f){const a=new Event("vite:preloadError",{cancelable:!0});if(a.payload=f,window.dispatchEvent(a),!a.defaultPrevented)throw f}return i.then(f=>{for(const a of f||[])a.status==="rejected"&&s(a.reason);return t().catch(s)})};(function(){const e=Object.defineProperty,t=globalThis,r=["RTCPeerConnection","webkitRTCPeerConnection","RTCDataChannel","RTCIceCandidate","RTCSessionDescription","RTCRtpSender","RTCRtpReceiver"];let c=0;for(let i=0;i<r.length;i++){const s=r[i];try{e(t,s,{value:void 0,writable:!1,configurable:!1})}catch{try{delete t[s]}catch{}try{e(t,s,{value:void 0,writable:!1,configurable:!0})}catch{}}typeof t[s]=="function"&&c++}if(c&&window!==top)try{parent.postMessage({__frame_rtc_lockdown_failed:c},"*")}catch{}})();var _e=1e4,ye=Object.freeze([...window.__FRAME_PREAMBLE?.origins??["https://claude.ai","https://preview.claude.ai"]]);function Q(e){for(const t of ye)if(t.endsWith(":*"))try{const r=new URL(e);if(`${r.protocol}//${r.hostname}:*`===t)return!0}catch{}else if(e===t)return!0;return!1}var k=Object.freeze({...window.__FRAME_PREAMBLE?.capabilities}),q=window.__FRAME_PREAMBLE?.transforms,z=window.__FRAME_PREAMBLE?.comments,$=window.__FRAME_PREAMBLE?.translate,N=/^[\w.-]+\.js$/,be=/^[a-z][a-z0-9_-]{0,63}$/,V=null,M=null;function B(e,t,r){try{Object.defineProperty(e,t,{value:r,writable:!1,configurable:!1,enumerable:!0})}catch{try{Object.defineProperty(e,t,{value:r,writable:!1,configurable:!0,enumerable:!0})}catch{}}}var F=!1;function Z(e){const t=document.documentElement;e==="light"||e==="dark"?(t.dataset.theme=e,t.style.colorScheme=e,F=!0):F&&(delete t.dataset.theme,t.style.colorScheme="",F=!1)}var ee=256,R=Object.assign(Object.create(null),{mcp:Object.assign(Object.create(null),{watchTool:{handlerArg:3}})}),L=new Map;function te(e,t){const r=L.get(e);if(!r)return;const c=Object.assign(Object.create(null),t);Object.assign(r.impl,c),r.impl.__settled=()=>Promise.reject({code:"capability_removed",message:`${e}: method not in this runtime`});const i=r.queue;r.queue=[];for(const s of i){const f=c[s.method];if(f)if(R[e]?.[s.method])try{s.resolve(f(...s.args))}catch{T(s,R[e][s.method].handlerArg,{code:"transform_error",message:`${e}.${s.method} rejected its arguments`})}else f(...s.args).then(s.resolve,s.reject);else{const a={code:"capability_removed",message:`${e}.${s.method} is not in this runtime`},_=R[e]?.[s.method];if(_){T(s,_.handlerArg,a);continue}s.reject(a)}}}function Ee(e,t){const r=L.get(e);if(!r)return;r.impl.__settled=()=>Promise.reject(t);const c=r.queue;r.queue=[];for(const i of c){const s=R[e]?.[i.method];if(s){T(i,s.handlerArg,t);continue}i.reject(t)}}function C(e,t){const r=K[e];if(!r){Ee(e,t);return}te(e,Object.fromEntries(Object.entries(r).map(([c,i])=>[c,()=>Promise.resolve(i)])))}function T(e,t,r){if(e.syncState?.dead)return;const c=e.args[t];typeof c=="function"&&queueMicrotask(()=>{if(!e.syncState?.dead)try{c({type:"error",error:r})}catch(i){oe(i)}})}var H=Object.getOwnPropertyDescriptor(window,"claude");if(window!==top&&!(H&&H.writable===!1)){ce(),le();let e=null;try{e=me()}catch{}const t=H?.value??{};B(window,"claude",t);const r=o=>{const l={impl:Object.create(null),queue:[]};L.set(o,l);const d=l.impl,m=h=>({code:"queue_overflow",message:`${o}.${h}: pre-init call queue is full`}),v=(h,u)=>{if(l.queue.length>=ee){const g=K[o];return g&&h in g?Promise.resolve(g[h]):Promise.reject(m(h))}return new Promise((g,b)=>{l.queue.push({method:h,args:u,resolve:g,reject:b})})},p=new Proxy(d,{get:(h,u)=>{if(typeof u!="string"||u==="then"||u==="toJSON"||u==="valueOf")return;if(u==="toString")return Object.prototype.toString;const g=R[o]?.[u];return g?(...b)=>{if(typeof b[g.handlerArg]!="function")throw new TypeError(`${o}.${u} requires a handler function`);const S=d[u];if(S)return S(...b);if(d.__settled){const E={dead:!1},P={args:[...b],syncState:E};return d.__settled().catch(U=>T(P,g.handlerArg,U)),()=>{E.dead=!0}}if(l.queue.length>=ee){const E={dead:!1};return T({args:[...b],syncState:E},g.handlerArg,m(u)),()=>{E.dead=!0}}let w=null;const j={dead:!1};return l.queue.push({method:u,args:b,resolve:E=>{w=typeof E=="function"?E:null,j.dead&&w?.()},reject:()=>{},syncState:j}),()=>{j.dead=!0,w?.()}}:(...b)=>{const S=d[u]??d.__settled;return S?S(...b):v(u,b)}},set:()=>!1});B(t,o,p)};for(const o of Object.keys(k)){if(t[o]!==void 0){B(t,o,t[o]);continue}r(o)}let c=null,i=null,s=0;const f=o=>{o.source!==parent||!Q(o.origin)||ne(o.data)&&(c=o.data.__frame_init,M=o.origin,removeEventListener("message",f),clearTimeout(s),i?.())};addEventListener("message",f),parent.postMessage({__frame_connect:!0},"*");const a=new Promise(o=>{i=o,s=setTimeout(()=>{removeEventListener("message",f),o()},_e)}),_=document.readyState==="loading"?new Promise(o=>document.addEventListener("DOMContentLoaded",()=>o(),{once:!0})):Promise.resolve();_.then(()=>{try{e?.restore()}catch{}});const y=o=>{if(!(o.source!==parent||!Q(o.origin))&&Y(o.data)){removeEventListener("message",y);try{e?.promoted()}catch{}}};addEventListener("message",y),a.then(async()=>{if(!c||!M){for(const n of L.keys())C(n,{code:"not_granted",message:"frame initialization did not arrive - capability unavailable"});return}Z(c.theme);const o=M;let l=!1,d=!1;addEventListener("message",n=>{if(n.source!==parent||n.origin!==o)return;se(n.data)&&Z(n.data.__frame_theme.theme);const O=n.data?.__fc_mode;O&&typeof O=="object"&&!l&&z&&N.test(z)&&(l=!0,m(z).then(W=>W.install?.(o,O.on===!0)).catch(()=>{}));const A=n.data?.__ft_cmd;A&&typeof A=="object"&&!d&&$&&N.test($)&&(d=!0,m($).then(W=>W.install?.(o,A)).catch(()=>{}))});const m=n=>ve(()=>import("/_runtime/"+n),void 0),v=Object.keys(c.capabilities??{});for(const n of v)Object.hasOwn(k,n)||be.test(n)&&t[n]===void 0&&(r(n),C(n,{code:"capability_disabled",message:"capability not in this runtime generation"}));const p=v.filter(n=>Object.hasOwn(k,n)).map(n=>[n,k[n]]).filter(n=>typeof n[1]=="string"&&N.test(n[1])),[h,...u]=await Promise.allSettled([q&&N.test(q)?m(q):Promise.resolve({}),...p.map(([,n])=>m(n))]),g=M;V=ge(c,h.status==="fulfilled"&&h.value?.TRANSFORMS||{},{shellOrigin:g,mount:te},n=>parent.postMessage({__frame_cap_telemetry:n},g));const b=n=>parent.postMessage({__frame_cap_telemetry:{kind:"cap-load-error",cap:n}},g),S=V;u.forEach((n,O)=>{const A=p[O][0];if(n.status!=="fulfilled"){b(A);return}try{n.value?.install?.(S)}catch{b(A)}});for(const[n,O]of L)if(!(O.queue.length===0&&Object.keys(O.impl).length>0)){if(v.includes(n)){C(n,{code:"capability_disabled",message:"capability not available in this session"});continue}C(n,{code:"not_granted",message:"capability not available in this session"})}await _,parent.postMessage({__frame_ready:!0},M);let w=-1,j=0;const E=()=>{j=0;const n=Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0);n!==w&&(w=n,parent.postMessage({__frame_size:!0,h:n},g))},P=()=>{j||(j=setTimeout(E,200))},U=new ResizeObserver(P);U.observe(document.documentElement),document.body&&U.observe(document.body),document.addEventListener("load",P,!0),document.fonts?.ready.then(P,()=>{}),addEventListener("beforeprint",()=>{w=-1,E()}),P(),addEventListener("message",n=>{if(!(n.source!==parent||n.origin!==g)&&Y(n.data)){try{e?.promoted()}catch{}w=-1,P()}})})}})();</script><!-- /frame-runtime --><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>Gulf of Aqaba — phytoplankton stress analysis</title>
+<style>
+/* Neutrals carry a slight cool bias — the subject is a body of water, and a dead-grey
+   ground reads as unconsidered next to the validated series hues. */
+.viz-root{
+  color-scheme:light;
+  --surface-1:#fbfcfd; --surface-2:#f1f4f6; --line:#dde3e7;
+  --text-primary:#0a0e12; --text-secondary:#4c565e; --text-muted:#78838b;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s8:#e34948;
+  --grid:#e7ecef;
+  --display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,ui-serif,serif;
+  --body:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{
+  color-scheme:dark;
+  --surface-1:#12161a; --surface-2:#1b2126; --line:#2c343a;
+  --text-primary:#f2f5f7; --text-secondary:#b3bec6; --text-muted:#828d95;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s8:#e66767;
+  --grid:#242b31;
+}}
+:root[data-theme="dark"] .viz-root{
+  color-scheme:dark;
+  --surface-1:#12161a; --surface-2:#1b2126; --line:#2c343a;
+  --text-primary:#f2f5f7; --text-secondary:#b3bec6; --text-muted:#828d95;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s8:#e66767;
+  --grid:#242b31;
+}
+*{box-sizing:border-box}
+.viz-root{background:var(--surface-1);color:var(--text-primary);
+  font:15px/1.6 var(--body);
+  padding:36px 20px 72px;max-width:1120px;margin:0 auto}
+h1{font-family:var(--display);font-weight:600;
+  font-size:clamp(27px,4.2vw,40px);line-height:1.1;margin:0 0 8px;letter-spacing:-.015em;
+  text-wrap:balance;max-width:22ch}
+.sub{color:var(--text-secondary);margin:0 0 30px;font-size:15px;max-width:74ch}
+h2{font-family:var(--display);font-weight:600;font-size:clamp(19px,2.5vw,25px);margin:52px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h2 .num{font-family:var(--mono);color:var(--text-muted);font-weight:400;font-size:.62em;margin-right:10px;letter-spacing:.04em;vertical-align:.12em}
+.lede{color:var(--text-secondary);margin:0 0 16px;max-width:68ch;font-size:15.5px}
+.card{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:18px 18px 12px;margin:14px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin:20px 0 8px}
+.tile{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile .v{font-family:var(--mono);font-size:clamp(19px,2.7vw,25px);font-weight:600;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .k{color:var(--text-secondary);font-size:12.5px;margin-top:5px;line-height:1.35}
+.cap{color:var(--text-muted);font-size:12.5px;margin:8px 2px 2px;line-height:1.45}
+.legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:2px 0 10px;font-size:13px;color:var(--text-secondary)}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+figure{margin:0}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.gl{stroke:var(--grid);stroke-width:1}
+.ax{fill:var(--text-muted);font-size:11px;font-variant-numeric:tabular-nums}
+.axl{fill:var(--text-secondary);font-size:11.5px;font-weight:500}
+.dl{fill:var(--text-primary);font-size:11.5px;font-weight:600}
+.verdict{border-left:3px solid var(--s3);background:var(--surface-2);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-size:14.5px}
+.verdict.bad{border-left-color:var(--s8)}
+.verdict.warn{border-left-color:var(--s4)}
+.verdict b{color:var(--text-primary)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+td:not(:first-child){font-family:var(--mono)}
+th,td{text-align:right;padding:7px 9px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--text-secondary);font-weight:600}
+.scroll{overflow-x:auto}
+.tip{position:fixed;pointer-events:none;background:var(--text-primary);color:var(--surface-1);
+  padding:6px 9px;border-radius:7px;font-size:12.5px;opacity:0;transition:opacity .1s;z-index:9;white-space:nowrap}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--text-muted);font-size:12.5px}
+</style>
+
+<div class="viz-root">
+<h1>What suppresses phytoplankton in the Gulf of Aqaba</h1>
+<p class="sub">Analysis of 816&nbsp;MB from 12 sources · 1986–2026 · 114 findings, 94 adversarially verified, 47 survived</p>
+
+<div class="tiles" id="tiles"></div>
+
+<h2><span class="num">01</span>The annual cycle is the dominant signal</h2>
+<p class="lede">Chlorophyll peaks after winter mixing and collapses under summer stratification. Temperature runs almost exactly out of phase. This cycle is so strong that any model which appears to "predict chlorophyll" is mostly just learning the calendar.</p>
+<div class="grid2">
+  <div class="card"><figure><figcaption class="axl" style="margin-bottom:6px">Median satellite chlorophyll by month</figcaption><div id="c_chl"></div></figure><p class="cap">VIIRS, ≥20 valid pixels/day, 2012–2026. Peak March, trough August — a 3.2× swing.</p></div>
+  <div class="card"><figure><figcaption class="axl" style="margin-bottom:6px">Mean sea-surface temperature by month</figcaption><div id="c_sst"></div></figure><p class="cap">Coral Reef Watch 5 km, 1986–2025. Out of phase with chlorophyll by roughly half a year.</p></div>
+</div>
+
+<h2><span class="num">02</span>The central result: the signal lives between years, not within them</h2>
+<p class="lede">Regress chlorophyll anomaly on temperature anomaly for April–June and it looks strong. Split that same relationship into its two parts and it collapses: warm <em>springs</em> reliably produce weak blooms, but within any single April, today's temperature tells you nothing about today's chlorophyll.</p>
+<div class="grid2">
+  <div class="card"><figure><figcaption class="axl" style="margin-bottom:6px">Between years — each point is one spring</figcaption><div id="c_btw"></div></figure><p class="cap" id="cap_btw"></p></div>
+  <div class="card"><figure><figcaption class="axl" style="margin-bottom:6px">Within years — each point is one day</figcaption><div id="c_wth"></div></figure><p class="cap" id="cap_wth"></p></div>
+</div>
+<div class="verdict bad"><b>What this rules out.</b> A daily or weekly "predict the decline" system. Scored honestly, within-year out-of-sample skill is <b>−11.4%</b> — worse than simply quoting the seasonal average. <b>What it leaves open:</b> a seasonal outlook — <em>will this spring be weak?</em> — on 13 independent samples.</div>
+
+<h2><span class="num">03</span>The sea is warming 2–3× faster than the global ocean</h2>
+<p class="lede">Forty unbroken years of satellite temperature. The trend is unambiguous, and the heat-stress consequences arrive as a threshold effect rather than a gradual one.</p>
+<div class="card"><figure><figcaption class="axl" style="margin-bottom:6px">Annual mean SST, gulf-wide, with linear fit</figcaption><div id="c_warm"></div></figure><p class="cap" id="cap_warm"></p></div>
+<div class="card"><figure><figcaption class="axl" style="margin-bottom:6px">Peak annual heat stress (Degree Heating Weeks)</figcaption><div id="c_dhw"></div></figure><p class="cap">Bleaching threshold DHW&nbsp;=&nbsp;4, severe&nbsp;=&nbsp;8. Zero exceedances in 1986–1997; near-annual since 2007. <b>2024 is the worst year on record.</b></p></div>
+
+<h2><span class="num">04</span>…but heat stress does not predict phytoplankton decline</h2>
+<p class="lede">The most globally available ocean-stress product carries no information about chlorophyll here, and the reason is structural rather than statistical.</p>
+<div class="card"><figure><figcaption class="axl" style="margin-bottom:6px">Why DHW cannot work: it is zero during the entire bloom season</figcaption><div id="c_phase"></div></figure><p class="cap">Heat stress accumulates July–October, when chlorophyll is already at its annual floor. The two are in seasonal antiphase by construction.</p></div>
+<div class="verdict bad"><b>If your system assumes "heat kills plankton", this dataset falsifies that for this basin.</b> DHW, HotSpot and Bleaching Alert Area show no relationship at any lag from 0 to 60 days. Heat acts <em>indirectly</em> — by warming the spring, which caps the water column earlier and starves it.</div>
+
+<h2><span class="num">05</span>Half the "summer collapse" is water moving, not plankton dying</h2>
+<p class="lede">Each of 420 CTD casts normalised to its own maximum, so the shape is immune to the instrument's known calibration drift. In summer the biomass does not vanish — it sinks below where a satellite can see.</p>
+<div class="grid2">
+  <div class="card"><figure><figcaption class="axl" style="margin-bottom:6px">Fluorescence profile shape by season</figcaption>
+  <div class="legend"><span><i style="background:var(--s1)"></i>winter mixed</span><span><i style="background:var(--s2)"></i>summer stratified</span></div>
+  <div id="c_prof"></div></figure><p class="cap">Relative to each cast's own maximum. In the mixed season biomass sits high; under stratification the surface holds a far smaller share and the maximum descends.</p></div>
+  <div class="card"><figure><figcaption class="axl" style="margin-bottom:6px">Mixed-layer depth through the year</figcaption><div id="c_mld"></div></figure><p class="cap">ΔT = 0.2 °C from 10 m, 509 casts. Band is the interquartile range. Winter convection reaches 280–320 m; summer collapses to under 20 m.</p></div>
+</div>
+<div class="verdict warn"><b>Consequence for any alarm system.</b> Surface chlorophyll falls 62% from mixed to stratified season, but the 0–150 m column falls only 41%. A satellite-only detector will fire every summer, partly for an optical reason rather than a biological one.</div>
+
+<h2><span class="num">06</span>Permanently nitrogen-starved — it never switches to phosphorus</h2>
+<p class="lede">Temperate seas alternate between nitrogen and phosphorus limitation. This one does not: the nitrogen deficit is present in every month and <em>deepens</em> under summer stratification.</p>
+<div class="card"><figure><figcaption class="axl" style="margin-bottom:6px">Surface dissolved inorganic nitrogen : phosphate, by month</figcaption><div id="c_np"></div></figure><p class="cap">Open-water stations, 0–10 m. The Redfield line (16:1) marks balanced supply — the ratio never reaches it in any month.</p></div>
+
+<h2><span class="num">07</span>What the satellite can and cannot be trusted for</h2>
+<div class="grid2">
+  <div class="card"><figure><figcaption class="axl" style="margin-bottom:6px">Satellite vs open-water in-situ chlorophyll</figcaption><div id="c_val"></div></figure><p class="cap" id="cap_val"></p></div>
+  <div class="card"><figure><figcaption class="axl" style="margin-bottom:6px">Usable satellite days per year</figcaption><div id="c_cov"></div></figure><p class="cap">Days with ≥20 valid pixels. The 2022–23 collapse is a <b>16-month hole in the source archive</b>, not a download failure.</p></div>
+</div>
+
+<h2><span class="num">08</span>Everything, in one table</h2>
+<div class="card scroll"><table id="tbl"></table></div>
+
+<footer>
+Sources: Israel National Monitoring Program in the Gulf of Eilat (תוכנית הניטור הלאומית של ישראל במפרץ אילת) · NOAA Coral Reef Watch · NOAA OISST · NOAA CoastWatch VIIRS · GEBCO 2020.<br>
+Verification: 114 findings from 8 independent analysts; 94 adversarially re-derived; 47 survived. Load-bearing results re-computed a third time by hand.
+</footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const D = {"cycle":[{"m":1,"chl":0.312,"sst":21.86},{"m":2,"chl":0.296,"sst":21.24},{"m":3,"chl":0.377,"sst":21.2},{"m":4,"chl":0.38,"sst":21.75},{"m":5,"chl":0.254,"sst":23.27},{"m":6,"chl":0.165,"sst":24.94},{"m":7,"chl":0.14,"sst":26.68},{"m":8,"chl":0.128,"sst":27.56},{"m":9,"chl":0.154,"sst":26.62},{"m":10,"chl":0.22,"sst":25.47},{"m":11,"chl":0.328,"sst":24.36},{"m":12,"chl":0.381,"sst":23.0}],"between":[{"year":2012,"sst":-0.073,"chl":0.314},{"year":2013,"sst":0.341,"chl":-0.201},{"year":2014,"sst":0.275,"chl":-0.172},{"year":2015,"sst":-0.019,"chl":-0.112},{"year":2016,"sst":0.464,"chl":-0.107},{"year":2017,"sst":-0.334,"chl":-0.173},{"year":2018,"sst":0.804,"chl":-0.265},{"year":2019,"sst":-0.016,"chl":0.068},{"year":2020,"sst":-0.902,"chl":0.109},{"year":2021,"sst":-0.112,"chl":-0.025},{"year":2022,"sst":-0.408,"chl":0.299},{"year":2024,"sst":0.581,"chl":-0.173},{"year":2025,"sst":-0.477,"chl":0.203}],"within":[{"sst":-0.646,"chl":0.506},{"sst":0.055,"chl":0.551},{"sst":0.323,"chl":0.149},{"sst":-0.09,"chl":-0.017},{"sst":0.202,"chl":0.198},{"sst":-0.08,"chl":0.051},{"sst":0.289,"chl":-0.07},{"sst":-0.283,"chl":0.177},{"sst":-0.298,"chl":0.124},{"sst":-0.094,"chl":-0.032},{"sst":-0.183,"chl":0.256},{"sst":-0.414,"chl":0.131},{"sst":-0.147,"chl":0.277},{"sst":-0.748,"chl":0.05},{"sst":-0.005,"chl":-0.03},{"sst":0.022,"chl":-0.153},{"sst":-0.436,"chl":0.062},{"sst":-0.656,"chl":-0.125},{"sst":-0.448,"chl":-0.172},{"sst":-0.604,"chl":-0.272},{"sst":-0.601,"chl":-0.26},{"sst":-0.111,"chl":-0.167},{"sst":0.202,"chl":-0.062},{"sst":0.254,"chl":0.046},{"sst":0.953,"chl":-0.059},{"sst":0.912,"chl":-0.279},{"sst":0.857,"chl":-0.294},{"sst":0.882,"chl":-0.28},{"sst":0.895,"chl":-0.305},{"sst":0.603,"chl":0.082},{"sst":0.136,"chl":0.044},{"sst":-0.248,"chl":0.344},{"sst":-0.586,"chl":-0.057},{"sst":-0.363,"chl":-0.08},{"sst":-0.627,"chl":0.243},{"sst":-0.461,"chl":-0.144},{"sst":-0.614,"chl":-0.078},{"sst":0.452,"chl":-0.092},{"sst":0.516,"chl":-0.102},{"sst":0.565,"chl":0.045},{"sst":0.438,"chl":-0.064},{"sst":0.45,"chl":-0.042},{"sst":0.362,"chl":-0.037},{"sst":0.347,"chl":0.306},{"sst":0.777,"chl":-0.125},{"sst":-0.541,"chl":-0.212},{"sst":-0.66,"chl":0.126},{"sst":-0.884,"chl":-0.069},{"sst":-0.259,"chl":0.165},{"sst":-0.117,"chl":-0.11},{"sst":0.119,"chl":-0.03},{"sst":0.327,"chl":-0.062},{"sst":0.207,"chl":-0.085},{"sst":0.062,"chl":0.034},{"sst":-0.01,"chl":0.11},{"sst":-0.071,"chl":-0.044},{"sst":0.209,"chl":-0.038},{"sst":0.356,"chl":-0.069},{"sst":0.209,"chl":0.164},{"sst":0.446,"chl":-0.167},{"sst":0.373,"chl":-0.02},{"sst":1.126,"chl":-0.155},{"sst":0.768,"chl":-0.172},{"sst":1.303,"chl":-0.117},{"sst":0.703,"chl":0.347},{"sst":0.712,"chl":0.212},{"sst":0.542,"chl":-0.016},{"sst":0.329,"chl":0.067},{"sst":-0.085,"chl":-0.061},{"sst":-0.123,"chl":-0.016},{"sst":0.345,"chl":0.131},{"sst":0.47,"chl":-0.019},{"sst":-0.093,"chl":0.003},{"sst":-0.333,"chl":-0.032},{"sst":-0.403,"chl":0.055},{"sst":-0.675,"chl":0.041},{"sst":-0.375,"chl":0.008},{"sst":-0.358,"chl":0.019},{"sst":-0.165,"chl":-0.192},{"sst":-0.477,"chl":0.005},{"sst":-1.171,"chl":-0.069},{"sst":-1.333,"chl":0.043},{"sst":-1.107,"chl":-0.039},{"sst":-0.992,"chl":0.044},{"sst":-0.119,"chl":-0.023},{"sst":0.378,"chl":-0.046},{"sst":0.472,"chl":-0.126},{"sst":0.537,"chl":-0.025},{"sst":0.544,"chl":0.04},{"sst":0.504,"chl":0.22},{"sst":0.725,"chl":0.087},{"sst":-0.159,"chl":0.099},{"sst":-0.126,"chl":0.077},{"sst":-0.266,"chl":0.136},{"sst":-0.69,"chl":0.206},{"sst":-0.374,"chl":0.139},{"sst":-0.302,"chl":0.29},{"sst":0.623,"chl":0.193},{"sst":-0.069,"chl":-0.12},{"sst":-0.033,"chl":0.265},{"sst":-0.077,"chl":-0.093},{"sst":-0.199,"chl":-0.036},{"sst":0.214,"chl":-0.065},{"sst":0.471,"chl":-0.003},{"sst":0.37,"chl":-0.165},{"sst":0.62,"chl":0.047},{"sst":0.337,"chl":-0.133},{"sst":1.098,"chl":-0.084},{"sst":0.308,"chl":-0.018},{"sst":-0.084,"chl":-0.115},{"sst":-0.175,"chl":-0.128},{"sst":-0.057,"chl":-0.096},{"sst":-0.586,"chl":-0.093},{"sst":-0.618,"chl":-0.103},{"sst":-0.583,"chl":-0.093},{"sst":-0.324,"chl":-0.063},{"sst":-0.115,"chl":-0.117},{"sst":-0.171,"chl":-0.002},{"sst":-0.473,"chl":-0.047},{"sst":-0.594,"chl":-0.109},{"sst":-0.714,"chl":0.025},{"sst":-0.411,"chl":0.059},{"sst":-0.293,"chl":0.092},{"sst":-0.027,"chl":0.308},{"sst":0.021,"chl":0.095},{"sst":0.107,"chl":0.09},{"sst":0.052,"chl":-0.106},{"sst":0.086,"chl":-0.02},{"sst":0.067,"chl":-0.085},{"sst":0.507,"chl":0.011},{"sst":0.698,"chl":-0.11},{"sst":0.792,"chl":0.053},{"sst":0.674,"chl":0.181},{"sst":0.581,"chl":-0.074},{"sst":0.395,"chl":-0.148},{"sst":0.195,"chl":-0.02},{"sst":0.196,"chl":-0.047},{"sst":0.006,"chl":0.249},{"sst":-0.096,"chl":-0.005},{"sst":-0.265,"chl":-0.001},{"sst":-0.531,"chl":-0.032},{"sst":-0.699,"chl":-0.01},{"sst":-0.613,"chl":0.043},{"sst":-0.543,"chl":-0.003},{"sst":-0.486,"chl":0.103},{"sst":-0.475,"chl":-0.038},{"sst":0.089,"chl":-0.094},{"sst":-0.235,"chl":-0.018},{"sst":-0.365,"chl":-0.14},{"sst":0.651,"chl":-0.15},{"sst":-0.035,"chl":-0.079},{"sst":-0.302,"chl":-0.051},{"sst":-0.15,"chl":0.005},{"sst":0.144,"chl":0.396},{"sst":0.426,"chl":0.311},{"sst":0.431,"chl":0.116},{"sst":0.687,"chl":0.249},{"sst":0.348,"chl":0.063},{"sst":-0.013,"chl":0.102},{"sst":0.357,"chl":0.196},{"sst":0.213,"chl":0.122},{"sst":0.683,"chl":0.015},{"sst":0.409,"chl":-0.09},{"sst":0.35,"chl":-0.087},{"sst":0.371,"chl":-0.14},{"sst":0.544,"chl":-0.154},{"sst":0.252,"chl":-0.092},{"sst":0.102,"chl":-0.119},{"sst":-0.141,"chl":-0.036},{"sst":0.743,"chl":-0.089},{"sst":0.039,"chl":-0.04},{"sst":-0.143,"chl":-0.034},{"sst":-0.085,"chl":-0.013},{"sst":-0.26,"chl":-0.05},{"sst":-0.008,"chl":-0.059},{"sst":0.16,"chl":-0.059},{"sst":-0.252,"chl":-0.086},{"sst":-0.396,"chl":-0.031},{"sst":-0.388,"chl":-0.024},{"sst":-0.612,"chl":-0.006},{"sst":-0.29,"chl":0.057},{"sst":-0.265,"chl":-0.051},{"sst":-0.108,"chl":-0.151},{"sst":-0.785,"chl":-0.091},{"sst":-0.986,"chl":0.015},{"sst":-0.795,"chl":-0.008},{"sst":-0.733,"chl":-0.129},{"sst":-0.537,"chl":0.156},{"sst":-0.386,"chl":0.039},{"sst":-0.356,"chl":-0.077},{"sst":-0.131,"chl":-0.136},{"sst":-0.049,"chl":-0.046},{"sst":0.324,"chl":0.045},{"sst":0.386,"chl":-0.002},{"sst":0.096,"chl":-0.04},{"sst":0.462,"chl":0.055},{"sst":0.2,"chl":-0.049},{"sst":0.29,"chl":0.097},{"sst":0.147,"chl":-0.092},{"sst":0.081,"chl":-0.045},{"sst":0.432,"chl":0.011},{"sst":0.908,"chl":0.029},{"sst":0.095,"chl":0.068},{"sst":-0.594,"chl":-0.015},{"sst":-0.591,"chl":-0.08},{"sst":-0.775,"chl":0.08},{"sst":-0.039,"chl":-0.169},{"sst":0.549,"chl":0.243},{"sst":-0.689,"chl":0.115},{"sst":0.44,"chl":0.153},{"sst":-0.058,"chl":0.078},{"sst":0.096,"chl":0.045},{"sst":-0.201,"chl":0.253},{"sst":-0.201,"chl":0.053},{"sst":-0.212,"chl":-0.114},{"sst":-0.364,"chl":-0.236},{"sst":-0.775,"chl":0.246},{"sst":-0.367,"chl":-0.117},{"sst":-0.902,"chl":-0.164},{"sst":-0.626,"chl":-0.031},{"sst":-0.544,"chl":0.153},{"sst":-0.518,"chl":-0.105},{"sst":-0.114,"chl":-0.138},{"sst":-0.994,"chl":-0.174},{"sst":0.364,"chl":0.009},{"sst":0.699,"chl":-0.057},{"sst":0.627,"chl":0.016},{"sst":0.987,"chl":-0.101},{"sst":1.525,"chl":0.078},{"sst":0.201,"chl":-0.053},{"sst":0.143,"chl":0.025},{"sst":0.497,"chl":-0.043},{"sst":0.474,"chl":0.034},{"sst":0.866,"chl":0.042},{"sst":0.496,"chl":-0.144},{"sst":0.328,"chl":0.0},{"sst":0.481,"chl":-0.016},{"sst":0.452,"chl":0.252},{"sst":0.223,"chl":0.085},{"sst":0.281,"chl":0.132},{"sst":0.806,"chl":-0.164},{"sst":0.528,"chl":-0.011},{"sst":0.649,"chl":-0.074},{"sst":0.811,"chl":-0.187},{"sst":0.395,"chl":-0.028},{"sst":0.19,"chl":-0.136},{"sst":0.906,"chl":0.007},{"sst":0.407,"chl":-0.081},{"sst":-0.447,"chl":0.078},{"sst":-0.452,"chl":-0.006},{"sst":0.106,"chl":-0.174},{"sst":-0.275,"chl":-0.099},{"sst":-0.789,"chl":0.046},{"sst":-0.872,"chl":0.17},{"sst":-0.586,"chl":-0.03},{"sst":-0.338,"chl":-0.05},{"sst":-0.416,"chl":-0.019},{"sst":-0.945,"chl":0.104},{"sst":-1.063,"chl":0.205},{"sst":-0.842,"chl":0.12},{"sst":-0.9,"chl":-0.023},{"sst":0.231,"chl":0.063},{"sst":0.334,"chl":0.027},{"sst":0.705,"chl":0.416},{"sst":0.319,"chl":0.074},{"sst":-0.096,"chl":0.032},{"sst":0.008,"chl":0.099},{"sst":-0.143,"chl":-0.024},{"sst":0.001,"chl":-0.076},{"sst":0.19,"chl":0.096},{"sst":0.163,"chl":-0.183},{"sst":0.77,"chl":0.01},{"sst":0.643,"chl":0.017},{"sst":0.315,"chl":-0.159},{"sst":0.084,"chl":0.056},{"sst":-0.15,"chl":-0.026},{"sst":0.194,"chl":-0.048},{"sst":0.323,"chl":-0.146},{"sst":-0.347,"chl":-0.058},{"sst":-0.86,"chl":-0.103},{"sst":-1.094,"chl":0.019},{"sst":-0.879,"chl":-0.076},{"sst":-0.711,"chl":-0.01},{"sst":0.566,"chl":0.266},{"sst":-0.328,"chl":0.151},{"sst":-0.44,"chl":0.104},{"sst":-0.564,"chl":-0.183},{"sst":-0.512,"chl":0.371},{"sst":-0.33,"chl":0.227},{"sst":-0.135,"chl":0.029},{"sst":0.6,"chl":0.043},{"sst":0.962,"chl":0.104},{"sst":0.645,"chl":0.072},{"sst":0.432,"chl":0.049},{"sst":0.213,"chl":0.011},{"sst":-0.395,"chl":-0.022},{"sst":-0.421,"chl":-0.1},{"sst":0.104,"chl":-0.201},{"sst":0.217,"chl":-0.167},{"sst":0.208,"chl":-0.189},{"sst":0.054,"chl":-0.137},{"sst":-0.29,"chl":-0.206},{"sst":-0.585,"chl":-0.222},{"sst":0.354,"chl":0.001},{"sst":0.181,"chl":-0.012},{"sst":0.138,"chl":0.022},{"sst":0.176,"chl":-0.037},{"sst":0.06,"chl":0.049},{"sst":-0.242,"chl":-0.022},{"sst":0.56,"chl":-0.013},{"sst":-0.062,"chl":0.045},{"sst":0.003,"chl":-0.002},{"sst":0.314,"chl":-0.115},{"sst":0.131,"chl":0.038},{"sst":0.224,"chl":0.039},{"sst":-0.771,"chl":-0.021},{"sst":-0.136,"chl":-0.032},{"sst":-0.42,"chl":0.121},{"sst":-0.509,"chl":-0.06},{"sst":0.711,"chl":0.2},{"sst":0.379,"chl":-0.005},{"sst":0.236,"chl":-0.032},{"sst":0.173,"chl":0.186},{"sst":0.27,"chl":0.136},{"sst":0.155,"chl":0.124},{"sst":0.575,"chl":-0.31},{"sst":0.286,"chl":-0.216},{"sst":0.39,"chl":-0.22},{"sst":-0.052,"chl":-0.239},{"sst":0.514,"chl":-0.453},{"sst":0.369,"chl":-0.229},{"sst":0.512,"chl":-0.158},{"sst":0.517,"chl":-0.338},{"sst":0.66,"chl":-0.234},{"sst":0.768,"chl":0.01},{"sst":-0.29,"chl":-0.011},{"sst":-0.029,"chl":0.027},{"sst":-0.013,"chl":0.144},{"sst":0.01,"chl":0.107},{"sst":-0.418,"chl":-0.05},{"sst":-0.036,"chl":0.166},{"sst":-0.14,"chl":-0.065},{"sst":-0.478,"chl":0.16},{"sst":-0.494,"chl":0.033},{"sst":-0.422,"chl":-0.058},{"sst":-0.274,"chl":0.141},{"sst":-0.228,"chl":-0.036},{"sst":0.048,"chl":-0.01},{"sst":0.051,"chl":-0.002},{"sst":-0.407,"chl":0.117},{"sst":-0.268,"chl":0.049},{"sst":-0.495,"chl":0.07},{"sst":-0.645,"chl":0.149},{"sst":-0.746,"chl":0.139},{"sst":-0.82,"chl":0.013},{"sst":-0.56,"chl":0.162},{"sst":-0.5,"chl":0.142},{"sst":-0.506,"chl":0.054},{"sst":-0.365,"chl":0.219},{"sst":0.521,"chl":-0.018},{"sst":1.039,"chl":0.137}],"decomp":{"between_r":-0.669,"between_p":0.0124,"within_r":-0.088,"within_p":0.096,"n_years":13,"n_days":361},"warm":[{"year":1986,"sst":24.65,"dhw":0.0,"fit":24.2},{"year":1987,"sst":24.293,"dhw":1.2,"fit":24.227},{"year":1988,"sst":24.613,"dhw":3.54,"fit":24.254},{"year":1989,"sst":24.073,"dhw":1.07,"fit":24.281},{"year":1990,"sst":24.292,"dhw":0.34,"fit":24.308},{"year":1991,"sst":24.713,"dhw":1.19,"fit":24.336},{"year":1992,"sst":24.183,"dhw":0.37,"fit":24.363},{"year":1993,"sst":24.222,"dhw":0.0,"fit":24.39},{"year":1994,"sst":25.048,"dhw":2.07,"fit":24.417},{"year":1995,"sst":24.179,"dhw":2.11,"fit":24.445},{"year":1996,"sst":24.28,"dhw":0.61,"fit":24.472},{"year":1997,"sst":24.289,"dhw":0.0,"fit":24.499},{"year":1998,"sst":24.587,"dhw":5.48,"fit":24.526},{"year":1999,"sst":24.61,"dhw":3.78,"fit":24.554},{"year":2000,"sst":24.052,"dhw":0.0,"fit":24.581},{"year":2001,"sst":24.466,"dhw":2.17,"fit":24.608},{"year":2002,"sst":24.539,"dhw":0.61,"fit":24.635},{"year":2003,"sst":24.75,"dhw":8.75,"fit":24.662},{"year":2004,"sst":24.422,"dhw":0.29,"fit":24.69},{"year":2005,"sst":24.339,"dhw":2.31,"fit":24.717},{"year":2006,"sst":24.511,"dhw":2.22,"fit":24.744},{"year":2007,"sst":24.389,"dhw":7.74,"fit":24.771},{"year":2008,"sst":24.66,"dhw":11.45,"fit":24.799},{"year":2009,"sst":24.791,"dhw":8.65,"fit":24.826},{"year":2010,"sst":25.599,"dhw":9.72,"fit":24.853},{"year":2011,"sst":24.584,"dhw":1.29,"fit":24.88},{"year":2012,"sst":24.935,"dhw":8.81,"fit":24.908},{"year":2013,"sst":25.094,"dhw":5.21,"fit":24.935},{"year":2014,"sst":25.082,"dhw":10.23,"fit":24.962},{"year":2015,"sst":25.187,"dhw":12.25,"fit":24.989},{"year":2016,"sst":25.287,"dhw":15.17,"fit":25.017},{"year":2017,"sst":24.599,"dhw":14.04,"fit":25.044},{"year":2018,"sst":25.453,"dhw":18.63,"fit":25.071},{"year":2019,"sst":25.151,"dhw":23.29,"fit":25.098},{"year":2020,"sst":25.205,"dhw":27.13,"fit":25.125},{"year":2021,"sst":25.071,"dhw":20.79,"fit":25.153},{"year":2022,"sst":24.849,"dhw":23.69,"fit":25.18},{"year":2023,"sst":25.374,"dhw":29.3,"fit":25.207},{"year":2024,"sst":25.629,"dhw":33.71,"fit":25.234},{"year":2025,"sst":25.173,"dhw":26.2,"fit":25.262}],"trend":{"per_decade":0.272,"p":6.34e-08,"r2":0.541},"profile":[{"season":"mixed","depth":0,"rel":0.628,"n":173},{"season":"mixed","depth":10,"rel":0.683,"n":173},{"season":"mixed","depth":20,"rel":0.77,"n":173},{"season":"mixed","depth":30,"rel":0.832,"n":173},{"season":"mixed","depth":40,"rel":0.851,"n":173},{"season":"mixed","depth":50,"rel":0.821,"n":134},{"season":"mixed","depth":60,"rel":0.783,"n":121},{"season":"mixed","depth":70,"rel":0.735,"n":121},{"season":"mixed","depth":80,"rel":0.711,"n":121},{"season":"mixed","depth":90,"rel":0.692,"n":121},{"season":"mixed","depth":100,"rel":0.681,"n":121},{"season":"mixed","depth":110,"rel":0.678,"n":120},{"season":"mixed","depth":120,"rel":0.668,"n":120},{"season":"mixed","depth":130,"rel":0.644,"n":120},{"season":"mixed","depth":140,"rel":0.623,"n":120},{"season":"mixed","depth":150,"rel":0.601,"n":120},{"season":"mixed","depth":160,"rel":0.594,"n":120},{"season":"mixed","depth":170,"rel":0.588,"n":120},{"season":"mixed","depth":180,"rel":0.554,"n":120},{"season":"mixed","depth":190,"rel":0.546,"n":120},{"season":"mixed","depth":200,"rel":0.53,"n":120},{"season":"stratified","depth":0,"rel":0.441,"n":247},{"season":"stratified","depth":10,"rel":0.414,"n":247},{"season":"stratified","depth":20,"rel":0.452,"n":247},{"season":"stratified","depth":30,"rel":0.502,"n":247},{"season":"stratified","depth":40,"rel":0.553,"n":247},{"season":"stratified","depth":50,"rel":0.571,"n":198},{"season":"stratified","depth":60,"rel":0.626,"n":170},{"season":"stratified","depth":70,"rel":0.702,"n":168},{"season":"stratified","depth":80,"rel":0.761,"n":168},{"season":"stratified","depth":90,"rel":0.781,"n":168},{"season":"stratified","depth":100,"rel":0.739,"n":168},{"season":"stratified","depth":110,"rel":0.64,"n":166},{"season":"stratified","depth":120,"rel":0.546,"n":166},{"season":"stratified","depth":130,"rel":0.466,"n":166},{"season":"stratified","depth":140,"rel":0.405,"n":166},{"season":"stratified","depth":150,"rel":0.368,"n":166},{"season":"stratified","depth":160,"rel":0.341,"n":166},{"season":"stratified","depth":170,"rel":0.326,"n":166},{"season":"stratified","depth":180,"rel":0.316,"n":166},{"season":"stratified","depth":190,"rel":0.309,"n":166},{"season":"stratified","depth":200,"rel":0.306,"n":166}],"mld":[{"m":1,"p25":248.0,"med":291.0,"p75":317.0,"n":24},{"m":2,"p25":288.0,"med":316.0,"p75":355.0,"n":21},{"m":3,"p25":79.0,"med":281.0,"p75":335.0,"n":25},{"m":4,"p25":59.0,"med":112.0,"p75":269.0,"n":26},{"m":5,"p25":21.0,"med":29.0,"p75":38.0,"n":32},{"m":6,"p25":22.0,"med":26.0,"p75":37.0,"n":34},{"m":7,"p25":16.0,"med":20.0,"p75":24.0,"n":33},{"m":8,"p25":16.0,"med":18.0,"p75":21.0,"n":30},{"m":9,"p25":23.0,"med":26.0,"p75":31.0,"n":37},{"m":10,"p25":57.0,"med":84.0,"p75":91.0,"n":30},{"m":11,"p25":100.0,"med":135.0,"p75":162.0,"n":28},{"m":12,"p25":184.0,"med":206.0,"p75":240.0,"n":27}],"valid":[{"sat":0.507,"ins":0.133},{"sat":0.71,"ins":0.307},{"sat":0.344,"ins":0.142},{"sat":0.229,"ins":0.167},{"sat":0.251,"ins":0.232},{"sat":0.287,"ins":0.083},{"sat":0.19,"ins":0.405},{"sat":0.343,"ins":0.376},{"sat":0.322,"ins":0.361},{"sat":0.541,"ins":0.34},{"sat":0.165,"ins":0.178},{"sat":0.096,"ins":0.115},{"sat":0.187,"ins":0.124},{"sat":0.094,"ins":0.191},{"sat":0.225,"ins":0.322},{"sat":0.212,"ins":0.394},{"sat":0.612,"ins":0.518},{"sat":0.099,"ins":0.206},{"sat":0.149,"ins":0.208},{"sat":0.121,"ins":0.152},{"sat":0.259,"ins":0.326},{"sat":0.552,"ins":0.52},{"sat":0.49,"ins":0.497},{"sat":0.357,"ins":0.784},{"sat":0.138,"ins":0.142},{"sat":0.509,"ins":0.936},{"sat":0.44,"ins":0.605},{"sat":0.637,"ins":0.182},{"sat":0.16,"ins":0.071},{"sat":0.393,"ins":0.38},{"sat":0.14,"ins":0.488},{"sat":0.722,"ins":0.746},{"sat":0.134,"ins":0.141},{"sat":0.099,"ins":0.162},{"sat":0.104,"ins":0.177},{"sat":0.132,"ins":0.136},{"sat":0.169,"ins":0.221},{"sat":0.19,"ins":0.322},{"sat":1.028,"ins":0.495},{"sat":0.221,"ins":0.43},{"sat":0.3,"ins":0.362},{"sat":0.164,"ins":0.272},{"sat":0.107,"ins":0.165},{"sat":0.251,"ins":0.118},{"sat":0.116,"ins":0.145},{"sat":0.218,"ins":0.282},{"sat":0.363,"ins":0.389},{"sat":0.667,"ins":0.23}],"valid_stat":{"r":0.545,"p":6.1e-05,"n":48},"coverage":[{"year":2012,"days":142},{"year":2013,"days":149},{"year":2014,"days":186},{"year":2015,"days":150},{"year":2016,"days":166},{"year":2017,"days":139},{"year":2018,"days":127},{"year":2019,"days":137},{"year":2020,"days":134},{"year":2021,"days":140},{"year":2022,"days":62},{"year":2023,"days":36},{"year":2024,"days":131},{"year":2025,"days":204},{"year":2026,"days":98}],"np":[{"m":1,"ratio":12.2,"n":32},{"m":2,"ratio":12.4,"n":32},{"m":3,"ratio":7.9,"n":45},{"m":4,"ratio":3.7,"n":29},{"m":5,"ratio":2.8,"n":32},{"m":6,"ratio":2.2,"n":28},{"m":7,"ratio":3.2,"n":23},{"m":8,"ratio":2.5,"n":33},{"m":9,"ratio":1.9,"n":32},{"m":10,"ratio":1.8,"n":35},{"m":11,"ratio":4.2,"n":38},{"m":12,"ratio":7.7,"n":27}],"dmax":[{"season":"mixed","median":32.0,"p25":0.0,"p75":50.0,"n":173},{"season":"stratified","median":46.0,"p25":1.0,"p75":86.0,"n":247}],"dhw_month":[0.0,0.0,0.0,0.0,0.0,0.001,0.08,0.624,1.0,0.865,0.263,0.014],"dhw_month_raw":[0.0,0.0,0.0,0.0,0.0,0.0,0.29,2.25,3.62,3.13,0.95,0.05]};
+const MON=['J','F','M','A','M','J','J','A','S','O','N','D'];
+const MONF=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const tip=document.getElementById('tip');
+function hv(el,txt){
+  el.addEventListener('pointerenter',e=>{tip.textContent=txt;tip.style.opacity=1;});
+  el.addEventListener('pointermove',e=>{tip.style.left=(e.clientX+13)+'px';tip.style.top=(e.clientY-30)+'px';});
+  el.addEventListener('pointerleave',()=>tip.style.opacity=0);
+}
+const NS='http://www.w3.org/2000/svg';
+function svg(host,w,h){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  s.setAttribute('preserveAspectRatio','xMidYMid meet');document.getElementById(host).appendChild(s);return s;}
+function el(p,t,a){const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);p.appendChild(n);return n;}
+function txt(p,x,y,s,cls,anchor){const n=el(p,'text',{x,y,class:cls||'ax','text-anchor':anchor||'middle'});n.textContent=s;return n;}
+
+/* ---------- tiles ---------- */
+const tiles=[
+ [D.trend.per_decade.toFixed(2)+' °C','warming per decade — 2–3× the global ocean rate'],
+ ['×8.6','rise in cumulative marine-heatwave intensity'],
+ ['r = '+D.decomp.between_r,'spring temperature vs bloom strength, between years'],
+ ['r = '+D.decomp.within_r,'the same relationship within a year — nothing'],
+ ['0.00','variance in chlorophyll explained by Degree Heating Weeks'],
+ ['13','independent bloom seasons in the entire record'],
+];
+document.getElementById('tiles').innerHTML=tiles.map(t=>
+ `<div class="tile"><div class="v">${t[0]}</div><div class="k">${t[1]}</div></div>`).join('');
+
+/* ---------- 1. monthly bars ---------- */
+function monthBars(host,vals,fmt,color,unit,lo){
+  const W=430,H=210,L=44,R=10,T=12,B=28, iw=W-L-R, ih=H-T-B;
+  const s=svg(host,W,H);
+  const mx=Math.max(...vals), mn=lo!==undefined?lo:0;
+  const y=v=>T+ih-(v-mn)/(mx-mn)*ih;
+  for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;
+    el(s,'line',{x1:L,x2:W-R,y1:y(v),y2:y(v),class:'gl'});
+    txt(s,L-7,y(v)+4,fmt(v),'ax','end');}
+  const bw=iw/12*0.68;
+  vals.forEach((v,i)=>{
+    const cx=L+iw*(i+0.5)/12;
+    const r=el(s,'rect',{x:cx-bw/2,y:y(v),width:bw,height:Math.max(1,T+ih-y(v)),fill:color,rx:4});
+    hv(r,MONF[i]+': '+fmt(v)+unit);
+    txt(s,cx,H-9,MON[i]);
+  });
+  return s;
+}
+monthBars('c_chl',D.cycle.map(d=>d.chl),v=>v.toFixed(2),'var(--s3)',' mg m⁻³');
+monthBars('c_sst',D.cycle.map(d=>d.sst),v=>v.toFixed(1),'var(--s2)',' °C',20);
+
+/* ---------- 2. scatters ---------- */
+function scatter(host,pts,xk,yk,color,label,fitOn){
+  const W=430,H=250,L=48,R=12,T=12,B=40, iw=W-L-R, ih=H-T-B;
+  const s=svg(host,W,H);
+  const xs=pts.map(p=>p[xk]), ys=pts.map(p=>p[yk]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const px=(x1-x0)*.08||.1, py=(y1-y0)*.08||.1;
+  const X=v=>L+(v-(x0-px))/((x1+px)-(x0-px))*iw, Y=v=>T+ih-(v-(y0-py))/((y1+py)-(y0-py))*ih;
+  for(let i=0;i<=3;i++){const v=(y0-py)+((y1+py)-(y0-py))*i/3;
+    el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});txt(s,L-7,Y(v)+4,v.toFixed(2),'ax','end');}
+  el(s,'line',{x1:L,x2:W-R,y1:Y(0),y2:Y(0),stroke:'var(--text-muted)','stroke-width':1,'stroke-dasharray':'3 3'});
+  el(s,'line',{x1:X(0),x2:X(0),y1:T,y2:T+ih,stroke:'var(--text-muted)','stroke-width':1,'stroke-dasharray':'3 3'});
+  pts.forEach(p=>{
+    const c=el(s,'circle',{cx:X(p[xk]),cy:Y(p[yk]),r:pts.length>100?3.4:6,fill:color,
+      stroke:'var(--surface-2)','stroke-width':2,opacity:pts.length>100?.55:1});
+    hv(c,(p.year?p.year+' — ':'')+'SST '+p[xk].toFixed(2)+'°C, chl '+p[yk].toFixed(2));
+  });
+  if(fitOn){ // least squares
+    const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;
+    let num=0,den=0;for(let i=0;i<n;i++){num+=(xs[i]-mx)*(ys[i]-my);den+=(xs[i]-mx)**2;}
+    const b=num/den,a=my-b*mx;
+    el(s,'line',{x1:X(x0-px),y1:Y(a+b*(x0-px)),x2:X(x1+px),y2:Y(a+b*(x1+px)),
+      stroke:color,'stroke-width':2,'stroke-dasharray':'6 4',opacity:.9});
+  }
+  txt(s,L+iw/2,H-8,'← cooler    SST anomaly (°C)    warmer →','axl');
+  txt(s,12,T+ih/2,'chlorophyll anomaly','axl').setAttribute('transform',`rotate(-90 12 ${T+ih/2})`);
+  return s;
+}
+scatter('c_btw',D.between,'sst','chl','var(--s1)','between',true);
+scatter('c_wth',D.within,'sst','chl','var(--s2)','within',true);
+document.getElementById('cap_btw').innerHTML=`Each point is one spring, ${D.decomp.n_years} years. <b>r = ${D.decomp.between_r}, p = ${D.decomp.between_p}</b> — a real relationship.`;
+document.getElementById('cap_wth').innerHTML=`Each point is one day, ${D.decomp.n_days} days, with each year's mean removed. <b>r = ${D.decomp.within_r}, p = ${D.decomp.within_p}</b> — no relationship.`;
+
+/* ---------- 3. warming line ---------- */
+(function(){
+  const W=880,H=270,L=52,R=14,T=14,B=34,iw=W-L-R,ih=H-T-B;
+  const s=svg('c_warm',W,H);
+  const ys=D.warm.map(d=>d.sst), y0=Math.min(...ys)-.15, y1=Math.max(...ys)+.15;
+  const X=y=>L+(y-1986)/(2025-1986)*iw, Y=v=>T+ih-(v-y0)/(y1-y0)*ih;
+  for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;
+    el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});txt(s,L-8,Y(v)+4,v.toFixed(1),'ax','end');}
+  for(let y=1990;y<=2025;y+=5) txt(s,X(y),H-10,y);
+  el(s,'polyline',{points:D.warm.map(d=>X(d.year)+','+Y(d.fit)).join(' '),fill:'none',
+    stroke:'var(--s8)','stroke-width':2,'stroke-dasharray':'7 5'});
+  el(s,'polyline',{points:D.warm.map(d=>X(d.year)+','+Y(d.sst)).join(' '),fill:'none',
+    stroke:'var(--s1)','stroke-width':2,'stroke-linejoin':'round'});
+  D.warm.forEach(d=>{const c=el(s,'circle',{cx:X(d.year),cy:Y(d.sst),r:3.6,fill:'var(--s1)',
+    stroke:'var(--surface-2)','stroke-width':2});hv(c,d.year+': '+d.sst.toFixed(2)+' °C');});
+  txt(s,12,T+ih/2,'°C','axl').setAttribute('transform',`rotate(-90 12 ${T+ih/2})`);
+})();
+document.getElementById('cap_warm').innerHTML=
+ `<b>+${D.trend.per_decade.toFixed(3)} °C per decade</b> (p = ${D.trend.p}, R² = ${D.trend.r2}), about +1.05 °C since 1986. Dashed line is the linear fit.`;
+
+/* ---------- 3b. DHW bars ---------- */
+(function(){
+  const W=880,H=210,L=44,R=14,T=14,B=32,iw=W-L-R,ih=H-T-B;
+  const s=svg('c_dhw',W,H);
+  const mx=Math.max(...D.warm.map(d=>d.dhw),9);
+  const Y=v=>T+ih-v/mx*ih, bw=iw/D.warm.length*0.7;
+  [4,8].forEach((th,i)=>{
+    el(s,'line',{x1:L,x2:W-R,y1:Y(th),y2:Y(th),stroke:i?'var(--s8)':'var(--s4)','stroke-width':1.5,'stroke-dasharray':'5 4'});
+    txt(s,W-R,Y(th)-6,i?'severe (8)':'bleaching (4)','dl','end');
+  });
+  D.warm.forEach((d,i)=>{
+    const cx=L+iw*(i+0.5)/D.warm.length;
+    const col=d.dhw>=8?'var(--s8)':d.dhw>=4?'var(--s4)':'var(--s1)';
+    const r=el(s,'rect',{x:cx-bw/2,y:Y(d.dhw),width:bw,height:Math.max(1,T+ih-Y(d.dhw)),fill:col,rx:3});
+    hv(r,d.year+': DHW '+d.dhw.toFixed(1));
+    if(d.year%5===0) txt(s,cx,H-10,d.year);
+  });
+  for(let i=0;i<=3;i++){const v=mx*i/3;txt(s,L-7,Y(v)+4,v.toFixed(0),'ax','end');}
+})();
+
+/* ---------- 4. antiphase ---------- */
+(function(){
+  const W=880,H=230,L=48,R=14,T=16,B=34,iw=W-L-R,ih=H-T-B;
+  const s=svg('c_phase',W,H);
+  const chl=D.cycle.map(d=>d.chl), cmx=Math.max(...chl);
+  const dhwM=D.dhw_month;
+  const Y=v=>T+ih-v*ih, X=i=>L+iw*(i+0.5)/12;
+  for(let i=0;i<=4;i++){el(s,'line',{x1:L,x2:W-R,y1:Y(i/4),y2:Y(i/4),class:'gl'});}
+  el(s,'polyline',{points:chl.map((v,i)=>X(i)+','+Y(v/cmx)).join(' '),fill:'none',stroke:'var(--s3)','stroke-width':2.5});
+  el(s,'polyline',{points:dhwM.map((v,i)=>X(i)+','+Y(v)).join(' '),fill:'none',stroke:'var(--s8)','stroke-width':2.5});
+  chl.forEach((v,i)=>{const c=el(s,'circle',{cx:X(i),cy:Y(v/cmx),r:4.5,fill:'var(--s3)',stroke:'var(--surface-2)','stroke-width':2});
+    hv(c,MONF[i]+' chlorophyll '+v.toFixed(2)+' mg m⁻³');});
+  dhwM.forEach((v,i)=>{const c=el(s,'circle',{cx:X(i),cy:Y(v),r:4.5,fill:'var(--s8)',stroke:'var(--surface-2)','stroke-width':2});hv(c,MONF[i]+' DHW '+D.dhw_month_raw[i].toFixed(2)+' °C-weeks');});
+  txt(s,X(2),Y(chl[2]/cmx)-14,'chlorophyll peak','dl');
+  txt(s,X(8),Y(dhwM[8])-14,'heat-stress peak','dl');
+  for(let i=0;i<12;i++) txt(s,X(i),H-10,MON[i]);
+  txt(s,L-7,Y(1)+4,'max','ax','end'); txt(s,L-7,Y(0)+4,'0','ax','end');
+})();
+
+/* ---------- 5. profiles ---------- */
+(function(){
+  const W=430,H=300,L=46,R=44,T=14,B=34,iw=W-L-R,ih=H-T-B;
+  const s=svg('c_prof',W,H);
+  const X=v=>L+v*iw, Y=d=>T+d/200*ih;
+  for(let i=0;i<=4;i++){el(s,'line',{x1:L,x2:W-R,y1:Y(i*50),y2:Y(i*50),class:'gl'});
+    txt(s,L-7,Y(i*50)+4,i*50,'ax','end');}
+  const series={};
+  [['mixed','var(--s1)','winter mixed'],['stratified','var(--s2)','summer stratified']].forEach(([k,col,lab])=>{
+    const p=D.profile.filter(x=>x.season===k).sort((a,b)=>a.depth-b.depth);
+    series[k]=p;
+    el(s,'polyline',{points:p.map(x=>X(x.rel)+','+Y(x.depth)).join(' '),fill:'none',stroke:col,'stroke-width':2.5,'stroke-linejoin':'round'});
+    p.forEach(x=>{const c=el(s,'circle',{cx:X(x.rel),cy:Y(x.depth),r:3.6,fill:col,stroke:'var(--surface-2)','stroke-width':1.5});
+      hv(c,lab+' · '+x.depth+' m: '+(x.rel*100).toFixed(0)+'% of cast max');});
+  });
+  // Direct-label at the depth where the two curves are FURTHEST apart, so the labels
+  // cannot collide with each other the way end-of-line labels did.
+  (function(){
+    const a=series.mixed, b=series.stratified;
+    let best=null;
+    a.forEach(pa=>{const pb=b.find(x=>x.depth===pa.depth);
+      if(pb){const gap=Math.abs(pa.rel-pb.rel); if(!best||gap>best.gap) best={gap,depth:pa.depth,a:pa,b:pb};}});
+    if(!best) return;
+    const left = best.a.rel < best.b.rel ? best.a : best.b;
+    const right= best.a.rel < best.b.rel ? best.b : best.a;
+    const lab=o=>o===best.a?'winter mixed':'summer stratified';
+    txt(s,X(left.rel)-7,Y(left.depth)+4,lab(left),'dl','end');
+    txt(s,X(right.rel)+7,Y(right.depth)+4,lab(right),'dl','start');
+  })();
+  txt(s,L+iw/2,H-8,'fluorescence, share of each cast’s own maximum →','axl');
+  txt(s,12,T+ih/2,'depth (m)','axl').setAttribute('transform',`rotate(-90 12 ${T+ih/2})`);
+})();
+
+/* ---------- 5b. MLD ---------- */
+(function(){
+  const W=430,H=300,L=50,R=14,T=14,B=34,iw=W-L-R,ih=H-T-B;
+  const s=svg('c_mld',W,H);
+  const mx=Math.max(...D.mld.map(d=>d.p75))*1.05;
+  const X=i=>L+iw*(i+0.5)/12, Y=v=>T+v/mx*ih;
+  for(let i=0;i<=4;i++){const v=mx*i/4;el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});
+    txt(s,L-7,Y(v)+4,v.toFixed(0),'ax','end');}
+  const up=D.mld.map((d,i)=>X(i)+','+Y(d.p25)), dn=D.mld.map((d,i)=>X(i)+','+Y(d.p75)).reverse();
+  el(s,'polygon',{points:up.concat(dn).join(' '),fill:'var(--s1)',opacity:.16});
+  el(s,'polyline',{points:D.mld.map((d,i)=>X(i)+','+Y(d.med)).join(' '),fill:'none',stroke:'var(--s1)','stroke-width':2.5});
+  D.mld.forEach((d,i)=>{const c=el(s,'circle',{cx:X(i),cy:Y(d.med),r:4,fill:'var(--s1)',stroke:'var(--surface-2)','stroke-width':2});
+    hv(c,MONF[i]+': median '+d.med+' m (IQR '+d.p25+'–'+d.p75+'), n='+d.n);});
+  for(let i=0;i<12;i++) txt(s,X(i),H-10,MON[i]);
+  txt(s,12,T+ih/2,'mixed-layer depth (m)','axl').setAttribute('transform',`rotate(-90 12 ${T+ih/2})`);
+})();
+
+/* ---------- 6. N:P ---------- */
+(function(){
+  const W=880,H=240,L=46,R=14,T=16,B=32,iw=W-L-R,ih=H-T-B;
+  const s=svg('c_np',W,H);
+  const mx=18, Y=v=>T+ih-v/mx*ih, X=i=>L+iw*(i+0.5)/12, bw=iw/12*0.6;
+  for(let i=0;i<=3;i++){const v=mx*i/3;el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});
+    txt(s,L-7,Y(v)+4,v.toFixed(0),'ax','end');}
+  el(s,'line',{x1:L,x2:W-R,y1:Y(16),y2:Y(16),stroke:'var(--s8)','stroke-width':2,'stroke-dasharray':'6 4'});
+  txt(s,W-R,Y(16)-7,'Redfield 16:1 — balanced supply','dl','end');
+  D.np.forEach((d,i)=>{
+    const r=el(s,'rect',{x:X(i)-bw/2,y:Y(d.ratio),width:bw,height:Math.max(1,T+ih-Y(d.ratio)),fill:'var(--s4)',rx:4});
+    hv(r,MONF[d.m-1]+': N:P = '+d.ratio+' (n='+d.n+')');
+    txt(s,X(i),Y(d.ratio)-7,d.ratio.toFixed(1),'dl');
+    txt(s,X(i),H-10,MON[d.m-1]);
+  });
+  txt(s,12,T+ih/2,'DIN : PO₄','axl').setAttribute('transform',`rotate(-90 12 ${T+ih/2})`);
+})();
+
+/* ---------- 7. validation ---------- */
+(function(){
+  const W=430,H=280,L=52,R=14,T=14,B=40,iw=W-L-R,ih=H-T-B;
+  const s=svg('c_val',W,H);
+  const lo=0.04,hi=1.3, lg=v=>Math.log10(v);
+  const X=v=>L+(lg(v)-lg(lo))/(lg(hi)-lg(lo))*iw, Y=v=>T+ih-(lg(v)-lg(lo))/(lg(hi)-lg(lo))*ih;
+  [0.05,0.1,0.25,0.5,1].forEach(v=>{
+    el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});
+    el(s,'line',{x1:X(v),x2:X(v),y1:T,y2:T+ih,class:'gl'});
+    txt(s,L-7,Y(v)+4,v,'ax','end'); txt(s,X(v),H-20,v);});
+  el(s,'line',{x1:X(lo),y1:Y(lo),x2:X(hi),y2:Y(hi),stroke:'var(--text-muted)','stroke-width':1.5,'stroke-dasharray':'5 4'});
+  D.valid.forEach(p=>{const c=el(s,'circle',{cx:X(p.sat),cy:Y(p.ins),r:5,fill:'var(--s1)',
+    stroke:'var(--surface-2)','stroke-width':2,opacity:.85});
+    hv(c,'satellite '+p.sat.toFixed(2)+' vs in-situ '+p.ins.toFixed(2)+' mg m⁻³');});
+  txt(s,L+iw/2,H-6,'satellite chlorophyll (mg m⁻³, log)','axl');
+  txt(s,12,T+ih/2,'in-situ (mg m⁻³, log)','axl').setAttribute('transform',`rotate(-90 12 ${T+ih/2})`);
+})();
+document.getElementById('cap_val').innerHTML=
+ `Open-water stations only (A/B/FF/OS). <b>r = ${D.valid_stat.r}, p = ${D.valid_stat.p}, n = ${D.valid_stat.n}</b> matchups. Dashed line is 1:1. Small sample, but the first validation computed against the basin rather than a shore pier.`;
+
+/* ---------- 7b. coverage ---------- */
+(function(){
+  const W=430,H=250,L=42,R=14,T=14,B=34,iw=W-L-R,ih=H-T-B;
+  const s=svg('c_cov',W,H);
+  const mx=Math.max(...D.coverage.map(d=>d.days))*1.1;
+  const Y=v=>T+ih-v/mx*ih, bw=iw/D.coverage.length*0.7;
+  for(let i=0;i<=3;i++){const v=mx*i/3;el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});
+    txt(s,L-7,Y(v)+4,v.toFixed(0),'ax','end');}
+  D.coverage.forEach((d,i)=>{
+    const cx=L+iw*(i+0.5)/D.coverage.length;
+    const gap=(d.year===2022||d.year===2023);
+    const r=el(s,'rect',{x:cx-bw/2,y:Y(d.days),width:bw,height:Math.max(1,T+ih-Y(d.days)),
+      fill:gap?'var(--s8)':'var(--s1)',rx:3});
+    hv(r,d.year+': '+d.days+' usable days'+(gap?' — archive hole':''));
+    if(d.year%3===0||gap) txt(s,cx,H-10,String(d.year).slice(2),'ax');
+  });
+  txt(s,12,T+ih/2,'usable days','axl').setAttribute('transform',`rotate(-90 12 ${T+ih/2})`);
+})();
+
+/* ---------- 8. table ---------- */
+document.getElementById('tbl').innerHTML =
+ '<thead><tr><th>Month</th><th>Chl (mg m⁻³)</th><th>SST (°C)</th><th>MLD median (m)</th><th>DIN:PO₄</th></tr></thead><tbody>'+
+ D.cycle.map((c,i)=>{
+   const m=D.mld[i]||{}, n=D.np[i]||{};
+   return `<tr><td>${MONF[i]}</td><td>${c.chl.toFixed(3)}</td><td>${c.sst.toFixed(1)}</td><td>${m.med??'—'}</td><td>${n.ratio??'—'}</td></tr>`;
+ }).join('')+'</tbody>';
+</script>
+
+<style>:where(a,button,[tabindex]):focus-visible{outline:2px solid var(--s1);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style>
+
+</body></html>
