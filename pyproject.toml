@@ -25,6 +25,13 @@ ingest = [
     "rioxarray>=0.15",
     "dask[array]>=2024.1",
 ]
+# Dev C (C1, C2, C3). xlrd reads the Sea-Bird CTD .xls casts — the legacy BIFF format,
+# which openpyxl cannot open. pyarrow is what writes and reads nmp_insitu.parquet, the
+# table C2 and C3 both consume.
+insitu = [
+    "xlrd>=2.0",
+    "pyarrow>=15.0",
+]
 # Dev D (D1, D3)
 model = [
     "lightgbm>=4.3",

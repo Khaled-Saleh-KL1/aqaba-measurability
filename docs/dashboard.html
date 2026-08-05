@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gulf of Aqaba — what suppresses phytoplankton, and where the answer holds</title>
+<meta name="description" content="Twelve insights and their conclusions, from 40 years of satellite and in-situ data in the Gulf of Aqaba, re-tested on 11 more basins.">
+<style>
+/* ============================================================================
+   DEEP-WATER INSTRUMENT PANEL
+   The page is a descent. Ground darkens with scroll depth; an ivory rail on the
+   left ticks off each insight the way a cast log ticks off metres. Findings are
+   set in a serif because they are claims; every machine label — eyebrows, axes,
+   verdict tags — is condensed uppercase, because those are instrument markings.
+
+   Data colours are the validated dataviz slots (blue / orange / aqua), checked
+   all-pairs against BOTH card surfaces:
+     dark  #101a22 → CVD ΔE 9.4, normal ΔE 20.9, contrast ≥3:1     ALL PASS
+     light #eef3f6 → CVD ΔE 9.2, normal ΔE 24.0, contrast relief   ALL PASS
+   Amber and red are status accents only — they never sit adjacent as marks,
+   because that pair fails the normal-vision floor (ΔE 13.0).
+   ========================================================================= */
+
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --abyss-0:#0d1922; --abyss-1:#070d12; --abyss-2:#04080c;
+  --surface-2:#101a22; --surface-3:#16232d;
+  --line:#1e2c37; --line-soft:#182430; --grid:#17232c;
+  --text-primary:#eef4f8; --text-secondary:#9fb0bc; --text-muted:#6d8090;
+  --chrome:#e8e2d4; --chrome-dim:#8d8f8a;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s8:#e66767;
+  --neutral:#6b757d;
+  --tip-bg:#e8e2d4; --tip-fg:#04080c;
+  --grain:.05;
+}
+
+:root[data-theme="light"]{
+  color-scheme:light;
+  --abyss-0:#ffffff; --abyss-1:#f5f8fa; --abyss-2:#e9eff3;
+  --surface-2:#eef3f6; --surface-3:#e5ecf1;
+  --line:#d7e0e6; --line-soft:#e2e9ee; --grid:#e3eaee;
+  --text-primary:#08141c; --text-secondary:#46555f; --text-muted:#6e808c;
+  --chrome:#12222c; --chrome-dim:#5c6b75;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s8:#e34948;
+  --neutral:#9aa4ac;
+  --tip-bg:#08141c; --tip-fg:#f5f8fa;
+  --grain:.028;
+}
+
+:root{
+  --display:"Hoefler Text","Didot","Bodoni 72",Palatino,"Palatino Linotype",Georgia,ui-serif,serif;
+  --cond:"Avenir Next Condensed","HelveticaNeue-CondensedBold","Roboto Condensed","Arial Narrow",ui-sans-serif,sans-serif;
+  --body:"Avenir Next","Avenir","Segoe UI",ui-sans-serif,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --rail:64px;
+  --maxw:1340px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+body{
+  margin:0;
+  font:15.5px/1.62 var(--body);
+  color:var(--text-primary);
+  background:var(--abyss-1);
+  background-image:linear-gradient(180deg,var(--abyss-0) 0%,var(--abyss-1) 46%,var(--abyss-2) 100%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+/* Grain: the page is water, not paper. Keeps the large dark fields from reading flat. */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:var(--grain);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+}
+.wrap{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:0 24px 96px 24px}
+
+/* ---------- machine chrome ---------- */
+.eyebrow{
+  font:600 11px/1 var(--cond);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--text-muted);display:flex;align-items:center;gap:10px;
+}
+.eyebrow .n{font:600 11px/1 var(--mono);letter-spacing:.06em;color:var(--chrome);opacity:.85}
+.eyebrow .bar{flex:1;height:1px;background:var(--line);min-width:18px}
+
+/* ---------- masthead ---------- */
+header.mast{padding:64px 0 8px;position:relative}
+.mast .kicker{
+  font:600 11px/1 var(--cond);letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);
+  margin:0 0 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+}
+.mast .kicker .dot{width:5px;height:5px;border-radius:50%;background:var(--s3);display:inline-block}
+h1{
+  font-family:var(--display);font-weight:600;
+  font-size:clamp(34px,5.4vw,62px);line-height:1.02;letter-spacing:-.022em;
+  margin:0 0 18px;max-width:19ch;text-wrap:balance;
+}
+h1 em{font-style:italic;color:var(--s3)}
+.mast .sub{
+  color:var(--text-secondary);font-size:17px;line-height:1.55;max-width:62ch;margin:0 0 30px;
+}
+.mast .sub b{color:var(--text-primary);font-weight:600}
+
+.provenance{
+  display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  margin:0 0 44px;
+}
+.provenance div{
+  padding:13px 22px 13px 0;margin-right:22px;border-right:1px solid var(--line-soft);
+  font:600 11px/1.5 var(--cond);letter-spacing:.13em;text-transform:uppercase;color:var(--text-muted);
+}
+.provenance div:last-child{border-right:0}
+.provenance b{
+  display:block;font:600 15px/1.2 var(--body);letter-spacing:-.01em;color:var(--text-primary);
+  margin-bottom:3px;text-transform:none;
+}
+
+/* ---------- theme toggle ---------- */
+.toggle{
+  position:absolute;top:64px;right:0;
+  display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface-2);
+}
+.toggle button{
+  appearance:none;border:0;background:transparent;cursor:pointer;padding:7px 13px;
+  font:600 10px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);
+  transition:color .16s,background .16s;
+}
+.toggle button[aria-pressed="true"]{background:var(--chrome);color:var(--abyss-2)}
+:root[data-theme="light"] .toggle button[aria-pressed="true"]{color:#fff}
+
+/* ---------- KPI tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:0;
+  border:1px solid var(--line);border-radius:3px;overflow:hidden;margin:0 0 12px;background:var(--surface-2)}
+.tile{padding:20px 20px 18px;border-right:1px solid var(--line-soft);position:relative;background:var(--surface-2)}
+.tile:last-child{border-right:0}
+.tile::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--accent,var(--s1));transition:width .7s cubic-bezier(.2,.7,.3,1)}
+.tile.in::after{width:100%}
+/* Hero figures: same sans as the body, proportional figures — never mono, never serif. */
+.tile .v{
+  font:600 clamp(25px,3.1vw,34px)/1.02 var(--body);letter-spacing:-.035em;
+  font-variant-numeric:proportional-nums;color:var(--text-primary);
+}
+.tile .v small{font-size:.52em;letter-spacing:-.01em;color:var(--text-secondary);font-weight:500}
+.tile .k{
+  color:var(--text-secondary);font-size:12.5px;line-height:1.4;margin-top:9px;max-width:24ch;
+}
+.tile .tag{font:600 9.5px/1 var(--cond);letter-spacing:.15em;text-transform:uppercase;
+  color:var(--text-muted);margin-bottom:11px;display:block}
+
+/* ---------- depth rail ---------- */
+.rail{
+  position:fixed;left:max(14px,calc(50vw - var(--maxw)/2 - 46px));top:0;height:100vh;width:var(--rail);
+  z-index:3;pointer-events:none;display:none;
+}
+@media(min-width:1240px){.rail{display:block}}
+.rail-inner{position:absolute;top:50%;transform:translateY(-50%);left:0;width:100%;pointer-events:auto}
+.rail-title{
+  font:600 9.5px/1 var(--cond);letter-spacing:.24em;text-transform:uppercase;color:var(--text-muted);
+  writing-mode:vertical-rl;position:absolute;left:12px;top:-92px;
+}
+.rail ol{list-style:none;margin:0;padding:0;position:relative}
+.rail ol::before{content:'';position:absolute;left:14px;top:4px;bottom:4px;width:1px;background:var(--line)}
+.rail ol::after{content:'';position:absolute;left:14px;top:4px;width:1px;height:var(--prog,0%);
+  background:var(--chrome);opacity:.65;transition:height .18s linear}
+.rail li{position:relative;height:26px}
+.rail a{
+  display:flex;align-items:center;gap:9px;text-decoration:none;height:26px;
+  font:600 10px/1 var(--mono);letter-spacing:.02em;color:var(--text-muted);
+  transition:color .2s;
+}
+.rail a::before{
+  content:'';width:9px;height:1px;background:var(--line);margin-left:10px;flex:none;
+  transition:width .22s cubic-bezier(.2,.7,.3,1),background .22s;
+}
+.rail a:hover{color:var(--text-secondary)}
+.rail a:hover::before{width:14px;background:var(--text-muted)}
+.rail a[aria-current="true"]{color:var(--chrome)}
+.rail a[aria-current="true"]::before{width:20px;background:var(--chrome);height:2px}
+.rail .sep{height:16px}
+
+/* ---------- part dividers ---------- */
+.part{margin:88px 0 0;padding-top:26px;border-top:1px solid var(--line)}
+.part .lbl{font:600 11px/1 var(--cond);letter-spacing:.2em;text-transform:uppercase;color:var(--s3)}
+:root[data-theme="light"] .part .lbl{color:var(--s3)}
+.part h2{
+  font-family:var(--display);font-weight:600;font-size:clamp(26px,3.6vw,40px);line-height:1.06;
+  letter-spacing:-.02em;margin:14px 0 10px;max-width:24ch;text-wrap:balance;
+}
+.part p{color:var(--text-secondary);max-width:66ch;margin:0;font-size:16px}
+
+/* ---------- insight block ---------- */
+.insight{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:22px;
+  padding:44px 0 8px;border-top:1px solid var(--line-soft);margin-top:44px;
+}
+@media(min-width:1180px){.insight{grid-template-columns:minmax(0,1fr) 336px;gap:34px}}
+.insight:first-of-type{border-top:0}
+.ihead{grid-column:1/-1}
+.ihead h3{
+  font-family:var(--display);font-weight:600;font-size:clamp(22px,2.7vw,31px);line-height:1.12;
+  letter-spacing:-.016em;margin:14px 0 10px;max-width:30ch;text-wrap:balance;
+}
+.ihead h3 em{font-style:italic}
+.ihead .lede{color:var(--text-secondary);margin:0;max-width:74ch;font-size:15.5px}
+.ihead .lede b{color:var(--text-primary);font-weight:600}
+.evidence{display:grid;gap:14px;min-width:0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+
+.card{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:3px;padding:18px 18px 13px;min-width:0;
+}
+.card figcaption{
+  font:600 10.5px/1.35 var(--cond);letter-spacing:.13em;text-transform:uppercase;
+  color:var(--text-secondary);margin-bottom:12px;
+}
+.cap{color:var(--text-muted);font-size:12.5px;line-height:1.5;margin:11px 2px 0}
+.cap b{color:var(--text-secondary);font-weight:600}
+figure{margin:0}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.gl{stroke:var(--grid);stroke-width:1}
+.ax{fill:var(--text-muted);font-size:11px;font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.axl{fill:var(--text-secondary);font-size:10.5px;font-weight:600;font-family:var(--cond);
+  letter-spacing:.1em;text-transform:uppercase}
+.dl{fill:var(--text-primary);font-size:11.5px;font-weight:600;font-family:var(--body)}
+.dlm{fill:var(--text-secondary);font-size:11px;font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:0 0 12px;
+  font:500 12px/1 var(--body);color:var(--text-secondary)}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:7px;vertical-align:-1px}
+
+/* ---------- the conclusion panel — the point of the whole page ---------- */
+.concl{
+  align-self:start;position:relative;background:var(--surface-2);
+  border:1px solid var(--line);border-left:2px solid var(--s3);border-radius:0 3px 3px 0;
+  padding:18px 20px 20px;
+}
+@media(min-width:1180px){.concl{position:sticky;top:26px}}
+.concl.warn{border-left-color:var(--s4)}
+.concl.bad{border-left-color:var(--s8)}
+.concl .tag{
+  font:600 10px/1 var(--cond);letter-spacing:.17em;text-transform:uppercase;color:var(--s3);
+  display:block;margin-bottom:12px;
+}
+.concl.warn .tag{color:var(--s4)}
+.concl.bad .tag{color:var(--s8)}
+.concl p{margin:0 0 11px;font-size:14.5px;line-height:1.55;color:var(--text-secondary)}
+.concl p:last-child{margin-bottom:0}
+.concl b{color:var(--text-primary);font-weight:600}
+.concl .num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.94em;color:var(--text-primary)}
+.concl .so{
+  display:block;margin-top:14px;padding-top:13px;border-top:1px solid var(--line-soft);
+  font-size:13.5px;color:var(--text-primary);
+}
+.concl .so::before{
+  content:'→';font-family:var(--mono);color:var(--s3);margin-right:8px;font-weight:700;
+}
+.concl.warn .so::before{color:var(--s4)}
+.concl.bad .so::before{color:var(--s8)}
+
+/* ---------- synthesis ---------- */
+.synth{margin-top:96px;padding-top:30px;border-top:2px solid var(--chrome)}
+.synth h2{
+  font-family:var(--display);font-weight:600;font-size:clamp(28px,4vw,46px);line-height:1.05;
+  letter-spacing:-.02em;margin:16px 0 12px;max-width:22ch;text-wrap:balance;
+}
+.synth .sub{color:var(--text-secondary);max-width:68ch;margin:0 0 30px;font-size:16px}
+.ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0;
+  border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.col{background:var(--surface-2);border-right:1px solid var(--line-soft);padding:22px 22px 24px}
+.col:last-child{border-right:0}
+.col > .hd{
+  font:600 10.5px/1 var(--cond);letter-spacing:.17em;text-transform:uppercase;
+  display:flex;align-items:center;gap:9px;margin-bottom:18px;
+}
+.col.out > .hd{color:var(--s8)} .col.ok > .hd{color:var(--s3)} .col.chk > .hd{color:var(--s4)}
+.col > .hd .mk{font-family:var(--mono);font-size:13px;line-height:1}
+.col ul{list-style:none;margin:0;padding:0}
+.col li{
+  font-size:14px;line-height:1.5;color:var(--text-secondary);
+  padding:0 0 14px 0;margin-bottom:14px;border-bottom:1px solid var(--line-soft);
+}
+.col li:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.col li b{display:block;color:var(--text-primary);font-weight:600;margin-bottom:4px;font-size:14.5px}
+.col li .num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.93em}
+
+/* ---------- tables ---------- */
+details.tbl{margin-top:20px;border:1px solid var(--line);border-radius:3px;background:var(--surface-2)}
+details.tbl summary{
+  cursor:pointer;padding:14px 18px;list-style:none;
+  font:600 10.5px/1 var(--cond);letter-spacing:.15em;text-transform:uppercase;color:var(--text-secondary);
+  display:flex;align-items:center;gap:10px;
+}
+details.tbl summary::-webkit-details-marker{display:none}
+details.tbl summary::before{content:'+';font-family:var(--mono);color:var(--chrome);font-size:14px;line-height:1}
+details.tbl[open] summary::before{content:'–'}
+details.tbl summary:hover{color:var(--text-primary)}
+.scroll{overflow-x:auto;padding:0 18px 18px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+td:not(:first-child),th:not(:first-child){font-family:var(--mono)}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;font-family:var(--body)}
+th{color:var(--text-muted);font-weight:600;font-size:11px;font-family:var(--cond);
+  letter-spacing:.09em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--surface-3)}
+td.hl{color:var(--text-primary);font-weight:600}
+
+/* ---------- footer ---------- */
+footer{
+  margin-top:80px;padding-top:24px;border-top:1px solid var(--line);
+  color:var(--text-muted);font-size:12.5px;line-height:1.65;
+}
+footer .fh{font:600 10px/1 var(--cond);letter-spacing:.17em;text-transform:uppercase;
+  color:var(--text-secondary);display:block;margin-bottom:9px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+
+/* ---------- tooltip ---------- */
+.tip{
+  position:fixed;pointer-events:none;background:var(--tip-bg);color:var(--tip-fg);
+  padding:7px 10px;border-radius:2px;font:500 12.5px/1.35 var(--body);opacity:0;
+  transition:opacity .1s;z-index:99;white-space:nowrap;
+  box-shadow:0 6px 22px rgba(0,0,0,.35);
+}
+
+/* ---------- reveal ---------- */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .62s cubic-bezier(.2,.7,.3,1),transform .62s cubic-bezier(.2,.7,.3,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none;transition:none}
+  .tile::after{transition:none}
+  *{animation:none!important}
+}
+:where(a,button,summary,[tabindex]):focus-visible{outline:2px solid var(--chrome);outline-offset:3px;border-radius:2px}
+
+@media print{
+  body{background:#fff}
+  .rail,.toggle{display:none}
+  .rv{opacity:1;transform:none}
+  .concl{position:static}
+  details.tbl{page-break-inside:avoid}
+  details.tbl[open] summary::before{content:''}
+}
+</style>
+</head>
+<body>
+
+<nav class="rail" aria-label="Insights">
+  <div class="rail-inner">
+    <span class="rail-title">The descent</span>
+    <ol id="rail"></ol>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<header class="mast">
+  <div class="toggle" role="group" aria-label="Colour theme">
+    <button id="t-dark"  aria-pressed="true">Deep</button>
+    <button id="t-light" aria-pressed="false">Surface</button>
+  </div>
+  <p class="kicker"><span class="dot"></span>Ocean Hackathon · Challenge&nbsp;1 · Gulf of Aqaba</p>
+  <h1>What suppresses phytoplankton — and <em>where</em> the answer holds</h1>
+  <p class="sub">Forty years of satellite temperature, fourteen of satellite colour, and the only in-situ
+  archive the basin has. The headline result <b>killed the product we set out to build</b> and replaced it
+  with one the data can actually support — then eleven more basins on four continents were used to find
+  out where that replacement stops working.</p>
+
+  <div class="provenance">
+    <div><b>816 MB</b>12 sources</div>
+    <div><b>1986 – 2026</b>40 years</div>
+    <div><b>114 → 47</b>findings survived</div>
+    <div><b>12</b>basins tested</div>
+    <div><b>0</b>paid or credentialed inputs</div>
+  </div>
+</header>
+
+<section aria-label="Headline numbers">
+  <div class="tiles" id="tiles"></div>
+  <p class="cap" style="margin-bottom:0">Every figure on this page is recomputed from the archived source data.
+  Of 114 candidate findings, 94 were adversarially re-derived by an independent pass and 47 survived; the
+  load-bearing ones were computed a third time by hand.</p>
+</section>
+
+<!-- ══════════════════════ PART I ══════════════════════ -->
+<div class="part rv" id="part-1">
+  <span class="lbl">Part one</span>
+  <h2>One basin, taken apart</h2>
+  <p>Seven findings about the Gulf of Aqaba, each with the conclusion it forces. Two of them
+  dismantle the obvious design for a phytoplankton early-warning system; one of them leaves a
+  narrower design standing.</p>
+</div>
+
+<article class="insight rv" id="i01">
+  <div class="ihead">
+    <p class="eyebrow"><span class="n">01</span><span>The baseline</span><span class="bar"></span></p>
+    <h3>The annual cycle is the dominant signal — and it is a trap</h3>
+    <p class="lede">Chlorophyll peaks after winter mixing and collapses under summer stratification.
+    Temperature runs almost exactly out of phase. The swing is <b>3.2×</b> from March peak to August trough.</p>
+  </div>
+  <div class="evidence">
+    <div class="pair">
+      <div class="card"><figure><figcaption>Median satellite chlorophyll by month</figcaption><div id="c_chl"></div></figure>
+        <p class="cap">VIIRS, days with ≥20 valid pixels, 2012–2026. Peak March, trough August.</p></div>
+      <div class="card"><figure><figcaption>Mean sea-surface temperature by month</figcaption><div id="c_sst"></div></figure>
+        <p class="cap">Coral Reef Watch 5 km, 1986–2025. Out of phase with chlorophyll by roughly half a year.</p></div>
+    </div>
+  </div>
+  <aside class="concl warn">
+    <span class="tag">Conclusion</span>
+    <p>This cycle is so strong that <b>any model which appears to “predict chlorophyll” is mostly
+    just learning the calendar.</b></p>
+    <p>A skill number quoted without a climatology baseline is not a skill number.</p>
+    <span class="so">Every claim downstream is scored against a day-of-year climatology, not against zero.</span>
+  </aside>
+</article>
+
+<article class="insight rv" id="i02">
+  <div class="ihead">
+    <p class="eyebrow"><span class="n">02</span><span>The central result</span><span class="bar"></span></p>
+    <h3>The signal lives <em>between</em> years, not within them</h3>
+    <p class="lede">Regress chlorophyll anomaly on temperature anomaly for April–June and it looks strong.
+    Split that same relationship into its two parts and it collapses: warm <em>springs</em> reliably produce
+    weak blooms, but within any single April, today's temperature tells you <b>nothing</b> about today's chlorophyll.</p>
+  </div>
+  <div class="evidence">
+    <div class="pair">
+      <div class="card"><figure><figcaption>Between years — each point is one spring</figcaption><div id="c_btw"></div></figure>
+        <p class="cap" id="cap_btw"></p></div>
+      <div class="card"><figure><figcaption>Within years — each point is one day</figcaption><div id="c_wth"></div></figure>
+        <p class="cap" id="cap_wth"></p></div>
+    </div>
+  </div>
+  <aside class="concl bad">
+    <span class="tag">Rules out · leaves open</span>
+    <p><b>Ruled out:</b> a daily or weekly “predict the decline” system. Scored honestly, within-year
+    out-of-sample skill is <span class="num">−11.4%</span> — <b>worse than simply quoting the seasonal average.</b></p>
+    <p><b>Left open:</b> a seasonal outlook — <em>will this spring be weak?</em> — resting on
+    <span class="num">13</span> independent springs, not on 4,900 correlated days.</p>
+    <span class="so">This is the finding the whole product rests on. Everything after it is a test of how far it travels.</span>
+  </aside>
+</article>
+
+<article class="insight rv" id="i03">
+  <div class="ihead">
+    <p class="eyebrow"><span class="n">03</span><span>The forcing</span><span class="bar"></span></p>
+    <h3>The sea is warming 2–3× faster than the global ocean</h3>
+    <p class="lede">Forty unbroken years of satellite temperature. The trend is unambiguous — and the
+    heat-stress consequence arrives as a <b>threshold effect</b> rather than a gradual one.</p>
+  </div>
+  <div class="evidence">
+    <div class="card"><figure><figcaption>Annual mean SST, gulf-wide, with linear fit</figcaption><div id="c_warm"></div></figure>
+      <p class="cap" id="cap_warm"></p></div>
+    <div class="card"><figure><figcaption>Peak annual heat stress — degree heating weeks</figcaption><div id="c_dhw"></div></figure>
+      <p class="cap">Zero exceedances of the bleaching threshold in 1986–1997; near-annual since 2007.
+      <b>2024 is the worst year on record</b> at DHW 33.7 — more than four times the “severe” line.</p></div>
+  </div>
+  <aside class="concl warn">
+    <span class="tag">Conclusion</span>
+    <p>Warming here is <b>not a background trend to be adjusted for</b> — it is the loudest thing in the
+    record, <span class="num">+0.272 °C</span> per decade at <span class="num">p = 6.3 × 10⁻⁸</span>,
+    about <span class="num">+1.05 °C</span> since 1986.</p>
+    <p>Cumulative marine-heatwave intensity has risen <span class="num">×8.6</span> over the same period.</p>
+    <span class="so">Which makes the next finding the uncomfortable one: none of this predicts the plankton.</span>
+  </aside>
+</article>
+
+<article class="insight rv" id="i04">
+  <div class="ihead">
+    <p class="eyebrow"><span class="n">04</span><span>The falsified assumption</span><span class="bar"></span></p>
+    <h3>…but heat stress does not predict phytoplankton decline</h3>
+    <p class="lede">The most globally available ocean-stress product carries <b>no information</b> about
+    chlorophyll here — and the reason is structural rather than statistical.</p>
+  </div>
+  <div class="evidence">
+    <div class="card"><figure><figcaption>Why DHW cannot work: it is zero for the entire bloom season</figcaption>
+      <div class="legend"><span><i style="background:var(--s3)"></i>chlorophyll</span><span><i style="background:var(--s2)"></i>heat stress (DHW)</span></div>
+      <div id="c_phase"></div></figure>
+      <p class="cap">Both series scaled to their own annual maximum. Heat stress accumulates July–October,
+      when chlorophyll is already at its annual floor. The two are in seasonal antiphase <b>by construction</b>.</p></div>
+  </div>
+  <aside class="concl bad">
+    <span class="tag">Falsified</span>
+    <p>If your system assumes <b>“heat kills plankton”</b>, this dataset falsifies that for this basin.
+    DHW, HotSpot and Bleaching Alert Area explain <span class="num">0.00</span> of chlorophyll variance
+    at <b>every lag from 0 to 60 days</b>.</p>
+    <p>Heat acts <em>indirectly</em> — by warming the spring, which caps the water column earlier and starves it.</p>
+    <span class="so">Drop the off-the-shelf stress index. The usable predictor is spring SST anomaly, one number per year.</span>
+  </aside>
+</article>
+
+<article class="insight rv" id="i05">
+  <div class="ihead">
+    <p class="eyebrow"><span class="n">05</span><span>The optical illusion</span><span class="bar"></span></p>
+    <h3>Half the “summer collapse” is water moving, not plankton dying</h3>
+    <p class="lede">Each of 420 CTD casts normalised to its own maximum, so the shape is immune to the
+    instrument's known calibration drift. In summer the biomass does not vanish — <b>it sinks below where
+    a satellite can see.</b></p>
+  </div>
+  <div class="evidence">
+    <div class="pair">
+      <div class="card"><figure><figcaption>Fluorescence profile shape by season</figcaption>
+        <div class="legend"><span><i style="background:var(--s1)"></i>winter, mixed</span><span><i style="background:var(--s2)"></i>summer, stratified</span></div>
+        <div id="c_prof"></div></figure>
+        <p class="cap">Relative to each cast's own maximum. Under stratification the surface holds a far
+        smaller share and the maximum descends toward 90 m.</p></div>
+      <div class="card"><figure><figcaption>Mixed-layer depth through the year</figcaption><div id="c_mld"></div></figure>
+        <p class="cap">ΔT = 0.2 °C from 10 m, 509 casts. Band is the interquartile range. Winter convection
+        reaches 280–320 m; summer collapses to under 20 m.</p></div>
+    </div>
+  </div>
+  <aside class="concl warn">
+    <span class="tag">Consequence for any alarm</span>
+    <p>Surface chlorophyll falls <span class="num">62%</span> from the mixed to the stratified season, but
+    the 0–150 m column falls only <span class="num">41%</span>.</p>
+    <p><b>A satellite-only detector will fire every single summer</b> — partly for an optical reason rather
+    than a biological one.</p>
+    <span class="so">Any alarm needs a depth-redistribution correction, or it is an annual false-positive generator.</span>
+  </aside>
+</article>
+
+<article class="insight rv" id="i06">
+  <div class="ihead">
+    <p class="eyebrow"><span class="n">06</span><span>The limiting nutrient</span><span class="bar"></span></p>
+    <h3>Permanently nitrogen-starved — it never switches to phosphorus</h3>
+    <p class="lede">Temperate seas alternate between nitrogen and phosphorus limitation. This one does not:
+    the nitrogen deficit is present in <b>every month</b> and <em>deepens</em> under summer stratification.</p>
+  </div>
+  <div class="evidence">
+    <div class="card"><figure><figcaption>Surface dissolved inorganic nitrogen : phosphate, by month</figcaption><div id="c_np"></div></figure>
+      <p class="cap">Open-water stations, 0–10 m. The Redfield line (16:1) marks balanced supply — the ratio
+      never reaches it in any month, and bottoms out at 1.8 in October.</p></div>
+  </div>
+  <aside class="concl">
+    <span class="tag">Conclusion</span>
+    <p>The nutrient lever is <b>single-valued</b>. There is no season in which relieving phosphorus would help.</p>
+    <p>Anything that caps the nitrogen supply — and earlier stratification is exactly that — caps the bloom.
+    This is the <em>mechanism</em> behind finding 02.</p>
+    <span class="so">Warm spring → earlier cap → less nitrogen → weaker bloom. A causal chain, not a correlation.</span>
+  </aside>
+</article>
+
+<article class="insight rv" id="i07">
+  <div class="ihead">
+    <p class="eyebrow"><span class="n">07</span><span>Instrument trust</span><span class="bar"></span></p>
+    <h3>What the satellite can and cannot be trusted for</h3>
+    <p class="lede">Before any of the above is allowed to stand, the sensor itself has to be checked against
+    the water — <b>against the basin, not against a shore pier.</b></p>
+  </div>
+  <div class="evidence">
+    <div class="pair">
+      <div class="card"><figure><figcaption>Satellite vs open-water in-situ chlorophyll</figcaption><div id="c_val"></div></figure>
+        <p class="cap" id="cap_val"></p></div>
+      <div class="card"><figure><figcaption>Usable satellite days per year</figcaption><div id="c_cov"></div></figure>
+        <p class="cap">Days with ≥20 valid pixels. The 2022–23 collapse is a
+        <b>16-month hole in the source archive</b> (2022-06 → 2023-10), not a download failure.</p></div>
+    </div>
+  </div>
+  <aside class="concl warn">
+    <span class="tag">Trust boundary</span>
+    <p><b>Trust it for:</b> relative change and basin-scale anomaly. Satellite and in-situ track each other
+    at <span class="num">r = 0.545</span>, <span class="num">p = 6.1 × 10⁻⁵</span>.</p>
+    <p><b>Do not trust it for:</b> absolute concentration, or any year where coverage collapsed. Only
+    <span class="num">48</span> matchups exist in the whole record.</p>
+    <span class="so">Coverage is the first thing to check in a new basin — before any trend is quoted.</span>
+  </aside>
+</article>
+
+<!-- ══════════════════════ PART II ══════════════════════ -->
+<div class="part rv" id="part-2">
+  <span class="lbl">Part two</span>
+  <h2>Does it work anywhere else?</h2>
+  <p>The same code, the same statistics, eleven more basins across four continents and both hemispheres —
+  only the bounding box changes. This is where a one-basin curiosity either becomes a method or dies.</p>
+</div>
+
+<article class="insight rv" id="i08">
+  <div class="ihead">
+    <p class="eyebrow"><span class="n">08</span><span>Replication</span><span class="bar"></span></p>
+    <h3>The finding replicates in 11 of 12 basins</h3>
+    <p class="lede">In Aqaba the temperature–chlorophyll relationship lived <em>between</em> years, not within
+    them — which killed the daily forecast and left a seasonal one. <b>Every basin tested says the same thing.</b></p>
+  </div>
+  <div class="evidence">
+    <div class="card"><figure>
+      <div class="legend"><span><i style="background:var(--s1)"></i>between years — one point per year</span><span><i style="background:var(--neutral)"></i>within years — one point per day</span></div>
+      <div id="c_bw"></div></figure>
+      <p class="cap">Strongest month per basin. Bars are correlation strength, sign ignored.
+      <b>No basin has a within-year correlation above 0.22.</b></p></div>
+  </div>
+  <aside class="concl">
+    <span class="tag">Verdict · generic</span>
+    <p>A <b>seasonal outlook</b> is supported everywhere tested. A <b>daily or weekly decline forecast</b>
+    is supported <b>nowhere</b> — including basins far more productive and far better observed than Aqaba.</p>
+    <p>The one non-replication, Saudi Arabia's Red Sea, is a null, not a contradiction:
+    <span class="num">r = +0.38, p = 0.35</span>.</p>
+    <span class="so">Aqaba was not a special case. The constraint is a property of ocean colour, not of this gulf.</span>
+  </aside>
+</article>
+
+<article class="insight rv" id="i09">
+  <div class="ihead">
+    <p class="eyebrow"><span class="n">09</span><span>The discovery</span><span class="bar"></span></p>
+    <h3>The sign flips with latitude — Aqaba alone could never have shown this</h3>
+    <p class="lede">Below roughly 55°, a warm year means <em>less</em> phytoplankton. Above it, a warm year
+    means <em>more</em>. The relationship does not weaken across that line — <b>it inverts.</b></p>
+  </div>
+  <div class="evidence">
+    <div class="card"><figure>
+      <div class="legend"><span><i style="background:var(--s2)"></i>warm year → less chlorophyll</span><span><i style="background:var(--s1)"></i>warm year → more chlorophyll</span></div>
+      <div id="c_lat"></div></figure>
+      <p class="cap">Between-year correlation against distance from the equator. Peru is in the southern
+      hemisphere and is plotted at its absolute latitude. Marker size shows significance — larger means smaller p.</p></div>
+  </div>
+  <aside class="concl warn">
+    <span class="tag">Bounds the product</span>
+    <p><b>Why.</b> In warm seas phytoplankton are <b>nutrient-limited</b>: a warm year stratifies earlier and
+    cuts the nutrient supply. In cold seas they are <b>light-limited</b>: a warm year lengthens the growing season.</p>
+    <p>The Aqaba framing holds across the tropics and subtropics and <b>inverts</b> in the North Atlantic.</p>
+    <span class="so">Not a broken model past 55° — the same model with a flipped coefficient. But you must know which side you are on.</span>
+  </aside>
+</article>
+
+<article class="insight rv" id="i10">
+  <div class="ihead">
+    <p class="eyebrow"><span class="n">10</span><span>The benchmark</span><span class="bar"></span></p>
+    <h3>Temperature is seasonal. Chlorophyll is not. Everywhere.</h3>
+    <p class="lede">A day-of-year climatology predicts temperature almost perfectly and chlorophyll barely
+    at all — in <b>all twelve basins</b>. Finding 01 was not an Aqaba quirk.</p>
+  </div>
+  <div class="evidence">
+    <div class="card"><figure>
+      <div class="legend"><span><i style="background:var(--s2)"></i>sea-surface temperature</span><span><i style="background:var(--s3)"></i>chlorophyll</span></div>
+      <div id="c_clim"></div></figure>
+      <p class="cap">Variance explained by a day-of-year climatology, scored on held-out years.
+      SST spans <b>0.80–0.98</b>; chlorophyll spans <b>−0.01 to 0.31</b>. Two basins score below zero —
+      the calendar is actively misleading there.</p></div>
+  </div>
+  <aside class="concl">
+    <span class="tag">Conclusion</span>
+    <p>This is <b>why any skill claim not benchmarked against climatology is measuring the calendar</b>,
+    and it is true in every basin tested — polar, temperate, tropical, upwelling.</p>
+    <span class="so">The climatology baseline is not a courtesy. It is the only honest zero.</span>
+  </aside>
+</article>
+
+<article class="insight rv" id="i11">
+  <div class="ihead">
+    <p class="eyebrow"><span class="n">11</span><span>Refuted</span><span class="bar"></span></p>
+    <h3>A rule we proposed, and the data refuted</h3>
+    <p class="lede">We suggested Aqaba's long chlorophyll tail flagged land-contaminated pixels in a narrow
+    basin, and might screen basins from bathymetry alone. <b>It does not.</b></p>
+  </div>
+  <div class="evidence">
+    <div class="pair">
+      <div class="card"><figure><figcaption>Tail ratio against basin width</figcaption>
+        <div class="legend"><span><i style="background:var(--s1)"></i>deeper than 2000 m</span><span><i style="background:var(--s2)"></i>shallower</span></div>
+        <div id="c_tail"></div></figure>
+        <p class="cap">Tail ratio is the 95th percentile ÷ the median. If the rule worked, points would fall
+        from left to right. They do not.</p></div>
+      <div class="card"><figure><figcaption>Productivity — median chlorophyll by basin</figcaption><div id="c_chl2"></div></figure>
+        <p class="cap">Egypt's Red Sea is <b>less</b> productive than Aqaba; the Gulf of Maine is 3.9× richer.
+        That <b>6× spread</b> is the range the method was tested over.</p></div>
+    </div>
+  </div>
+  <aside class="concl bad">
+    <span class="tag">Do not ship this</span>
+    <p>The two highest tail ratios are the two <b>widest, deepest, most open</b> basins in the set —
+    Peru <span class="num">8.5</span> and California <span class="num">8.0</span>, both about 4,000 m of
+    open ocean, against Aqaba's <span class="num">6.9</span>.</p>
+    <p><b>A long tail means blooms, not contamination.</b></p>
+    <span class="so">Recorded here because a method is only as trustworthy as the ideas it is willing to discard.</span>
+  </aside>
+</article>
+
+<article class="insight rv" id="i12">
+  <div class="ihead">
+    <p class="eyebrow"><span class="n">12</span><span>The falsification test</span><span class="bar"></span></p>
+    <h3>A basin where the depth mechanism is physically impossible</h3>
+    <p class="lede">Finding 05 said half the summer collapse is biomass sinking below satellite view, to a
+    maximum near 80 m. <b>The Arabian Gulf is a place where that cannot happen</b> — so if the temperature
+    rule still works there, the two findings are independent.</p>
+  </div>
+  <div class="evidence">
+    <div class="card"><figure><figcaption>Share of each basin shallower than 80 m — the depth of Aqaba's chlorophyll maximum</figcaption>
+      <div id="c_shal"></div></figure>
+      <p class="cap"><b>92.8%</b> of the Arabian Gulf is shallower than 80 m, with a median depth of 27 m.
+      A deep chlorophyll maximum is physically impossible there.</p></div>
+  </div>
+  <aside class="concl">
+    <span class="tag">Result · independent</span>
+    <p>The Arabian Gulf has <b>no possible deep maximum</b> — yet its between-year signal
+    (<span class="num">r = −0.886, p = 0.0015</span>) is among the strongest measured anywhere in the set.</p>
+    <p>So the temperature rule does <b>not</b> depend on the depth mechanism, and the redistribution
+    correction from finding 05 is <b>basin-specific, not universal</b>.</p>
+    <span class="so">Two findings, two scopes: the seasonal rule ports everywhere; the depth correction ships only where the water is deep enough to need it.</span>
+  </aside>
+</article>
+
+<!-- ══════════════════════ SYNTHESIS ══════════════════════ -->
+<section class="synth rv" id="synth">
+  <span class="eyebrow" style="color:var(--chrome)"><span class="n">∎</span><span>The bottom line</span><span class="bar"></span></span>
+  <h2>What the twelve findings leave standing</h2>
+  <p class="sub">The analysis removed more than it added — which is the point. Four plausible product designs
+  are dead on arrival; one narrower design survives, with its operating envelope measured rather than assumed.</p>
+
+  <div class="ledger">
+    <div class="col out">
+      <p class="hd"><span class="mk">✕</span>Ruled out</p>
+      <ul>
+        <li><b>A daily or weekly decline alarm</b>Honest out-of-sample skill <span class="num">−11.4%</span> — worse than quoting the seasonal average. No basin of twelve has a within-year correlation above <span class="num">0.22</span>.</li>
+        <li><b>Heat stress as a predictor</b>DHW, HotSpot and Bleaching Alert Area explain <span class="num">0.00</span> of chlorophyll variance, at every lag from 0 to 60 days.</li>
+        <li><b>A satellite-only summer alarm</b>Surface falls <span class="num">62%</span>; the 0–150 m column falls <span class="num">41%</span>. A third of the “collapse” is water moving, not plankton dying.</li>
+        <li><b>Tail ratio as a basin screen</b>The two longest tails are the two deepest, most open basins. Refuted by the data that proposed it.</li>
+      </ul>
+    </div>
+    <div class="col ok">
+      <p class="hd"><span class="mk">✓</span>Supported</p>
+      <ul>
+        <li><b>A seasonal spring-bloom outlook</b>Spring SST anomaly → bloom strength, <span class="num">r = −0.67, p = 0.012</span>, on 13 independent springs. Replicates in <span class="num">11 of 12</span> basins.</li>
+        <li><b>A measured operating envelope</b>Valid equatorward of <span class="num">~55°</span>. Poleward the sign inverts — the same model, one flipped coefficient.</li>
+        <li><b>A stated causal chain</b>Warm spring → earlier stratification → nitrogen supply capped → weaker bloom. Permanent N-limitation makes the chain single-valued.</li>
+        <li><b>Global, free, credential-free inputs</b>NOAA Coral Reef Watch, NOAA CoastWatch VIIRS, GEBCO 2020. It ports to any basin with a bounding box.</li>
+      </ul>
+    </div>
+    <div class="col chk">
+      <p class="hd"><span class="mk">!</span>Check first, in any new basin</p>
+      <ul>
+        <li><b>Usable satellite days</b>Norway <span class="num">42.5%</span> against California <span class="num">80.6%</span>. Polar night is not a bug you can code around.</li>
+        <li><b>Whether a deep maximum is possible</b><span class="num">92.8%</span> of the Arabian Gulf is shallower than 80 m. If it is shallow, skip the depth correction.</li>
+        <li><b>Whether the archive has holes</b>Aqaba lost <span class="num">16 months</span>, 2022-06 → 2023-10 — in the source archive, not in the download.</li>
+        <li><b>Which side of 55° you are on</b>It decides the sign of your only predictor.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="rv" style="margin-top:56px">
+  <p class="eyebrow"><span class="n">▤</span><span>Every number</span><span class="bar"></span></p>
+  <details class="tbl">
+    <summary>Gulf of Aqaba — monthly climatology</summary>
+    <div class="scroll"><table id="tbl1"></table></div>
+  </details>
+  <details class="tbl">
+    <summary>Twelve basins — full results</summary>
+    <div class="scroll"><table id="tbl2"></table></div>
+  </details>
+</section>
+
+<footer>
+  <div class="cols">
+    <div>
+      <span class="fh">Sources</span>
+      Israel National Monitoring Program in the Gulf of Eilat ·
+      תוכנית הניטור הלאומית של ישראל במפרץ אילת<br>
+      NOAA Coral Reef Watch · NOAA OISST · NOAA CoastWatch VIIRS · GEBCO 2020.
+      All satellite inputs are global, free and credential-free.
+    </div>
+    <div>
+      <span class="fh">Verification</span>
+      114 findings from 8 independent analysts; 94 adversarially re-derived; 47 survived.
+      Load-bearing results re-computed a third time by hand.
+    </div>
+    <div>
+      <span class="fh">Coverage &amp; caveats</span>
+      Chlorophyll 2014–2026 for the comparison basins (~151 months each); Aqaba 2012–2026.
+      Between-year tests rest on 9–13 annual means, so p near 0.05 is fragile.
+      In-situ data exists only for Aqaba — every cross-basin comparison is satellite-only.
+    </div>
+  </div>
+</footer>
+
+</div><!-- /wrap -->
+<div class="tip" id="tip" role="status"></div>
+
+<script>
+/* ────────────────────────── data (spliced verbatim from the source reports) ── */
+const A = {"cycle":[{"m":1,"chl":0.312,"sst":21.86},{"m":2,"chl":0.296,"sst":21.24},{"m":3,"chl":0.377,"sst":21.2},{"m":4,"chl":0.38,"sst":21.75},{"m":5,"chl":0.254,"sst":23.27},{"m":6,"chl":0.165,"sst":24.94},{"m":7,"chl":0.14,"sst":26.68},{"m":8,"chl":0.128,"sst":27.56},{"m":9,"chl":0.154,"sst":26.62},{"m":10,"chl":0.22,"sst":25.47},{"m":11,"chl":0.328,"sst":24.36},{"m":12,"chl":0.381,"sst":23.0}],"between":[{"year":2012,"sst":-0.073,"chl":0.314},{"year":2013,"sst":0.341,"chl":-0.201},{"year":2014,"sst":0.275,"chl":-0.172},{"year":2015,"sst":-0.019,"chl":-0.112},{"year":2016,"sst":0.464,"chl":-0.107},{"year":2017,"sst":-0.334,"chl":-0.173},{"year":2018,"sst":0.804,"chl":-0.265},{"year":2019,"sst":-0.016,"chl":0.068},{"year":2020,"sst":-0.902,"chl":0.109},{"year":2021,"sst":-0.112,"chl":-0.025},{"year":2022,"sst":-0.408,"chl":0.299},{"year":2024,"sst":0.581,"chl":-0.173},{"year":2025,"sst":-0.477,"chl":0.203}],"within":[{"sst":-0.646,"chl":0.506},{"sst":0.055,"chl":0.551},{"sst":0.323,"chl":0.149},{"sst":-0.09,"chl":-0.017},{"sst":0.202,"chl":0.198},{"sst":-0.08,"chl":0.051},{"sst":0.289,"chl":-0.07},{"sst":-0.283,"chl":0.177},{"sst":-0.298,"chl":0.124},{"sst":-0.094,"chl":-0.032},{"sst":-0.183,"chl":0.256},{"sst":-0.414,"chl":0.131},{"sst":-0.147,"chl":0.277},{"sst":-0.748,"chl":0.05},{"sst":-0.005,"chl":-0.03},{"sst":0.022,"chl":-0.153},{"sst":-0.436,"chl":0.062},{"sst":-0.656,"chl":-0.125},{"sst":-0.448,"chl":-0.172},{"sst":-0.604,"chl":-0.272},{"sst":-0.601,"chl":-0.26},{"sst":-0.111,"chl":-0.167},{"sst":0.202,"chl":-0.062},{"sst":0.254,"chl":0.046},{"sst":0.953,"chl":-0.059},{"sst":0.912,"chl":-0.279},{"sst":0.857,"chl":-0.294},{"sst":0.882,"chl":-0.28},{"sst":0.895,"chl":-0.305},{"sst":0.603,"chl":0.082},{"sst":0.136,"chl":0.044},{"sst":-0.248,"chl":0.344},{"sst":-0.586,"chl":-0.057},{"sst":-0.363,"chl":-0.08},{"sst":-0.627,"chl":0.243},{"sst":-0.461,"chl":-0.144},{"sst":-0.614,"chl":-0.078},{"sst":0.452,"chl":-0.092},{"sst":0.516,"chl":-0.102},{"sst":0.565,"chl":0.045},{"sst":0.438,"chl":-0.064},{"sst":0.45,"chl":-0.042},{"sst":0.362,"chl":-0.037},{"sst":0.347,"chl":0.306},{"sst":0.777,"chl":-0.125},{"sst":-0.541,"chl":-0.212},{"sst":-0.66,"chl":0.126},{"sst":-0.884,"chl":-0.069},{"sst":-0.259,"chl":0.165},{"sst":-0.117,"chl":-0.11},{"sst":0.119,"chl":-0.03},{"sst":0.327,"chl":-0.062},{"sst":0.207,"chl":-0.085},{"sst":0.062,"chl":0.034},{"sst":-0.01,"chl":0.11},{"sst":-0.071,"chl":-0.044},{"sst":0.209,"chl":-0.038},{"sst":0.356,"chl":-0.069},{"sst":0.209,"chl":0.164},{"sst":0.446,"chl":-0.167},{"sst":0.373,"chl":-0.02},{"sst":1.126,"chl":-0.155},{"sst":0.768,"chl":-0.172},{"sst":1.303,"chl":-0.117},{"sst":0.703,"chl":0.347},{"sst":0.712,"chl":0.212},{"sst":0.542,"chl":-0.016},{"sst":0.329,"chl":0.067},{"sst":-0.085,"chl":-0.061},{"sst":-0.123,"chl":-0.016},{"sst":0.345,"chl":0.131},{"sst":0.47,"chl":-0.019},{"sst":-0.093,"chl":0.003},{"sst":-0.333,"chl":-0.032},{"sst":-0.403,"chl":0.055},{"sst":-0.675,"chl":0.041},{"sst":-0.375,"chl":0.008},{"sst":-0.358,"chl":0.019},{"sst":-0.165,"chl":-0.192},{"sst":-0.477,"chl":0.005},{"sst":-1.171,"chl":-0.069},{"sst":-1.333,"chl":0.043},{"sst":-1.107,"chl":-0.039},{"sst":-0.992,"chl":0.044},{"sst":-0.119,"chl":-0.023},{"sst":0.378,"chl":-0.046},{"sst":0.472,"chl":-0.126},{"sst":0.537,"chl":-0.025},{"sst":0.544,"chl":0.04},{"sst":0.504,"chl":0.22},{"sst":0.725,"chl":0.087},{"sst":-0.159,"chl":0.099},{"sst":-0.126,"chl":0.077},{"sst":-0.266,"chl":0.136},{"sst":-0.69,"chl":0.206},{"sst":-0.374,"chl":0.139},{"sst":-0.302,"chl":0.29},{"sst":0.623,"chl":0.193},{"sst":-0.069,"chl":-0.12},{"sst":-0.033,"chl":0.265},{"sst":-0.077,"chl":-0.093},{"sst":-0.199,"chl":-0.036},{"sst":0.214,"chl":-0.065},{"sst":0.471,"chl":-0.003},{"sst":0.37,"chl":-0.165},{"sst":0.62,"chl":0.047},{"sst":0.337,"chl":-0.133},{"sst":1.098,"chl":-0.084},{"sst":0.308,"chl":-0.018},{"sst":-0.084,"chl":-0.115},{"sst":-0.175,"chl":-0.128},{"sst":-0.057,"chl":-0.096},{"sst":-0.586,"chl":-0.093},{"sst":-0.618,"chl":-0.103},{"sst":-0.583,"chl":-0.093},{"sst":-0.324,"chl":-0.063},{"sst":-0.115,"chl":-0.117},{"sst":-0.171,"chl":-0.002},{"sst":-0.473,"chl":-0.047},{"sst":-0.594,"chl":-0.109},{"sst":-0.714,"chl":0.025},{"sst":-0.411,"chl":0.059},{"sst":-0.293,"chl":0.092},{"sst":-0.027,"chl":0.308},{"sst":0.021,"chl":0.095},{"sst":0.107,"chl":0.09},{"sst":0.052,"chl":-0.106},{"sst":0.086,"chl":-0.02},{"sst":0.067,"chl":-0.085},{"sst":0.507,"chl":0.011},{"sst":0.698,"chl":-0.11},{"sst":0.792,"chl":0.053},{"sst":0.674,"chl":0.181},{"sst":0.581,"chl":-0.074},{"sst":0.395,"chl":-0.148},{"sst":0.195,"chl":-0.02},{"sst":0.196,"chl":-0.047},{"sst":0.006,"chl":0.249},{"sst":-0.096,"chl":-0.005},{"sst":-0.265,"chl":-0.001},{"sst":-0.531,"chl":-0.032},{"sst":-0.699,"chl":-0.01},{"sst":-0.613,"chl":0.043},{"sst":-0.543,"chl":-0.003},{"sst":-0.486,"chl":0.103},{"sst":-0.475,"chl":-0.038},{"sst":0.089,"chl":-0.094},{"sst":-0.235,"chl":-0.018},{"sst":-0.365,"chl":-0.14},{"sst":0.651,"chl":-0.15},{"sst":-0.035,"chl":-0.079},{"sst":-0.302,"chl":-0.051},{"sst":-0.15,"chl":0.005},{"sst":0.144,"chl":0.396},{"sst":0.426,"chl":0.311},{"sst":0.431,"chl":0.116},{"sst":0.687,"chl":0.249},{"sst":0.348,"chl":0.063},{"sst":-0.013,"chl":0.102},{"sst":0.357,"chl":0.196},{"sst":0.213,"chl":0.122},{"sst":0.683,"chl":0.015},{"sst":0.409,"chl":-0.09},{"sst":0.35,"chl":-0.087},{"sst":0.371,"chl":-0.14},{"sst":0.544,"chl":-0.154},{"sst":0.252,"chl":-0.092},{"sst":0.102,"chl":-0.119},{"sst":-0.141,"chl":-0.036},{"sst":0.743,"chl":-0.089},{"sst":0.039,"chl":-0.04},{"sst":-0.143,"chl":-0.034},{"sst":-0.085,"chl":-0.013},{"sst":-0.26,"chl":-0.05},{"sst":-0.008,"chl":-0.059},{"sst":0.16,"chl":-0.059},{"sst":-0.252,"chl":-0.086},{"sst":-0.396,"chl":-0.031},{"sst":-0.388,"chl":-0.024},{"sst":-0.612,"chl":-0.006},{"sst":-0.29,"chl":0.057},{"sst":-0.265,"chl":-0.051},{"sst":-0.108,"chl":-0.151},{"sst":-0.785,"chl":-0.091},{"sst":-0.986,"chl":0.015},{"sst":-0.795,"chl":-0.008},{"sst":-0.733,"chl":-0.129},{"sst":-0.537,"chl":0.156},{"sst":-0.386,"chl":0.039},{"sst":-0.356,"chl":-0.077},{"sst":-0.131,"chl":-0.136},{"sst":-0.049,"chl":-0.046},{"sst":0.324,"chl":0.045},{"sst":0.386,"chl":-0.002},{"sst":0.096,"chl":-0.04},{"sst":0.462,"chl":0.055},{"sst":0.2,"chl":-0.049},{"sst":0.29,"chl":0.097},{"sst":0.147,"chl":-0.092},{"sst":0.081,"chl":-0.045},{"sst":0.432,"chl":0.011},{"sst":0.908,"chl":0.029},{"sst":0.095,"chl":0.068},{"sst":-0.594,"chl":-0.015},{"sst":-0.591,"chl":-0.08},{"sst":-0.775,"chl":0.08},{"sst":-0.039,"chl":-0.169},{"sst":0.549,"chl":0.243},{"sst":-0.689,"chl":0.115},{"sst":0.44,"chl":0.153},{"sst":-0.058,"chl":0.078},{"sst":0.096,"chl":0.045},{"sst":-0.201,"chl":0.253},{"sst":-0.201,"chl":0.053},{"sst":-0.212,"chl":-0.114},{"sst":-0.364,"chl":-0.236},{"sst":-0.775,"chl":0.246},{"sst":-0.367,"chl":-0.117},{"sst":-0.902,"chl":-0.164},{"sst":-0.626,"chl":-0.031},{"sst":-0.544,"chl":0.153},{"sst":-0.518,"chl":-0.105},{"sst":-0.114,"chl":-0.138},{"sst":-0.994,"chl":-0.174},{"sst":0.364,"chl":0.009},{"sst":0.699,"chl":-0.057},{"sst":0.627,"chl":0.016},{"sst":0.987,"chl":-0.101},{"sst":1.525,"chl":0.078},{"sst":0.201,"chl":-0.053},{"sst":0.143,"chl":0.025},{"sst":0.497,"chl":-0.043},{"sst":0.474,"chl":0.034},{"sst":0.866,"chl":0.042},{"sst":0.496,"chl":-0.144},{"sst":0.328,"chl":0.0},{"sst":0.481,"chl":-0.016},{"sst":0.452,"chl":0.252},{"sst":0.223,"chl":0.085},{"sst":0.281,"chl":0.132},{"sst":0.806,"chl":-0.164},{"sst":0.528,"chl":-0.011},{"sst":0.649,"chl":-0.074},{"sst":0.811,"chl":-0.187},{"sst":0.395,"chl":-0.028},{"sst":0.19,"chl":-0.136},{"sst":0.906,"chl":0.007},{"sst":0.407,"chl":-0.081},{"sst":-0.447,"chl":0.078},{"sst":-0.452,"chl":-0.006},{"sst":0.106,"chl":-0.174},{"sst":-0.275,"chl":-0.099},{"sst":-0.789,"chl":0.046},{"sst":-0.872,"chl":0.17},{"sst":-0.586,"chl":-0.03},{"sst":-0.338,"chl":-0.05},{"sst":-0.416,"chl":-0.019},{"sst":-0.945,"chl":0.104},{"sst":-1.063,"chl":0.205},{"sst":-0.842,"chl":0.12},{"sst":-0.9,"chl":-0.023},{"sst":0.231,"chl":0.063},{"sst":0.334,"chl":0.027},{"sst":0.705,"chl":0.416},{"sst":0.319,"chl":0.074},{"sst":-0.096,"chl":0.032},{"sst":0.008,"chl":0.099},{"sst":-0.143,"chl":-0.024},{"sst":0.001,"chl":-0.076},{"sst":0.19,"chl":0.096},{"sst":0.163,"chl":-0.183},{"sst":0.77,"chl":0.01},{"sst":0.643,"chl":0.017},{"sst":0.315,"chl":-0.159},{"sst":0.084,"chl":0.056},{"sst":-0.15,"chl":-0.026},{"sst":0.194,"chl":-0.048},{"sst":0.323,"chl":-0.146},{"sst":-0.347,"chl":-0.058},{"sst":-0.86,"chl":-0.103},{"sst":-1.094,"chl":0.019},{"sst":-0.879,"chl":-0.076},{"sst":-0.711,"chl":-0.01},{"sst":0.566,"chl":0.266},{"sst":-0.328,"chl":0.151},{"sst":-0.44,"chl":0.104},{"sst":-0.564,"chl":-0.183},{"sst":-0.512,"chl":0.371},{"sst":-0.33,"chl":0.227},{"sst":-0.135,"chl":0.029},{"sst":0.6,"chl":0.043},{"sst":0.962,"chl":0.104},{"sst":0.645,"chl":0.072},{"sst":0.432,"chl":0.049},{"sst":0.213,"chl":0.011},{"sst":-0.395,"chl":-0.022},{"sst":-0.421,"chl":-0.1},{"sst":0.104,"chl":-0.201},{"sst":0.217,"chl":-0.167},{"sst":0.208,"chl":-0.189},{"sst":0.054,"chl":-0.137},{"sst":-0.29,"chl":-0.206},{"sst":-0.585,"chl":-0.222},{"sst":0.354,"chl":0.001},{"sst":0.181,"chl":-0.012},{"sst":0.138,"chl":0.022},{"sst":0.176,"chl":-0.037},{"sst":0.06,"chl":0.049},{"sst":-0.242,"chl":-0.022},{"sst":0.56,"chl":-0.013},{"sst":-0.062,"chl":0.045},{"sst":0.003,"chl":-0.002},{"sst":0.314,"chl":-0.115},{"sst":0.131,"chl":0.038},{"sst":0.224,"chl":0.039},{"sst":-0.771,"chl":-0.021},{"sst":-0.136,"chl":-0.032},{"sst":-0.42,"chl":0.121},{"sst":-0.509,"chl":-0.06},{"sst":0.711,"chl":0.2},{"sst":0.379,"chl":-0.005},{"sst":0.236,"chl":-0.032},{"sst":0.173,"chl":0.186},{"sst":0.27,"chl":0.136},{"sst":0.155,"chl":0.124},{"sst":0.575,"chl":-0.31},{"sst":0.286,"chl":-0.216},{"sst":0.39,"chl":-0.22},{"sst":-0.052,"chl":-0.239},{"sst":0.514,"chl":-0.453},{"sst":0.369,"chl":-0.229},{"sst":0.512,"chl":-0.158},{"sst":0.517,"chl":-0.338},{"sst":0.66,"chl":-0.234},{"sst":0.768,"chl":0.01},{"sst":-0.29,"chl":-0.011},{"sst":-0.029,"chl":0.027},{"sst":-0.013,"chl":0.144},{"sst":0.01,"chl":0.107},{"sst":-0.418,"chl":-0.05},{"sst":-0.036,"chl":0.166},{"sst":-0.14,"chl":-0.065},{"sst":-0.478,"chl":0.16},{"sst":-0.494,"chl":0.033},{"sst":-0.422,"chl":-0.058},{"sst":-0.274,"chl":0.141},{"sst":-0.228,"chl":-0.036},{"sst":0.048,"chl":-0.01},{"sst":0.051,"chl":-0.002},{"sst":-0.407,"chl":0.117},{"sst":-0.268,"chl":0.049},{"sst":-0.495,"chl":0.07},{"sst":-0.645,"chl":0.149},{"sst":-0.746,"chl":0.139},{"sst":-0.82,"chl":0.013},{"sst":-0.56,"chl":0.162},{"sst":-0.5,"chl":0.142},{"sst":-0.506,"chl":0.054},{"sst":-0.365,"chl":0.219},{"sst":0.521,"chl":-0.018},{"sst":1.039,"chl":0.137}],"decomp":{"between_r":-0.669,"between_p":0.0124,"within_r":-0.088,"within_p":0.096,"n_years":13,"n_days":361},"warm":[{"year":1986,"sst":24.65,"dhw":0.0,"fit":24.2},{"year":1987,"sst":24.293,"dhw":1.2,"fit":24.227},{"year":1988,"sst":24.613,"dhw":3.54,"fit":24.254},{"year":1989,"sst":24.073,"dhw":1.07,"fit":24.281},{"year":1990,"sst":24.292,"dhw":0.34,"fit":24.308},{"year":1991,"sst":24.713,"dhw":1.19,"fit":24.336},{"year":1992,"sst":24.183,"dhw":0.37,"fit":24.363},{"year":1993,"sst":24.222,"dhw":0.0,"fit":24.39},{"year":1994,"sst":25.048,"dhw":2.07,"fit":24.417},{"year":1995,"sst":24.179,"dhw":2.11,"fit":24.445},{"year":1996,"sst":24.28,"dhw":0.61,"fit":24.472},{"year":1997,"sst":24.289,"dhw":0.0,"fit":24.499},{"year":1998,"sst":24.587,"dhw":5.48,"fit":24.526},{"year":1999,"sst":24.61,"dhw":3.78,"fit":24.554},{"year":2000,"sst":24.052,"dhw":0.0,"fit":24.581},{"year":2001,"sst":24.466,"dhw":2.17,"fit":24.608},{"year":2002,"sst":24.539,"dhw":0.61,"fit":24.635},{"year":2003,"sst":24.75,"dhw":8.75,"fit":24.662},{"year":2004,"sst":24.422,"dhw":0.29,"fit":24.69},{"year":2005,"sst":24.339,"dhw":2.31,"fit":24.717},{"year":2006,"sst":24.511,"dhw":2.22,"fit":24.744},{"year":2007,"sst":24.389,"dhw":7.74,"fit":24.771},{"year":2008,"sst":24.66,"dhw":11.45,"fit":24.799},{"year":2009,"sst":24.791,"dhw":8.65,"fit":24.826},{"year":2010,"sst":25.599,"dhw":9.72,"fit":24.853},{"year":2011,"sst":24.584,"dhw":1.29,"fit":24.88},{"year":2012,"sst":24.935,"dhw":8.81,"fit":24.908},{"year":2013,"sst":25.094,"dhw":5.21,"fit":24.935},{"year":2014,"sst":25.082,"dhw":10.23,"fit":24.962},{"year":2015,"sst":25.187,"dhw":12.25,"fit":24.989},{"year":2016,"sst":25.287,"dhw":15.17,"fit":25.017},{"year":2017,"sst":24.599,"dhw":14.04,"fit":25.044},{"year":2018,"sst":25.453,"dhw":18.63,"fit":25.071},{"year":2019,"sst":25.151,"dhw":23.29,"fit":25.098},{"year":2020,"sst":25.205,"dhw":27.13,"fit":25.125},{"year":2021,"sst":25.071,"dhw":20.79,"fit":25.153},{"year":2022,"sst":24.849,"dhw":23.69,"fit":25.18},{"year":2023,"sst":25.374,"dhw":29.3,"fit":25.207},{"year":2024,"sst":25.629,"dhw":33.71,"fit":25.234},{"year":2025,"sst":25.173,"dhw":26.2,"fit":25.262}],"trend":{"per_decade":0.272,"p":6.34e-08,"r2":0.541},"profile":[{"season":"mixed","depth":0,"rel":0.628,"n":173},{"season":"mixed","depth":10,"rel":0.683,"n":173},{"season":"mixed","depth":20,"rel":0.77,"n":173},{"season":"mixed","depth":30,"rel":0.832,"n":173},{"season":"mixed","depth":40,"rel":0.851,"n":173},{"season":"mixed","depth":50,"rel":0.821,"n":134},{"season":"mixed","depth":60,"rel":0.783,"n":121},{"season":"mixed","depth":70,"rel":0.735,"n":121},{"season":"mixed","depth":80,"rel":0.711,"n":121},{"season":"mixed","depth":90,"rel":0.692,"n":121},{"season":"mixed","depth":100,"rel":0.681,"n":121},{"season":"mixed","depth":110,"rel":0.678,"n":120},{"season":"mixed","depth":120,"rel":0.668,"n":120},{"season":"mixed","depth":130,"rel":0.644,"n":120},{"season":"mixed","depth":140,"rel":0.623,"n":120},{"season":"mixed","depth":150,"rel":0.601,"n":120},{"season":"mixed","depth":160,"rel":0.594,"n":120},{"season":"mixed","depth":170,"rel":0.588,"n":120},{"season":"mixed","depth":180,"rel":0.554,"n":120},{"season":"mixed","depth":190,"rel":0.546,"n":120},{"season":"mixed","depth":200,"rel":0.53,"n":120},{"season":"stratified","depth":0,"rel":0.441,"n":247},{"season":"stratified","depth":10,"rel":0.414,"n":247},{"season":"stratified","depth":20,"rel":0.452,"n":247},{"season":"stratified","depth":30,"rel":0.502,"n":247},{"season":"stratified","depth":40,"rel":0.553,"n":247},{"season":"stratified","depth":50,"rel":0.571,"n":198},{"season":"stratified","depth":60,"rel":0.626,"n":170},{"season":"stratified","depth":70,"rel":0.702,"n":168},{"season":"stratified","depth":80,"rel":0.761,"n":168},{"season":"stratified","depth":90,"rel":0.781,"n":168},{"season":"stratified","depth":100,"rel":0.739,"n":168},{"season":"stratified","depth":110,"rel":0.64,"n":166},{"season":"stratified","depth":120,"rel":0.546,"n":166},{"season":"stratified","depth":130,"rel":0.466,"n":166},{"season":"stratified","depth":140,"rel":0.405,"n":166},{"season":"stratified","depth":150,"rel":0.368,"n":166},{"season":"stratified","depth":160,"rel":0.341,"n":166},{"season":"stratified","depth":170,"rel":0.326,"n":166},{"season":"stratified","depth":180,"rel":0.316,"n":166},{"season":"stratified","depth":190,"rel":0.309,"n":166},{"season":"stratified","depth":200,"rel":0.306,"n":166}],"mld":[{"m":1,"p25":248.0,"med":291.0,"p75":317.0,"n":24},{"m":2,"p25":288.0,"med":316.0,"p75":355.0,"n":21},{"m":3,"p25":79.0,"med":281.0,"p75":335.0,"n":25},{"m":4,"p25":59.0,"med":112.0,"p75":269.0,"n":26},{"m":5,"p25":21.0,"med":29.0,"p75":38.0,"n":32},{"m":6,"p25":22.0,"med":26.0,"p75":37.0,"n":34},{"m":7,"p25":16.0,"med":20.0,"p75":24.0,"n":33},{"m":8,"p25":16.0,"med":18.0,"p75":21.0,"n":30},{"m":9,"p25":23.0,"med":26.0,"p75":31.0,"n":37},{"m":10,"p25":57.0,"med":84.0,"p75":91.0,"n":30},{"m":11,"p25":100.0,"med":135.0,"p75":162.0,"n":28},{"m":12,"p25":184.0,"med":206.0,"p75":240.0,"n":27}],"valid":[{"sat":0.507,"ins":0.133},{"sat":0.71,"ins":0.307},{"sat":0.344,"ins":0.142},{"sat":0.229,"ins":0.167},{"sat":0.251,"ins":0.232},{"sat":0.287,"ins":0.083},{"sat":0.19,"ins":0.405},{"sat":0.343,"ins":0.376},{"sat":0.322,"ins":0.361},{"sat":0.541,"ins":0.34},{"sat":0.165,"ins":0.178},{"sat":0.096,"ins":0.115},{"sat":0.187,"ins":0.124},{"sat":0.094,"ins":0.191},{"sat":0.225,"ins":0.322},{"sat":0.212,"ins":0.394},{"sat":0.612,"ins":0.518},{"sat":0.099,"ins":0.206},{"sat":0.149,"ins":0.208},{"sat":0.121,"ins":0.152},{"sat":0.259,"ins":0.326},{"sat":0.552,"ins":0.52},{"sat":0.49,"ins":0.497},{"sat":0.357,"ins":0.784},{"sat":0.138,"ins":0.142},{"sat":0.509,"ins":0.936},{"sat":0.44,"ins":0.605},{"sat":0.637,"ins":0.182},{"sat":0.16,"ins":0.071},{"sat":0.393,"ins":0.38},{"sat":0.14,"ins":0.488},{"sat":0.722,"ins":0.746},{"sat":0.134,"ins":0.141},{"sat":0.099,"ins":0.162},{"sat":0.104,"ins":0.177},{"sat":0.132,"ins":0.136},{"sat":0.169,"ins":0.221},{"sat":0.19,"ins":0.322},{"sat":1.028,"ins":0.495},{"sat":0.221,"ins":0.43},{"sat":0.3,"ins":0.362},{"sat":0.164,"ins":0.272},{"sat":0.107,"ins":0.165},{"sat":0.251,"ins":0.118},{"sat":0.116,"ins":0.145},{"sat":0.218,"ins":0.282},{"sat":0.363,"ins":0.389},{"sat":0.667,"ins":0.23}],"valid_stat":{"r":0.545,"p":6.1e-05,"n":48},"coverage":[{"year":2012,"days":142},{"year":2013,"days":149},{"year":2014,"days":186},{"year":2015,"days":150},{"year":2016,"days":166},{"year":2017,"days":139},{"year":2018,"days":127},{"year":2019,"days":137},{"year":2020,"days":134},{"year":2021,"days":140},{"year":2022,"days":62},{"year":2023,"days":36},{"year":2024,"days":131},{"year":2025,"days":204},{"year":2026,"days":98}],"np":[{"m":1,"ratio":12.2,"n":32},{"m":2,"ratio":12.4,"n":32},{"m":3,"ratio":7.9,"n":45},{"m":4,"ratio":3.7,"n":29},{"m":5,"ratio":2.8,"n":32},{"m":6,"ratio":2.2,"n":28},{"m":7,"ratio":3.2,"n":23},{"m":8,"ratio":2.5,"n":33},{"m":9,"ratio":1.9,"n":32},{"m":10,"ratio":1.8,"n":35},{"m":11,"ratio":4.2,"n":38},{"m":12,"ratio":7.7,"n":27}],"dmax":[{"season":"mixed","median":32.0,"p25":0.0,"p75":50.0,"n":173},{"season":"stratified","median":46.0,"p25":1.0,"p75":86.0,"n":247}],"dhw_month":[0.0,0.0,0.0,0.0,0.0,0.001,0.08,0.624,1.0,0.865,0.263,0.014],"dhw_month_raw":[0.0,0.0,0.0,0.0,0.0,0.0,0.29,2.25,3.62,3.13,0.95,0.05]};
+const B = [{"key":"Aqaba","name":"Aqaba","flag":"\ud83c\uddef\ud83c\uddf4","lat":28.7,"abslat":28.7,"width":107.0,"depth":-490.0,"shallow":24.4,"chl":0.242,"tail":6.9,"sst":24.9,"climsst":0.895,"climchl":0.125,"cover":65.2,"peak":3,"amp":1.5,"bmonth":3,"br":-0.745,"bp":0.0035,"wr":-0.061,"wp":0.3046,"isaqaba":true},{"key":"Egypt_RedSea","name":"Egypt","flag":"\ud83c\uddea\ud83c\uddec","lat":26.5,"abslat":26.5,"width":199.0,"depth":-757.0,"shallow":9.6,"chl":0.16,"tail":4.1,"sst":26.2,"climsst":0.928,"climchl":0.139,"cover":71.6,"peak":3,"amp":1.8,"bmonth":3,"br":-0.935,"bp":0.0002,"wr":-0.121,"wp":0.0703,"isaqaba":false},{"key":"Saudi_RedSea","name":"Saudi","flag":"\ud83c\uddf8\ud83c\udde6","lat":21.0,"abslat":21.0,"width":260.0,"depth":-714.0,"shallow":6.3,"chl":0.198,"tail":2.7,"sst":29.4,"climsst":0.909,"climchl":-0.012,"cover":53.7,"peak":2,"amp":2.0,"bmonth":8,"br":0.381,"bp":0.3515,"wr":-0.084,"wp":0.419,"isaqaba":false},{"key":"Oman_ArabianSea","name":"Oman","flag":"\ud83c\uddf4\ud83c\uddf2","lat":18.0,"abslat":18.0,"width":318.0,"depth":-3295.0,"shallow":10.5,"chl":0.513,"tail":5.5,"sst":26.4,"climsst":0.807,"climchl":0.274,"cover":57.3,"peak":7,"amp":3.8,"bmonth":10,"br":-0.838,"bp":0.0048,"wr":-0.174,"wp":0.0111,"isaqaba":false},{"key":"UAE_ArabianGulf","name":"UAE","flag":"\ud83c\udde6\ud83c\uddea","lat":25.2,"abslat":25.2,"width":352.0,"depth":-27.0,"shallow":92.8,"chl":0.892,"tail":3.0,"sst":28.6,"climsst":0.979,"climchl":0.03,"cover":65.0,"peak":9,"amp":1.5,"bmonth":11,"br":-0.886,"bp":0.0015,"wr":-0.01,"wp":0.8781,"isaqaba":false},{"key":"Djibouti_GulfAden","name":"Djibouti","flag":"\ud83c\udde9\ud83c\uddef","lat":12.2,"abslat":12.2,"width":272.0,"depth":-681.0,"shallow":22.6,"chl":0.408,"tail":4.0,"sst":28.9,"climsst":0.824,"climchl":0.307,"cover":47.0,"peak":8,"amp":5.4,"bmonth":11,"br":-0.658,"bp":0.0539,"wr":-0.22,"wp":0.0009,"isaqaba":false},{"key":"Ireland_CelticSea","name":"Ireland","flag":"\ud83c\uddee\ud83c\uddea","lat":52.0,"abslat":52.0,"width":274.0,"depth":-102.0,"shallow":22.5,"chl":0.681,"tail":4.9,"sst":12.3,"climsst":0.926,"climchl":0.123,"cover":56.3,"peak":2,"amp":2.2,"bmonth":2,"br":-0.507,"bp":0.1351,"wr":0.166,"wp":0.0412,"isaqaba":false},{"key":"Scotland_Hebrides","name":"Scotland","flag":"\ud83c\udff4","lat":57.5,"abslat":57.5,"width":179.0,"depth":-89.0,"shallow":41.6,"chl":0.905,"tail":3.5,"sst":11.0,"climsst":0.946,"climchl":-0.009,"cover":48.8,"peak":5,"amp":1.5,"bmonth":8,"br":0.623,"bp":0.0991,"wr":0.15,"wp":0.0306,"isaqaba":false},{"key":"USA_California","name":"California","flag":"\ud83c\uddfa\ud83c\uddf8","lat":36.0,"abslat":36.0,"width":360.0,"depth":-3803.0,"shallow":4.0,"chl":0.469,"tail":8.0,"sst":14.2,"climsst":0.795,"climchl":0.117,"cover":80.6,"peak":7,"amp":2.4,"bmonth":3,"br":-0.605,"bp":0.1119,"wr":-0.186,"wp":0.0042,"isaqaba":false},{"key":"USA_GulfOfMaine","name":"Gulf of Maine","flag":"\ud83c\uddfa\ud83c\uddf8","lat":43.2,"abslat":43.2,"width":324.0,"depth":-173.0,"shallow":14.9,"chl":0.939,"tail":4.2,"sst":9.9,"climsst":0.964,"climchl":0.009,"cover":69.9,"peak":9,"amp":1.6,"bmonth":6,"br":-0.656,"bp":0.0775,"wr":-0.015,"wp":0.8426,"isaqaba":false},{"key":"Peru_Humboldt","name":"Peru","flag":"\ud83c\uddf5\ud83c\uddea","lat":-14.0,"abslat":14.0,"width":432.0,"depth":-4261.0,"shallow":1.6,"chl":0.638,"tail":8.5,"sst":19.6,"climsst":0.832,"climchl":0.06,"cover":76.7,"peak":4,"amp":2.2,"bmonth":10,"br":-0.95,"bp":0.0003,"wr":0.091,"wp":0.2298,"isaqaba":false},{"key":"Norway_Lofoten","name":"Norway","flag":"\ud83c\uddf3\ud83c\uddf4","lat":68.5,"abslat":68.5,"width":204.0,"depth":-264.0,"shallow":11.3,"chl":0.614,"tail":4.2,"sst":7.7,"climsst":0.933,"climchl":0.039,"cover":42.5,"peak":9,"amp":3.1,"bmonth":5,"br":0.646,"bp":0.0838,"wr":0.18,"wp":0.0078,"isaqaba":false}];
+
+const MON =['J','F','M','A','M','J','J','A','S','O','N','D'];
+const MONF=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const NS='http://www.w3.org/2000/svg';
+const tip=document.getElementById('tip');
+
+/* Hover layer. Hit targets are widened by an invisible sibling where the mark is
+   smaller than ~24px, so nothing needs to be landed on dead-centre. */
+function hv(node,text){
+  const show=e=>{tip.textContent=text;tip.style.opacity=1;move(e);};
+  const move=e=>{
+    const x=e.clientX??0,y=e.clientY??0;
+    tip.style.left=Math.min(x+14,innerWidth-tip.offsetWidth-10)+'px';
+    tip.style.top=Math.max(8,y-34)+'px';
+  };
+  node.addEventListener('pointerenter',show);
+  node.addEventListener('pointermove',move);
+  node.addEventListener('pointerleave',()=>tip.style.opacity=0);
+  node.setAttribute('tabindex','0');
+  node.addEventListener('focus',()=>{
+    const r=node.getBoundingClientRect();
+    tip.textContent=text;tip.style.opacity=1;
+    tip.style.left=Math.min(r.left+r.width/2,innerWidth-tip.offsetWidth-10)+'px';
+    tip.style.top=Math.max(8,r.top-34)+'px';
+  });
+  node.addEventListener('blur',()=>tip.style.opacity=0);
+}
+function svg(host,w,h){
+  const s=document.createElementNS(NS,'svg');
+  s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  s.setAttribute('preserveAspectRatio','xMidYMid meet');
+  s.setAttribute('role','img');
+  document.getElementById(host).appendChild(s);return s;
+}
+function el(p,t,a){const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);p.appendChild(n);return n;}
+function tx(p,x,y,s,cls,anchor){const n=el(p,'text',{x,y,class:cls||'ax','text-anchor':anchor||'middle'});n.textContent=s;return n;}
+/* A class sets `fill` in CSS, which beats the presentation attribute — so a
+   status-coloured label has to be painted through inline style, not setAttribute. */
+function paint(n,color){n.style.fill=color;return n;}
+/* Invisible 24px hit pad over a small mark. */
+function pad(p,cx,cy,text){const n=el(p,'circle',{cx,cy,r:13,fill:'transparent',style:'cursor:crosshair'});hv(n,text);return n;}
+/* Round an axis to readable steps — 0/10/20/30 rather than 0/12/25/37 — and let the
+   tick COUNT float so the top never overshoots the data (0–400 for a max of 204). */
+function niceScale(maxVal,targetSteps){
+  const raw=maxVal/targetSteps, mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  const step=[1,2,2.5,5,10].find(m=>m*mag>=raw)*mag;
+  const top=Math.ceil(maxVal*1.04/step)*step;
+  return {top,n:Math.round(top/step)};
+}
+
+/* ────────────────────────── 0. headline tiles ─────────────────────────────── */
+const TILES=[
+ ['Warming','+0.27','°C/dec','2–3× the global ocean rate, over 40 unbroken years','var(--s2)'],
+ ['Between years','−0.67','r','spring temperature vs bloom strength — a real relationship','var(--s1)'],
+ ['Within years','−0.09','r','the same relationship inside a single spring — nothing','var(--neutral)'],
+ ['Heat stress','0.00','R²','chlorophyll variance explained by degree heating weeks','var(--s8)'],
+ ['Replication','11 / 12','basins','where the between-year finding holds, on four continents','var(--s3)'],
+ ['Sign flip','~55','°lat','poleward of this line, a warm year means <em>more</em> phytoplankton','var(--s4)'],
+];
+document.getElementById('tiles').innerHTML=TILES.map(t=>
+  `<div class="tile" style="--accent:${t[4]}"><span class="tag">${t[0]}</span>`+
+  `<div class="v">${t[1]} <small>${t[2]}</small></div><div class="k">${t[3]}</div></div>`).join('');
+
+/* ────────────────────────── 1. monthly bars ───────────────────────────────── */
+function monthBars(host,vals,fmt,color,unit,lo,labelEvery){
+  const W=430,H=215,L=46,R=12,T=14,Bm=30,iw=W-L-R,ih=H-T-Bm;
+  const s=svg(host,W,H);
+  const mx=Math.max(...vals),mn=lo!==undefined?lo:0;
+  const y=v=>T+ih-(v-mn)/(mx-mn)*ih;
+  for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;
+    el(s,'line',{x1:L,x2:W-R,y1:y(v),y2:y(v),class:'gl'});
+    tx(s,L-8,y(v)+4,fmt(v),'ax','end');}
+  const bw=iw/12*0.62;                     /* 2px surface gap between neighbours */
+  const ext=vals.indexOf(mx), lowIdx=vals.indexOf(Math.min(...vals));
+  vals.forEach((v,i)=>{
+    const cx=L+iw*(i+0.5)/12;
+    const r=el(s,'rect',{x:cx-bw/2,y:y(v),width:bw,height:Math.max(1.5,T+ih-y(v)),fill:color,rx:4});
+    hv(r,MONF[i]+' — '+fmt(v)+unit);
+    if(i===ext||i===lowIdx) tx(s,cx,y(v)-8,fmt(v),'dl');   /* selective direct labels only */
+    tx(s,cx,H-9,MON[i]);
+  });
+  return s;
+}
+monthBars('c_chl',A.cycle.map(d=>d.chl),v=>v.toFixed(2),'var(--s3)',' mg m⁻³');
+monthBars('c_sst',A.cycle.map(d=>d.sst),v=>v.toFixed(1),'var(--s2)',' °C',20);
+
+/* ────────────────────────── 2. decomposition scatters ─────────────────────── */
+function scatter(host,pts,color,dense){
+  const W=430,H=256,L=50,R=14,T=14,Bm=44,iw=W-L-R,ih=H-T-Bm;
+  const s=svg(host,W,H);
+  const xs=pts.map(p=>p.sst),ys=pts.map(p=>p.chl);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const px=(x1-x0)*.08||.1,py=(y1-y0)*.08||.1;
+  const X=v=>L+(v-(x0-px))/((x1+px)-(x0-px))*iw, Y=v=>T+ih-(v-(y0-py))/((y1+py)-(y0-py))*ih;
+  for(let i=0;i<=3;i++){const v=(y0-py)+((y1+py)-(y0-py))*i/3;
+    el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});tx(s,L-8,Y(v)+4,v.toFixed(2),'ax','end');}
+  el(s,'line',{x1:L,x2:W-R,y1:Y(0),y2:Y(0),stroke:'var(--text-muted)','stroke-width':1,opacity:.5});
+  el(s,'line',{x1:X(0),x2:X(0),y1:T,y2:T+ih,stroke:'var(--text-muted)','stroke-width':1,opacity:.5});
+  /* least-squares fit — dashed, because it is a model line, not a gridline */
+  const n=xs.length,mxx=xs.reduce((a,b)=>a+b)/n,myy=ys.reduce((a,b)=>a+b)/n;
+  let num=0,den=0;for(let i=0;i<n;i++){num+=(xs[i]-mxx)*(ys[i]-myy);den+=(xs[i]-mxx)**2;}
+  const b=num/den,a=myy-b*mxx;
+  el(s,'line',{x1:X(x0-px),y1:Y(a+b*(x0-px)),x2:X(x1+px),y2:Y(a+b*(x1+px)),
+    stroke:color,'stroke-width':2,'stroke-dasharray':'6 4',opacity:.95});
+  pts.forEach(p=>{
+    const cx=X(p.sst),cy=Y(p.chl);
+    el(s,'circle',{cx,cy,r:dense?3.4:6,fill:color,stroke:'var(--surface-2)','stroke-width':2,opacity:dense?.5:1});
+    if(!dense) pad(s,cx,cy,`${p.year} — SST ${p.sst>0?'+':''}${p.sst.toFixed(2)} °C, chlorophyll ${p.chl>0?'+':''}${p.chl.toFixed(2)}`);
+  });
+  tx(s,L+iw/2,H-9,'← cooler   SST anomaly (°C)   warmer →','axl');
+  tx(s,13,T+ih/2,'chlorophyll anomaly','axl').setAttribute('transform',`rotate(-90 13 ${T+ih/2})`);
+}
+scatter('c_btw',A.between,'var(--s1)',false);
+scatter('c_wth',A.within,'var(--neutral)',true);
+document.getElementById('cap_btw').innerHTML=
+ `Each point is one spring, ${A.decomp.n_years} years. <b>r = ${A.decomp.between_r}, p = ${A.decomp.between_p}</b> — a real relationship.`;
+document.getElementById('cap_wth').innerHTML=
+ `Each point is one day, ${A.decomp.n_days} days, with each year's mean removed. <b>r = ${A.decomp.within_r}, p = ${A.decomp.within_p}</b> — no relationship.`;
+
+/* ────────────────────────── 3. warming line ───────────────────────────────── */
+(function(){
+  const W=880,H=270,L=54,R=16,T=16,Bm=34,iw=W-L-R,ih=H-T-Bm;
+  const s=svg('c_warm',W,H);
+  const ys=A.warm.map(d=>d.sst),y0=Math.min(...ys)-.15,y1=Math.max(...ys)+.15;
+  const X=y=>L+(y-1986)/(2025-1986)*iw, Y=v=>T+ih-(v-y0)/(y1-y0)*ih;
+  for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;
+    el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});tx(s,L-9,Y(v)+4,v.toFixed(1),'ax','end');}
+  for(let y=1990;y<=2025;y+=5) tx(s,X(y),H-11,y);
+  el(s,'line',{x1:X(1986),y1:Y(A.warm[0].fit),x2:X(2025),y2:Y(A.warm[A.warm.length-1].fit),
+    stroke:'var(--s2)','stroke-width':2,'stroke-dasharray':'7 5'});
+  el(s,'polyline',{points:A.warm.map(d=>X(d.year)+','+Y(d.sst)).join(' '),fill:'none',
+    stroke:'var(--s1)','stroke-width':2,'stroke-linejoin':'round'});
+  A.warm.forEach(d=>{
+    el(s,'circle',{cx:X(d.year),cy:Y(d.sst),r:3.6,fill:'var(--s1)',stroke:'var(--surface-2)','stroke-width':2});
+    pad(s,X(d.year),Y(d.sst),d.year+' — '+d.sst.toFixed(2)+' °C');
+  });
+  /* The fit label goes top-left with its own dash swatch — the fit line's right end
+     runs straight through the data, so an end-of-line label collides with both. */
+  el(s,'line',{x1:L+10,x2:L+34,y1:T+9,y2:T+9,stroke:'var(--s2)','stroke-width':2,'stroke-dasharray':'7 5'});
+  tx(s,L+40,T+13,'linear fit · +0.27 °C per decade','dlm','start');
+  tx(s,13,T+ih/2,'annual mean SST (°C)','axl').setAttribute('transform',`rotate(-90 13 ${T+ih/2})`);
+})();
+document.getElementById('cap_warm').innerHTML=
+ `<b>+${A.trend.per_decade.toFixed(3)} °C per decade</b> (p = ${A.trend.p}, R² = ${A.trend.r2}), about +1.05 °C since 1986. Dashed line is the linear fit.`;
+
+/* ────────────────────────── 3b. DHW ───────────────────────────────────────── */
+/* One series, one colour. Severity is read against two labelled threshold rules —
+   amber and red never sit adjacent as marks, which is the pair that fails CVD. */
+(function(){
+  const W=880,H=224,L=46,R=16,T=22,Bm=32,iw=W-L-R,ih=H-T-Bm;
+  const s=svg('c_dhw',W,H);
+  const sc=niceScale(Math.max(...A.warm.map(d=>d.dhw)),5), mx=sc.top;
+  const Y=v=>T+ih-v/mx*ih, bw=iw/A.warm.length*0.64;
+  for(let i=0;i<=sc.n;i++){const v=mx*i/sc.n;el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});
+    tx(s,L-8,Y(v)+4,v.toFixed(0),'ax','end');}
+  /* Threshold labels hug the LEFT edge: 1986–2000 is where the bars are short, so a
+     right-anchored label would be buried under the 2015–2025 stack. */
+  [[4,'var(--s4)','bleaching · DHW 4'],[8,'var(--s8)','severe · DHW 8']].forEach(([th,col,lab])=>{
+    el(s,'line',{x1:L,x2:W-R,y1:Y(th),y2:Y(th),stroke:col,'stroke-width':1.5,'stroke-dasharray':'5 4'});
+    paint(tx(s,L+6,Y(th)-6,lab,'dlm','start'),col);
+  });
+  const worst=A.warm.reduce((a,b)=>b.dhw>a.dhw?b:a);
+  A.warm.forEach(d=>{
+    const cx=L+iw*(A.warm.indexOf(d)+0.5)/A.warm.length;
+    const r=el(s,'rect',{x:cx-bw/2,y:Y(d.dhw),width:bw,height:Math.max(1.5,T+ih-Y(d.dhw)),
+      fill:'var(--s2)',rx:3,opacity:d.dhw>=8?1:d.dhw>=4?.78:.5});
+    hv(r,d.year+' — DHW '+d.dhw.toFixed(1)+(d.dhw>=8?' (severe)':d.dhw>=4?' (bleaching)':''));
+    if(d.year%5===0) tx(s,cx,H-10,d.year);
+    if(d===worst) tx(s,cx,Y(d.dhw)-9,d.year+' · '+d.dhw.toFixed(1),'dl','end');
+  });
+  tx(s,13,T+ih/2,'peak annual DHW (°C-weeks)','axl').setAttribute('transform',`rotate(-90 13 ${T+ih/2})`);
+})();
+
+/* ────────────────────────── 4. antiphase ──────────────────────────────────── */
+(function(){
+  const W=880,H=250,L=52,R=16,T=26,Bm=34,iw=W-L-R,ih=H-T-Bm;
+  const s=svg('c_phase',W,H);
+  const chl=A.cycle.map(d=>d.chl),cmx=Math.max(...chl),dhwM=A.dhw_month;
+  const Y=v=>T+ih-v*ih, X=i=>L+iw*(i+0.5)/12;
+  for(let i=0;i<=4;i++){el(s,'line',{x1:L,x2:W-R,y1:Y(i/4),y2:Y(i/4),class:'gl'});}
+  el(s,'polyline',{points:chl.map((v,i)=>X(i)+','+Y(v/cmx)).join(' '),fill:'none',stroke:'var(--s3)','stroke-width':2.5,'stroke-linejoin':'round'});
+  el(s,'polyline',{points:dhwM.map((v,i)=>X(i)+','+Y(v)).join(' '),fill:'none',stroke:'var(--s2)','stroke-width':2.5,'stroke-linejoin':'round'});
+  chl.forEach((v,i)=>{el(s,'circle',{cx:X(i),cy:Y(v/cmx),r:4.5,fill:'var(--s3)',stroke:'var(--surface-2)','stroke-width':2});
+    pad(s,X(i),Y(v/cmx),MONF[i]+' — chlorophyll '+v.toFixed(2)+' mg m⁻³');});
+  dhwM.forEach((v,i)=>{el(s,'circle',{cx:X(i),cy:Y(v),r:4.5,fill:'var(--s2)',stroke:'var(--surface-2)','stroke-width':2});
+    pad(s,X(i),Y(v),MONF[i]+' — DHW '+A.dhw_month_raw[i].toFixed(2)+' °C-weeks');});
+  tx(s,X(2),Y(chl[2]/cmx)-15,'chlorophyll peak','dl');
+  tx(s,X(8),Y(dhwM[8])-15,'heat-stress peak','dl');
+  for(let i=0;i<12;i++) tx(s,X(i),H-10,MON[i]);
+  tx(s,L-8,Y(1)+4,'max','ax','end'); tx(s,L-8,Y(0)+4,'0','ax','end');
+  tx(s,13,T+ih/2,'share of own annual maximum','axl').setAttribute('transform',`rotate(-90 13 ${T+ih/2})`);
+})();
+
+/* ────────────────────────── 5. fluorescence profiles ──────────────────────── */
+(function(){
+  const W=430,H=310,L=48,R=46,T=16,Bm=36,iw=W-L-R,ih=H-T-Bm;
+  const s=svg('c_prof',W,H);
+  const X=v=>L+v*iw, Y=d=>T+d/200*ih;
+  for(let i=0;i<=4;i++){el(s,'line',{x1:L,x2:W-R,y1:Y(i*50),y2:Y(i*50),class:'gl'});
+    tx(s,L-8,Y(i*50)+4,i*50,'ax','end');}
+  const series={};
+  [['mixed','var(--s1)','winter, mixed'],['stratified','var(--s2)','summer, stratified']].forEach(([k,col,lab])=>{
+    const p=A.profile.filter(x=>x.season===k).sort((a,b)=>a.depth-b.depth);
+    series[k]={pts:p,col,lab};
+    el(s,'polyline',{points:p.map(x=>X(x.rel)+','+Y(x.depth)).join(' '),fill:'none',stroke:col,'stroke-width':2.5,'stroke-linejoin':'round'});
+    p.forEach(x=>{el(s,'circle',{cx:X(x.rel),cy:Y(x.depth),r:3.4,fill:col,stroke:'var(--surface-2)','stroke-width':1.5});
+      pad(s,X(x.rel),Y(x.depth),lab+' · '+x.depth+' m — '+(x.rel*100).toFixed(0)+'% of cast maximum');});
+  });
+  /* Direct-label where the two curves are furthest apart, so labels cannot collide. */
+  (function(){
+    const a=series.mixed.pts,b=series.stratified.pts;let best=null;
+    a.forEach(pa=>{const pb=b.find(x=>x.depth===pa.depth);
+      if(pb){const gap=Math.abs(pa.rel-pb.rel);if(!best||gap>best.gap)best={gap,a:pa,b:pb};}});
+    if(!best)return;
+    const aIsLeft=best.a.rel<best.b.rel;
+    const left=aIsLeft?best.a:best.b, right=aIsLeft?best.b:best.a;
+    tx(s,X(left.rel)-8,Y(left.depth)+4,aIsLeft?series.mixed.lab:series.stratified.lab,'dl','end');
+    tx(s,X(right.rel)+8,Y(right.depth)+4,aIsLeft?series.stratified.lab:series.mixed.lab,'dl','start');
+  })();
+  tx(s,L+iw/2,H-9,'share of each cast’s own maximum →','axl');
+  tx(s,13,T+ih/2,'depth (m)','axl').setAttribute('transform',`rotate(-90 13 ${T+ih/2})`);
+})();
+
+/* ────────────────────────── 5b. mixed-layer depth ─────────────────────────── */
+(function(){
+  const W=430,H=310,L=52,R=16,T=16,Bm=36,iw=W-L-R,ih=H-T-Bm;
+  const s=svg('c_mld',W,H);
+  const sc=niceScale(Math.max(...A.mld.map(d=>d.p75)),4), mx=sc.top;
+  const X=i=>L+iw*(i+0.5)/12, Y=v=>T+v/mx*ih;
+  for(let i=0;i<=sc.n;i++){const v=mx*i/sc.n;el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});
+    tx(s,L-8,Y(v)+4,v.toFixed(0),'ax','end');}
+  const up=A.mld.map((d,i)=>X(i)+','+Y(d.p25)),dn=A.mld.map((d,i)=>X(i)+','+Y(d.p75)).reverse();
+  el(s,'polygon',{points:up.concat(dn).join(' '),fill:'var(--s1)',opacity:.16});
+  el(s,'polyline',{points:A.mld.map((d,i)=>X(i)+','+Y(d.med)).join(' '),fill:'none',stroke:'var(--s1)','stroke-width':2.5,'stroke-linejoin':'round'});
+  A.mld.forEach((d,i)=>{el(s,'circle',{cx:X(i),cy:Y(d.med),r:4,fill:'var(--s1)',stroke:'var(--surface-2)','stroke-width':2});
+    pad(s,X(i),Y(d.med),MONF[i]+' — median '+d.med+' m (IQR '+d.p25+'–'+d.p75+'), n = '+d.n);});
+  for(let i=0;i<12;i++) tx(s,X(i),H-10,MON[i]);
+  tx(s,13,T+ih/2,'mixed-layer depth (m)','axl').setAttribute('transform',`rotate(-90 13 ${T+ih/2})`);
+})();
+
+/* ────────────────────────── 6. N:P ────────────────────────────────────────── */
+(function(){
+  const W=880,H=248,L=48,R=16,T=22,Bm=32,iw=W-L-R,ih=H-T-Bm;
+  const s=svg('c_np',W,H);
+  const mx=18, Y=v=>T+ih-v/mx*ih, X=i=>L+iw*(i+0.5)/12, bw=iw/12*0.56;
+  for(let i=0;i<=3;i++){const v=mx*i/3;el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});
+    tx(s,L-8,Y(v)+4,v.toFixed(0),'ax','end');}
+  el(s,'line',{x1:L,x2:W-R,y1:Y(16),y2:Y(16),stroke:'var(--s8)','stroke-width':1.5,'stroke-dasharray':'6 4'});
+  paint(tx(s,W-R,Y(16)-8,'Redfield 16:1 — balanced supply','dlm','end'),'var(--s8)');
+  A.np.forEach((d,i)=>{
+    const r=el(s,'rect',{x:X(i)-bw/2,y:Y(d.ratio),width:bw,height:Math.max(1.5,T+ih-Y(d.ratio)),fill:'var(--s4)',rx:4});
+    hv(r,MONF[d.m-1]+' — DIN:PO₄ = '+d.ratio+' (n = '+d.n+')');
+    tx(s,X(i),Y(d.ratio)-8,d.ratio.toFixed(1),'dl');
+    tx(s,X(i),H-10,MON[d.m-1]);
+  });
+  tx(s,13,T+ih/2,'DIN : PO₄','axl').setAttribute('transform',`rotate(-90 13 ${T+ih/2})`);
+})();
+
+/* ────────────────────────── 7. validation ─────────────────────────────────── */
+(function(){
+  const W=430,H=290,L=54,R=16,T=16,Bm=44,iw=W-L-R,ih=H-T-Bm;
+  const s=svg('c_val',W,H);
+  const lo=.04,hi=1.3,lg=Math.log10;
+  const X=v=>L+(lg(v)-lg(lo))/(lg(hi)-lg(lo))*iw, Y=v=>T+ih-(lg(v)-lg(lo))/(lg(hi)-lg(lo))*ih;
+  [.05,.1,.25,.5,1].forEach(v=>{
+    el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});
+    el(s,'line',{x1:X(v),x2:X(v),y1:T,y2:T+ih,class:'gl'});
+    tx(s,L-8,Y(v)+4,v,'ax','end'); tx(s,X(v),H-22,v);});
+  el(s,'line',{x1:X(lo),y1:Y(lo),x2:X(hi),y2:Y(hi),stroke:'var(--text-muted)','stroke-width':1.5,'stroke-dasharray':'5 4'});
+  tx(s,X(.55),Y(.9),'1 : 1','dlm','start');
+  A.valid.forEach(p=>{
+    el(s,'circle',{cx:X(p.sat),cy:Y(p.ins),r:5,fill:'var(--s1)',stroke:'var(--surface-2)','stroke-width':2,opacity:.88});
+    pad(s,X(p.sat),Y(p.ins),'satellite '+p.sat.toFixed(2)+' vs in-situ '+p.ins.toFixed(2)+' mg m⁻³');});
+  tx(s,L+iw/2,H-7,'satellite chlorophyll (mg m⁻³, log)','axl');
+  tx(s,13,T+ih/2,'in-situ (mg m⁻³, log)','axl').setAttribute('transform',`rotate(-90 13 ${T+ih/2})`);
+})();
+document.getElementById('cap_val').innerHTML=
+ `Open-water stations only (A/B/FF/OS). <b>r = ${A.valid_stat.r}, p = ${A.valid_stat.p}, n = ${A.valid_stat.n}</b> matchups. Dashed line is 1:1 — the first validation computed against the basin rather than a shore pier.`;
+
+/* ────────────────────────── 7b. coverage ─────────────────────────────────── */
+(function(){
+  const W=430,H=260,L=44,R=14,T=16,Bm=34,iw=W-L-R,ih=H-T-Bm;
+  const s=svg('c_cov',W,H);
+  const sc=niceScale(Math.max(...A.coverage.map(d=>d.days)),5), mx=sc.top;
+  const Y=v=>T+ih-v/mx*ih, bw=iw/A.coverage.length*0.64;
+  for(let i=0;i<=sc.n;i++){const v=mx*i/sc.n;el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});
+    tx(s,L-8,Y(v)+4,v.toFixed(0),'ax','end');}
+  let gapX=null;
+  A.coverage.forEach((d,i)=>{
+    const cx=L+iw*(i+.5)/A.coverage.length, gap=(d.year===2022||d.year===2023);
+    if(gap) gapX=gapX===null?cx:(gapX+cx)/2;
+    const r=el(s,'rect',{x:cx-bw/2,y:Y(d.days),width:bw,height:Math.max(1.5,T+ih-Y(d.days)),
+      fill:gap?'var(--s8)':'var(--s1)',rx:3});
+    hv(r,d.year+' — '+d.days+' usable days'+(gap?' · archive hole':''));
+    if(d.year%3===0||gap) tx(s,cx,H-10,String(d.year).slice(2));
+  });
+  /* Anchored over the two red bars, not floating in the middle of the plot. */
+  paint(tx(s,gapX,Y(A.coverage.find(d=>d.year===2022).days)-14,'archive hole','dl'),'var(--s8)');
+  tx(s,13,T+ih/2,'usable days per year','axl').setAttribute('transform',`rotate(-90 13 ${T+ih/2})`);
+})();
+
+/* ────────────────────────── 8. twelve basins, between vs within ───────────── */
+(function(){
+  const d=[...B].sort((a,b)=>Math.abs(b.br)-Math.abs(a.br));
+  const W=880,L=150,R=58,T=18,rh=26,H=T+d.length*rh+34,iw=W-L-R;
+  const s=svg('c_bw',W,H), X=v=>L+v*iw;
+  for(let i=0;i<=5;i++){el(s,'line',{x1:X(i/5),x2:X(i/5),y1:T,y2:T+d.length*rh,class:'gl'});
+    tx(s,X(i/5),H-12,(i/5).toFixed(1));}
+  d.forEach((o,i)=>{
+    const y=T+i*rh+rh/2, ab=Math.abs(o.br), aw=Math.abs(o.wr);
+    tx(s,L-10,y+4,o.flag+'  '+o.name,'dl','end');
+    const b=el(s,'rect',{x:L,y:y-9,width:Math.max(2,X(ab)-L),height:8,fill:'var(--s1)',rx:4});
+    hv(b,`${o.name}, ${MONF[o.bmonth-1]} — between-year r = ${o.br} (p = ${o.bp})`);
+    const w=el(s,'rect',{x:L,y:y+1,width:Math.max(2,X(aw)-L),height:8,fill:'var(--neutral)',rx:4});
+    hv(w,`${o.name} — within-year r = ${o.wr} (p = ${o.wp})`);
+    tx(s,X(ab)+8,y+1,ab.toFixed(2),'dl','start');
+  });
+  tx(s,L+iw/2,H-27,'correlation strength — sign ignored','axl');
+})();
+
+/* ────────────────────────── 9. sign flip vs latitude ──────────────────────── */
+(function(){
+  const W=880,H=392,L=60,R=22,T=22,Bm=50,iw=W-L-R,ih=H-T-Bm;
+  const s=svg('c_lat',W,H);
+  const X=v=>L+v/72*iw, Y=v=>T+ih/2-(v/1.05)*(ih/2);
+  for(let v=-1;v<=1.001;v+=.5){el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});
+    tx(s,L-9,Y(v)+4,v.toFixed(1),'ax','end');}
+  el(s,'line',{x1:L,x2:W-R,y1:Y(0),y2:Y(0),stroke:'var(--text-muted)','stroke-width':1.5});
+  for(let la=0;la<=70;la+=10) tx(s,X(la),H-26,la+'°');
+  el(s,'rect',{x:X(52),y:T,width:X(58)-X(52),height:ih,fill:'var(--text-muted)',opacity:.14});
+  tx(s,X(55),T+ih/2-9,'sign flips','dl'); tx(s,X(55),T+ih/2+8,'here','dl');
+  tx(s,W-R,T+17,'warm year → MORE chlorophyll','dl','end');
+  tx(s,W-R,T+33,'light-limited','dlm','end');
+  tx(s,W-R,T+ih-21,'warm year → LESS chlorophyll','dl','end');
+  tx(s,W-R,T+ih-5,'nutrient-limited','dlm','end');
+  /* Scotland and Norway sit high-right, directly under the two right-edge annotations,
+     so their labels drop below the marker instead of colliding with the annotation text. */
+  const below={UAE:1,Scotland:1,Norway:1};
+  B.forEach(o=>{
+    const r=o.bp<.005?10:o.bp<.05?8:o.bp<.15?6:4.5;
+    const col=o.br<0?'var(--s2)':'var(--s1)';
+    el(s,'circle',{cx:X(o.abslat),cy:Y(o.br),r,fill:col,stroke:'var(--surface-2)','stroke-width':2});
+    pad(s,X(o.abslat),Y(o.br),`${o.name} — |lat| ${o.abslat}°, r = ${o.br}, p = ${o.bp}`);
+    if(['Peru','Egypt','Norway','Scotland','Aqaba','UAE'].includes(o.name))
+      tx(s,X(o.abslat),Y(o.br)+(below[o.name]?r+15:-r-8),o.name,'dl');
+  });
+  tx(s,L+iw/2,H-9,'distance from the equator (degrees)','axl');
+  tx(s,14,T+ih/2,'between-year correlation','axl').setAttribute('transform',`rotate(-90 14 ${T+ih/2})`);
+})();
+
+/* ────────────────────────── 10. climatology dumbbell ──────────────────────── */
+(function(){
+  const d=[...B].sort((a,b)=>b.climsst-a.climsst);
+  const W=880,L=150,R=44,T=18,rh=25,H=T+d.length*rh+34,iw=W-L-R;
+  const s=svg('c_clim',W,H), X=v=>L+(v+.1)/1.15*iw;
+  for(let v=0;v<=1.001;v+=.25){el(s,'line',{x1:X(v),x2:X(v),y1:T,y2:T+d.length*rh,class:'gl'});
+    tx(s,X(v),H-12,v.toFixed(2));}
+  el(s,'line',{x1:X(0),x2:X(0),y1:T,y2:T+d.length*rh,stroke:'var(--text-muted)','stroke-width':1.5});
+  d.forEach((o,i)=>{
+    const y=T+i*rh+rh/2;
+    tx(s,L-10,y+4,o.flag+'  '+o.name,'dl','end');
+    el(s,'line',{x1:X(o.climchl),x2:X(o.climsst),y1:y,y2:y,stroke:'var(--text-muted)','stroke-width':2,opacity:.55});
+    el(s,'circle',{cx:X(o.climchl),cy:y,r:5.5,fill:'var(--s3)',stroke:'var(--surface-2)','stroke-width':2});
+    pad(s,X(o.climchl),y,`${o.name} — chlorophyll R² = ${o.climchl}`);
+    el(s,'circle',{cx:X(o.climsst),cy:y,r:5.5,fill:'var(--s2)',stroke:'var(--surface-2)','stroke-width':2});
+    pad(s,X(o.climsst),y,`${o.name} — SST R² = ${o.climsst}`);
+  });
+  tx(s,L+iw/2,H-27,'variance explained by a day-of-year climatology, held-out years','axl');
+})();
+
+/* ────────────────────────── 11. tail vs width, productivity ───────────────── */
+(function(){
+  const W=430,H=310,L=48,R=16,T=18,Bm=48,iw=W-L-R,ih=H-T-Bm;
+  const s=svg('c_tail',W,H);
+  const X=v=>L+(v-80)/380*iw, Y=v=>T+ih-(v-2)/7*ih;
+  for(let v=2;v<=9;v++){el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'gl'});tx(s,L-8,Y(v)+4,v,'ax','end');}
+  for(let w=100;w<=450;w+=100) tx(s,X(w),H-26,w);
+  B.forEach(o=>{
+    const col=o.depth<-2000?'var(--s1)':'var(--s2)';
+    el(s,'circle',{cx:X(o.width),cy:Y(o.tail),r:o.isaqaba?8.5:6,fill:col,
+      stroke:'var(--surface-2)','stroke-width':2});
+    if(o.isaqaba) el(s,'circle',{cx:X(o.width),cy:Y(o.tail),r:13,fill:'none',stroke:'var(--chrome)','stroke-width':1.5,opacity:.75});
+    pad(s,X(o.width),Y(o.tail),`${o.name} — ${o.width} km wide, ${o.depth} m, tail ${o.tail}`);
+    if(['Peru','California','Aqaba','Saudi'].includes(o.name)) tx(s,X(o.width),Y(o.tail)-14,o.name,'dl');
+  });
+  tx(s,L+iw/2,H-8,'basin width (km) — the rule predicts a fall left→right','axl');
+  tx(s,13,T+ih/2,'p95 ÷ median chlorophyll','axl').setAttribute('transform',`rotate(-90 13 ${T+ih/2})`);
+})();
+(function(){
+  const d=[...B].sort((a,b)=>b.chl-a.chl);
+  const W=430,L=118,R=52,T=12,rh=23,H=T+d.length*rh+30,iw=W-L-R;
+  const s=svg('c_chl2',W,H), mx=Math.max(...d.map(o=>o.chl)), X=v=>L+v/mx*iw;
+  d.forEach((o,i)=>{
+    const y=T+i*rh+rh/2;
+    tx(s,L-9,y+4,o.name,'dl','end');
+    const b=el(s,'rect',{x:L,y:y-7,width:Math.max(2,X(o.chl)-L),height:14,
+      fill:'var(--s3)',rx:4,opacity:o.isaqaba?1:.6});
+    hv(b,`${o.name} — ${o.chl.toFixed(3)} mg m⁻³`);
+    tx(s,X(o.chl)+7,y+4,o.chl.toFixed(3),'dlm','start');
+  });
+  tx(s,L+iw/2,H-6,'median chlorophyll (mg m⁻³) — Aqaba solid','axl');
+})();
+
+/* ────────────────────────── 12. shallow fraction ──────────────────────────── */
+(function(){
+  const d=[...B].sort((a,b)=>b.shallow-a.shallow);
+  const W=880,L=150,R=56,T=14,rh=23,H=T+d.length*rh+46,iw=W-L-R;
+  const s=svg('c_shal',W,H), X=v=>L+v/100*iw;
+  [0,25,50,75,100].forEach(v=>{el(s,'line',{x1:X(v),x2:X(v),y1:T,y2:T+d.length*rh,class:'gl'});
+    tx(s,X(v),H-10,v+'%');});
+  d.forEach((o,i)=>{
+    const y=T+i*rh+rh/2, isUAE=o.key==='UAE_ArabianGulf';
+    tx(s,L-10,y+4,o.flag+'  '+o.name,'dl','end');
+    const b=el(s,'rect',{x:L,y:y-7,width:Math.max(2,X(o.shallow)-L),height:14,
+      fill:isUAE?'var(--s8)':'var(--s1)',rx:4,opacity:isUAE?1:(o.isaqaba?.95:.55)});
+    hv(b,`${o.name} — ${o.shallow}% shallower than 80 m (median depth ${o.depth} m)`);
+    tx(s,X(o.shallow)+7,y+4,o.shallow.toFixed(1)+'%','dlm','start');
+  });
+  tx(s,L+iw/2,H-28,'share of basin area shallower than 80 m','axl');
+})();
+
+/* ────────────────────────── tables (the WCAG-clean twin) ──────────────────── */
+document.getElementById('tbl1').innerHTML=
+ '<thead><tr><th>Month</th><th>Chlorophyll<br>mg m⁻³</th><th>SST<br>°C</th><th>Mixed layer<br>median m</th>'+
+ '<th>MLD IQR<br>m</th><th>DIN : PO₄</th><th>DHW<br>°C-weeks</th></tr></thead><tbody>'+
+ A.cycle.map((c,i)=>{
+   const m=A.mld[i]||{}, n=A.np[i]||{};
+   return `<tr><td>${MONF[i]}</td><td class="hl">${c.chl.toFixed(3)}</td><td>${c.sst.toFixed(1)}</td>`+
+    `<td>${m.med??'—'}</td><td>${m.p25!=null?m.p25+'–'+m.p75:'—'}</td><td>${n.ratio??'—'}</td>`+
+    `<td>${A.dhw_month_raw[i].toFixed(2)}</td></tr>`;
+ }).join('')+'</tbody>';
+
+document.getElementById('tbl2').innerHTML=
+ '<thead><tr><th>Basin</th><th>Lat</th><th>Width<br>km</th><th>Median<br>depth m</th><th>&lt;80 m<br>%</th>'+
+ '<th>Chl<br>mg m⁻³</th><th>Tail<br>p95÷med</th><th>SST<br>°C</th><th>Cover<br>%</th>'+
+ '<th>Clim R²<br>SST</th><th>Clim R²<br>chl</th><th>Between<br>r</th><th>p</th><th>Within<br>r</th><th>p</th></tr></thead><tbody>'+
+ [...B].sort((a,b)=>a.abslat-b.abslat).map(o=>
+  `<tr><td>${o.flag} ${o.name}${o.isaqaba?' ★':''}</td><td>${o.lat}</td><td>${o.width}</td><td>${o.depth}</td>`+
+  `<td>${o.shallow}</td><td>${o.chl}</td><td>${o.tail}</td><td>${o.sst}</td><td>${o.cover}</td>`+
+  `<td>${o.climsst}</td><td>${o.climchl}</td><td class="hl">${o.br>0?'+':''}${o.br}</td><td>${o.bp}</td>`+
+  `<td>${o.wr>0?'+':''}${o.wr}</td><td>${o.wp}</td></tr>`).join('')+'</tbody>';
+
+/* ────────────────────────── depth rail ────────────────────────────────────── */
+const SECTIONS=[
+ ['i01','01'],['i02','02'],['i03','03'],['i04','04'],['i05','05'],['i06','06'],['i07','07'],
+ ['sep',''],
+ ['i08','08'],['i09','09'],['i10','10'],['i11','11'],['i12','12'],
+ ['sep',''],
+ ['synth','∎'],
+];
+document.getElementById('rail').innerHTML=SECTIONS.map(([id,n])=>
+  id==='sep'?'<li class="sep"></li>'
+            :`<li><a href="#${id}" data-t="${id}">${n}</a></li>`).join('');
+
+const targets=SECTIONS.filter(s=>s[0]!=='sep').map(s=>s[0]);
+const links=new Map([...document.querySelectorAll('.rail a')].map(a=>[a.dataset.t,a]));
+function onScroll(){
+  const doc=document.documentElement;
+  const prog=Math.min(100,Math.max(0,scrollY/(doc.scrollHeight-innerHeight)*100));
+  document.querySelector('.rail ol').style.setProperty('--prog',prog+'%');
+  let active=targets[0];
+  for(const id of targets){
+    const elx=document.getElementById(id);
+    if(elx && elx.getBoundingClientRect().top<innerHeight*0.42) active=id;
+  }
+  links.forEach((a,id)=>a.setAttribute('aria-current',String(id===active)));
+}
+addEventListener('scroll',onScroll,{passive:true});
+addEventListener('resize',onScroll);
+onScroll();
+
+/* ────────────────────────── reveal + tile fill ────────────────────────────── */
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(reduce){
+  document.querySelectorAll('.rv').forEach(n=>n.classList.add('in'));
+  document.querySelectorAll('.tile').forEach(n=>n.classList.add('in'));
+}else{
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}
+  }),{rootMargin:'0px 0px -12% 0px',threshold:.06});
+  document.querySelectorAll('.rv').forEach(n=>io.observe(n));
+  document.querySelectorAll('.tile').forEach((n,i)=>setTimeout(()=>n.classList.add('in'),180+i*95));
+}
+
+/* ────────────────────────── theme ─────────────────────────────────────────── */
+const root=document.documentElement, bD=document.getElementById('t-dark'), bL=document.getElementById('t-light');
+function setTheme(t){
+  root.dataset.theme=t;
+  bD.setAttribute('aria-pressed',String(t==='dark'));
+  bL.setAttribute('aria-pressed',String(t==='light'));
+  try{localStorage.setItem('aqaba-theme',t);}catch{}
+}
+bD.onclick=()=>setTheme('dark'); bL.onclick=()=>setTheme('light');
+try{
+  const saved=localStorage.getItem('aqaba-theme');
+  if(saved) setTheme(saved);
+  else if(matchMedia('(prefers-color-scheme:light)').matches) setTheme('light');
+}catch{}
+</script>
+</body>
+</html>

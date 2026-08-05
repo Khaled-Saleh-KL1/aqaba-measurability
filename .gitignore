@@ -50,3 +50,8 @@ docs/tasks/*
 !docs/tasks/Mahmoud/
 !docs/tasks/Hamzeh/
 # <<< planning-flow tasks handoff <<<
+
+# Playwright MCP session artifacts (page snapshots, console logs). Written into the repo
+# root by the browser tooling; never part of the project. Added by C1, which used a real
+# browser to establish that the NMP download host blocks automated clients.
+.playwright-mcp/
