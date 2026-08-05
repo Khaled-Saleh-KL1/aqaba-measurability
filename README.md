@@ -5,6 +5,12 @@ Aqaba, from satellite ocean colour.
 
 > **Status:** skeleton. The data contract and fixture are done (`A1`); everything else is
 > stubbed and assigned. **Last verified:** 2026-08-02.
+>
+> ⚠ **Everyone reads [CONTRIBUTING.md](CONTRIBUTING.md) before their first change — human or AI.**
+> It is the standard this work is reviewed against: docs track code in the *same* change, five
+> workstreams talk through artifacts rather than imports, and a short list of invariants that fail
+> **silently** if you break them (gap-filling during ingest, a mask whose `True` means drop, a
+> score reported without its baseline). Ten minutes there saves a workstream.
 
 ## Start here (2 minutes)
 
@@ -12,9 +18,12 @@ Aqaba, from satellite ocean colour.
 git clone https://github.com/Khaled-Saleh-KL1/Ocean_Hakathon_The_Core.git
 cd Ocean_Hakathon_The_Core
 make install     # core + dev deps only, ~20 s
-make test        # 8 tests, all should pass
+make test        # 40 tests, all should pass
 make fixture     # prints a summary of the synthetic dataset
 ```
+
+Then read [CONTRIBUTING.md](CONTRIBUTING.md) once, end to end. It is the only prerequisite that
+is not a command.
 
 No credentials needed for any of that. You are now able to write and test code for your
 workstream against realistic data. Add heavier deps only when your task needs them:
@@ -60,6 +69,7 @@ improvised later.
 
 | Path | What |
 | --- | --- |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | **The standard — read before your first change.** Directives, invariants, layering, checks |
 | `aqaba_chl/` | The package. Each stub module's docstring names the task that fills it |
 | `tests/` | Contract tests. Add yours alongside |
 | `data/` | Gitignored. Structure tracked via `.gitkeep` |
@@ -94,6 +104,9 @@ temptation in the relevant module.
 - **Never report a score without its baseline on the same line.** `CRPS 0.164` means
   nothing; `0.164 vs 0.191 for damped persistence` is a result.
 - **Never gap-fill during ingest.** Missing days are the measurement `B2` depends on.
+
+The full set — including the ones about masks, buffers, sentinels and grid orientation — is
+[CONTRIBUTING.md § Load-bearing invariants](CONTRIBUTING.md#load-bearing-invariants-never-break-these).
 
 ## Source material
 
