@@ -175,7 +175,7 @@ def analyse(region: str, min_pixels: int = 5) -> dict:
         # A "warming rate" from a handful of recent years is short-term variability, not
         # climate. Aqaba's +0.27 degC/decade rests on 40 years; anything under 25 is
         # withheld rather than reported with a caveat nobody would read.
-        out["sst_years"] = int(len(yr))
+        out["sst_years"] = len(yr)
         if len(yr) >= 25:
             sl, _, _, pp, _ = stats.linregress(yr.index, yr.values)
             out["warming_per_decade"] = round(sl * 10, 3)
