@@ -29,6 +29,10 @@ import xarray as xr
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RAW = os.path.join(ROOT, "data", "raw")
 
+#: Each study region lives in its own folder under data/raw/, so the same pipeline runs
+#: unchanged on any basin. See aqaba_chl/regions.py for the box definitions.
+DEFAULT_REGION = "Aqaba"
+
 #: Northern basin, where every in-situ station sits. Basin means are taken over this box so
 #: the satellite series is comparable to the ground truth rather than to the whole gulf.
 #:
@@ -91,20 +95,22 @@ def _basin_series(ds: xr.Dataset, var: str, prefix: str, box: dict | None = None
     return out[~out.index.duplicated(keep="first")]
 
 
-def build(out_path: str | None = None) -> pd.DataFrame:
+def build(out_path: str | None = None, region: str = DEFAULT_REGION) -> pd.DataFrame:
+    """Consolidate one region. ``region`` names a folder under ``data/raw/``."""
     frames: list[pd.DataFrame] = []
+    RAWR = os.path.join(RAW, region)
 
     print("satellite chlorophyll ...")
     for tag, prefix in [("viirs_sq", "chl_sat"), ("viirs_gapfilled", "chl_gapfilled"),
                         ("noaa20", "chl_noaa20")]:
-        ds = _open_many(f"{RAW}/chl/{tag}_*.nc")
+        ds = _open_many(f"{RAWR}/chl/{tag}_*.nc")
         f = _basin_series(ds, "chlor_a", prefix)
         if not f.empty:
             print(f"  {prefix}: {len(f)} days, {f[prefix+'_mean'].notna().sum()} with data")
             frames.append(f)
 
     print("wind forcing ...")
-    ds = _open_many(f"{RAW}/chl/ascat_wind_*.nc")
+    ds = _open_many(f"{RAWR}/chl/ascat_wind_*.nc")
     if ds is not None:
         for v, pfx in [("wind_speed", "wind_speed"), ("curl", "wind_curl"),
                        ("ekman_upwelling", "ekman_upwelling")]:
@@ -113,7 +119,7 @@ def build(out_path: str | None = None) -> pd.DataFrame:
                 frames.append(f[[c for c in f.columns if c.endswith("_mean")]])
 
     print("coral reef watch heat stress ...")
-    ds = _open_many(f"{RAW}/crw/crw5km_goa_*.nc")
+    ds = _open_many(f"{RAWR}/crw/crw5km_*.nc")
     if ds is not None:
         crw_vars = [("CRW_DHW", "dhw"), ("CRW_SST", "crw_sst"),
                     ("CRW_SSTANOMALY", "sst_anom"), ("CRW_HOTSPOT", "hotspot"),
@@ -132,7 +138,7 @@ def build(out_path: str | None = None) -> pd.DataFrame:
                 frames.append(f[[c for c in f.columns if c.endswith(("_mean", "_max"))]])
 
     print("OISST long baseline ...")
-    ds = _open_many(f"{RAW}/oisst/oisst_goa_*.nc")
+    ds = _open_many(f"{RAWR}/oisst/oisst_*.nc")
     if ds is not None:
         for v, pfx in [("sst", "oisst"), ("anom", "oisst_anom")]:
             f = _basin_series(ds, v, pfx)
@@ -146,7 +152,8 @@ def build(out_path: str | None = None) -> pd.DataFrame:
 
     print("in-situ ...")
     insitu_path = os.path.join(ROOT, "data", "processed", "nmp_insitu.parquet")
-    if os.path.exists(insitu_path):
+    # In-situ exists only for Aqaba; other regions consolidate satellite-only.
+    if region == "Aqaba" and os.path.exists(insitu_path):
         d = pd.read_parquet(insitu_path)
         d["date"] = pd.to_datetime(d.datetime).dt.normalize()
         surface = d[(d.depth_m.isna()) | (d.depth_m <= 25)]
@@ -200,7 +207,8 @@ def build(out_path: str | None = None) -> pd.DataFrame:
     daily["chl_archive_gap"] = (
         (daily.index >= pd.Timestamp("2022-06-01")) & (daily.index <= pd.Timestamp("2023-10-31")))
 
-    out_path = out_path or os.path.join(ROOT, "data", "processed", "daily_analysis.parquet")
+    default_name = "daily_analysis.parquet" if region == "Aqaba" else f"daily_{region}.parquet"
+    out_path = out_path or os.path.join(ROOT, "data", "processed", default_name)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     daily.to_parquet(out_path)
     print(f"\nwrote {out_path}")
@@ -210,4 +218,5 @@ def build(out_path: str | None = None) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    build()
+    import sys
+    build(region=sys.argv[1] if len(sys.argv) > 1 else DEFAULT_REGION)

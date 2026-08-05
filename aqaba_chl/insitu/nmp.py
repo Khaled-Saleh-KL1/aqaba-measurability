@@ -270,7 +270,7 @@ def _melt(df: pd.DataFrame, kind: str, source: str, report: ParseReport) -> list
     return records
 
 
-def load_nmp(raw_dir: str | os.PathLike = "data/raw/nmp") -> pd.DataFrame:
+def load_nmp(raw_dir: str | os.PathLike = "data/raw/Aqaba/nmp") -> pd.DataFrame:
     """Read every NMP tabular source under ``raw_dir`` into one tidy long frame.
 
     The parse report is attached at ``df.attrs["report"]``; print
@@ -377,7 +377,7 @@ def _data_offset(sheet, first_row: int, n_names: int) -> int:
     return 0
 
 
-def load_ctd_casts(raw_dir: str | os.PathLike = "data/raw/nmp",
+def load_ctd_casts(raw_dir: str | os.PathLike = "data/raw/Aqaba/nmp",
                    bin_m: float = 1.0) -> pd.DataFrame:
     """Read the Sea-Bird .xls casts, binned to ``bin_m`` metres.
 
