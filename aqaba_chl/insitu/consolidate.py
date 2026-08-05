@@ -26,6 +26,9 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+from aqaba_chl.derived import bottle_derived, profile_metrics
+from aqaba_chl.ingest.wind import load_wind
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RAW = os.path.join(ROOT, "data", "raw")
 
@@ -110,13 +113,25 @@ def build(out_path: str | None = None, region: str = DEFAULT_REGION) -> pd.DataF
             frames.append(f)
 
     print("wind forcing ...")
-    ds = _open_many(f"{RAWR}/chl/ascat_wind_*.nc")
-    if ds is not None:
-        for v, pfx in [("wind_speed", "wind_speed"), ("curl", "wind_curl"),
-                       ("ekman_upwelling", "ekman_upwelling")]:
-            f = _basin_series(ds, v, pfx)
-            if not f.empty:
-                frames.append(f[[c for c in f.columns if c.endswith("_mean")]])
+    # ASCAT used to be read here and produced three columns that were 100% NaN. It is a
+    # scatterometer that land-masks coastal cells on a ~37 km grid, and the gulf is 5-25 km
+    # wide, so the one cell inside the northern box sits over Sinai and is masked in every
+    # file (5.5% valid basin-wide, 0 usable at the head). CCMP is reanalysis-backed and
+    # therefore has a value at every grid point: 100% valid over the same box. The empty
+    # ASCAT columns are deliberately NOT carried forward -- three permanently-NaN columns
+    # read as "wind is unavailable" when in fact it was never usable from that sensor.
+    #
+    # Gulf-wide box even though the biology of interest is at the head: CCMP's 0.25 deg cell
+    # is wider than the gulf, so a head-only box would average 1-2 cells of the same
+    # large-scale field -- noisier, and no more local.
+    w = load_wind(region, GULF if region == DEFAULT_REGION else None)
+    if w.empty:
+        print("  wind: no CCMP files — run scratchpad/fetch_wind.py")
+    else:
+        got = int(w.wind_speed_mean.notna().sum())
+        print(f"  wind: {len(w):,} days, {got:,} with data "
+              f"({', '.join(f'{k}={v}' for k, v in w.wind_src.value_counts().items())})")
+        frames.append(w)
 
     print("coral reef watch heat stress ...")
     ds = _open_many(f"{RAWR}/crw/crw5km_*.nc")
@@ -186,6 +201,38 @@ def build(out_path: str | None = None, region: str = DEFAULT_REGION) -> pd.DataF
         if not deep.empty:
             daily = daily.join(
                 deep.groupby("date").value.median().rename("insitu_chlor_a_dcm"), how="outer")
+
+        # --- CTD structure: mixed layer, DCM, stratification
+        # These are the physical state variables the bottle chemistry cannot supply. Surface
+        # chlorophyll can fall while total biomass is unchanged simply because the DCM
+        # deepened, so without DCM depth a satellite "decline" cannot be distinguished from
+        # a redistribution. Cast dates are recovered from the Sea-Bird labels; see
+        # derived.parse_cast_date.
+        ctd_path = os.path.join(ROOT, "data", "processed", "nmp_ctd_profiles.parquet")
+        if os.path.exists(ctd_path):
+            pm = profile_metrics(pd.read_parquet(ctd_path))
+            pm = pm[pm.date.notna()]
+            if not pm.empty:
+                agg = pm.groupby("date").agg(
+                    ctd_mld_m=("mld_m", "median"),
+                    ctd_dcm_depth_m=("dcm_depth_m", "median"),
+                    ctd_dcm_prominence=("dcm_prominence", "median"),
+                    ctd_strat_10_200=("strat_10_200", "median"),
+                    ctd_sst=("sst_ctd", "median"),
+                    ctd_sss=("sss_ctd", "median"),
+                    ctd_n_casts=("cast", "size"))
+                daily = daily.join(agg, how="outer")
+                print(f"  ctd         {len(pm)} dated casts on {agg.index.nunique()} days")
+
+        # --- biogeochemical indicators (N:P vs Redfield, chl:pheo health, AOU, light)
+        # Computed for the open-water cohort AND the pooled series: the cohorts disagree,
+        # and which one is used changes the answer, so both are available by name.
+        for pfx in ("openwater_", "coastal_", "insitu_"):
+            if any(c.startswith(pfx) for c in daily.columns):
+                daily = daily.join(bottle_derived(daily, pfx), how="left")
+        made = [c for c in daily.columns if c.endswith(
+            ("_din", "_np_ratio", "_chl_health", "_aou", "_kd"))]
+        print(f"  derived     {len(made)} biogeochemical indicators")
 
     # Complete daily axis: a missing day must be an all-NaN row, never an absent one.
     full = pd.date_range(daily.index.min(), daily.index.max(), freq="D")
