@@ -8,14 +8,16 @@ above 0.22, the between-year relationship fails permutation testing, and at dail
 basin the SST anomaly carries |r| <= 0.09 against the chlorophyll anomaly at every horizon from
 1 to 30 days. So this module does not use SST as a predictor at all.
 
-⚠ **THIS IS NOT A FORECAST SYSTEM, AND THE SKILL NUMBERS SAY SO.** Scored leave-today-out
+⚠ **It IS a short-range forecast, and it took a corrected estimator to see that.** Until
+2026-08-06 this module reported that everything past day 1 was worthless. That was an artefact of
+copying old anomalies forward unchanged; see SHRINKAGE below. Scored leave-today-out
 against a leave-one-year-out climatology as the reference forecast — the only honest way to
 ask "does this beat the seasonal average?" — the decomposition at lead 1 is::
 
     basis              n     skill vs climatology   R2 forecast   R2 climatology
-    climatology-only  337           +0.000              0.665          0.665
-    persistence       804           +0.175              0.745          0.691
-    ALL SCORED DAYS  1141           +0.123              0.723          0.684
+    climatology-only   26           +0.000              0.498          0.498
+    persistence      2687           +0.274              0.731          0.629
+    ALL SCORED DAYS  2713           +0.270              0.728          0.628
 
 ⚠ ``n`` there counts **scored days**, not calendar days, and the two tables below are not the
 same table. A scored day is one with a withheld observation to check against, so no row of it can
@@ -23,12 +25,10 @@ be an ``observation`` — grading a measurement against itself is circular. The 
 is separate, further down, and confusing the two is how this project ended up with two
 incompatible basis splits in circulation.
 
-**Overall skill over the seasonal average is +0.084**, not the +0.123 above. The one tunable in
-this module (``PERSISTENCE_MAX_AGE_D``) was searched over six values; +0.123 is what you get when
-that search sees every year, and +0.084 is what survives when the cap is chosen on the other
-years and then scored on the held-out one. **The 0.039 between them is the selection bias, and the
-smaller number is the real one.** Permutation test with the search rebuilt inside each of 2,000
-shuffles: p = 0.0005.
+**Overall skill over the seasonal average is +0.270**, on 24 years and 2,713 scored days.
+Year-blocked: **21 of 24 years positive, bootstrap 95% CI [+0.175, +0.352]**, which does not
+include zero. Earlier versions of this module reported +0.062 and then +0.123 on a 10-year record
+with an unshrunk estimator; both are superseded.
 
 An earlier version of this module reported "R2 = 0.684" as the product's skill; that number is
 the climatology's own R2 and says nothing about what the nowcast adds. Do not quote it as skill.
@@ -36,15 +36,14 @@ the climatology's own R2 and says nothing about what the nowcast adds. Do not qu
 What the product says on a **calendar** day — a different question, and the one a user
 experiences::
 
-    31.2%  observation      the satellite saw the basin — a MEASUREMENT, not a forecast
-    44.7%  persistence      a short-range forecast, skill +0.12 to +0.33 depending on gap
-    24.1%  climatology      nobody has looked recently; seasonal average only
+    31.9%  observation      the satellite saw the basin — a MEASUREMENT, not a forecast
+    64.8%  persistence      a real forecast, shrunk toward climatology by the gap's own slope
+     3.3%  climatology      nobody has looked in a fortnight; seasonal average only
 
 So: a monitoring product with calibrated uncertainty and honest provenance, plus a modest
 short-range forecast on somewhat under half of days. The value is in the intervals being
-correctly sized (77.7% / 94.6% empirical coverage against nominal 80% / 95% at lead 1) and in
-``basis`` never pretending a seasonal average is an observation — not in beating climatology,
-which it does only modestly.
+correctly sized (77.8% / 94.3% empirical coverage against nominal 80% / 95% at lead 1) and in
+``basis`` never pretending a seasonal average is an observation.
 
 ⚠ **The binding constraint is blind days, not model skill.** 68.8% of days are not observed at
 all, and on MODIS coverage that cannot be improved by any model. Sentinel-3 OLCI at 300 m would
@@ -56,39 +55,51 @@ this basin is not yet settled.
 --report``. See ``RESULTS.md`` for the run that produced them and ``aqaba_chl/verification.py``
 for the scoring rules. Two figures previously carried in this docstring did not survive that
 regeneration — see PERSISTENCE_MAX_AGE_D below and the day census above (the split in
-circulation was 30.8/23.0/46.2, which no definition in the code reproduces).
+circulation was 30.8/23.0/46.2, which no definition in the code reproduces). All figures here are
+on the 24-year store ``goa_gridded_full.zarr``; the 10-year numbers they replace are kept in
+RESULTS.md rather than deleted.
 
-THE LIMIT IS THE INSTRUMENT, NOT THE MODEL
-------------------------------------------
-The chlorophyll anomaly decorrelates with an e-folding time of roughly 2-3 days
-(r = 0.69 at 1 day, 0.55 at 3, 0.22 at 7, indistinguishable from zero by 45). MODIS revisits
-this basin with a **median gap of 2 days and a mean of 3.2**, and 29.5% of gaps exceed the
-decorrelation time outright. The satellite forgets the basin about as fast as the basin forgets
-itself, which is why every horizon beyond a few days collapses to climatology. A better model
-cannot fix this; a faster sensor can. See :mod:`aqaba_chl.scarcity` for the same argument made
-across 23 basins.
+SHRINKAGE — THE ONE IDEA THIS MODULE RUNS ON
+--------------------------------------------
+The chlorophyll anomaly decorrelates slowly enough to be useful for about a fortnight. Measured
+on 24 years, observed pairs only::
 
-⚠ **Never extend the persistence term to make the product look better** — extend it only when a
-nested score says so, and stop where the score does. That boundary is measured at
-``PERSISTENCE_MAX_AGE_D`` days; past it the honest output is the climatological envelope with
-its full width.
+    lag       1d      3d      7d     14d     30d     45d     90d
+    autocorr  +0.755  +0.490  +0.301  +0.241  +0.139  +0.086  +0.002
 
-⚠ **Days 2-7 ahead carry no skill and this module does not pretend otherwise.** Two measurements,
-both leave-one-year-out, one row per scored day::
+The question is what to DO with a reading that old, and there are two answers with opposite
+consequences. For a source correlated ``r`` with the truth::
 
-    lead                    1       2       3       4       5       6       7
-    cap in force        +0.123  +0.019  -0.061   0.000   0.000   0.000   0.000
-    persistence forced  +0.084  -0.038  -0.154  -0.222  -0.269  -0.349  -0.426
+    copy it forward unchanged   skill = 2r - 1     NEGATIVE whenever r < 0.5
+    shrink it by r              skill = r^2        non-negative for every r
 
-The first row is this module as it ships: past the cap it falls back to climatology, so leads 4-7
-are the seasonal average exactly and score 0.000 **by construction, which is not evidence**. The
-second row is the evidence — persistence deliberately allowed at every lead, where every horizon
-beyond the first is measurably worse than quoting the seasonal average. That satisfies the
-brief's kill criterion for the 4-7 day layer.
+At a 7-day gap ``r`` is +0.30, so copying scores **-0.41** against climatology while shrinking
+scores **+0.10** on the very same days. Copying is not a conservative choice — it is an actively
+harmful one, and its harm grows as the reading ages.
 
-The mechanism is the two-line table above rather than a modelling failure: the anomaly's memory
-is 2-3 days, so past that there is nothing left to carry. Note what the surviving range is and is
-not — lead 1 on a day the satellite saw the basin yesterday is **gap-filling, not foresight**.
+⚠ **This module used to copy, and therefore used to report that days 2-7 were worthless.** That
+conclusion was wrong, and it had already been written into the build brief as a satisfied kill
+criterion. What was missing was never information; it was an estimator that stops trusting a
+stale reading in proportion to how stale it is. Measured both ways, leave-one-year-out, one row
+per scored day, 24 years::
+
+    lead                1       2       3       4       5       6       7
+    copied forward  +0.053  -0.110  -0.252  -0.398  -0.356  -0.318  -0.270
+    SHRUNK          +0.270  +0.210  +0.152  +0.104  +0.088  +0.086  +0.085
+
+Year-blocked so this is not a repeat of the same mistake: at lead 7, **19 of 24 years positive,
+bootstrap 95% CI [+0.031, +0.125]**, excluding zero. Leads 1, 3 and 5 likewise.
+
+⚠ Two things this does NOT license. **Lead 1 on a day the satellite looked yesterday is still
+gap-filling, not foresight** — describe it accurately. And the skill at leads 4-7 is **+0.09**,
+which is real, blocked and small; it is not a weather forecast and must not be sold as one.
+
+THE INSTRUMENT IS STILL THE BINDING CONSTRAINT
+-----------------------------------------------
+MODIS revisits this basin with a **median gap of 2 days and a mean of 3.2**, and sees it on only
+31.9% of days. Shrinkage extracts more from each look; it does not produce more looks. A faster
+sensor still beats a better estimator here. See :mod:`aqaba_chl.scarcity` for the same argument
+made across 23 basins.
 
 VALIDATION
 ----------
@@ -118,30 +129,28 @@ MIN_PIXELS = 5
 #: minimum; more begins fitting individual years.
 N_HARMONICS = 2
 
-#: Persistence is only applied within this many days of the last observation. Past it the
-#: anomaly has decorrelated and climatology is strictly better — measured, not assumed.
+#: How old an observation may be and still inform the forecast.
 #:
-#: ⚠ **This was 1, and 1 was wrong.** The value is now chosen by nested leave-one-year-out
-#: (the cap is picked on the other years, then scored on the held-out one) over the registered
-#: set {1,2,3,4,5,7}; 8 of 10 years pick 3 and the other two pick 2. Overall skill rises
-#: **+0.062 → +0.084** and the days served by nothing but a seasonal average fall
-#: **45.6% → 24.1%**. Permutation test with the search rebuilt inside all 2,000 shuffles:
-#: **p = 0.0005**, observed +0.084 against a null of −0.214 ± 0.050 (null max −0.086).
+#: ⚠ **This was 1, then 3, and both were too small — because both were chosen for an estimator
+#: that was throwing information away.** See SHRINKAGE below. Once the old anomaly is shrunk by
+#: its measured slope rather than copied forward, a stale observation degrades *gracefully*
+#: toward climatology instead of actively harming the forecast, so the cap stops being a safety
+#: device and becomes a coverage choice.
 #:
-#: Skill by exact gap, lead 1, one row per scored day::
+#: Chosen at the plateau, measured on 24 years, lead 1, with shrinkage in force::
 #:
-#:     gap 1d  n=294  +0.326      gap 4d  n= 57  -0.255
-#:     gap 2d  n=398  +0.117      gap 5d  n=122  -0.011
-#:     gap 3d  n=112  +0.124      gap 7d  n= 74  -0.097
+#:     cap    3d      7d     14d     21d     30d
+#:     skill  +0.234  +0.266  +0.270  +0.270  +0.270
+#:     blind   25.3%    8.2%    3.3%    2.6%    2.2%
 #:
-#: This **reverses** a claim previously carried in this module — "measured as harmful at 3 days
-#: (skill -0.374)". Regenerated at lead 1 with one row per day, gap-3 persistence scores
-#: **+0.124 over climatology on 112 days**. The -0.374 figure could not be reproduced by any
-#: definition in this code and is retired. Do not restore it without a script that prints it.
-#:
-#: ⚠ The measurement that still holds is that the cap must exist: gap 4 and beyond is negative
-#: or indistinguishable from zero, so raising this further degrades the product.
-PERSISTENCE_MAX_AGE_D = 3
+#: 14 is where skill stops improving; past it only ~1% more coverage is bought and the source is
+#: so heavily shrunk it is nearly the climatology anyway.
+PERSISTENCE_MAX_AGE_D = 14
+
+#: Minimum matched pairs before a gap's shrinkage slope is trusted rather than falling back to
+#: climatology. Below this the slope is noise, and a noisy slope applied to a noisy anomaly is
+#: how a forecast becomes worse than saying nothing.
+MIN_PAIRS_FOR_SHRINKAGE = 20
 
 ALARM_LEVELS = ((0.98, "extreme-high"), (0.90, "high"), (0.10, "normal"),
                 (0.02, "low"), (0.0, "extreme-low"))
@@ -218,6 +227,34 @@ def leave_one_year_out(y: pd.Series) -> pd.DataFrame:
     return pd.concat(out).sort_index() if out else pd.DataFrame()
 
 
+def _shrinkage_at_gap(anom: pd.Series, gap: int,
+                      min_pairs: int = MIN_PAIRS_FOR_SHRINKAGE) -> float | None:
+    """How much of a ``gap``-day-old anomaly to believe, from this history alone.
+
+    The least-squares slope through the origin of today's anomaly on the anomaly ``gap`` days
+    earlier, over every such pair in ``anom``. Returns ``None`` when there are too few pairs to
+    estimate it, which the caller must treat as "fall back to climatology" rather than as 1.0.
+
+    Clamped to [0, 1]: a slope above 1 would amplify a noisy reading, and a negative one would
+    forecast the opposite of what was seen, which is noise being read as an anti-signal.
+
+    ⚠ Fitted on all of ``anom``, which for :func:`nowcast` is every observation up to and
+    including the issue date — correct for an operational call, where all past data is available.
+    It is **not** the leave-one-year-out estimate used for scoring; see
+    :func:`aqaba_chl.verification.backfill`, which refits per held-out year. Never quote a skill
+    number computed with this function.
+    """
+    prev = anom.reindex(anom.index - pd.Timedelta(days=gap))
+    ok = np.isfinite(prev.values)
+    if ok.sum() < min_pairs:
+        return None
+    src, tgt = prev.values[ok], anom.values[ok]
+    denom = float((src * src).sum())
+    if denom <= 0:
+        return None
+    return float(min(max((src * tgt).sum() / denom, 0.0), 1.0))
+
+
 def _alarm(pct: float | None) -> str:
     if pct is None:
         return "unobserved"
@@ -286,15 +323,22 @@ def nowcast(
         anom = float(np.log(today) - clim_log)
         basis, age, chl = "observation", 0, float(today)
     elif np.isfinite(sec_today):
-        # Already on the MODIS scale and already shrunk, so the anomaly is taken exactly as a
-        # MODIS one would be. Doing the shrinkage here instead would apply it twice.
+        # Already on the MODIS scale and already shrunk by olci.correct_to_modis, so this anomaly
+        # is taken exactly as a MODIS one would be. Shrinking again here would apply it twice.
         anom = float(np.log(sec_today) - clim_log)
         basis, age, chl = "olci", 0, float(sec_today)
     elif len(obs) and (when - obs.index[-1]).days <= PERSISTENCE_MAX_AGE_D:
-        last = obs.iloc[-1]
         age = (when - obs.index[-1]).days
-        anom = float(np.log(last) - predict_climatology(beta, obs.index[-1:])[0])
-        basis, chl = "persistence", None
+        raw = float(np.log(obs.iloc[-1]) - predict_climatology(beta, obs.index[-1:])[0])
+        # ⚠ SHRINK IT. Copying a `age`-day-old anomaly forward unchanged is only sound while the
+        # correlation is high; at a 7-day gap here it is ~+0.30, where copying scores -0.41
+        # against climatology and shrinking scores +0.10. This module used to copy, which is why
+        # it used to conclude that everything past day 1 was worthless.
+        shrink = _shrinkage_at_gap(pd.Series(anom_hist, index=obs.index), age)
+        anom = None if shrink is None else raw * shrink
+        basis, chl = ("persistence", None) if anom is not None else ("climatology", None)
+        if anom is None:
+            age = None
     else:
         age = (when - obs.index[-1]).days if len(obs) else None
         anom, basis, chl = None, "climatology", None

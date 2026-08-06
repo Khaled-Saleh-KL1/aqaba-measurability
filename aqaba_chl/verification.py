@@ -101,29 +101,49 @@ COLUMNS = [
 # ---------------------------------------------------------------------------------------
 # Issue-time state
 # ---------------------------------------------------------------------------------------
-def _residual_spread(
+def _fit_by_gap(
     target_anom: pd.Series, source_anom: pd.Series, gaps: range, min_n: int = 20,
-) -> dict[int, np.ndarray]:
-    """How wrong a ``g``-day-old reading from ``source_anom`` is, measured on training years only.
+) -> dict[int, tuple[float, np.ndarray]]:
+    """Per gap: how much of a ``g``-day-old anomaly to believe, and how wrong it still is.
 
-    Returns ``{gap: array of (truth anomaly at t) - (source anomaly at t-g)}`` for gaps with
-    enough pairs to be a distribution rather than noise.
+    Returns ``{gap: (beta, residuals)}`` where ``beta`` is the least-squares slope of the truth
+    anomaly on the source anomaly ``g`` days earlier, and ``residuals`` is what is left after
+    applying it. Both are measured on training years only.
 
-    A persistence forecast's error is not the anomaly's spread — it is the spread of the *change*
-    over the gap. Sizing intervals from the anomaly distribution instead makes them far too wide
-    at short gaps and reports a nominal 80% that contains ~97% of actuals: calibrated-looking
-    arithmetic, useless in a contract.
+    ⚠⚠ **``beta`` is the whole reason the medium-range horizons are usable, and omitting it is
+    the single most expensive mistake made in this module's history.** Copying an old anomaly
+    forward unchanged — ordinary persistence — is only a good estimator when the correlation is
+    high. For a source with correlation ``r`` against the truth::
+
+        copy it unchanged   skill = 2r - 1     negative whenever r < 0.5
+        shrink it by r      skill = r^2        non-negative for every r
+
+    At a 7-day gap in this basin r is about +0.30, so unshrunk persistence scores **-0.41** while
+    shrunk persistence scores **+0.10** on the same days. An earlier version of this project
+    measured the first number, concluded the 4-7 day horizon carried no information, and killed
+    it. The information was there; the estimator was throwing it away. See ``RESULTS.md`` §2.5.
+
+    The same argument, in the same direction, applies to OLCI — see
+    :func:`aqaba_chl.olci.correct_to_modis`. Whenever a predictor here is noisy, shrink it by the
+    slope you measured; never rescale it to look like the target.
 
     ⚠ ``gap = 0`` is meaningful only for a **second sensor**. For the primary source it is the
-    truth compared with itself, giving a spread of exactly zero — a forecast with no error and no
+    truth regressed on itself, giving beta 1 and zero residual — a forecast with no error and no
     meaning. Callers pass ``range(1, ...)`` for the primary and ``range(0, ...)`` for a secondary.
     """
-    out: dict[int, np.ndarray] = {}
+    out: dict[int, tuple[float, np.ndarray]] = {}
     for g in gaps:
         shifted = source_anom.reindex(target_anom.index - pd.Timedelta(days=g))
         ok = np.isfinite(shifted.values)
-        if ok.sum() >= min_n:
-            out[g] = target_anom.values[ok] - shifted.values[ok]
+        if ok.sum() < min_n:
+            continue
+        src, tgt = shifted.values[ok], target_anom.values[ok]
+        var = float(np.var(src))
+        # Through the origin: an anomaly is already centred, so an intercept would only fit the
+        # training years' mean departure and carry it into a year that never had it.
+        beta = float((src * tgt).sum() / (src * src).sum()) if var > 0 else 0.0
+        beta = min(max(beta, 0.0), 1.0)  # a negative or >1 slope is noise, not an anti-forecast
+        out[g] = (beta, tgt - beta * src)
     return out
 
 
@@ -206,12 +226,12 @@ def backfill(
         # Every candidate source is expressed as anomalies against the SAME climatology — the
         # truth sensor's. That is what "corrected onto the MODIS scale" means operationally, and
         # it is why a second sensor can never move the yardstick.
-        sources: dict[str, tuple[pd.Series, dict[int, np.ndarray]]] = {}
+        sources: dict[str, tuple[pd.Series, dict[int, tuple[float, np.ndarray]]]] = {}
         prim_anom = pd.Series(
             np.log(obs_all.values) - predict_climatology(beta, obs_all.index), index=obs_all.index)
         sources["persistence"] = (
-            prim_anom, _residual_spread(train_anom, prim_anom[prim_anom.index.year != yr],
-                                        range(1, max_gap + 1)))
+            prim_anom, _fit_by_gap(train_anom, prim_anom[prim_anom.index.year != yr],
+                                   range(1, max_gap + 1)))
         if secondary is not None:
             sec = secondary.dropna()
             sec_anom = pd.Series(
@@ -219,8 +239,8 @@ def backfill(
             sources[secondary_basis] = (
                 # The explicit 0 is the point — contrast the primary's range(1, ...) above.
                 # A second sensor may read the target day; the truth sensor may not.
-                sec_anom, _residual_spread(train_anom, sec_anom[sec_anom.index.year != yr],
-                                           range(0, max_gap + 1)))  # noqa: PIE808
+                sec_anom, _fit_by_gap(train_anom, sec_anom[sec_anom.index.year != yr],
+                                      range(0, max_gap + 1)))  # noqa: PIE808
 
         for target_date, actual in test.items():
             clim_log = float(predict_climatology(beta, pd.DatetimeIndex([target_date]))[0])
@@ -238,7 +258,7 @@ def backfill(
                 # *different* instrument's reading of the same day is a legitimate observation
                 # and is exactly the case a coverage sensor exists to serve.
                 best = None
-                for name, (anom_src, spreads) in sources.items():
+                for name, (anom_src, fits) in sources.items():
                     cutoff = issue_date if name == "persistence" else min(issue_date, target_date)
                     usable = anom_src.index[
                         (anom_src.index <= cutoff)
@@ -247,26 +267,27 @@ def backfill(
                         continue
                     src_date = usable[-1]
                     g = (target_date - src_date).days
-                    if g > persistence_max_age_d or g not in spreads:
+                    if g > persistence_max_age_d or g not in fits:
                         continue
-                    var = float(np.var(spreads[g]))
+                    b_g, resid = fits[g]
+                    var = float(np.var(resid))
                     if best is None or var < best[0]:
-                        best = (var, name, src_date, g, spreads[g], float(anom_src.loc[src_date]))
+                        best = (var, name, src_date, g, resid, b_g * float(anom_src.loc[src_date]))
 
                 if best is None:
                     centre, basis, band = clim_log, "climatology", clim_band
                     last_date, last_val, gap = None, None, None
                 else:
-                    _, basis, last_date, gap, spread, src_anom = best
+                    _, basis, last_date, gap, spread, shrunk_anom = best
                     # ⚠ No mean-residual correction here, deliberately. Adding one cost 0.004 of
                     # skill: the true mean increment is ~0, so estimating it per year only adds
                     # estimation noise. A source with a genuine systematic offset is corrected
                     # where it is created (:func:`olci.correct_to_modis`), not patched here, and
                     # any residual offset stays visible in the interval rather than being
                     # silently absorbed.
-                    centre = clim_log + src_anom
+                    centre = clim_log + shrunk_anom
                     band = {n: _quantiles(spread, lvl) for lvl, n in INTERVALS}
-                    last_val = float(np.exp(src_anom + float(predict_climatology(
+                    last_val = float(np.exp(shrunk_anom + float(predict_climatology(
                         beta, pd.DatetimeIndex([last_date]))[0])))
 
                 # ⚠ Reported in log space throughout. Chlorophyll is log-normal here; an

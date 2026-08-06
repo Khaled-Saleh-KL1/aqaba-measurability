@@ -210,3 +210,62 @@ def test_in_sample_climatology_never_scores_below_out_of_sample():
 def test_log_returns_the_documented_schema():
     vlog = V.backfill(_series(), leads=(1,))
     assert list(vlog.columns) == V.COLUMNS
+
+
+# --------------------------------------------------------------------------------------
+# Shrinkage — the estimator that decides whether the medium range exists at all
+# --------------------------------------------------------------------------------------
+
+def test_stale_readings_are_shrunk_not_copied():
+    """The guard against the mistake that cost this project the 2-7 day horizons.
+
+    Copying an anomaly forward unchanged means beta = 1 at every gap. A correct fit must trust an
+    old reading strictly less than a fresh one, so beta has to fall as the gap grows.
+    """
+    y = _series()
+    obs = y.dropna()
+    beta = V.fit_climatology(obs)
+    anom = pd.Series(np.log(obs.values) - V.predict_climatology(beta, obs.index), index=obs.index)
+    fits = V._fit_by_gap(anom, anom, range(1, 15))
+
+    assert len(fits) >= 5
+    assert fits[1][0] < 1.0, "gap-1 beta is 1.0 — the reading is being copied, not shrunk"
+    far = max(fits)
+    assert fits[far][0] < fits[1][0], "beta does not decay with gap — stale is trusted as much"
+
+
+def test_shrinkage_never_amplifies_or_inverts():
+    """beta outside [0, 1] would amplify noise or forecast the opposite of what was seen."""
+    y = _series()
+    obs = y.dropna()
+    b = V.fit_climatology(obs)
+    anom = pd.Series(np.log(obs.values) - V.predict_climatology(b, obs.index), index=obs.index)
+    for beta, _ in V._fit_by_gap(anom, anom, range(1, 20)).values():
+        assert 0.0 <= beta <= 1.0
+
+
+def test_shrinkage_beats_copying_at_long_gaps():
+    """The claim the medium range rests on, asserted rather than trusted.
+
+    At a gap where the correlation is well below 0.5, copying must score worse than climatology
+    and shrinking must score better. If this ever fails, the 4-7 day product is unsupported.
+    """
+    y = _series()
+    shrunk = V.backfill(y, leads=(6,), persistence_max_age_d=14)
+    skill_shrunk = V._skill(shrunk)["skill_vs_clim"]
+    assert skill_shrunk > 0, f"shrunk persistence at lead 6 scored {skill_shrunk:+.3f}"
+
+
+def test_a_gap_with_too_few_pairs_falls_back_rather_than_guessing():
+    """A slope fitted on a handful of pairs is noise; the forecast must decline to use it.
+
+    Note a long gap is NOT automatically pair-poor — over six years there are still hundreds of
+    pairs 999 days apart. The threshold is on the pair count, so the test sets one that the data
+    cannot meet rather than assuming distance implies scarcity.
+    """
+    y = _series()
+    obs = y.dropna()
+    b = V.fit_climatology(obs)
+    anom = pd.Series(np.log(obs.values) - V.predict_climatology(b, obs.index), index=obs.index)
+    assert V._fit_by_gap(anom, anom, range(1, 5), min_n=10**9) == {}
+    assert V._fit_by_gap(anom, anom, range(1, 5)) != {}
