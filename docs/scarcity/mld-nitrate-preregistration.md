@@ -1,9 +1,78 @@
 # Pre-registration — winter mixing depth → winter surface nitrate, Aqaba, in-situ only
 
 **Registered:** 2026-08-06, **before** the response variable was computed or any relationship examined.
-**Status:** NOT RUN at time of writing. This file is committed **on its own, before the analysis**, so the commit timestamp is the proof.
+**Status:** ✅ **RUN 2026-08-06**, unmodified. **Result: the link HOLDS.**
+Registration committed alone as `23d9dc1` at **23:43:57 +03**; the analysis was written after it.
+**Run it:** `python -c "from aqaba_chl.insitu.mld import run_p1; run_p1()"`
 **Closing brief:** P1.
 **Predecessor:** [winter-mixing-bloom-preregistration.md](winter-mixing-bloom-preregistration.md) — same predictor, different response, and **it returned null**.
+
+---
+
+## 0a. OUTCOME — link A holds, and it relocates the Step 1 null
+
+| Response | n | Spearman | p | 95% CI | LOYO skill |
+|---|---|---|---|---|---|
+| **`no3_surface_winter` (0–100 m)** | 15 | **+0.882** | **1.4 × 10⁻⁵** | **[+0.675, +0.960]** | **+0.610** |
+| `no3_shallow_winter` (0–50 m) | 15 | +0.879 | 1.6 × 10⁻⁵ | [+0.666, +0.959] | +0.618 |
+
+**Registered sign was POSITIVE. Confirmed**, at |r| far above the 0.514 the power table required.
+
+### The registered checks — all three run
+
+**Check 1, era split at 2008/09: it fired, and then it cleared.** Winter surface nitrate is
+**5.6× higher** in 2004–2008 than in 2009–2018 (median 1.172 vs 0.209 µmol/l) — the same shape as
+the fluorometer artefact. Three things separate it from one:
+
+| | fluorescence (artefact) | nitrate (real) |
+|---|---|---|
+| within-era Spearman, early | +0.20 (p = 0.75) | **+0.600** |
+| within-era Spearman, late | −0.19 (p = 0.60) | **+0.782** |
+| early years vs late-era curve | offset | **median ratio 1.17× — on it** |
+
+Fitting on the late era alone and predicting the early era gives per-year ratios of 1.07, 2.64,
+0.56, 1.17, 2.22 — scattered about 1, not systematically above. **The early years lie on the same
+curve.** And the predictor moved too: median MLD is 519 m early against 286 m late, a 1.81× step.
+A 1.8× change in mixing depth producing a 5.6× change in entrained nitrate is a nonlinear response
+across a sharp nutricline, which is the expected physics, not a calibration break.
+
+**Check 2, cross-instrument caveat:** predictor and response come from different protocols (CTD
+density vs bottle chemistry). Check 1 covers the response; the fact that both eras give the same
+positive slope is what rules out a step in either alone.
+
+**Check 3, censored winters — and this is the honest limit.** Excluding the four winters that
+mixed past the bottom of the cast (n = 11):
+
+| | with censored | without |
+|---|---|---|
+| Spearman | +0.882 (p = 1.4e-5) | **+0.782** (p = 0.0045) |
+| Pearson | +0.820 (p = 0.0002) | +0.487 (**p = 0.128**) |
+| LOYO skill | +0.610 | **+0.072** |
+
+**The rank relationship is robust; the predictive skill is not, without the deep winters.** Say
+both. Note the censored MLDs are *lower bounds* — the true mixing was deeper than plotted — so
+including them understates rather than inflates the relationship.
+
+### What this does to the chain
+
+```text
+   winter mixing  ──(A)──►  nutrient injection  ──(B)──►  spring bloom
+   (measured)      HOLDS     (measured)          ???       (Step 1: null)
+                   +0.88                                   +0.014
+```
+
+**§0 outcome 2.** Mixing *does* deliver nitrate to the photic zone. So the Step 1 null is
+**located, not mechanistic**: the nutrient engine runs, and something downstream of it limits the
+spring bloom — light, grazing, or flushing through the Strait of Tiran.
+
+⚠ **State this precisely.** We measured A (holds) and MLD→bloom (null). We did **not** directly
+test B, nitrate→bloom. That B must be weak follows from A holding while MLD→bloom does not, but
+it is an inference, not a measurement. **Register B before running it** — it is the obvious next
+test and the data for it is already parsed.
+
+⚠ The §4 caveat still applies in the other direction: n = 15 gives 47% power against r = 0.5, so
+a *null* would have been underpowered. A result this far above threshold is not affected by that,
+but nothing here licenses a claim about effect *size*.
 
 ---
 

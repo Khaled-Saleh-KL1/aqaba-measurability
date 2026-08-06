@@ -673,6 +673,72 @@ the satellite record is, at 31% of days, and is a different experiment.
 
 ---
 
+### 2.10 P1 — the nutrient link HOLDS, and it relocates the Component B null
+
+Registered as `23d9dc1` at 23:43:57, **committed alone before the analysis existed**; results
+below. [Registration](docs/scarcity/mld-nitrate-preregistration.md) · `aqaba_chl.insitu.mld.run_p1`
+
+| Response | n | Spearman | p | 95% CI | LOYO skill |
+|---|---|---|---|---|---|
+| **NO₃ 0–100 m, Jan–Mar** | 15 | **+0.882** | **1.4 × 10⁻⁵** | **[+0.675, +0.960]** | **+0.610** |
+| NO₃ 0–50 m | 15 | +0.879 | 1.6 × 10⁻⁵ | [+0.666, +0.959] | +0.618 |
+
+**Registered sign POSITIVE — confirmed**, far above the 0.514 the power table required.
+
+#### Check 1 fired, then cleared — and the contrast is the point
+
+Winter nitrate is **5.6× higher** in 2004–2008 than 2009–2018. Identical shape to the fluorometer
+artefact of §2.6. It is **not** one:
+
+| | fluorescence (artefact) | nitrate (real) |
+|---|---|---|
+| within-era Spearman, early | +0.20 (p = 0.75) | **+0.600** |
+| within-era Spearman, late | −0.19 (p = 0.60) | **+0.782** |
+| early years vs late-era curve | offset | **on it — median ratio 1.17×** |
+
+Fit the late era alone, predict the early era: per-year ratios 1.07, 2.64, 0.56, 1.17, 2.22 —
+scattered about 1, not systematically above. **The predictor moved too**: median MLD 519 m early
+vs 286 m late (1.81×). A 1.8× change in mixing depth giving a 5.6× change in entrained nitrate is
+a nonlinear response across a sharp nutricline — expected physics, not a calibration break.
+
+**This is what a step change looks like when it is real**, and it is worth keeping beside §2.6 as
+the contrastive pair: same signature at the same boundary, opposite verdict, separated by two
+checks that cost minutes.
+
+#### Check 3 — the honest limit
+
+| | with censored winters | without (n = 11) |
+|---|---|---|
+| Spearman | +0.882 (p = 1.4e-5) | **+0.782** (p = 0.0045) |
+| Pearson | +0.820 (p = 0.0002) | +0.487 (**p = 0.128**) |
+| LOYO skill | **+0.610** | **+0.072** |
+
+**The rank relationship is robust; the predictive skill leans on the four deep winters.** Report
+both. Those winters' MLDs are *lower bounds* — the column mixed past the bottom of the cast — so
+including them understates rather than inflates the link.
+
+#### What it does to Component B
+
+```text
+   winter mixing ──(A)──► nutrient injection ──(B)──► spring bloom
+                  HOLDS                        ???     Step 1: NULL
+                  +0.88                                +0.014
+```
+
+**The null is located, not mechanistic.** The nutrient engine runs — mixing does deliver nitrate
+to the photic zone. Something *downstream* limits the spring bloom: light, grazing, or flushing
+through the Strait of Tiran. That is a research question with a direction, not a dead end, and it
+is a far stronger statement than "we found no correlation".
+
+⚠ **Precision.** We measured A (holds) and MLD→bloom (null). We did **not** directly measure B,
+nitrate→bloom. That B is weak *follows* from those two, but by inference. **Register B before
+running it** — the data is already parsed, which is exactly why it must be registered first.
+
+⚠ Component B's kill for *forecasting* stands unchanged: §2.6's criterion was about predicting
+the bloom, and nothing here predicts a bloom. What changed is the explanation, not the verdict.
+
+---
+
 ---
 
 ## §3 · Still blocked, and what it blocks

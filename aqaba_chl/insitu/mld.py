@@ -333,3 +333,92 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# ---------------------------------------------------------------------------------------
+# P1 — winter mixing depth -> winter surface nitrate (registered 2026-08-06, commit 23d9dc1)
+# ---------------------------------------------------------------------------------------
+#: Depth bands for the nitrate response, registered in advance and not to be changed after
+#: seeing a result. 0-100 m is primary: the deep chlorophyll maximum sits near 80 m, so that is
+#: the band whose nitrate the phytoplankton can actually reach. 0-50 m is a stricter secondary.
+NO3_BAND_PRIMARY_M = 100.0
+NO3_BAND_SECONDARY_M = 50.0
+
+#: Same winter as the mixing, not the following one. Entrainment appears in the water as it
+#: happens, so this link is simultaneous — unlike the bloom response, which is lagged.
+NO3_MONTHS = WINTER_MONTHS
+
+
+def winter_nitrate(raw_dir) -> pd.DataFrame:
+    """Winter surface nitrate per year, µmol/l — the registered P1 response.
+
+    Mean ``NO3(micromol/l)`` over each depth band during Jan-Mar, averaged across the open-water
+    stations. See ``docs/scarcity/mld-nitrate-preregistration.md`` §2; the bands, months and
+    station set are fixed there and must not be tuned here.
+    """
+    import glob
+    import os
+
+    frames = []
+    for station in BOTTLE_STATIONS:
+        for path in glob.glob(os.path.join(str(raw_dir), f"Open_Water_Cruise_{station}_*.csv")):
+            d = pd.read_csv(path)
+            d["station"] = station
+            frames.append(d)
+    if not frames:
+        return pd.DataFrame()
+
+    d = pd.concat(frames, ignore_index=True)
+    d["dt"] = pd.to_datetime(d["Date_Time(GMT)"], errors="coerce", format="mixed", dayfirst=True)
+    d = d.dropna(subset=["dt"]).rename(columns={"NO3(micromol/l)": "no3", "Depth(m)": "depth_m"})
+    d = d.dropna(subset=["no3", "depth_m"])
+    d = d[d["dt"].dt.month.isin(NO3_MONTHS)]
+    if d.empty:
+        return pd.DataFrame()
+    d["year"] = d["dt"].dt.year
+
+    out = []
+    for year, g in d.groupby("year"):
+        prim = g[g["depth_m"] <= NO3_BAND_PRIMARY_M]
+        sec = g[g["depth_m"] <= NO3_BAND_SECONDARY_M]
+        out.append({
+            "year": int(year),
+            "no3_surface_winter": float(prim["no3"].mean()) if len(prim) else np.nan,
+            "no3_shallow_winter": float(sec["no3"].mean()) if len(sec) else np.nan,
+            "n_samples_100m": len(prim), "n_samples_50m": len(sec),
+        })
+    return pd.DataFrame(out).set_index("year").sort_index()
+
+
+def run_p1(raw_dir=None) -> dict:
+    """Execute the registered P1 test, including its three registered checks."""
+    raw = raw_dir or config.RAW / "Aqaba" / "nmp"
+    df = load_ctd_casts(raw)
+    df.attrs = {}
+    df = add_density(df)
+
+    mld = winter_max_mld(df)
+    no3 = winter_nitrate(raw)
+    j = mld.join(no3, how="inner")
+
+    res = {"joined": j,
+           "primary": score(j["mld_m"], j["no3_surface_winter"]),
+           "secondary": score(j["mld_m"], j["no3_shallow_winter"])}
+
+    # Registered check 1 — era split at the 2008/09 fluorometer boundary.
+    early, late = j[j.index <= 2008], j[j.index >= 2009]
+    res["era"] = {
+        "median_early": float(early["no3_surface_winter"].median()),
+        "median_late": float(late["no3_surface_winter"].median()),
+        "ratio": float(early["no3_surface_winter"].median()
+                       / late["no3_surface_winter"].median()),
+        "spearman_early": float(stats.spearmanr(early["mld_m"],
+                                                early["no3_surface_winter"])[0]),
+        "spearman_late": float(stats.spearmanr(late["mld_m"], late["no3_surface_winter"])[0]),
+        "n_early": len(early), "n_late": len(late),
+    }
+    # Registered check 3 — censored winters reported in and out, never silently dropped.
+    unc = j[~j["censored"]]
+    res["uncensored_only"] = score(unc["mld_m"], unc["no3_surface_winter"])
+    res["n_censored"] = int(j["censored"].sum())
+    return res

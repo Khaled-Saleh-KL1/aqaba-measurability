@@ -153,3 +153,40 @@ def test_score_declines_to_report_on_too_few_years():
     idx = np.arange(2004, 2007)
     out = M.score(pd.Series([1.0, 2, 3], index=idx), pd.Series([1.0, 2, 3], index=idx))
     assert "error" in out
+
+
+# --------------------------------------------------------------------------------------
+# P1 — the registered nitrate link
+# --------------------------------------------------------------------------------------
+
+def test_p1_registered_definitions_are_unchanged():
+    """Registered in `docs/scarcity/mld-nitrate-preregistration.md` §2 as commit 23d9dc1,
+    before the analysis was written. Changing one silently invalidates that registration."""
+    assert M.NO3_BAND_PRIMARY_M == 100.0
+    assert M.NO3_BAND_SECONDARY_M == 50.0
+    assert M.NO3_MONTHS == M.WINTER_MONTHS == (1, 2, 3)
+
+
+def test_a_real_step_is_distinguished_from_an_artefact_by_the_within_era_slope():
+    """The check that cleared nitrate after it flagged, kept executable.
+
+    A genuine relationship whose predictor also shifts between eras keeps its slope inside each
+    era; an instrument offset does not. This is the difference between §2.6 and §2.10, and it is
+    the only thing separating them.
+    """
+    from scipy import stats
+
+    years = np.arange(2004, 2019)
+    rng = np.random.default_rng(11)
+    x = pd.Series(rng.normal(300, 60, len(years)), index=years)
+    x.loc[2004:2008] += 230                       # predictor genuinely higher early
+    y = pd.Series(0.004 * x + rng.normal(0, 0.05, len(years)), index=years)  # ONE curve
+
+    early = stats.spearmanr(x.loc[2004:2008], y.loc[2004:2008])[0]
+    late = stats.spearmanr(x.loc[2009:], y.loc[2009:])[0]
+    assert early > 0.3 and late > 0.3, "a real link must survive inside BOTH eras"
+
+    # and the early years must sit ON the late-era fit, not above it
+    b, a = np.polyfit(x.loc[2009:], y.loc[2009:], 1)
+    ratio = float((y.loc[2004:2008] / (b * x.loc[2004:2008] + a)).median())
+    assert 0.6 < ratio < 1.6, f"early years offset from the late-era curve by {ratio}x"
