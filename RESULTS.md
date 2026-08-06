@@ -739,6 +739,64 @@ the bloom, and nothing here predicts a bloom. What changed is the explanation, n
 
 ---
 
+### 2.11 P2 — the fluorometer audit: contained here, and a contribution outside
+
+Full write-up: **[docs/nmp-fluorometer-discontinuity.md](docs/nmp-fluorometer-discontinuity.md)**
+
+**The break is worse than §2.6 recorded.** It is not one 75× step in 2009. It is:
+
+| | |
+|---|---|
+| **Break 1** | ~77× level change, rolled out **station by station over 11 months** — A in Apr–Jun 2008, OS not until Feb–Mar **2009** |
+| **Stray casts** | Old-scale casts *after* the switch — FF 12.86 and OS 8.67 in Feb 2009 |
+| **Break 2** | A further **drift then step** through late 2011 into 2012 (~3×), plus **exact zeros** in Nov 2011 and 36× excursions at FF/OS in Sep 2012 |
+
+⚠ **A date-based correction cannot fix this** — no single cutoff classifies every cast correctly.
+Detection must be per cast, which is easy because the two populations differ by >10×.
+
+**The control that settles it** — same casts, same water:
+
+| Span | fluorescence | bottle Chl_a 0–150 m |
+|---|---|---|
+| 2004–2007 | 5.925 | 0.219 |
+| 2012–2018 | 0.077 | 0.294 |
+| ratio | **76.9× down** | **0.75× — slightly UP** |
+
+**They move in opposite directions.** The water did not change; the instrument did.
+
+#### Audit of our own code — impact is contained
+
+| Quantity | ratio 2004-07 ÷ 2012-18 | verdict |
+|---|---|---|
+| raw fluorescence | 76.9× | ⚠ unusable across the breaks |
+| DCM **depth** (`derived.profile_metrics`) | 1.04× | ✅ invariant |
+| DCM **prominence** (within-cast ratio) | 1.17× | ✅ invariant |
+
+**Nothing published from this project used raw fluorescence magnitude across the break** except
+the result caught in §2.6 before it shipped. `derived.py` was already written scale-free — its
+DCM metrics are a feature *position* and a within-cast *ratio*, both invariant to a gain change.
+findings-log §2.3's surface-vs-column result normalises each cast to its own maximum, which is
+the same protection.
+
+⚠ **Two quantities shift across the same boundary and are NOT artefacts.** MLD (1.51×) and
+stratification (0.62×) come from **temperature**, and the 2004–2008 winters genuinely mixed
+deeper (median 519 m vs 286 m) — independently corroborated by bottle nitrate at Spearman +0.88
+(§2.10). **Do not "correct" a real signal because it sits near a known break.** That error would
+have deleted the strongest result in Component B.
+
+#### The contribution outside this project
+
+The record is a public download used by others. The discontinuity is undocumented in the
+distributed files, easy to mistake for an ecological signal, and demonstrably capable of producing
+a significant result in a pre-registered direction. §9 of the write-up holds a **drafted, unsent**
+notification to the IUI — sending it is the owner's call, not an automated one.
+
+⚠ Stated with limits (§8 of the write-up): we are downstream users of a public download, we have
+not seen NMP calibration logs, and we do not know the cause. We report what the distributed files
+contain.
+
+---
+
 ---
 
 ## §3 · Still blocked, and what it blocks
