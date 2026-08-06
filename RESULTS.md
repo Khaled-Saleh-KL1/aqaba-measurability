@@ -587,6 +587,92 @@ than an underpowered correlation. **Not run, not registered.** Register it befor
 `~/.netrc` authenticates; CMR returns 366 daily 4 km granules for 2004. Blocker #1 in brief §9 is
 closed. MERRA-2 dust via GES DISC is **not** re-verified — that needs its own check.
 
+### 2.8 P0 — the most-quoted number in the project, retired and replaced
+
+Closing-brief P0: *"re-score the −11.4% weekly forecast using a shrunk estimator."* Done.
+Regenerate: `python -m aqaba_chl.p0_weekly_rescore` · guards `tests/test_p0_rescore.py`
+
+#### Two problems found before any re-scoring
+
+⚠ **The number has no source.** `-11.4` appears in four markdown files and in **no Python file,
+no JSON output, and no commit in the history of any script.** Under this file's own opening rule —
+*a number is only real if it names the command that prints it* — it was never quotable.
+
+⚠ **Its attribution is wrong.** The brief recorded it as *"OOS skill −11.4% across 23 basins"*.
+The 23-basin artefact is `cross_region.json`, which contains **no skill field of any kind** — only
+correlations. **The 23-basin run never computed a skill score.** `reports/aqaba_analysis.md` and
+findings-log §2.1 both attribute the figure to Aqaba alone, which is the likelier provenance.
+
+#### The re-score
+
+Weekly, deseasonalised, leave-one-year-out, scored against a zero-anomaly climatology.
+Aqaba: 648 weeks over 15 years, r = −0.053 (p = 0.18).
+
+| estimator | Aqaba skill | analytic form |
+|---|---|---|
+| unshrunk — copy the anomaly across | **−1.161** | 2r − 1 |
+| **shrunk — slope fitted out-of-sample** | **−0.008** | r² |
+
+Across all 12 basins with a recorded within-year correlation:
+
+| | basins scoring below zero |
+|---|---|
+| unshrunk | **12 of 12** (−1.67 to −0.88) |
+| shrunk | **0 of 12** (0.000 to +0.113) |
+
+#### Verdict — closing-brief outcome 3, "near zero"
+
+**The conclusion survives; the sentence must change.** A weekly SST→chlorophyll product is still
+not supported — shrunk skill is −0.008, indistinguishable from zero. But *"worse than nothing"*
+was an artefact of the estimator, not a property of the ocean. **Say "no useful weekly skill".**
+
+The small remaining negative is honest and expected: β is fitted out-of-sample, and paying for
+that costs slightly more than it returns when there is nothing to find.
+
+⚠ **This is the same failure mode as §2.3, found in the project's headline claim.** There, an
+unshrunk estimator made a live 7-day signal look dead. Here it made an absent signal look
+actively harmful. Both directions of the same error, in the same codebase, on the same day.
+
+**Downstream corrections applied:** findings-log §2.1 (row retired + block), the brief §3 row,
+`reports/aqaba_analysis.md` consequence 1. No pitch document quoted the figure.
+
+---
+
+### 2.9 P3 — bloom onset date: registered, and now measured to be unmeasurable
+
+Closing-brief P3 asked which case applies, to be resolved by reading the registration rather than
+by preference.
+
+**It was registered.** `bloom_onset_date` sits in §2 of
+[the pre-registration](docs/scarcity/winter-mixing-bloom-preregistration.md), defined as *"first
+date chlorophyll exceeds the record's 70th percentile"*. So by the brief's own rule, run it — it
+is a different question from magnitude and timing is often the more predictable one.
+
+**But the registration also recorded why it could not be run, and left one escape hatch.** It
+showed onset was unmeasurable from the *bottle* record because the cruise calendar is monthly: a
+timing spread of 11 days is **shorter than the sampling interval**, so the "peak" lands on
+whichever day the March cruise sailed. It then said onset *"may be measurable from the 510 CTD
+casts; that is untested"*.
+
+**Now tested. It is not.** The CTD record has the same calendar:
+
+| | |
+|---|---|
+| Sampling interval, station A | **median 29 d**, mean 30.9 d |
+| Intervals shorter than 14 d | **2 of 176** |
+| Casts in the entire Feb–Apr bloom window | **2–3 per year**, every year |
+
+An onset date computed from this can only take one of three values per spring, and its
+year-to-year spread would measure the cruise schedule. **The escape hatch is closed by
+measurement, not by preference** — which is what P3 asked for.
+
+⚠ This does not say bloom onset is unpredictable. It says **this record cannot measure the
+response variable**, so the question is not answerable with the data in hand at any level of
+statistical effort. Answering it needs a higher-cadence observation of the bloom — which is what
+the satellite record is, at 31% of days, and is a different experiment.
+
+---
+
 ---
 
 ## §3 · Still blocked, and what it blocks

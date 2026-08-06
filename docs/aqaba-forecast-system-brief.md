@@ -148,7 +148,7 @@ Calibration is good: 80% interval → 78.1% empirical coverage; 96% → 95.5%; 5
 | Question | Evidence | Status |
 |---|---|---|
 | SST → chlorophyll, daily | \|r\| ≤ 0.09 at +1d, +7d, +14d, +30d | **Closed** |
-| SST → chlorophyll, weekly | OOS skill −11.4% across 23 basins | **Closed** |
+| SST → chlorophyll, weekly | ~~OOS skill −11.4% across 23 basins~~ → **shrunk-estimator skill ≈ 0.00** (Aqaba −0.008; 0 of 12 basins negative). Conclusion unchanged, phrasing corrected — see [RESULTS.md §2.8](../RESULTS.md) | **Closed** |
 | SST → chlorophyll, between-year at Aqaba | permutation p 0.0035 → **0.115** | **Closed** |
 | Degree Heating Weeks → chlorophyll | no information, structurally | **Closed** |
 | Predicting basin sign from latitude/nutrients | latitude 18/23 beats scarcity rule 14/22; magnitude test Spearman +0.073, p = 0.773 | **Closed** |

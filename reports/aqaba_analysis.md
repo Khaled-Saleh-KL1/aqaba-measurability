@@ -36,7 +36,14 @@ detrending, and is not a sampling artefact.
 Three consequences, and they are the whole project:
 
 1. **A daily or weekly stressor→chlorophyll model is not supported.** Within-year out-of-sample
-   skill is **−11.4 %** — worse than simply quoting climatology. `[A]`
+   skill is **≈ 0.00** — no better than quoting climatology. `[A]`
+   > ⚠ **Corrected 2026-08-06.** This line read "**−11.4 %** — worse than simply quoting
+   > climatology". That figure had no reproducible source, and its sign came from an estimator
+   > that copies the predictor forward unshrunk, which scores `2r − 1` and is negative for any
+   > `r < 0.5` regardless of whether information exists. Re-scored with the slope fitted
+   > out-of-sample: **−0.008** at Aqaba over 648 weeks, and **0 of 12** basins below zero.
+   > *Not supported* still holds; *worse than nothing* does not.
+   > Regenerate: `python -m aqaba_chl.p0_weekly_rescore`
 2. **A seasonal outlook may be** — "this spring will be weak because spring is warm" — but it
    rests on **13 effectively independent samples**, and the out-of-sample year-mean correlation
    is r = +0.49, **p = 0.088, not significant**. `[A]`

@@ -167,7 +167,14 @@ Feb-Apr cast dates, by year
 One cast per month, near-fixed mid-month schedule, median sampling interval **28 days**. A
 timing spread of 11 days is *shorter than the sampling interval* — the "peak" lands on whatever
 day the March cruise sailed. **Bloom onset and peak timing are not measurable from the bottle
-record.** They may be measurable from the 510 CTD casts; that is untested.
+record.** ~~They may be measurable from the 510 CTD casts; that is untested.~~
+
+> ⚠ **TESTED 2026-08-06 — they are not.** The CTD record carries the same monthly cruise
+> calendar: station A's sampling interval is **median 29 days** (mean 30.9), only **2 of 176**
+> intervals fall under 14 days, and there are **2–3 casts in the entire Feb–Apr window** in every
+> year of the record. An onset date from this can take one of three values per spring and its
+> spread would measure the ship's schedule. The escape hatch this sentence left open is closed by
+> measurement, not by preference. See [RESULTS.md §2.9](../../RESULTS.md).
 
 Separately: the pier record on disk is **2004 only** (245 of 247 usable values), not 2004–2018
 as its filename suggests. Near-daily for that one year, which makes it useful for

@@ -33,7 +33,23 @@ The shifts matter more than any single result, because each one was forced by ev
 | --- | --- | --- |
 | Between-year *r* (Apr–Jun, fixed window) | **−0.669**, p = 0.012 | 13 springs |
 | Within-year *r* (year means removed) | **−0.088**, p = 0.096 | 361 days |
-| Within-year out-of-sample skill | **−11.4%** | — |
+| Within-year out-of-sample skill | ~~−11.4%~~ **RETIRED — see below** | — |
+
+> ⚠⚠ **RETIRED 2026-08-06 (P0). The −11.4% had no source and its sign was an estimator
+> artefact.** `-11.4` appears in four markdown files and in **no script, no JSON, and no commit
+> history** — it was never eligible to be quoted under this project's own rule. Re-computed from
+> scratch, weekly, leave-one-year-out, 648 weeks over 15 years:
+>
+> | estimator | Aqaba skill | basins below zero |
+> |---|---|---|
+> | unshrunk (copy the anomaly across) | **−1.161** | **12 of 12** |
+> | shrunk (slope fitted out-of-sample) | **−0.008** | **0 of 12** |
+>
+> A predictor with correlation *r* scores `2r − 1` if copied and `r²` if shrunk, so a large
+> negative measures the estimator, not the ocean. **The correct sentence is "no useful weekly
+> skill" (≈ 0.00), not "worse than nothing" (−11.4%).** The conclusion — a weekly SST→chlorophyll
+> product is not supported — is unchanged and now rests on a number that a command prints:
+> `python -m aqaba_chl.p0_weekly_rescore`. See [RESULTS.md §2.8](../RESULTS.md).
 
 Negative skill means a weekly forecast is *worse than quoting the seasonal average*. **What survives:** a seasonal outlook (*will this spring be weak?*) with months of lead time.
 
@@ -170,7 +186,7 @@ These are not incidental. Each is a trap any team doing satellite work will hit.
 - **No customer conversations.** A method and a measurement, not validated demand. We have never seen a real contract or an underwriter's basis-risk tolerance.
 - **The gradient rests on three high-latitude basins, all North Atlantic.** Latitude is currently indistinguishable from that one ocean.
 - **The joint bootstrap of the sign sequence has not been run.** Expect it to weaken P = 0.0091 materially.
-- **The tail is untested.** Our −11.4% skill was on the *anomaly* — a regression on typical variation. Bloom insurance is a **classification problem on rare exceedances**, and extremes are sometimes more predictable than the mean. **Do not tell a bloom underwriter "weekly triggers don't work" — we haven't earned it for their tail.** Testable today in Gulf of Maine, Scotland, Baltic: *can you beat the base rate at predicting chl > p90 within 7 days?*
+- **The tail is untested.** Our (retired) −11.4% skill was on the *anomaly* — a regression on typical variation. Bloom insurance is a **classification problem on rare exceedances**, and extremes are sometimes more predictable than the mean. **Do not tell a bloom underwriter "weekly triggers don't work" — we haven't earned it for their tail.** Testable today in Gulf of Maine, Scotland, Baltic: *can you beat the base rate at predicting chl > p90 within 7 days?*
 - **In-situ data exists only for Aqaba.** Every other basin is satellite-only.
 - **Between-year tests rest on 9–13 annual means**, and a 16-month archive hole costs 2 of 13 Aqaba years.
 - **The coverage metric is unreconciled** — Aqaba reads **65%** (usable-day basis), **~18%** (valid-pixel basis), **31.9%** (our MODIS L3 days). All defensible, all different. **Pick one before it goes in a contract.**
