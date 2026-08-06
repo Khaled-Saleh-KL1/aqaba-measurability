@@ -1,0 +1,262 @@
+{
+  "task": "C_subsurface_structure",
+  "reproduction": {
+    "dcm_depth_r2_model": 0.195,
+    "dcm_depth_r2_climatology": 0.109,
+    "dcm_depth_skill_vs_clim": 0.097,
+    "dcm_depth_n": 173,
+    "dcm_depth_years": 7,
+    "dcm_prominence_r2_model": 0.646,
+    "dcm_prominence_r2_climatology": 0.601,
+    "dcm_prominence_skill_vs_clim": 0.111,
+    "dcm_prominence_n": 173,
+    "sst_calendar_only_dcm_depth_skill_vs_clim": -0.005,
+    "sst_calendar_only_dcm_depth_n": 346,
+    "sst_calendar_only_dcm_depth_years": 15,
+    "mld_sst_calendar_skill_vs_clim": 0.046,
+    "reproduced_exactly": true
+  },
+  "permutation_test": {
+    "method": "shuffle chl_sat_log within year only, 400 shuffles, rebuild skill_vs_clim each time",
+    "n_shuffles": 400,
+    "dcm_depth_observed_skill": 0.0965,
+    "dcm_depth_null_median": -0.0233,
+    "dcm_depth_null_p95": -0.003,
+    "dcm_depth_p": 0.0025,
+    "dcm_prominence_observed_skill": 0.1112,
+    "dcm_prominence_null_median": -0.0435,
+    "dcm_prominence_null_p95": -0.017,
+    "dcm_prominence_p": 0.0025,
+    "p_floor_note": "min possible p with 400 shuffles is 1/401=0.0025; observed p AT this floor for both targets, i.e. zero of 400 shuffles beat the real skill -- true p may be smaller than 0.0025 but cannot be resolved further without more shuffles"
+  },
+  "stress_window_widen_4_to_8_days": {
+    "n_at_pm4": 173,
+    "years_at_pm4": 7,
+    "n_at_pm8": 173,
+    "years_at_pm8": 7,
+    "n_unchanged": true,
+    "binding_constraint_is_viirs_ctd_era_overlap_not_window": "CTD casts 2004-2018, VIIRS/chl_sat_mean coverage starts 2012 -- overlap is fixed at 7 years regardless of day window",
+    "dcm_depth_skill_at_pm4": 0.097,
+    "dcm_depth_skill_at_pm8": 0.095,
+    "dcm_prominence_skill_at_pm4": 0.111,
+    "dcm_prominence_skill_at_pm8": 0.134,
+    "survives_widening": true
+  },
+  "stress_leave_one_feature_out_dcm_depth": {
+    "drop_chl_sat_log_skill": -0.005,
+    "drop_chl_sat_log_n": 346,
+    "drop_crw_sst_mean_skill": 0.099,
+    "drop_sst_anom_mean_skill": 0.107,
+    "full_model_skill": 0.097,
+    "chl_alone_no_calendar_r2_model": 0.211,
+    "chl_alone_no_calendar_r2_climatology_caveat": "climatology here degrades to mean-only (no calendar cols supplied to loyo), NOT a fair day-of-year baseline -- skill number for this row is not comparable to the others",
+    "conclusion": "chl_sat_log carries essentially all the skill; dropping it collapses skill to the SST+calendar floor (~0). Dropping either SST predictor does not hurt, and mildly helps, skill."
+  },
+  "stress_leave_one_feature_out_dcm_prominence": {
+    "drop_chl_sat_log_skill": 0.003,
+    "drop_chl_sat_log_n": 346,
+    "drop_crw_sst_mean_skill": 0.112,
+    "drop_sst_anom_mean_skill": 0.119,
+    "full_model_skill": 0.111,
+    "calendar_term_lofo_confound_note": "dropping any single calendar predictor (sin_doy/cos_doy/sin_2doy/cos_2doy) inflates apparent skill (up to +0.64) because loyo()'s climatology baseline is built ONLY from calendar columns present in the supplied predictor list -- removing one cripples the baseline more than the model. Not a genuine finding about that predictor's value; a methodological artifact of the LOFO harness."
+  },
+  "stress_seasonal_breakdown_dcm_depth": {
+    "winter_mixed_DJFM": {
+      "n": 57,
+      "r2_model": 0.04,
+      "r2_climatology": 0.009,
+      "skill_vs_clim": 0.032,
+      "rmse_model": 37.6,
+      "rmse_clim": 38.2
+    },
+    "spring_transition_AM": {
+      "n": 28,
+      "r2_model": 0.329,
+      "r2_climatology": -0.137,
+      "skill_vs_clim": 0.41,
+      "rmse_model": 22.7,
+      "rmse_clim": 29.6
+    },
+    "summer_stratified_JJAS": {
+      "n": 59,
+      "r2_model": 0.084,
+      "r2_climatology": -0.016,
+      "skill_vs_clim": 0.098,
+      "rmse_model": 15.4,
+      "rmse_clim": 16.2
+    },
+    "autumn_transition_ON": {
+      "n": 29,
+      "r2_model": -0.001,
+      "r2_climatology": 0.052,
+      "skill_vs_clim": -0.056,
+      "rmse_model": 23.4,
+      "rmse_clim": 22.8
+    }
+  },
+  "stress_seasonal_breakdown_dcm_prominence": {
+    "winter_mixed_DJFM": {
+      "n": 57,
+      "r2_model": -1.009,
+      "r2_climatology": -0.385,
+      "skill_vs_clim": -0.451,
+      "rmse_model": 0.2,
+      "rmse_clim": 0.2
+    },
+    "spring_transition_AM": {
+      "n": 28,
+      "r2_model": 0.287,
+      "r2_climatology": 0.022,
+      "skill_vs_clim": 0.271,
+      "rmse_model": 0.4,
+      "rmse_clim": 0.5
+    },
+    "summer_stratified_JJAS": {
+      "n": 59,
+      "r2_model": -0.053,
+      "r2_climatology": -0.201,
+      "skill_vs_clim": 0.123,
+      "rmse_model": 0.4,
+      "rmse_clim": 0.4
+    },
+    "autumn_transition_ON": {
+      "n": 29,
+      "r2_model": 0.419,
+      "r2_climatology": 0.439,
+      "skill_vs_clim": -0.036,
+      "rmse_model": 0.3,
+      "rmse_clim": 0.3
+    }
+  },
+  "seasonal_uniformity_verdict": "NOT uniform -- skill concentrated in the April-May stratification-onset transition (skill_vs_clim +0.41 depth / +0.27 prominence, n=28), positive but weaker in summer, ~zero in winter, negative in autumn for both targets. Echoes this project's separate April-June finding in the SST-chlorophyll headline result.",
+  "stress_station_breakdown": {
+    "A": {
+      "n": 81,
+      "r2_model": 0.219,
+      "r2_climatology": 0.071,
+      "skill_vs_clim": 0.159,
+      "rmse_model": 26.0,
+      "rmse_clim": 28.3
+    },
+    "OS": {
+      "n": 81,
+      "r2_model": 0.137,
+      "r2_climatology": 0.085,
+      "skill_vs_clim": 0.057,
+      "rmse_model": 28.3,
+      "rmse_clim": 29.2
+    },
+    "B": {
+      "n": 11,
+      "r2_model": 0.198,
+      "r2_climatology": 0.322,
+      "skill_vs_clim": -0.183,
+      "rmse_model": 22.1,
+      "rmse_clim": 20.3
+    },
+    "FF_n_matched": 0,
+    "FF_note": "FF excluded entirely -- not a modeling failure. FF casts have median max depth 47m (max 53m), never reaching the 100m minimum profile depth the DCM search requires. Zero of 157 dated FF casts have a valid dcm_depth_m target.",
+    "B_note": "n=11 matched casts, 7 years -- underpowered, negative skill (-0.183) not interpretable as a real failure at this n."
+  },
+  "stress_station_breakdown_prominence": {
+    "A": {
+      "n": 81,
+      "r2_model": 0.687,
+      "r2_climatology": 0.628,
+      "skill_vs_clim": 0.16,
+      "rmse_model": 0.3,
+      "rmse_clim": 0.3
+    },
+    "OS": {
+      "n": 81,
+      "r2_model": 0.608,
+      "r2_climatology": 0.568,
+      "skill_vs_clim": 0.092,
+      "rmse_model": 0.4,
+      "rmse_clim": 0.4
+    },
+    "B": {
+      "n": 11,
+      "r2_model": 0.67,
+      "r2_climatology": 0.691,
+      "skill_vs_clim": -0.068,
+      "rmse_model": 0.3,
+      "rmse_clim": 0.3
+    }
+  },
+  "redistribution_bottle_chlorophyll_station_A": {
+    "data_source": "data/processed/nmp_insitu.parquet, variable=='chlor_a', station=='A', depth<=150m",
+    "n_dated_profiles_with_surface_and_column": 168,
+    "n_years": 15,
+    "year_range": "2004-2018",
+    "surface_definition": "mean of bottle samples at depth<=30m",
+    "column_definition": "trapezoidal integral of bottle chlorophyll 0-150m (mg/m3 * m = mg/m2), casts require min_depth<=20m and max_depth>=100m",
+    "monthly_climatology_method": {
+      "surface_month_max_mean": 0.365,
+      "surface_month_min_mean": 0.097,
+      "surface_drop_pct_of_peak": 73.5,
+      "column_month_max_mean": 46.18,
+      "column_month_min_mean": 28.61,
+      "column_drop_pct_of_peak": 38.0
+    },
+    "mixed_vs_stratified_season_method": {
+      "mixed_months": "Dec-Apr (CTD-station-A MLD climatology: mean MLD 150-400m in these months)",
+      "stratified_months": "May-Sep (CTD-station-A MLD climatology: mean MLD 18-44m in these months)",
+      "n_mixed": 68,
+      "n_stratified": 67,
+      "surface_mixed_mean": 0.352,
+      "surface_stratified_mean": 0.138,
+      "surface_drop_pct_mean": 60.9,
+      "surface_drop_pct_median": 61.3,
+      "column_mixed_mean": 43.68,
+      "column_stratified_mean": 32.5,
+      "column_drop_pct_mean": 25.6,
+      "column_drop_pct_median": 22.4,
+      "bootstrap_block_by_year_n": 3000,
+      "surface_drop_pct_bootstrap_median": 60.1,
+      "surface_drop_pct_bootstrap_90ci_low": 53.0,
+      "surface_drop_pct_bootstrap_90ci_high": 65.5,
+      "column_drop_pct_bootstrap_median": 25.5,
+      "column_drop_pct_bootstrap_90ci_low": 17.1,
+      "column_drop_pct_bootstrap_90ci_high": 33.2
+    },
+    "dcm_depth_mechanism_check": {
+      "station_A_dcm_depth_mixed_season_mean_m": 68.3,
+      "station_A_dcm_depth_stratified_season_mean_m": 87.5,
+      "station_A_dcm_depth_mixed_season_median_m": 60.0,
+      "station_A_dcm_depth_stratified_season_median_m": 87.0,
+      "note": "DCM sinks ~20-27m entering the stratified season, consistent with surface-visible chlorophyll partly reflecting downward redistribution rather than pure loss."
+    },
+    "quoted_62_41_claim_verification": {
+      "claim_surface_drop_pct": 62,
+      "claim_column_drop_pct": 41,
+      "claim_source_file": "reports/aqaba_analysis_handverified.md (also reports/aqaba_analysis.md), '420 CTD casts, mixed season -> stratified season'",
+      "claim_data_type": "raw CTD fluorescence (NOT bottle chlorophyll) -- the source document itself flags uncertainty: 'An earlier pass claimed two-thirds; my re-derivation gives about half'",
+      "why_ctd_fluorescence_is_invalid_for_this": "CTD fluorescence per-cast gain varies 166x across the 2004-2018 archive (documented in aqaba_chl/subsurface.py and aqaba_chl/derived.py); averaging/comparing raw fluorescence magnitude across a population of DIFFERENT casts confounds any seasonal signal with whatever gain settings happened to be used on the cruises sampled in each season",
+      "verdict_surface_62pct": "VERIFIES -- bottle-chlorophyll surface(0-30m) drop is 60.9-61.3% (bootstrap median 60.1%, 90% CI [53.0, 65.5]%), consistent with the claimed 62%",
+      "verdict_column_41pct": "REFUTES -- bottle-chlorophyll integrated column(0-150m) drop is only 22.4-25.6% (bootstrap median 25.5%, 90% CI [17.1, 33.2]%). The claimed 41% falls OUTSIDE this 90% CI. The true column decline is roughly 60% of the claimed magnitude.",
+      "overall": "The qualitative claim (surface swings much harder than the water column, i.e. redistribution not pure loss) is CONFIRMED with correctly-integrable bottle chlorophyll. The specific magnitude of the column decline (41%) is NOT reproduced and appears inflated, most likely because the original number came from gain-inconsistent CTD fluorescence rather than calibrated bottle chlorophyll."
+    }
+  },
+  "power_summary": {
+    "ctd_casts_total_raw": 509,
+    "ctd_casts_dated": 508,
+    "ctd_casts_years_span": "2004-2018",
+    "ctd_casts_n_years_dated": 15,
+    "ctd_casts_dcm_valid_total": 347,
+    "ctd_casts_dcm_valid_by_station": {
+      "A": 173,
+      "B": 23,
+      "FF": 0,
+      "OS": 151
+    },
+    "satellite_matched_model_n": 173,
+    "satellite_matched_model_n_years": 7,
+    "satellite_matched_model_year_overlap": "2012-2018 (VIIRS/chl_sat_mean coverage starts 2012, CTD ends 2018)",
+    "loyo_folds": 7,
+    "permutation_shuffles": 400,
+    "bottle_chlor_a_station_A_dated_profiles": 168,
+    "bottle_chlor_a_station_A_n_years": 15,
+    "power_caveat": "7 leave-one-year-out folds is the effective degrees of freedom for year-to-year generalization of the headline DCM result, despite n=173 individual casts -- a single unusual year could move the result more than n=173 suggests. Station split at B (n=11) and season split at spring (n=28) are both below any threshold that would let a null be distinguished from a modest effect."
+  }
+}

@@ -130,6 +130,41 @@ REGIONS: dict[str, dict] = {
         "country": "Australia",
         "note": "tropical coral, SOUTHERN hemisphere — the one new box where DHW is "
                 "meaningful, and a hemisphere check on the tropical sign",},
+
+    # ---- Round four. Separating LATITUDE from OCEAN BASIN.
+    # The sign reversal was supported by three high-latitude basins -- Ireland, Scotland,
+    # Norway -- and all three sit in the North Atlantic. Latitude and basin are therefore
+    # perfectly confounded in that evidence: North Atlantic warming, the subpolar gyre and
+    # the NAO could produce the same pattern with latitude playing no part at all.
+    #
+    # These four put high-latitude water in three OTHER oceans, so the two explanations
+    # finally separate. With them the high-latitude set becomes:
+    #     North Atlantic  Ireland, Scotland, Norway, Labrador
+    #     Arctic          Barents
+    #     North Pacific   Bering, Okhotsk, Gulf of Alaska
+    #     Southern Ocean  Atlantic, Indian and Pacific sectors
+    # If the positive sign is latitude, it appears in all four. If it is the North Atlantic,
+    # it appears in one.
+    "SouthernOcean_Indian": {
+        "lat_min": -52.00, "lat_max": -48.00, "lon_min": 62.00, "lon_max": 70.00,
+        "country": "none (Indian sector, ACC)",
+        "note": "HNLC upstream of the Kerguelen plateau — southern high latitude in a "
+                "SECOND ocean, iron-limited like the Atlantic sector",},
+    "SouthernOcean_Pacific": {
+        "lat_min": -62.00, "lat_max": -58.00, "lon_min": -170.00, "lon_max": -160.00,
+        "country": "none (Pacific sector, ACC)",
+        "note": "Pacific sector of the Antarctic Circumpolar Current — the third and most "
+                "remote southern sector, seasonally ice-affected",},
+    "Okhotsk_Sea": {
+        "lat_min": 50.00, "lat_max": 55.00, "lon_min": 145.00, "lon_max": 152.00,
+        "country": "Russia / Japan",
+        "note": "NW Pacific marginal sea, heavy seasonal ice, highly productive — a "
+                "northern high latitude far from any Atlantic influence",},
+    "GulfOfAlaska": {
+        "lat_min": 55.00, "lat_max": 59.00, "lon_min": -145.00, "lon_max": -138.00,
+        "country": "USA (Alaska) / Canada",
+        "note": "subarctic NE Pacific, iron-limited HNLC — same latitude as Scotland and "
+                "Labrador but a different ocean, so it isolates the basin effect directly",},
 }
 
 

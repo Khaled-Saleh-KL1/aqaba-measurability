@@ -1,6 +1,11 @@
 
 # Data — large, re-downloadable, credential-gated. Keep the folder structure only.
-# The `!data/**/` line is load-bearing: git cannot re-include a file whose parent
+# The `!# 6.9 GB of satellite netCDF, all re-downloadable from the public endpoints the ingest
+# scripts document. Analysis OUTPUTS under data/processed are tracked instead (8 MB) --
+# git cannot re-include a path whose parent is excluded, so those are added with -f.
+data/raw/**
+data/interim/**
+data/fixtures/**/` line is load-bearing: git cannot re-include a file whose parent
 # directory is excluded, so the directories must be un-excluded before .gitkeep can be.
 data/**
 !data/**/

@@ -1,0 +1,20 @@
+# parse report for nmp_ctd_profiles.parquet
+
+files read      : 58
+source rows     : 1,555,920
+values emitted  : 212,076
+failures (counted, not dropped silently):
+  position_from_station_median     250
+      e.g. Station_A_2004.xls:Jan_18_04
+      e.g. Station_A_2004.xls:Feb_22_04
+      e.g. Station_A_2004.xls:Mar_21_04
+      e.g. Station_A_2004.xls:Apr_18_04
+      e.g. Station_A_2004.xls:May_16_04
+  sheet_empty_skipped             11
+      e.g. Station_A_2013.xls:Sheet1
+      e.g. Station_A_2013.xls:Sheet2
+      e.g. Station_A_2013.xls:Sheet3
+      e.g. Station_B_2006.xls:Sheet3
+      e.g. Station_B_2008.xls:גיליון3
+  cast_no_valid_scans              1
+      e.g. Station_OS_2010.xls:13_Sep_10

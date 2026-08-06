@@ -242,6 +242,100 @@ def transplant(recipient: pd.DataFrame, donor_months: list[int]) -> dict:
     return {"r": rb, "p": pb, "n_years": len(ym), "n_days": len(s)}
 
 
+def sampling_profile(j: pd.DataFrame) -> dict:
+    """How many days a basin actually contributes, per year and per calendar month."""
+    per_year = j.groupby("year").size()
+    per_ym = j.groupby(["year", "month"]).size()
+    med_month = per_ym.groupby("month").median().reindex(range(1, 13), fill_value=0)
+    return {"per_year_counts": per_year.tolist(),
+            "median_month_counts": {int(m): int(v) for m, v in med_month.items()},
+            "total": int(len(j))}
+
+
+def rarefy(recipient: pd.DataFrame, profile: dict, mode: str = "count",
+           n_iter: int = 500, seed: int = 0) -> dict:
+    """Thin a well-sampled basin down to a sparse basin's sampling, repeatedly.
+
+    High-latitude basins rest on far fewer valid days than tropical ones, so a fair
+    objection is that their positive correlations are just what sparse data does -- small
+    samples give unstable correlations, and an unstable correlation lands positive half the
+    time. This asks the question directly rather than arguing about it: take a basin whose
+    sign is confidently negative, cut it down to Norway-like sampling, and count how often
+    the sign turns positive.
+
+        mode="count"    match only the number of days per year. Isolates SPARSITY.
+        mode="calendar" match the per-month counts too. Sparsity AND seasonal window
+                        together, i.e. the most realistic mimic of a polar basin.
+
+    If a tropical basin stays negative in the overwhelming majority of draws, sparse
+    sampling alone cannot manufacture the high-latitude positives.
+    """
+    rng = np.random.default_rng(seed)
+    years = sorted(recipient.year.unique())
+    donor_counts = np.array(profile["per_year_counts"], dtype=int)
+    med_month = profile["median_month_counts"]
+    rs = []
+    for _ in range(n_iter):
+        picks = []
+        for y in years:
+            yj = recipient[recipient.year == y]
+            if mode == "calendar":
+                for m, k in med_month.items():
+                    if k <= 0:
+                        continue
+                    ym = yj[yj.month == m]
+                    if len(ym) == 0:
+                        continue
+                    take = min(int(k), len(ym))
+                    picks.append(ym.iloc[rng.choice(len(ym), take, replace=False)])
+            else:
+                n = int(rng.choice(donor_counts))
+                take = min(n, len(yj))
+                if take == 0:
+                    continue
+                picks.append(yj.iloc[rng.choice(len(yj), take, replace=False)])
+        if not picks:
+            continue
+        s = pd.concat(picks)
+        ym = _annual(s)
+        if len(ym) < MIN_YEARS:
+            continue
+        rr = _r(ym.sa.values, ym.ca.values)
+        if np.isfinite(rr):
+            rs.append(rr)
+    if len(rs) < 20:
+        return {}
+    rs = np.array(rs)
+    return {"mode": mode, "n_iter": len(rs), "median_r": float(np.median(rs)),
+            "p05": float(np.percentile(rs, 5)), "p95": float(np.percentile(rs, 95)),
+            "frac_positive": float((rs > 0).mean())}
+
+
+def bootstrap_r(j: pd.DataFrame, n_iter: int = 1000, seed: int = 0) -> dict:
+    """Resample YEARS with replacement to put an interval on a basin's own correlation.
+
+    The high-latitude positives are quoted as single numbers off 8-12 annual points. This
+    says how much of that is signal and how much is the small sample.
+    """
+    ym = _annual(j)
+    if len(ym) < MIN_YEARS:
+        return {}
+    rng = np.random.default_rng(seed)
+    sa, ca = ym.sa.values, ym.ca.values
+    rs = []
+    for _ in range(n_iter):
+        idx = rng.integers(0, len(ym), len(ym))
+        if len(set(idx.tolist())) < 3:
+            continue
+        rr = _r(sa[idx], ca[idx])
+        if np.isfinite(rr):
+            rs.append(rr)
+    rs = np.array(rs)
+    return {"boot_median": float(np.median(rs)), "boot_lo": float(np.percentile(rs, 2.5)),
+            "boot_hi": float(np.percentile(rs, 97.5)),
+            "boot_frac_positive": float((rs > 0).mean())}
+
+
 def run(regions: list[str] | None = None, n_perm: int = N_PERM) -> dict:
     names = regions or list(REGIONS)
     series, out = {}, {}
