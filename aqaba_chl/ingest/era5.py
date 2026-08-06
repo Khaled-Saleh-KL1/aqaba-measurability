@@ -106,19 +106,28 @@ def _client():
     return cdsapi.Client()
 
 
-#: CDS rejects a request whose field count exceeds roughly this, with
-#: ``403 cost limits exceeded``. One year of one hourly variable is 365 x 24 = 8,760 fields,
-#: which fits; one year of all nine is 78,840, which does not.
+#: Field count above which CDS answers ``403 cost limits exceeded``. **Measured, not guessed** —
+#: probed against the live API on 2026-08-06::
 #:
-#: ⚠ **This is why the download is split per variable rather than per year.** A whole year of all
-#: nine variables is the obvious request and it is refused. Splitting by *variable* rather than by
-#: *month* costs 9 requests per year instead of 12, and each file then holds one complete
-#: variable, so a missing year is visible as a missing file rather than as a hole inside one.
-CDS_MAX_FIELDS = 12_000
+#:     9 vars x  1 month   =  6,696 fields   ACCEPTED   (734 kB)
+#:     9 vars x  3 months  = 19,440 fields   ACCEPTED   (1.85 MB)
+#:     9 vars x  6 months  = 39,096 fields   REJECTED
+#:     9 vars x 12 months  = 78,840 fields   REJECTED
+#:
+#: So the true ceiling is somewhere in (19_440, 39_096]. One year of ONE hourly variable is
+#: 365 x 24 = 8,760, comfortably inside it.
+#:
+#: ⚠ **The split is per variable-year, not per quarter, and the reason is not request count.**
+#: Quarterly would be 4 requests a year instead of 9. But a multi-variable request returns a
+#: **zip** — ERA5 splits instantaneous and accumulated variables into separate streams — so every
+#: download would need unpacking and merging, and a partial year would be a hole *inside* a file.
+#: One variable per file means a missing year is a missing filename, which is visible.
+CDS_MAX_FIELDS_ACCEPTED = 19_440
+CDS_MAX_FIELDS_REJECTED = 39_096
 
 
 def request_for(year: int, variable: str) -> dict:
-    """The CDS request for one variable-year. See :data:`CDS_MAX_FIELDS` for why it is split."""
+    """The CDS request for one variable-year. See :data:`CDS_MAX_FIELDS_ACCEPTED` for why it is split."""
     return {
         "product_type": ["reanalysis"],
         "variable": [variable],
@@ -229,14 +238,22 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--years", nargs=2, type=int, metavar=("START", "END"), default=[2002, 2026])
     p.add_argument("--out", default=str(RAW_DIR))
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--fluxes-only", action="store_true",
+                   help="the four heat-flux components only — the Component B critical path. "
+                        "The other five are only needed to force a 1-D mixed-layer model, which "
+                        "brief §6 forbids building until the MLD -> bloom link is verified.")
     args = p.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
                         datefmt="%H:%M:%S")
     out = Path(args.out)
-    for year in range(args.years[0], args.years[1] + 1):
+    variables = FLUX_VARS if args.fluxes_only else VARIABLES
+    years = range(args.years[0], args.years[1] + 1)
+    log.info("%d years x %d variables = %d CDS requests, each queued server-side",
+             len(years), len(variables), len(years) * len(variables))
+    for year in years:
         try:
-            fetch_year(year, out, dry_run=args.dry_run)
+            fetch_year(year, out, dry_run=args.dry_run, variables=variables)
         except Exception as exc:  # noqa: BLE001 — one bad year must not lose the rest
             log.error("%d failed: %s", year, exc)
     return 0

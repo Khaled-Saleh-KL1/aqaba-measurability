@@ -301,7 +301,7 @@ def nowcast(
     +0.088 -> +0.142, but blocked by year it is **6 of 9 years (sign test p = 0.254)** and a
     year-blocked bootstrap gives **+0.054, 95% CI [-0.077, +0.176]** — crossing zero. Two years
     are substantially worse with OLCI (2018 -0.339, 2016 -0.291). **Do not quote +0.142 as an
-    accuracy improvement.** ``RESULTS.md`` §2.3 carries the full table; re-test once the backfill
+    accuracy improvement.** ``RESULTS.md`` §2.4 carries the full table; re-test once the backfill
     lengthens the record, which is the cheapest way to settle it.
     """
     when = pd.Timestamp(y.index[-1] if when is None else when)

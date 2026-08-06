@@ -83,73 +83,83 @@ between a skill score and a self-portrait.
 
 ## §1 · Verified numbers
 
-**Source:** `data/processed/goa_gridded.zarr`, MODIS-Aqua 4 km, GOA_NORTH box, 2016-01-01 →
-2025-12-31, 3,653 days, `MIN_PIXELS = 5`.
-**Regenerated:** 2026-08-06 · `python -m aqaba_chl.verification --report`
+**Source:** `data/processed/goa_gridded_full.zarr` — MODIS-Aqua 4 km, GOA_NORTH box,
+**2002-01-01 → 2025-12-31**, 8,766 days, `MIN_PIXELS = 5`.
+**Regenerated:** 2026-08-06 · `python -m aqaba_chl.verification --zarr data/processed/goa_gridded_full.zarr --report`
+
+⚠ **These replace a 10-year (2016–2025) set generated earlier the same day.** Where a number
+moved, both are shown — the record more than doubled, and several quantities are genuinely
+different rather than better-estimated. The 10-year store `goa_gridded.zarr` is untouched on disk.
 
 ### 1.1 Coverage and revisit — the instrument side
 
-| Quantity | Value | Prior claim | |
+| Quantity | 24-yr | 10-yr | |
 |---|---|---|---|
-| Days on the axis | 3,653 | — | |
-| Days observed | 1,141 | — | |
-| Usable-day share | **31.2%** | 31.2% | ✅ confirmed |
-| Median gap | **2 d** | 2 d | ✅ confirmed |
-| Mean gap | **3.20 d** | 3.2 d | ✅ confirmed |
-| Gaps ≥ 4 d | **29.5%** | 29.5% | ✅ confirmed |
-| Longest gap | 41 d | — | new |
+| Days on the axis | 8,766 | 3,653 | |
+| Days observed | 2,713 | 1,141 | |
+| Usable-day share | **31.0%** | 31.2% | ✅ stable |
+| Median gap | **2 d** | 2 d | ✅ stable |
+| Mean gap | **3.16 d** | 3.20 d | ✅ stable |
+| Gaps ≥ 4 d | **30.7%** | 29.5% | ✅ stable |
+| Longest gap | 41 d | 41 d | |
+
+Coverage is flat across 24 years. The 2.7× over-prediction against the research literature
+([findings-log §3](docs/findings-log.md)) holds on the longer record.
 
 ### 1.2 Anomaly memory — the ocean side
 
-Log-chlorophyll anomaly autocorrelation, observed pairs only, climatology fitted on all years
-(a description of the signal, not a forecast — do not quote as skill).
+Log-chlorophyll anomaly autocorrelation, observed pairs only.
 
-| Lag | Autocorr | n pairs | Prior claim | |
+| Lag | 24-yr | n pairs | 10-yr | |
 |---|---|---|---|---|
-| 1 d | **+0.686** | 294 | +0.69 | ✅ |
-| 2 d | +0.518 | 515 | — | |
-| 3 d | **+0.549** | 276 | +0.55 | ✅ |
-| 5 d | +0.315 | 449 | — | |
-| 7 d | **+0.220** | 626 | +0.22 | ✅ |
-| 14 d | +0.122 | 485 | — | |
-| 30 d | +0.168 | 465 | — | ⚠ see below |
-| 45 d | **−0.035** | 260 | ~0 | ✅ |
+| 1 d | **+0.755** | 755 | +0.686 | |
+| 2 d | +0.500 | 1,230 | +0.518 | |
+| 3 d | **+0.490** | 590 | +0.549 | |
+| 5 d | +0.273 | 924 | +0.315 | |
+| 7 d | **+0.301** | 1,510 | +0.220 | ⚠ higher |
+| 14 d | **+0.241** | 1,154 | +0.122 | ⚠ **2× higher** |
+| 30 d | +0.139 | 1,118 | +0.168 | |
+| 45 d | +0.086 | 595 | −0.035 | ⚠ higher |
+| 90 d | +0.002 | 657 | — | zero at last |
 
-⚠ **Lag 30 (+0.168) is higher than lag 14 (+0.122), and lag 2 is lower than lag 3.** Each lag is
-computed on a *different* set of pairs, so these are sampling noise, not structure. Do not build
-anything on a non-monotonicity in this table. The e-folding claim of **2–3 days** rests on lags
-1, 3 and 7, which have the largest n and are monotone.
+⚠ **The memory is longer than the 10-year record showed, and this matters.** At 14 days the
+anomaly still correlates +0.24 — twice the earlier estimate. Two candidate explanations were
+tested and both rejected:
 
-### 1.3 The central mechanism finding — confirmed
+- **A trend inflating every lag?** No. The log-anomaly trend over 24 years is **−0.0024/yr**
+  (−5.6% total, r = −0.057). Detrending moves every autocorrelation by **< 0.005**.
+- **Contaminated pixels (§1.8) manufacturing it?** No — censoring them *raises* the long lags
+  (7 d: +0.301 → +0.372; 14 d: +0.241 → +0.327).
 
-The satellite revisits (median 2 d, mean 3.2 d) on the same timescale the signal forgets itself
-(e-folding 2–3 d), and **29.5% of gaps exceed the decorrelation time outright**. Nearly a third
-of the time an event can start, peak and decay between two looks.
+**The e-folding time is ~5 days, not 2–3.** Everything downstream that said "2–3 days" was
+fitted to the short record. This is what made §2.5 possible.
 
-**Forecasting is not failing because the ocean is unpredictable — the instrument samples slower
-than the process.** A better model cannot fix this; a faster sensor can.
+### 1.3 The central mechanism finding — still holds, with a softer edge
 
-### 1.4 How much is just the calendar
+The satellite revisits (median 2 d, mean 3.16 d) on roughly the timescale the signal forgets
+itself (e-folding ~5 d), and **30.7% of gaps exceed 4 days**. The mechanism claim — *the
+instrument samples on the same scale as the process* — survives. What does **not** survive is the
+stronger version, that nothing carries information past a few days: §2.5 shows usable skill out
+to 7 days once the estimator stops discarding it.
 
-⚠ **Four different numbers are all correct and they are not interchangeable.** Quote the space
-and the validation, always.
+### 1.4 How much is just the calendar — and the 0.125 mystery is SOLVED
 
-| Space | Validation | R² | Use it for |
+| Space | Validation | 24-yr | 10-yr |
 |---|---|---|---|
-| log chl | in-sample, all years | **0.699** | describing the signal — this is the brief's "69.9%" |
-| log chl | leave-one-year-out | **0.684** | **the baseline every skill score divides by** |
-| raw mg m⁻³ | in-sample, all years | 0.340 | nothing — reported only to close the gap below |
-| raw mg m⁻³ | leave-one-year-out | 0.327 | comparison with `cross_region` |
+| log chl | in-sample | **0.638** | 0.699 |
+| log chl | leave-one-year-out | **0.628** | 0.684 |
+| raw mg m⁻³ | in-sample | 0.116 | 0.340 |
+| raw mg m⁻³ | **leave-one-year-out** | **0.111** | 0.327 |
 
-⚠ **Unreconciled with [findings-log §2.2](docs/findings-log.md), which reports 0.125 for Aqaba.**
-That value is not reproducible from this store at any pixel threshold (1/3/5/10 all give 0.327
-linear, 0.684 log). **Leading hypothesis, untested:** `cross_region.py` uses the *whole gulf*
-box (27.85–29.60 °N — 195 km, including the Strait of Tiran), whereas everything here uses
-GOA_NORTH (29.00–29.55 °N, the head only). Two different water bodies with different seasonal
-regimes would explain a diluted seasonal cycle. `cross_region._loyo_r2`'s own docstring says
-"chl 28%", which sits closer to our 0.327 than to 0.125 — so **there are three values in
-circulation, not two.** Settling it needs a full-gulf pull; until then quote neither as
-"Aqaba's climatology".
+✅ **[findings-log §2.2](docs/findings-log.md)'s figure of 0.125 for Aqaba is reproduced** —
+LOYO, raw units, long record: **0.111**. The earlier hypothesis in this file (that the whole-gulf
+vs northern-head box explained it) was **wrong**; the cause is **record length**. A day-of-year
+climatology explains a smaller share of variance the more years it must span, because interannual
+variability enters the denominator while the fitted seasonal cycle stays fixed.
+
+**Which number to quote:** `0.628` (log, LOYO) is the baseline every skill score in §1.5 divides
+by. `0.111` is the one comparable to `cross_region` and the findings log. Never quote the
+in-sample values as a baseline.
 
 ### 1.5 Nowcast skill — scored, lead 1
 
@@ -202,6 +212,38 @@ distribution of the *anomaly increment over the gap*, not from the anomaly's own
 them the second way reports a nominal 80% that contains ~97% of actuals, which is
 calibrated-looking arithmetic and useless in a contract.
 
+### 1.8 ⚠ Land-adjacent pixel contamination — present in BOTH stores
+
+Surfaced by `scripts/merge_backfill.py`'s validation gate, and it turned out **not** to be a
+backfill defect: it is in the production store too and always was.
+
+| store | pixels > 1.0 mg m⁻³ | max |
+|---|---|---|
+| `goa_gridded.zarr` (2016–2025) | 222 | **29.18** |
+| backfill 2002–2015 (7 of 14 years) | 393 | 19.68 |
+
+The basin p95 is 0.322 mg m⁻³ and the literature range is 0.1–0.6, so 29 mg m⁻³ is not a bloom.
+**Cause: no land mask.** The GOA_NORTH box is 0.45° × 0.55° around a gulf 5–25 km wide, so much
+of it is land, and the ingest applies no land-adjacency buffer. That buffer is task B1's job.
+
+**Measured effect — conclusions unaffected, numbers not exact:**
+
+| | as-is | pixels > 1.0 censored |
+|---|---|---|
+| observed days carrying one | 15 / 1,141 (**1.3%**) | — |
+| days shifted > 20% | 7 | — |
+| skill, lead 1 | +0.123 | +0.125 |
+| persistence skill | +0.175 | +0.179 |
+| anomaly autocorr @ 1 d | +0.686 | +0.623 |
+| climatology R² (log) | 0.699 | 0.734 |
+
+⚠ **Nothing here is censored in the pipeline, deliberately.** A 1.0 mg m⁻³ cut is an
+unregistered threshold, and brief §11 rule 3 forbids exactly that. The fix is a land mask chosen
+on geometry, not a cut chosen on values. Until B1 lands, treat the skill numbers as robust and
+the autocorrelation as good to ~±0.06.
+
+---
+
 ---
 
 ## §2 · What changed on 2026-08-06
@@ -248,28 +290,110 @@ anomaly *adds* variance. So the test cleanly establishes that persistence carrie
 it does **not** independently validate the choice of 3 over 2. That claim rests on the nested
 score alone, and 8-of-10 years agreeing is a small majority on 10 points.
 
-### 2.2 KILL — the 4–7 day layer, per brief §12
+### 2.2 KILL, THEN UNKILL — the 4–7 day layer
 
-Two measurements, both leave-one-year-out, one row per scored day:
+> ⚠ **This section reversed itself within one session. Read both halves.** The kill was correct
+> about what it measured and wrong about what it concluded, and the reversal is in §2.3.
+
+**The kill (morning).** Persistence allowed at every lead, leave-one-year-out, 10-year store:
++0.084 at lead 1, then −0.038, −0.154, −0.222, −0.269, −0.349, −0.426 at leads 2–7. Every horizon
+past the first measurably worse than the seasonal average, degrading monotonically. Brief §12's
+criterion — *"dies if skill ≤ 0 at those leads with the best available predictors"* — read as met.
+
+**The unkill (evening).** *"The best available predictors"* was doing unexamined work in that
+sentence. The predictor was fine; the **estimator** was wrong. See §2.3 — with the stale anomaly
+shrunk rather than copied, every lead 1–7 is positive and year-blocked:
 
 | lead | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
-| cap in force (as shipped) | +0.123 | +0.019 | −0.061 | 0.000 | 0.000 | 0.000 | 0.000 |
-| persistence forced at every lead | +0.084 | −0.038 | −0.154 | −0.222 | −0.269 | −0.349 | −0.426 |
+| copied forward (the kill) | +0.053 | −0.110 | −0.252 | −0.398 | −0.356 | −0.318 | −0.270 |
+| **shrunk** (24-yr store) | **+0.270** | **+0.210** | **+0.152** | **+0.104** | **+0.088** | **+0.086** | **+0.085** |
 
-The first row's zeros are **climatology by construction and are not evidence** — past the cap the
-system simply returns the seasonal average. The second row is the evidence: given the best
-predictor available, every horizon beyond the first is measurably worse than quoting the
-seasonal average, degrading monotonically to −0.426 at day 7.
+**Status: alive at +0.085 out to day 7**, 19 of 24 years positive, bootstrap CI [+0.031, +0.125].
 
-> **Kill criterion met.** Brief §12: *"The 4–7 day layer dies if skill ≤ 0 at those leads with
-> the best available predictors."* It is ≤ 0 at every lead from 2 onward. **Ship days 0–1 and
-> state the limit.** Do not promise 7 days in any external material.
+⚠ **What this does not license.** +0.085 is real, blocked, and *small* — an 8% error reduction
+against the seasonal average. It is not a weather forecast. Brief §5 A2's instruction stands:
+**do not promise 7 days in external material**; report the number.
 
-This is a mechanistic death, not a modelling failure: §1.2 gives the anomaly 2–3 days of memory,
-so by lead 4 there is nothing left to carry. **The dead zone is a feature of the pitch.**
+⚠ **The methodological lesson is larger than the result.** A kill criterion tests a *hypothesis
+plus an implementation*, and a null can indict either. Ours indicted the implementation and we
+recorded it against the hypothesis. Before honouring any future kill, ask what estimator produced
+the null and whether a better one exists.
 
-### 2.3 WORKS — bias-corrected OLCI, the brief's largest available improvement
+### 2.3 REVERSAL — the medium range was never dead, the estimator was throwing it away
+
+**This is the most important thing learned today, and it un-kills §2.2.**
+
+Persistence copies an old anomaly forward unchanged. That is only a sound estimator while the
+correlation is high. For a source correlated `r` with the truth:
+
+```text
+copy it forward unchanged     skill = 2r − 1     NEGATIVE whenever r < 0.5
+shrink it by r                skill = r²         non-negative for EVERY r
+```
+
+At a 7-day gap in this basin `r` = +0.30. Copying scores **−0.41**; shrinking scores **+0.10** on
+the identical days. **Copying is not the conservative option — it is actively harmful, and the
+harm grows with the age of the reading.** That is why the morning's measurement found leads 2–7
+were worse than climatology and concluded there was no information at those horizons. The
+information was there the whole time.
+
+**Measured both ways**, leave-one-year-out, one row per scored day, 24-year store:
+
+| lead | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| copied forward | +0.053 | −0.110 | −0.252 | −0.398 | −0.356 | −0.318 | −0.270 |
+| **shrunk** | **+0.270** | **+0.210** | **+0.152** | **+0.104** | **+0.088** | **+0.086** | **+0.085** |
+
+**Shrinkage slopes by gap** (β, fitted on training years only — the amount of an old anomaly
+worth believing):
+
+| gap | 1 d | 2 d | 3 d | 5 d | 7 d | 10 d | 14 d |
+|---|---|---|---|---|---|---|---|
+| β | 0.631 | 0.508 | 0.482 | 0.275 | 0.289 | 0.285 | 0.239 |
+
+**Year-blocked before being believed** — this time first, not after writing it up:
+
+| lead | pooled skill | years > 0 | bootstrap 95% CI | P(>0) |
+|---|---|---|---|---|
+| 1 | +0.270 | **21/24** | **[+0.175, +0.352]** | 1.000 |
+| 3 | +0.152 | 19/24 | [+0.052, +0.238] | 0.999 |
+| 5 | +0.088 | 20/24 | [+0.028, +0.135] | 0.996 |
+| 7 | +0.085 | **19/24** | **[+0.031, +0.125]** | 0.999 |
+
+**No interval includes zero.** Contrast §2.4, where the OLCI gain looked comparable and its CI
+crossed zero — the difference between a result and a hopeful number is this table, not the
+headline.
+
+**Consequences.**
+
+| | before | after |
+|---|---|---|
+| `PERSISTENCE_MAX_AGE_D` | 3 | **14** |
+| skill at lead 1 | +0.119 | **+0.270** |
+| skill at lead 7 | 0.000 (climatology by construction) | **+0.085** |
+| climatology-only days | 25.3% | **3.3%** |
+
+The cap could be raised because shrinkage changes what a cap is *for*. It was a safety device
+against a destructive estimator; with shrinkage a stale source decays gracefully toward
+climatology, so the cap is now just a coverage choice. Skill plateaus at 14 d.
+
+⚠ **What this does not license.** +0.085 at day 7 is an 8% error reduction against the seasonal
+average. It is real, blocked and **small**. Brief §5 A2 stands: **do not promise 7 days in
+external material.** And lead 1 on a day the satellite looked yesterday is still gap-filling, not
+foresight.
+
+⚠ **The methodological lesson is bigger than the result.** A kill criterion tests a *hypothesis
+plus an implementation*, and a null indicts either. Ours indicted the implementation and we
+recorded it against the hypothesis — in the brief, in a docstring, and in `decisions.md`, all
+within a few hours. Before honouring any future kill: **what estimator produced this null, and is
+there a better one?**
+
+The same idea, in the same direction, is what makes OLCI usable (§2.4) — shrink a noisy predictor
+by its measured slope; never rescale it to look like the target. Two independent places in one
+system where the naive operation is variance-preserving and the correct one is variance-reducing.
+
+### 2.4 WORKS — bias-corrected OLCI, the brief's largest available improvement
 
 Brief §5 A1 improvement 1. **It delivers coverage; the skill gain does not survive blocking —
 see the warning below before quoting anything from this section.**
@@ -376,7 +500,7 @@ backfill extends the record**, which is the single cheapest way to settle it.
    without an independent truth source on MODIS-blind days — which is what the in-situ record is
    for, and it is [blocked](#3--still-blocked-and-what-it-blocks).
 
-### 2.3b Built — the verification log (brief §5 A3)
+### 2.5 Built — the verification log (brief §5 A3)
 
 `aqaba_chl/verification.py`, backfilled over the whole historical record → 9,128 rows,
 1,141 scored target days, leads 0–7, at `data/processed/verification_log.parquet`. Schema is the
@@ -388,7 +512,7 @@ climatology, and averaging such rows lets one day dominate a table. The two squa
 stored instead and skill is computed as `1 − Σe²/Σe²_clim` at aggregation time, which is the
 same quantity when pooled and finite when not.
 
-### 2.4 Unblocked — Earthdata credentials
+### 2.6 Unblocked — Earthdata credentials
 
 `~/.netrc` authenticates; CMR returns 366 daily 4 km granules for 2004. Blocker #1 in brief §9 is
 closed. MERRA-2 dust via GES DISC is **not** re-verified — that needs its own check.

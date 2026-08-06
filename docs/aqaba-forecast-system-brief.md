@@ -48,7 +48,14 @@ The Gulf of Aqaba is ultra-oligotrophic with deep winter convection. The risk he
 
 Provenance: all of these came from prior runs in this repo. Regenerate and log them in `RESULTS.md` before relying on them.
 
-### Chlorophyll signal structure (MODIS, Aqaba)
+### Chlorophyll signal structure (MODIS, Aqaba) — `[superseded]`
+
+> **Regenerated on 24 years 2026-08-06 — see [RESULTS.md §1.2](../RESULTS.md).** The table below
+> was fitted to a 10-year record and **understates the memory**, which matters: it is the evidence
+> the "dead zone" rested on. Current: climatology **0.628** (log, LOYO), autocorrelation
+> **+0.755 / +0.490 / +0.301 / +0.241 / +0.086** at 1 / 3 / 7 / 14 / 45 days, zero by 90.
+> **Effective memory ~5 days, not 2–3.** A trend and pixel contamination were both tested as
+> explanations and both rejected.
 
 | Quantity | Value |
 |---|---|
@@ -72,12 +79,12 @@ Provenance: all of these came from prior runs in this repo. Regenerate and log t
 
 ### Existing nowcast performance (leave-one-year-out, 10 years) — `[superseded]`
 
-> **RESOLVED 2026-08-06 — see [RESULTS.md §1.5, §1.6, §2.1](../RESULTS.md).** The table below was
-> correct only for a 1-day persistence cap, and that cap was measured to be wrong. Current values:
-> census **31.2 / 44.7 / 24.1**, overall skill **+0.084** (nested), persistence at gap 1 **+0.326**
-> (confirmed). The basis-split disagreement flagged below is settled: **neither** circulating
-> triple is reproducible from the code, and the 45.6% "blind" figure quoted throughout this
-> document is now **24.1%**.
+> **RESOLVED 2026-08-06 — see [RESULTS.md §1.5–1.7, §2.1, §2.3](../RESULTS.md).** The table below
+> was correct only for a 1-day persistence cap on a 10-year record, and both were wrong. On 24
+> years with the anomaly *shrunk* rather than copied: overall skill **+0.270** at lead 1 (21/24
+> years positive, CI [+0.175, +0.352]), census **31.0 / 65.7 / 3.3**. The basis-split disagreement
+> flagged below is settled — **neither** circulating triple is reproducible from the code — and the
+> 45.6% "blind" figure quoted throughout this document is now **3.3%**.
 
 | Basis | Share of days | Skill vs climatology |
 |---|---|---|
@@ -114,7 +121,7 @@ Calibration is good: 80% interval → 78.1% empirical coverage; 96% → 95.5%; 5
 
 **Hybrid design (do this):** build the climatology from MODIS, whose amplitude matches in-situ. Bias-correct OLCI onto the MODIS scale using the 2016–2025 overlap, then use corrected OLCI for current-state observation only. This buys ~123 extra measured days per year without corrupting the percentile yardstick.
 
-> **DONE 2026-08-06 — see [RESULTS.md §2.3](../RESULTS.md).** `aqaba_chl/olci.py`. Days served by
+> **DONE 2026-08-06 — see [RESULTS.md §2.4](../RESULTS.md).** `aqaba_chl/olci.py`. Days served by
 > nothing but a seasonal average fall **24.2% → 0.6%**, which is a count and is solid.
 >
 > ⚠⚠ **The accuracy half of the claim did not survive.** Pooled skill reads +0.088 → +0.142, but
@@ -194,6 +201,11 @@ If a pitch says "seasonal forecasting" and a reader finds (2) in our own notes, 
    or gap-     beats            persistence       carries    route
    filled      climatology      + widening        info       (untested)
                                 intervals
+
+ ⚠ SUPERSEDED 2026-08-06 — measured skill with the anomaly SHRUNK, not copied:
+       +0.270  +0.210  +0.152  +0.104  +0.088  +0.086  +0.085   (leads 1..7)
+   There is no dead zone at 4-7 days. Skill decays smoothly and stays positive
+   to day 14; what dies is the ESTIMATOR, if you copy instead of shrink.
 ```
 
 **The dead zone is a feature of the pitch, not an embarrassment.** It is physically explained: the chlorophyll anomaly's memory is 2–3 days, so nothing carries information across weeks 1–4. A team that can point at its own dead zone and explain it mechanistically is more credible than one claiming smooth coverage.
@@ -216,18 +228,21 @@ Its value is that we are blind ~46% of the time and something has to fill those 
 
 Improvements to attempt, in order:
 
-1. ~~Bias-corrected OLCI ingestion → blind days 45.6% → ~12%.~~ **DONE 2026-08-06**, wired into `nowcast.nowcast(secondary=…)` — and on coverage it beat the target: climatology-only days **24.2% → 0.6%**. ⚠ The *skill* gain does not survive year-blocking (6/9 years, CI crosses zero). [RESULTS.md §2.3](../RESULTS.md).
+1. ~~Bias-corrected OLCI ingestion → blind days 45.6% → ~12%.~~ **DONE 2026-08-06**, wired into `nowcast.nowcast(secondary=…)` — and on coverage it beat the target: climatology-only days **24.2% → 0.6%**. ⚠ The *skill* gain does not survive year-blocking (6/9 years, CI crosses zero). [RESULTS.md §2.4](../RESULTS.md).
 2. ~~Optimal weighting of persistence vs climatology as a function of gap length, rather than a hard switch.~~ **PARTLY DONE 2026-08-06** — the hard switch was moved from 1 day to 3 by nested leave-one-year-out (+0.062 → +0.084, permutation p = 0.0005). Still a hard switch; a smooth gap-dependent weight is untried and is the remaining half. [RESULTS.md §2.1](../RESULTS.md).
 3. Lagged environmental predictors (see §7).
 
-### A2. Days 4–7 (probabilistic) — `[killed 2026-08-06]`
+### A2. Days 4–7 (probabilistic) — `[killed, then UNKILLED, 2026-08-06]`
 
-> **Kill criterion met — do not build this.** Scored with persistence allowed at every lead
-> (leave-one-year-out, one row per scored day): **+0.084 at lead 1, then −0.038, −0.154, −0.222,
-> −0.269, −0.349, −0.426 at leads 2–7.** Every horizon past the first is worse than quoting the
-> seasonal average, degrading monotonically. §12's criterion is satisfied: **ship days 0–1 and
-> state the limit.** Evidence and method: [RESULTS.md §2.2](../RESULTS.md). The rationale below
-> is kept because it is why the test was run, not because the layer survived.
+> ⚠ **This was killed and then revived the same day. The kill was a measurement error of
+> reasoning, not of arithmetic.** Scored with persistence *copied forward*, leads 2–7 run −0.11 to
+> −0.43 and §12's criterion read as met. But copying an anomaly with correlation r gives skill
+> 2r−1, which is negative for any r < 0.5 — the estimator was discarding the information, not
+> discovering its absence. **Shrunk** by the measured slope, the same days give **+0.210, +0.152,
+> +0.104, +0.088, +0.086, +0.085** at leads 2–7, with 19/24 years positive and a bootstrap CI of
+> [+0.031, +0.125] at day 7. **Build it.** Method and blocking: [RESULTS.md §2.3](../RESULTS.md).
+>
+> ⚠ +0.085 is an 8% error reduction. **The instruction below not to promise 7 days still stands.**
 
 **Rationale (from Ezzo):** weather apps show a firm few days and a probabilistic tail. Same pattern here — but the tail must be explicitly labelled as an expectation with widening uncertainty, never as a forecast.
 

@@ -121,7 +121,7 @@ def _fit_by_gap(
     At a 7-day gap in this basin r is about +0.30, so unshrunk persistence scores **-0.41** while
     shrunk persistence scores **+0.10** on the same days. An earlier version of this project
     measured the first number, concluded the 4-7 day horizon carried no information, and killed
-    it. The information was there; the estimator was throwing it away. See ``RESULTS.md`` §2.5.
+    it. The information was there; the estimator was throwing it away. See ``RESULTS.md`` §2.3.
 
     The same argument, in the same direction, applies to OLCI — see
     :func:`aqaba_chl.olci.correct_to_modis`. Whenever a predictor here is noisy, shrink it by the
