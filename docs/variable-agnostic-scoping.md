@@ -166,6 +166,121 @@ Count usable Sentinel-2 scenes over the Aqaba reef band, 2016–present.
 
 **Kill condition:** if usable revisit is worse than MODIS's effective coverage, turbidity is not a viable product here and the exploration stops. This is the same check that has been skipped twice in this project and bitten twice.
 
+### Gate B — signal exists and is resolvable → **RUN 2026-08-07: bullets 1 and 3 FAIL**
+
+> ## Gate B result — and Gate A cannot be reached
+>
+> **Run:** `python -m aqaba_chl.turbidity.gate_b` then `...gate_b_report` · 743 scenes searched,
+> **712 read**, series at `data/processed/s2_reef_series_v2.csv` · guards `tests/test_gate_b.py`
+>
+> | bullet | verdict |
+> |---|---|
+> | ≥10 pixels across the reef band at 10 m | ✅ **PASS — 34 pixels**, exactly the ~30 §4 predicted |
+> | sun-glint fraction (moved here from Gate A) | ✅ measured — **67.3% of scenes** |
+> | turbidity varies more than sensor noise | ❌ **FAIL — 1.16–1.60× the noise floor** |
+> | a known event shows up as a visible anomaly | ❌ **FAIL — no response to the largest flood in the record** |
+>
+> ### Sun glint is the binding constraint, and no cloud metric can see it
+>
+> | filter | usable days |
+> |---|---|
+> | catalogue, any scene | 15.2% |
+> | after cloud ≤ 40% | 13.2% |
+> | **after cloud AND glint** | **4.8%** |
+>
+> **Glint removes 2.75× more scenes than cloud does.** Gate A's 19.6% was an upper bound by a
+> factor of ~3. Clean scenes have median sun elevation **40.2°** and deep-water NIR **0.012**;
+> glinted scenes **67.7°** and **0.058** — a clean physical separation, since glint is a mirror
+> reflection and therefore spectrally flat while clear water falls steeply blue→NIR.
+>
+> **And it is seasonal to the point of being disqualifying:**
+>
+> | month | J | F | M | A | M | J | J | A | S | O | N | D |
+> |---|---|---|---|---|---|---|---|---|---|---|---|---|
+> | clear scenes in 9.6 yr | 42 | 28 | 21 | 4 | 2 | 4 | 6 | **0** | 2 | 24 | 49 | 51 |
+>
+> **Oct–Mar: 22.4 clear looks/year. Apr–Sep: 1.9/year. August: zero in 9.6 years.**
+>
+> ### Why bullet 1 fails, and it took two estimators to be sure
+>
+> The first index — reef-band **median** minus deep-water median — showed a 6.9× variance ratio
+> against the reference. But a median over a 9 km band is the wrong estimator for a point-source
+> plume: it dilutes exactly what it should find, which is the same class of error as an unshrunk
+> persistence estimator. So it was re-run with the statistic a detector actually uses, the
+> **within-scene spatial excess** (p95 − median of the same pixels in the same scene), which
+> cancels every scene-wide additive term — glint offset, aerosol, and the static bottom all move
+> the whole band together.
+>
+> | | reef | deep-water reference | ratio |
+> |---|---|---|---|
+> | spatial excess, median | 0.0653 | 0.0034 | **19.2×** |
+> | **its temporal anomaly, sd** | **0.0200** | **0.0125** | **1.60×** |
+>
+> **That gap is the finding.** The reef band has large *spatial* structure — 19× the reference —
+> and almost none of it varies in time. It is static bathymetry and habitat: the brightest 5% of
+> the band is the same shallow sand in every scene. The **temporal** anomaly sits at 1.16–1.60×
+> the noise floor of water that should not change at all. In blue it is 1.16× — indistinguishable.
+>
+> ### Why bullet 3 fails
+>
+> The largest regional flood in the record — the Jordan flash floods of **25 October 2018** —
+> produced no detectable response at the nearest clear scene, three days later:
+>
+> ```text
+>   2018-10-13   -0.1 sigma      2018-11-07   +0.3 sigma
+>   2018-10-28   -0.2 sigma   ← 3 days after the flood
+>   2018-11-02   -1.5 sigma      2018-11-17   +0.6 sigma
+> ```
+>
+> ⚠ **Caveat, stated because it weakens the test:** those floods were centred on Petra and the
+> Dead Sea, not demonstrably on the Aqaba catchment. This is the largest candidate event in the
+> record, not a confirmed local one. No confirmed local dredging or discharge event was available
+> to test against.
+>
+> And the largest anomalies in the whole record remain glint-correlated: **+6.9σ in a 62%-glinted
+> month, +5.7σ in a 92%-glinted month.** The largest excursion in a low-glint month is only +2.5σ.
+>
+> ### ⚠⚠ Gate A cannot be judged, and reporting it as FAIL would be reporting a number that does not exist
+>
+> The re-specified bar compares revisit against **the signal's decorrelation time**. Both indices
+> return an "e-folding" of 2.8–3.6 days — but the autocorrelation is not a decay curve:
+>
+> ```text
+>   lag        5d      10d     15d     20d     30d     45d
+>   red     -0.111  +0.025  +0.275  -0.362  +0.373  +0.319
+>   blue    +0.128  +0.012  +0.086  +0.083  +0.052  +0.119
+> ```
+>
+> That is noise. The "e-folding" is pure interpolation between r = 1 at lag 0 and r ≈ 0 at the
+> shortest lag the 5-day orbit can measure. It means **"no detectable autocorrelation at any lag
+> ≥ 5 days"** — which is not the same statement as "the memory is 3 days", and only the second
+> would license a Gate A verdict.
+>
+> **With no detectable signal there is no decorrelation time, so the bar has nothing to compare
+> against.** Gate A is *unreachable*, not failed. Recording it as a FAIL would attribute to the
+> sensor a limitation that belongs to the phenomenon — or to our ability to see it.
+>
+> ### What this does and does not close
+>
+> **Closes:** a *basin-scale* clarity-change product for the Jordanian reef band from Sentinel-2.
+> The record cannot support one, and the reason is threefold — glint costs two thirds of scenes,
+> the summer half-year is blind, and what survives shows no temporal structure above noise.
+>
+> **Does not close**, and these are named so they are not mistaken for tested:
+>
+> - **A point-source detector at a known outfall.** Everything here is a statistic over a 9 km
+>   band. A detector watching a specific discharge point, with its own local reference, is a
+>   different and much easier problem. **Untested — we do not have outfall coordinates.**
+> - **Glint correction.** Standard in shallow-water reef remote sensing (NIR-based methods) and
+>   could recover part of the 67%. Not attempted.
+> - **A sensor with a different overpass or tilt.** The glint geometry is structural to
+>   Sentinel-2's ~10:30 overpass at this latitude, not a property of the water. **This is a Layer 1
+>   answer in its own right: "what sensor would fix it" — one that does not look at the specular
+>   point in summer.**
+> - **Whether events simply are rare here.** An arid coast with no rivers and a small port may
+>   genuinely have little to detect. "No events found" and "events undetectable" are different
+>   claims and this run cannot separate them.
+
 ### Gate B — signal exists and is resolvable
 
 - Does measured turbidity vary more than sensor noise across the record?
@@ -181,6 +296,46 @@ Count usable Sentinel-2 scenes over the Aqaba reef band, 2016–present.
 - Is there any historical turbidity measurement for this water at all?
 
 **Kill condition:** no validation route means Layer 1 only for turbidity. Not fatal — but it must be stated, not glossed.
+
+### Gate D — the diagnostic reproduces → **PARTIALLY ANSWERED by running Gates A–B**
+
+> Gate D asks for the honest measure of how agnostic the system really is. Running a second
+> variable end to end produced that measure as a side effect, so it is recorded here even though
+> Gate B failed and the sequence formally stops.
+>
+> **Carried over unchanged — the §2 "transfers" list held up:**
+>
+> | Component | Reused verbatim |
+> |---|---|
+> | Anomaly construction against a fitted seasonal baseline | ✅ |
+> | Decorrelation / e-folding estimator | ✅ same function, same definition as chlorophyll's |
+> | Gap and day-share statistics | ✅ same definitions as `RESULTS.md` §1.1 |
+> | "Split by era before believing a pooled statistic" | ✅ caught the glint-month correlation |
+> | "A null indicts the implementation" | ✅ forced the second estimator, then the noise floor |
+> | Registering a threshold before looking | ✅ the glint cut, set from physics |
+>
+> **Had to be built new — and one of them was NOT on the §2 "must be rebuilt" list:**
+>
+> | Component | On the §2 list? |
+> |---|---|
+> | Retrieval bands (red/NIR instead of blue-green) | yes, predicted |
+> | Sensor and product choice (S2 10 m vs MODIS 4 km) | yes, predicted |
+> | Plausible-range and contamination checks | yes, predicted |
+> | **Sun-glint detection and filtering** | ⚠ **NO — this was missed entirely** |
+> | **Distance-from-shore masking / land adjacency at 10 m** | ⚠ **NO — chlorophyll never needed it** |
+>
+> ⚠ **The 70/30 estimate in §2 was optimistic in kind, not just in degree.** The statistical
+> machinery did transfer, essentially free, exactly as claimed. But the two components that
+> **decided the outcome** — glint and nearshore masking — were both absent from the list of things
+> that needed rebuilding. The lesson is that what must be rebuilt per variable is not predictable
+> from the previous variable, because each new variable brings failure modes the old one never
+> had. **Budget for unknown-unknowns in the retrieval layer, not just for known new work.**
+>
+> **So the agnosticism claim, stated honestly:** the *diagnostic* is variable-agnostic — every
+> statistic in Layer 1 ran on a new variable without modification and produced an interpretable
+> answer, including the answer "no". The *retrieval* is not, and its per-variable cost cannot be
+> estimated from the outside. §7's prohibition stands: agnosticism is demonstrated for the
+> measurement-reliability layer only, and Gate B did not pass, so nothing broader may be claimed.
 
 ### Gate D — the diagnostic reproduces
 
@@ -283,11 +438,46 @@ Total to a defensible answer: **under a week.** Do not build anything before Gat
 - [x] **Gate A run and reported — FAILS as written (§3).** The failure is orbital, not local:
       Sentinel-2 delivers 98% of its physical maximum here under one of the clearest skies on
       Earth, and its 20% ceiling sits below the 31% bar by construction.
-- [ ] **BLOCKED — needs a human decision before Gate B.** Either accept the kill, or re-specify
-      the bar against a turbidity-relevant cadence and record that you did so. Do not re-specify
-      silently after seeing the number.
-- [ ] A written statement of exactly which pipeline components needed changing, and which didn't
-- [ ] Layer 1 diagnostic output for turbidity in the same format as for chlorophyll
-- [ ] An honest paragraph on what the system can and cannot claim to be agnostic about
+- [x] **Bar re-specified 2026-08-07** by recorded decision: revisit must be shorter than the
+      signal's own decorrelation time. Gates re-ordered so B runs first.
+- [x] **Gate B run — bullets 1 and 3 FAIL**, bullet 2 passes (34 pixels), glint measured at 67.3%.
+- [x] **Gate A unreachable**, not failed: with no detectable signal there is no decorrelation
+      time for the bar to compare against.
+- [x] Gate C bullet 1 answered: 1,223 Secchi measurements. **Clarity is the only validatable
+      quantity** — there is no turbidity, beam-attenuation or TSS column in the record.
+- [x] **A written statement of which components transferred and which did not** — Gate D above.
+- [ ] Gates C (remaining bullets) and D formal run — **moot**: the sequence stops at B.
+- [x] ~~A written statement of exactly which pipeline components needed changing~~ — Gate D above
+- [x] **Layer 1 diagnostic output for turbidity, in the same format as chlorophyll** — day share,
+      gap distribution, decorrelation, noise floor, all on the same definitions. Reported below.
+- [x] **An honest paragraph on what the system can and cannot claim to be agnostic about** — Gate D
+
+---
+
+## 11. Layer 1 diagnostic — clarity, Jordanian reef band, in the chlorophyll format
+
+The deliverable §10 asks for, in the same shape as `RESULTS.md` §1 so the two are comparable.
+
+| | chlorophyll (MODIS 4 km) | **clarity (Sentinel-2 10 m)** |
+|---|---|---|
+| Record | 2002–2025, 24 yr | 2017–2026, 9.6 yr |
+| Pixels across the target | ~4 across a 5–25 km gulf | **34 across a 300 m reef band** |
+| Days observed | **31.0%** | 15.2% raw → **4.8% after glint** |
+| Median gap | 2 d | **5 d** (orbital, not weather) |
+| Dominant loss mechanism | cloud + narrow basin | **sun glint, 67.3% of scenes** |
+| Seasonal blind period | none | **Apr–Sep, 1.9 looks/yr; Aug zero** |
+| Anomaly memory | ~5 d e-folding, +0.24 at 14 d | **none detectable at ≥ 5 d** |
+| Signal vs noise floor | climatology explains 63% | **1.16–1.60×, i.e. at the floor** |
+| Verdict | forecastable, modestly | **not measurable at basin scale** |
+
+**The instrument worked.** It was pointed at a new variable and returned a clear, negative,
+quantified answer with the mechanism named — which is what §9 said a failure at this gate would
+be worth: *"that is itself a Layer 1 result worth reporting."*
+
+⚠ **What to tell ASEZA**, stated in the only terms the ground truth supports: *the Jordanian reef
+band cannot be monitored for water-clarity change from Sentinel-2 at basin scale. Two thirds of
+scenes are lost to sun glint, the April–September half-year is effectively blind, and what remains
+shows no clarity variation above the sensor's own noise. A point-source detector at a known
+discharge location remains untested and is a different, easier problem.*
 
 If Gate A fails, that answer still has value: it tells you the reef band cannot be monitored optically at useful cadence, which is a Layer 1 finding and a real thing to tell ASEZA.

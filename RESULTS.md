@@ -847,6 +847,63 @@ imagery. Deferred to Gate B rather than estimated.
 
 ---
 
+### 2.13 Gate B — the second variable, and the instrument returning a clean "no"
+
+[variable-agnostic-scoping.md](docs/variable-agnostic-scoping.md) §3, gates re-ordered by the
+2026-08-07 decision so B runs first (it produces the number A's re-specified bar needs).
+712 of 743 Sentinel-2 scenes read from AWS open data, unauthenticated.
+
+| bullet | verdict |
+|---|---|
+| ≥10 px across the reef band at 10 m | ✅ **34 px** — exactly the ~30 §4 predicted |
+| sun-glint fraction | ✅ measured: **67.3%** |
+| signal above sensor noise | ❌ **1.16–1.60× the noise floor** |
+| known event detectable | ❌ **no response to the largest flood in the record** |
+
+**Glint is the binding constraint and no cloud metric sees it:** usable days 15.2% → 13.2% after
+cloud → **4.8% after glint**. It removes 2.75× more scenes than cloud. Clean scenes sit at sun
+elevation 40.2° / NIR 0.012; glinted at 67.7° / 0.058 — glint is spectrally flat because it is a
+mirror reflection, while clear water falls steeply blue→NIR.
+
+**The summer is blind:** Oct–Mar 22.4 clear looks/yr, **Apr–Sep 1.9/yr, August zero in 9.6 years.**
+
+#### It took two estimators, and the second is what settled it
+
+The median-based index showed a 6.9× variance ratio — but a median over a 9 km band is the wrong
+estimator for a point-source plume, the same class of error as unshrunk persistence. Re-run with
+the within-scene spatial excess (p95 − median of the same pixels, which cancels every scene-wide
+term):
+
+| | reef | deep reference | ratio |
+|---|---|---|---|
+| spatial excess | 0.0653 | 0.0034 | **19.2×** |
+| **its temporal anomaly** | **0.0200** | **0.0125** | **1.60×** |
+
+**That gap is the finding.** Huge *spatial* structure, almost none of it *temporal* — static
+bathymetry, not plumes. The brightest 5% of the band is the same sand in every scene.
+
+#### ⚠ Gate A is unreachable, not failed
+
+Both indices report an "e-folding" of 2.8–3.6 d, but the autocorrelation is not a decay curve
+(red: −0.11, +0.03, +0.28, −0.36, +0.37 at 5/10/15/20/30 d). That number is interpolation between
+r=1 at lag 0 and r≈0 at the shortest lag a 5-day orbit can measure. It means **"no detectable
+autocorrelation at any measurable lag"**, not "the memory is 3 days".
+
+**With no signal there is no decorrelation time, so the re-specified bar has nothing to compare
+against.** Reporting Gate A as FAIL would blame the sensor for a limitation belonging to the
+phenomenon. **Unreachable is the honest word.**
+
+#### Gate D answered as a side effect — and §2's estimate was wrong in kind
+
+Every Layer 1 statistic transferred unmodified: anomaly construction, the decorrelation
+estimator, gap statistics, the era-split rule, the register-before-looking rule. **But the two
+components that decided the outcome — glint detection and nearshore masking — were on neither
+§2 list.** The statistical machinery is variable-agnostic; the retrieval layer is not, and its
+per-variable cost is not predictable from the previous variable. Budget for unknown-unknowns
+there, not just for known new work.
+
+---
+
 ---
 
 ## §3 · Still blocked, and what it blocks
