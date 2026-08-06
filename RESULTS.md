@@ -400,8 +400,30 @@ closed. MERRA-2 dust via GES DISC is **not** re-verified — that needs its own 
 | Blocker | Blocks | Nature |
 |---|---|---|
 | `data/raw/nmp/` **absent from this machine** | **Component B Step 1 entirely** — winter MLD → spring bloom, the test that decides whether the seasonal route exists | Manual. The portal 403s every scripted client; a human with a browser must fetch the 322 MB. See [docs/scarcity/winter-mixing-bloom-preregistration.md](docs/scarcity/winter-mixing-bloom-preregistration.md) §5 |
-| No `~/.cdsapirc` | ERA5 pull → cumulative winter heat loss → the whole B1 physics chain | Free CDS account + accept the licence |
+| CDS **licence not accepted** (credential itself works) | ERA5 pull → cumulative winter heat loss → the whole B1 physics chain | **One click, by a human, ~30 s** — see below |
 | MERRA-2 GES DISC authorisation unverified | Dust deposition, the real nutrient input to this gulf | Unknown until tried |
+
+### ERA5 — credential installed 2026-08-06, one manual step remains
+
+`~/.cdsapirc` is written (outside the repo — it is a credential and must never be committed) and
+`cdsapi>=0.7` is declared in `pyproject.toml [ingest]`. A live retrieve reaches the server and
+authenticates, then stops at:
+
+```text
+403 Forbidden — required licences not accepted
+https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=download#manage-licences
+```
+
+**A human must open that URL once and accept the licence**, per brief §9's "Free CDS account +
+accept dataset licence". Nothing else is blocking ERA5. Re-probe with:
+
+```bash
+python -c "
+import cdsapi; cdsapi.Client().retrieve('reanalysis-era5-single-levels',
+ {'product_type':'reanalysis','variable':['surface_latent_heat_flux'],'year':'2020',
+  'month':'01','day':'15','time':'12:00','area':[29.6,34.15,27.85,35.25],'format':'netcdf'},
+ '/tmp/era5_probe.nc')"
+```
 
 ⚠ **The pre-registration for Component B Step 1 is written and unrun** — sign registered
 **POSITIVE**, n ≈ 14, and it is registered in advance that a null result at n = 14 means
