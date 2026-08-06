@@ -1,7 +1,82 @@
 # Pre-registration — winter mixing depth → spring bloom, Aqaba, in-situ only
 
 **Registered:** 2026-08-06, **before** any predictor or response was computed.
-**Status:** NOT RUN — required data absent from this machine, see §5.
+**Status:** ✅ **RUN 2026-08-06**, unmodified, on the full 509-cast record. **Result: NULL.**
+**Run it:** `python -m aqaba_chl.insitu.mld` · code `aqaba_chl/insitu/mld.py` · guards `tests/test_mld.py`
+
+---
+
+## 0. OUTCOME — read before the registration below
+
+The record arrived the same day this was written (a teammate's working copy carried
+`data/raw/Aqaba/nmp`, 58 `Station_*.xls`, 509 usable casts, 2004–2018 — matching this document's
+own inventory station for station). The test ran **exactly as registered**: same threshold, same
+reference depth, same windows, same pairing, same sign.
+
+### The registered result, on calibrated bottle chlorophyll
+
+| Response | n | Spearman | p | 95% CI | LOYO skill vs climatology |
+|---|---|---|---|---|---|
+| integrated Chl_a, 0–150 m | 15 | **+0.014** | 0.96 | [−0.50, +0.52] | **−0.211** |
+| peak Chl_a | 15 | +0.179 | 0.52 | [−0.37, +0.63] | −0.083 |
+
+**Sign is as registered (positive) but the magnitude is indistinguishable from zero, and the
+leave-one-year-out skill is NEGATIVE** — an MLD-based seasonal forecast would be worse than
+quoting the seasonal average.
+
+> ⚠ **The §4 caveat applies and was registered in advance, so it is not a retrofit.** At n = 15
+> only |r| ≥ ~0.52 reaches p < 0.05. **We can rule out a strong link. We cannot rule out a
+> moderate one.** The honest sentence is *"underpowered"*, not *"winter mixing does not drive the
+> spring bloom"*.
+
+### ⚠⚠ The finding that matters more: a false confirmation, caught
+
+Run against **fluorescence** — this document's own primary response in §2 — the same test gives:
+
+    Spearman +0.718, p = 0.0026, CI [+0.33, +0.90]
+
+That is a textbook confirmation of the registered hypothesis, in the registered direction, at
+p < 0.01. **It is entirely an instrument artefact.** The Seapoint fluorometer was recalibrated
+between 2008 and 2009:
+
+| | 2004–2008 | 2009–2018 | ratio |
+|---|---|---|---|
+| median integrated spring fluorescence | 1,753 | 23 | **75×** |
+
+Three things give it away, and any one of them is sufficient:
+
+1. The **five largest "blooms" in the record are exactly the five pre-2009 years.**
+2. **No correlation survives within either era** — +0.20 (p = 0.75) and −0.19 (p = 0.60) for
+   integrated; +0.60 (p = 0.29) and +0.47 (p = 0.17) for peak.
+3. Bottle Chl_a over the identical years has **no step at all** (annual medians 0.12–0.24 µg/L),
+   because each bottle is measured against a standard rather than against the instrument's history.
+
+Winter mixing also ran deeper in those early years, so two unrelated step changes aligned and
+manufactured a significant result in the direction we had registered. **A pre-registered sign
+does not protect against a confounded response variable** — that is the lesson, and it is now a
+test (`tests/test_mld.py::test_an_instrument_step_change_is_detectable_by_era_split`).
+
+### Predictor sanity — checked before the null was accepted
+
+Per-year deepest winter MLD, median **396 m** across 15 winters (documented typical winter value
+is 280–320 m; a maximum over ~6 casts should sit above a typical value, so this is consistent).
+Four years are **censored** — the column never crossed the threshold within the cast, so their
+MLD is a lower bound (2007: ≥861 m, 2012: ≥860 m, 2008: ≥725 m, 2016: ≥406 m).
+
+2010's shallow 88 m was checked specifically and is **real, not a parsing failure**: three winter
+casts that reached 721–726 m all show 24–88 m, and both deep stations agree. 2010 was a genuinely
+weak-mixing winter.
+
+### What this means for Component B
+
+Brief §12: *"Component B dies if winter MLD → spring bloom shows no skill over climatology in the
+510-cast record."* **That criterion is met.** Ship Component A and say why.
+
+⚠ But say it precisely: **the link is unproven at n = 15, not disproven.** And note the physics
+chain has a second half never tested here — MLD → *nutrient injection* → bloom. Nitrate is in the
+same bottle files (`NO3(micromol/l)`, present alongside Chl_a) and would test whether the mixing
+even delivers the nutrients the hypothesis assumes. If that link is also absent, the null is
+mechanistic rather than statistical, and *that* would be worth knowing. Not run; not registered.
 **Why in-situ only:** the global products cannot resolve this gulf. WOA23 returns **0 valid
 nutrient cells** in the Aqaba box and the MLD climatology returns **83.6 m from 2 grid cells**
 against a measured ~328 m. A gridded answer here would be fiction.

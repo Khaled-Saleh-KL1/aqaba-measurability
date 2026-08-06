@@ -512,7 +512,77 @@ climatology, and averaging such rows lets one day dominate a table. The two squa
 stored instead and skill is computed as `1 − Σe²/Σe²_clim` at aggregation time, which is the
 same quantity when pooled and finite when not.
 
-### 2.6 Unblocked — Earthdata credentials
+### 2.6 COMPONENT B STEP 1 — RUN, and it is NULL (plus a false positive we caught)
+
+**The 509-cast CTD record arrived** in a teammate's handed-over working copy
+(`data/Ocean_Hackathon/data/raw/Aqaba/nmp`, 58 `Station_*.xls`, 2004–2018, stations A/B/FF/OS
+matching the pre-registration's inventory exactly). Installed at `data/raw/Aqaba/nmp`. The
+pre-registered test ran **unmodified**: same 0.03 kg m⁻³ threshold, 10 m reference, Jan–Mar
+winter, Mar–May spring, registered sign POSITIVE.
+
+**Result, on calibrated bottle chlorophyll:**
+
+| Response | n | Spearman | p | 95% CI | LOYO skill vs climatology |
+|---|---|---|---|---|---|
+| integrated Chl_a 0–150 m | 15 | **+0.014** | 0.96 | [−0.50, +0.52] | **−0.211** |
+| peak Chl_a | 15 | +0.179 | 0.52 | [−0.37, +0.63] | −0.083 |
+
+Sign is as registered; magnitude is indistinguishable from zero; **leave-one-year-out skill is
+negative**, so an MLD-based seasonal forecast would be worse than quoting the seasonal average.
+
+> ⚠ **"Underpowered", not "absent" — and that was registered in advance.** At n = 15 only
+> |r| ≥ ~0.52 reaches p < 0.05. **A strong link is ruled out. A moderate one is not.**
+
+#### ⚠⚠ The part worth more than the result: a textbook false positive
+
+Run against **fluorescence** — the pre-registration's own primary response — the identical test
+gives **Spearman +0.718, p = 0.0026**. A clean confirmation of the registered hypothesis, in the
+registered direction, at p < 0.01. **It is an instrument artefact.**
+
+| | 2004–2008 | 2009–2018 | ratio |
+|---|---|---|---|
+| median integrated spring fluorescence | 1,753 | 23 | **75×** |
+| median bottle Chl_a (same years, µg/L) | ~0.18 | ~0.18 | **1×** |
+
+The Seapoint fluorometer was recalibrated between 2008 and 2009. Winter mixing also ran deeper in
+those early years, so **two unrelated step changes aligned** and manufactured significance.
+
+Three independent tells, any one sufficient:
+
+1. The five largest "blooms" on record are **exactly the five pre-2009 years**.
+2. **Nothing survives within either era** — +0.20 (p = 0.75) and −0.19 (p = 0.60) integrated;
+   +0.60 (p = 0.29) and +0.47 (p = 0.17) peak.
+3. Bottle Chl_a across the identical years has **no step**, because each sample is measured
+   against a standard rather than the instrument's own history.
+
+**A pre-registered sign does not protect against a confounded response variable.** Pre-registration
+fixes *what you will test*; it cannot notice that your instrument changed. Now a guard:
+`tests/test_mld.py::test_an_instrument_step_change_is_detectable_by_era_split`.
+
+**This is the third time in one day** that a plausible number failed a blocking or splitting check
+(OLCI §2.4, the persistence cap §2.1, this). The pattern is now explicit: **before believing any
+pooled statistic, split it by year or by era and see if it survives.**
+
+#### Predictor sanity — checked before accepting the null
+
+Median per-year deepest winter MLD **396 m** over 15 winters, against a documented typical
+280–320 m; a maximum over ~6 casts sitting above a typical value is consistent. Four years are
+**censored** (mixed past the bottom of the cast): 2007 ≥861 m, 2012 ≥860 m, 2008 ≥725 m,
+2016 ≥406 m. 2010's shallow 88 m was checked specifically and is real — three casts reaching
+721–726 m all read 24–88 m, both deep stations agreeing.
+
+#### Verdict
+
+**Brief §12's kill criterion is met** — ship Component A, say why. Stated precisely: **the link is
+unproven at n = 15, not disproven.**
+
+⚠ **One untested half of the chain, and it is cheap.** The hypothesis is MLD → *nutrient
+injection* → bloom. Only the endpoints were tested. `NO3(micromol/l)` sits in the same bottle
+files as the chlorophyll, so MLD → winter nitrate is one join away. If mixing does not deliver
+nutrients either, the null is **mechanistic** rather than statistical — a much stronger statement
+than an underpowered correlation. **Not run, not registered.** Register it before running it.
+
+### 2.7 Unblocked — Earthdata credentials
 
 `~/.netrc` authenticates; CMR returns 366 daily 4 km granules for 2004. Blocker #1 in brief §9 is
 closed. MERRA-2 dust via GES DISC is **not** re-verified — that needs its own check.
@@ -523,7 +593,7 @@ closed. MERRA-2 dust via GES DISC is **not** re-verified — that needs its own 
 
 | Blocker | Blocks | Nature |
 |---|---|---|
-| `data/raw/nmp/` **absent from this machine** | **Component B Step 1 entirely** — winter MLD → spring bloom, the test that decides whether the seasonal route exists | Manual. The portal 403s every scripted client; a human with a browser must fetch the 322 MB. See [docs/scarcity/winter-mixing-bloom-preregistration.md](docs/scarcity/winter-mixing-bloom-preregistration.md) §5 |
+| ~~`data/raw/nmp/` absent~~ | ~~Component B Step 1~~ | ✅ **RESOLVED 2026-08-06** — arrived in a teammate's working copy; 509 casts installed at `data/raw/Aqaba/nmp`. Test **run**, result null: §2.6 |
 | CDS **licence not accepted** (credential itself works) | ERA5 pull → cumulative winter heat loss → the whole B1 physics chain | **One click, by a human, ~30 s** — see below |
 | MERRA-2 GES DISC authorisation unverified | Dust deposition, the real nutrient input to this gulf | Unknown until tried |
 

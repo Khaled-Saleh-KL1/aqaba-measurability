@@ -304,7 +304,7 @@ air–sea heat loss  ───►  layer depth   ───►  injection   ─�
 
 **Order of operations — this is not negotiable:**
 
-**Step 1. Test the link before building any model.**
+**Step 1. Test the link before building any model.** — ✅ **DONE 2026-08-06, NULL.** [RESULTS.md §2.6](../RESULTS.md). Step 2 is therefore **not** authorised: do not build the 1-D mixed-layer model.
 
 Correlate previous winter's maximum MLD against the following spring's bloom magnitude and onset date, from the 510 CTD casts. One point per year, ~20 points. Register the expected sign as **positive** before running. Score against climatology.
 
@@ -515,6 +515,17 @@ WEEK 4 ────────────────────────�
 Write these down and honour them:
 
 - **Component B dies if** winter MLD → spring bloom shows no skill over climatology in the 510-cast record. Then ship Component A alone and say why.
+  > **CRITERION MET 2026-08-06 — see [RESULTS.md §2.6](../RESULTS.md).** Run on the full 509-cast
+  > record, unmodified from its pre-registration: Spearman **+0.014** (p = 0.96) for integrated
+  > spring chlorophyll, **+0.179** (p = 0.52) for peak, and LOYO skill **−0.211 / −0.083** — worse
+  > than the seasonal average. **Ship Component A.**
+  >
+  > ⚠ Say it precisely: **unproven at n = 15, not disproven.** Only |r| ≥ 0.52 can reach
+  > significance here, and that limit was registered in advance so it is not a retrofit.
+  >
+  > ⚠⚠ The same test on **fluorescence** gives +0.718 (p = 0.003) — a clean confirmation of this
+  > hypothesis that is **entirely a 2009 instrument recalibration**. A pre-registered sign does not
+  > protect against a confounded response variable.
 - **B2 (monthly resolution) dies if** per-month skill ≤ 0. Fall back to onset + magnitude + seasonal anomaly.
 - **The 4–7 day layer dies if** skill ≤ 0 at those leads with the best available predictors. Ship 1–3 days and state the limit.
 - **Nothing dies from an inconvenient result.** Report it and move on.
