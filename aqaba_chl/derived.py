@@ -58,6 +58,19 @@ MLD_DELTA_C, MLD_REF_DEPTH = 0.2, 10.0
 #: unfiltered argmax finds a spurious subsurface peak in essentially every daytime cast).
 DCM_MIN_DEPTH, DCM_MIN_PROFILE = 20.0, 100.0
 
+#: ...and ABOVE this depth. A deep chlorophyll maximum is a photosynthetic feature and sits
+#: near the base of the euphotic zone. Aqaba's euphotic depth, from Secchi via Kd = 1.7/Zsd,
+#: has a median of 65 m and a 90th percentile of 78 m. An unbounded argmax nevertheless
+#: returned peaks as deep as 694 m -- 10.1% of casts placed the "DCM" below 150 m, where
+#: photosynthesis is impossible and the fluorometer is reading its own noise floor. Those
+#: are not deep chlorophyll maxima under any definition, and left in they are pure noise in
+#: any target variable built from this field.
+#:
+#: 150 m is roughly twice the 90th-percentile euphotic depth: generous enough to keep the
+#: genuinely deep winter maxima this basin is known for, strict enough to exclude peaks that
+#: cannot be biological. Set from the light field, not tuned against any model's skill.
+DCM_MAX_DEPTH = 150.0
+
 _MONTHS = {m: i for i, m in enumerate(
     ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], 1)}
 
@@ -163,7 +176,7 @@ def profile_metrics(ctd: pd.DataFrame | None = None) -> pd.DataFrame:
 
         # --- deep chlorophyll maximum
         f = g.fluorescence.values
-        ok = np.isfinite(f) & (d >= DCM_MIN_DEPTH)
+        ok = np.isfinite(f) & (d >= DCM_MIN_DEPTH) & (d <= DCM_MAX_DEPTH)
         if ok.sum() > 10 and d.max() >= DCM_MIN_PROFILE and np.nanmax(f[ok]) > 0:
             i = np.nanargmax(f[ok])
             rec["dcm_depth_m"] = float(d[ok][i])
