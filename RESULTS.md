@@ -797,6 +797,56 @@ contain.
 
 ---
 
+### 2.12 Gate A — Sentinel-2 over the reef band: fails the bar, and the bar is the finding
+
+Task: [variable-agnostic-scoping.md](docs/variable-agnostic-scoping.md) §3 Gate A.
+`python -m aqaba_chl.turbidity.gate_a` · 1,502 products, tile 36RXT, 2016-01-01 → 2026-08-04,
+CDSE catalogue queried **unauthenticated** — search needs no account, only download does.
+
+| | usable days | share | median gap |
+|---|---|---|---|
+| any scene | 587 | 15.2% | **5 d** |
+| cloud ≤ 40% | 510 | **13.2%** | 5 d |
+| cloud ≤ 10% | 425 | **11.0%** | 5 d |
+| **MODIS (the named bar)** | — | **31.0%** | 2 d |
+
+**FAIL as literally specified.** Per §9 of the scoping brief, that stops the exploration.
+
+#### The failure is orbital, not local
+
+| | |
+|---|---|
+| 2022+ day share (all satellites flying) | **19.6%** |
+| Ceiling at 5-day revisit | **20.0%** |
+| Sentinel-2 is delivering | **98% of its physical maximum here** |
+| Median scene cloud | **0.61%** — among the clearest skies anywhere |
+
+⚠⚠ **Sentinel-2 cannot exceed ~20% of days at this latitude, and the bar is 31%. No Sentinel-2
+product could pass this gate anywhere on Earth.** A gate every candidate fails by construction is
+not measuring the candidate — standing rule 5 applied to a gate rather than a model.
+
+**Left open deliberately.** Accepting the kill and re-specifying the bar are both legitimate;
+§4 of the scoping brief already argues plumes persist and this is measurement not forecasting.
+But **re-specifying a bar after seeing the number that failed it is precisely what the rules
+forbid doing quietly.** Needs a recorded human decision before Gate B.
+
+#### Two side findings
+
+**The archive holes are a catalogue artefact.** The four largest gaps — 275 d, 185 d, 100 d, 95 d
+— begin on 2017-06-30, 2020-03-31, 2019-06-30, 2021-03-31. **Every one starts on a quarter
+boundary**: an indexing pattern, not weather or orbit. So 15.2% understates availability and
+**19.6% (2022+) is the honest current rate**.
+
+**Gate C's first bullet passes** — checked out of sequence because it costs seconds and informs
+the decision above. NMP coastal cruises carry **`Sechi_depth(m)`: 1,223 measurements, 15 years,
+8 stations**, median 24 m. A validation route for water clarity exists and is substantial. No
+turbidity, beam-attenuation or TSS column exists anywhere in the record — Secchi is all of it.
+
+⚠ Sun-glint fraction is **not** reported: not in catalogue metadata, not assessable without
+imagery. Deferred to Gate B rather than estimated.
+
+---
+
 ---
 
 ## §3 · Still blocked, and what it blocks
