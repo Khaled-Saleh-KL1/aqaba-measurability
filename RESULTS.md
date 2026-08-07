@@ -968,6 +968,74 @@ the route for Gates B2–B4, and no USGS account is needed.
 
 ---
 
+### 2.15 Day 2–3 gates — A2 passes narrowly, B2 passes decisively
+
+#### Gate A2 — Kd/Secchi matchup feasibility: **PASS, at ONE location**
+
+`python -m aqaba_chl.light.gate_a2`
+
+**Dates: clean.** All 1,194 Secchi readings fall inside the MODIS era — no repeat of the CTD
+zero-overlap failure.
+
+**Coordinates: 7 of 8.** ⚠ **"Navy" excluded rather than guessed** (171 readings, 14.3%) — no
+defensible match in the methods table, and config warns a 2 km error picks a different pixel.
+
+**Pixel validity is what decides it.** Water fraction of the pixel at each station, geometric,
+from a 10 m mask:
+
+| station | MODIS 4 km | OLCI 300 m |
+|---|---|---|
+| OpenSea | **0.964** ✅ | 1.000 ✅ |
+| WaterControlStation | 0.839 | 1.000 ✅ |
+| PhosphateTerminal | 0.778 | 1.000 ✅ |
+| Taba / JapGardens / NorthBeach / FishFarms | 0.63 / 0.56 / 0.42 / **0.15** | 0.80 / 0.94 / 0.17 / **0.00** |
+
+**At MODIS 4 km exactly one station sits in a marine pixel.** Six of seven are 15–84% land — the
+constraint `config.NMP_STATIONS` already flagged: the network fits in 6.4 × 6.6 km.
+
+| matchup count | |
+|---|---|
+| all 7 stations, same day | **316** ← pseudo-replication, do not use |
+| **defensible (usable pixel only)** | **54, at ONE location** |
+
+⚠ **The OLCI fallback was tested and does not rescue it.** OLCI resolves the stations far better
+(3 of 7 pixels ≥95% water, all 7 in distinct pixels) but launched 2016 while Secchi ends 2018 —
+**9 unique matchup days.** The two sensors fail in opposite directions: MODIS has 15 years and one
+pixel; OLCI has three pixels and 2.7 years. **Gate A3 must be scored as n = 54 at a single
+station, blocked by year, with no spatial claim.**
+
+#### Gate B2 — thermal coverage: **PASS, and summer is its best season**
+
+`python -m aqaba_chl.thermal.gate_b2` · Planetary Computer, anonymous
+
+| | |
+|---|---|
+| scenes with thermal | **1,980 of 1,980** |
+| usable days (cloud ≤ 20%) | **959**, 9.5% of axis |
+| **median gap** | **8 d** — the L8/L9 phasing |
+| recent yield | **44–58 days/yr** (2023–25) |
+| median cloud | 0.25% — verified, not assumed |
+
+⚠ **No seasonal hole — and the inverse of optical:**
+
+| month | J | F | M | A | M | **J** | **J** | **A** | S | O | N | D |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| thermal usable share | .84 | .78 | .80 | .87 | .91 | **1.00** | **1.00** | **1.00** | .98 | .96 | .92 | .89 |
+| optical clear scenes (9.6 yr) | 42 | 28 | 21 | 4 | 2 | **4** | **6** | **0** | 2 | 24 | 49 | 51 |
+
+**June–August: thermal 100% usable, optical effectively blind.** Neither the brief nor this
+analysis predicted the complementarity. For a site whose thermal-stress risk is a summer
+phenomenon, the sensor that survives summer is the one that matters.
+
+**The archive is 42 years, not 27.** Landsat 4/5 push the thermal record to **1984-04-15** — 698
+pre-1999 scenes, all with thermal, 596 usable on 337 days, steady at 16–27 usable days/yr.
+
+⚠ **But it is a three-instrument baseline and must not be quoted as one resolution:** TM **120 m**,
+ETM+ **60 m**, TIRS **100 m**. Cross-sensor consistency is unverified — the same class of risk the
+fluorometer taught us to check before trusting a long record.
+
+---
+
 ---
 
 ## §3 · Still blocked, and what it blocks

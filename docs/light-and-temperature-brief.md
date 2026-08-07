@@ -181,7 +181,62 @@ Compute and report from the NMP Secchi column:
 
 **Do not proceed to A2 until this is reported.**
 
-## A4. Gate A2 — matchup feasibility
+## A4. Gate A2 — matchup feasibility → **RUN 2026-08-07: PASS, but only just and at ONE location**
+
+> **`python -m aqaba_chl.light.gate_a2`**
+>
+> **1. Dates — clean pass.** Secchi runs 2004-01-21 → 2018-12-11 and **all 1,194 readings fall
+> inside the MODIS era**. The zero-overlap failure that cost weeks on the CTD side does not recur.
+>
+> **2. Coordinates — 7 of 8, and the eighth is excluded rather than guessed.** Six map
+> unambiguously to `config.NMP_STATIONS`; "JapGardens" maps to `NR` on the config's own comment.
+> ⚠ **"Navy" has no defensible match** — no station in the methods table corresponds without
+> guessing, and this project's config warns that a 2 km error selects a different pixel here.
+> **Excluded: 171 readings, 14.3% of the record.** Resolving it would recover them.
+>
+> **3. Pixel validity — this is what decides the gate.** Water fraction of the pixel centred on
+> each station, computed geometrically from a 10 m Sentinel-2 mask:
+>
+> | station | MODIS 4 km water | OLCI 300 m water |
+> |---|---|---|
+> | OpenSea | **0.964** ✅ | **1.000** ✅ |
+> | WaterControlStation | 0.839 | **1.000** ✅ |
+> | PhosphateTerminal | 0.778 | **1.000** ✅ |
+> | Taba | 0.626 | 0.803 |
+> | JapGardens | 0.564 | 0.943 |
+> | NorthBeach | 0.418 | 0.171 |
+> | FishFarms | 0.148 | **0.000** |
+>
+> **At MODIS 4 km exactly ONE station sits in a genuinely marine pixel.** Six of seven are 15–84%
+> land. This is the constraint `config.NMP_STATIONS` already warned about — the whole network fits
+> in 6.4 × 6.6 km, so a 4 km sensor spans it in four pixels and only one of those is water.
+>
+> **4. Matchup count — and the difference between the two numbers is the finding.**
+>
+> | | count |
+> |---|---|
+> | same-day matchups, all 7 stations | **316** ← pseudo-replication, do not use |
+> | unique matchup **days** | 54 |
+> | **defensible matchups (usable pixel only)** | **54, at ONE location** |
+>
+> 316 is 7 stations × ~54 days, and six of those stations are looking at land. **The honest
+> number is 54 same-day observations at OpenSea**, spread over 15 years — about 3.6 per year.
+>
+> ### Verdict: PASS (54 ≥ 30), with two caveats that must travel with it
+>
+> ⚠ **Single location.** Any Kd validation here is validated at one point, not across the basin.
+> Nothing may be claimed about spatial skill.
+>
+> ⚠ **The OLCI fallback (§A4 point 4) was tested and it does NOT rescue this.** OLCI resolves the
+> stations far better — 3 of 7 pixels are ≥95% water and all 7 occupy distinct pixels — but
+> Sentinel-3 launched in 2016 and Secchi ends in 2018, so the overlap is **2016-05 → 2018-12** and
+> yields only **9 unique matchup days**. Better pixels, almost no ground truth to match them to.
+>
+> **So the two sensors fail in opposite directions**: MODIS has 15 years of overlap and one usable
+> pixel; OLCI has three usable pixels and 2.7 years of overlap. **MODIS at OpenSea is the only
+> viable route**, and Gate A3 must be scored as n = 54 at a single station, blocked by year.
+
+## A4-original. Gate A2 — matchup feasibility
 
 The failure that cost us weeks before was discovering **zero temporal overlap** between in-situ and satellite after building everything. Check it first this time.
 
@@ -289,7 +344,51 @@ Report:
 
 **Kill condition:** if there is no pure-water pixel inside the Reserve boundary, Variable B cannot serve the Reserve directly. It may still serve the wider gulf — report both separately and do not conflate them.
 
-## B3. Gate B2 — coverage
+## B3. Gate B2 — coverage → **RUN 2026-08-07: PASS, and summer is its BEST season**
+
+> **`python -m aqaba_chl.thermal.gate_b2`** · Planetary Computer, anonymous · 1,980 scenes
+> 1999–2026, plus 698 more back to **1984** on a second query.
+>
+> | | |
+> |---|---|
+> | scenes with a thermal band | **1,980 of 1,980** |
+> | usable days (cloud ≤ 20%) | **959** — 9.5% of the axis |
+> | **median gap** | **8 days** — exactly the L8/L9 phasing |
+> | p90 gap / max gap | 16 d / 80 d |
+> | recent yield (2023–25) | **44–58 usable days per year** |
+> | median scene cloud | **0.25%** |
+>
+> ### ⚠ The per-month table is the point — thermal has NO seasonal hole
+>
+> | month | J | F | M | A | M | **J** | **J** | **A** | S | O | N | D |
+> |---|---|---|---|---|---|---|---|---|---|---|---|---|
+> | usable share | 0.84 | 0.78 | 0.80 | 0.87 | 0.91 | **1.00** | **1.00** | **1.00** | 0.98 | 0.96 | 0.92 | 0.89 |
+>
+> **June, July and August are 100% usable** — the exact three months the optical record loses
+> entirely to sun glint (Apr–Sep: 1.9 clear looks per year, August zero in 9.6 years).
+>
+> **Thermal and optical are seasonally complementary, and neither of us predicted that.** Optical
+> works Oct–Mar, thermal works best Jun–Aug. For a site whose thermal-stress risk is a *summer*
+> phenomenon, the sensor that survives summer is the one that matters.
+>
+> Cloud was verified rather than assumed, as instructed: median 0.25%, and 0.00% in June–September.
+>
+> ### The archive is 42 years, not 27
+>
+> The brief expected Landsat 7 from 1999. **Landsat 4/5 push the thermal record back to
+> 1984-04-15** — 698 pre-1999 scenes, all carrying thermal, 596 usable on 337 days, at a steady
+> 16–27 usable days per year throughout the 1980s and 1990s.
+>
+> ⚠ **Resolution is not constant across that archive** and must not be quoted as one number:
+> Landsat 4/5 TM thermal is **120 m**, Landsat 7 ETM+ is **60 m**, Landsat 8/9 TIRS is **100 m**.
+> A 42-year baseline is real but it is a *three-instrument* baseline, and cross-sensor consistency
+> is unverified — exactly the kind of step the fluorometer taught this project to check for before
+> trusting a long record.
+>
+> **This materially strengthens §B6 item 2**: a high-resolution thermal baseline for a World
+> Heritage site, potentially back to 1984, for water that NOAA Coral Reef Watch monitors at 5 km.
+
+## B3-original. Gate B2 — coverage
 
 Cloud is negligible in Aqaba (median scene cloud 0.61% for Sentinel-2), but **verify rather than assume.** That assumption has been wrong twice.
 
