@@ -1204,6 +1204,44 @@ sensitivity means it may perform worse; that is a result either way.
 
 ---
 
+### 2.18 Gate A3 — Kd fails; Variable A is Layer 1 only
+
+`python -m aqaba_chl.light.gate_a3` · Kd(490) 2004–2018 via `scripts/fetch_kd.py`
+
+**The matchup count was 12, not the 54 Gate A2 projected.** A2 counted days the *basin* had ≥5
+valid **chlorophyll** pixels; Kd at the single clean OpenSea pixel is far sparser — **306 valid
+days in 5,479** against 2,713 for basin chlorophyll. ⚠ **A matchup count estimated from a
+different product is not a matchup count.**
+
+| sampling | n | Kd range (m⁻¹) | Pearson | **skill vs climatology** |
+|---|---|---|---|---|
+| **single clean pixel** (headline) | **12** | 0.0232–0.0502 | −0.420 (p = 0.17) | **−1.43** |
+| 3×3 box (land-adjacent) | 35 | 0.0183–0.0872 | **−0.469 (p = 0.004)** | **−2.98** |
+
+**Both reported.** The box triples n and makes the correlation *significant* — and its skill is
+*worse*. **Detecting a relationship and building a calibrated product are different things.**
+
+The secondary route scores **−8.1** with a −12.4 m bias, as the registration warned: it requires
+Kd_min across visible wavelengths and we substituted Kd(490), so its failure is not evidence
+against the published model.
+
+#### §A6's clear-water floor, quantified — the mechanism
+
+Kd(490) spans **0.023–0.050 m⁻¹**; pure seawater is ~0.016–0.018. The entire observed range sits
+within ~3× the physical floor, against a conventional ±30–40% MODIS Kd uncertainty in clear water.
+**The retrieval uncertainty is comparable to the whole dynamic range.** Not an implementation
+detail — the registered §A6 risk arriving as written.
+
+#### Verdict
+
+**Variable A is Layer 1 only.** ⚠ But note what that does *not* say: Gate A1 showed clarity here
+genuinely varies (IQR 25% of median, coherent season, +0.25 m/yr trend). **The variation is real;
+the satellite cannot see it.** The Layer 1 statement for ASEZA is specific and useful — *underwater
+light varies meaningfully in this water, MODIS-class ocean colour cannot measure it here, and the
+in-situ Secchi programme is the instrument that can.*
+
+---
+
 ---
 
 ## §3 · Still blocked, and what it blocks

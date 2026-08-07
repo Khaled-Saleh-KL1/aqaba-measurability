@@ -59,18 +59,28 @@ STATION_KEY = "OS"
 MIN_PIXELS = 3
 
 
-def kd_series(store: str = KD_STORE, min_pixels: int = MIN_PIXELS) -> pd.Series:
-    """Daily Kd(490) at the OpenSea pixel, m^-1.
+def kd_series(store: str = KD_STORE, box_deg: float = 0.0) -> pd.Series:
+    """Daily Kd(490) near the OpenSea pixel, m^-1.
 
-    ⚠ Sampled at the station's own coordinate, not as a basin mean — Gate A2 showed six of seven
-    coastal pixels are part land, so a basin average would mix them back in.
+    ``box_deg = 0`` samples the single nearest pixel — the only one Gate A2 found to be genuinely
+    marine (96.4% water). A positive ``box_deg`` averages a box around it, which nearly triples
+    the matchup count but **mixes land-adjacent pixels back in**, since six of the seven coastal
+    stations sit in pixels that are 15-84% land.
+
+    ⚠ Both are reported. The single pixel is the defensible sample; the box is shown because a
+    sparse-but-clean estimator and a dense-but-contaminated one can disagree, and hiding either
+    would be choosing the convenient one.
     """
     import xarray as xr
 
     d = xr.open_zarr(store)
     st = config.NMP_STATIONS[STATION_KEY]
-    sub = d.Kd_490.sel(lat=st["lat"], lon=st["lon"], method="nearest")
-    s = sub.to_series()
+    if box_deg <= 0:
+        s = d.Kd_490.sel(lat=st["lat"], lon=st["lon"], method="nearest").to_series()
+    else:
+        box = d.Kd_490.sel(lat=slice(st["lat"] + box_deg, st["lat"] - box_deg),
+                           lon=slice(st["lon"] - box_deg, st["lon"] + box_deg))
+        s = box.where(np.isfinite(box).sum(("lat", "lon")) >= 1).mean(("lat", "lon")).to_series()
     return s[np.isfinite(s)]
 
 
@@ -80,8 +90,8 @@ def secchi_at_station() -> pd.Series:
     return d.set_index(pd.DatetimeIndex(d["datetime"]).normalize())["secchi_m"].sort_index()
 
 
-def matchups(store: str = KD_STORE) -> pd.DataFrame:
-    kd = kd_series(store)
+def matchups(store: str = KD_STORE, box_deg: float = 0.0) -> pd.DataFrame:
+    kd = kd_series(store, box_deg)
     kd.index = pd.DatetimeIndex(kd.index).normalize()
     sec = secchi_at_station()
     j = pd.concat({"kd": kd.groupby(level=0).mean(),
@@ -147,10 +157,25 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     pd.set_option("display.width", 150, "display.float_format", lambda v: f"{v:.4f}")
 
-    j = matchups(args.store)
     print("=" * 78)
     print(f"GATE A3 — satellite Kd(490) vs in-situ Secchi at {STATION}")
     print("=" * 78)
+
+    from scipy import stats as st
+    for label, box in (("single pixel (clean, sparse)", 0.0),
+                       ("3x3 box (dense, land-adjacent)", 0.06)):
+        jj = matchups(args.store, box)
+        r, pv = st.pearsonr(jj["kd"], jj["secchi_m"])
+        rs, ps = st.spearmanr(jj["kd"], jj["secchi_m"])
+        sc = score(jj)
+        print(f"\n--- {label}: n={len(jj)}, {jj['year'].nunique()} years ---")
+        print(f"    Kd range {jj['kd'].min():.4f} - {jj['kd'].max():.4f} m^-1")
+        print(f"    Pearson {r:+.3f} (p={pv:.4f})   Spearman {rs:+.3f} (p={ps:.4f})")
+        print(sc.to_string())
+
+    j = matchups(args.store)
+    print("\n" + "=" * 78)
+    print("HEADLINE = the single clean pixel")
     print(f"matchups: {len(j)}   years: {j['year'].nunique()}   "
           f"{j.index.min().date()} .. {j.index.max().date()}")
     print(f"\nKd(490) range   : {j['kd'].min():.4f} - {j['kd'].max():.4f} m^-1 "

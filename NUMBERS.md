@@ -34,8 +34,11 @@ a command beside it, do not quote it.
 | Seasonal amplitude | 4.2 m (clearest Oct, murkiest Mar) | as above |
 | Clearing trend | **+0.25 m/yr**, consistent across the 2011 split | as above |
 | Secchi ↔ chlorophyll correlation | **−0.125 (p = 0.70)** — *not* a chlorophyll proxy | as above |
-| Usable MODIS matchups | **54, at ONE station** (OpenSea) | `python -m aqaba_chl.light.gate_a2` |
-| ⚠ Pseudo-replicated count — **do not quote** | ~~316~~ | — |
+| ⚠ Usable **Kd** matchups | **12** at one station (54 was a chlorophyll-based overestimate) | `python -m aqaba_chl.light.gate_a3` |
+| Kd(490) observed range | 0.023–0.050 m⁻¹ (pure water ~0.017) | as above |
+| Kd → Secchi skill vs climatology | **−1.43** (box: −2.98) → **Layer 1 only** | as above |
+| ⚠ Pseudo-replicated Secchi count — **do not quote** | ~~316~~ | — |
+| ⚠ Projected Kd matchups — **do not quote** | ~~54~~ | — |
 
 ## 3 · Sea temperature — Variable B
 

@@ -247,7 +247,59 @@ The failure that cost us weeks before was discovering **zero temporal overlap** 
 
 **Kill condition:** fewer than ~30 usable matchups. Report the count before doing anything else with it.
 
-## A5. Gate A3 — retrieval and validation
+## A5. Gate A3 — retrieval and validation → **RUN 2026-08-07: FAILS. Variable A is Layer 1 only.**
+
+> **`python -m aqaba_chl.light.gate_a3`** · Kd(490) pulled 2004–2018 via `scripts/fetch_kd.py`
+>
+> ### The matchup count was smaller than Gate A2 projected, and the reason matters
+>
+> A2 estimated 54. **The real count is 12.** A2 counted days the *basin* had ≥5 valid
+> **chlorophyll** pixels; Kd at the single clean OpenSea pixel is far sparser — **306 valid days
+> in 5,479**, against 2,713 for basin chlorophyll. **A matchup count estimated from a different
+> product is not a matchup count.**
+>
+> | sampling | n | years | Kd range (m⁻¹) | Pearson | **skill vs climatology** |
+> |---|---|---|---|---|---|
+> | **single clean pixel** (headline) | **12** | 8 | 0.0232–0.0502 | −0.420 (p = 0.17) | **−1.43** |
+> | 3×3 box (land-adjacent) | 35 | 15 | 0.0183–0.0872 | **−0.469 (p = 0.004)** | **−2.98** |
+>
+> Both reported, neither hidden. The box nearly triples n and makes the correlation **significant**
+> — but its skill is **worse**, and it mixes in the land-adjacent pixels Gate A2 disqualified.
+>
+> ### ⚠ The correlation is real; the retrieval is not
+>
+> **Kd(490) does carry clarity information** — the sign is as expected and at n = 35 the
+> correlation is significant. **But converting it to a Secchi depth scores −1.4 to −3.0 against a
+> Secchi climatology**: far worse than simply quoting the seasonal average. Detecting a
+> relationship and building a calibrated product are different things, and only the first survives.
+>
+> The secondary route scores **−8.1** with a −12.4 m bias, exactly as the registration warned it
+> might: it needs Kd_min across visible wavelengths and we substituted Kd(490), so this is an
+> approximation of the published model and its failure is not evidence against that model.
+>
+> ### §A6's clear-water floor, now quantified — this is the mechanism
+>
+> Measured Kd(490) spans **0.023–0.050 m⁻¹** at the clean pixel. Pure seawater is ~0.016–0.018
+> m⁻¹, so the entire observed range sits within a factor of ~3 of the physical floor, and MODIS
+> Kd_490 uncertainty in clear water is conventionally ±30–40%. **The retrieval uncertainty is
+> comparable to the whole dynamic range.** That is not a fixable implementation detail; it is the
+> §A6 risk arriving exactly as written.
+>
+> ### Verdict, per §A5's kill condition
+>
+> **Satellite Kd does not track in-situ Secchi out of sample better than a Secchi climatology.**
+> **Variable A is Layer 1 only.** The detection limit, as a number: with Kd spanning ~0.027 m⁻¹
+> against a ±30–40% retrieval uncertainty on a median of 0.031 m⁻¹, **the satellite cannot resolve
+> clarity changes smaller than roughly the full observed range.**
+>
+> ⚠ **What this does not say.** Gate A1 established that clarity here genuinely varies (IQR 25% of
+> median, a coherent seasonal cycle, a +0.25 m/yr trend). That variation is real and worth
+> monitoring — **the Secchi record measures it well and the satellite does not.** The Layer 1
+> finding for ASEZA is therefore useful and specific: *underwater light in this water varies
+> meaningfully, but MODIS-class ocean colour cannot measure it here; the in-situ programme is the
+> instrument, and it should continue.*
+
+## A5-original. Gate A3 — retrieval and validation
 
 Only if A1 and A2 pass.
 
