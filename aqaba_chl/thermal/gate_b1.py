@@ -23,11 +23,27 @@ being evaluated — so the land fraction of each 100 m cell is computed from ~10
 than estimated from a grid at the same scale as the question. Using Landsat's own mask would mean
 measuring a 100 m footprint with a 30 m ruler derived from the same optics.
 
-⚠ **The Reserve boundary used here is a geometric approximation, not the gazetted polygon**, which
-is not in hand: a 350 m seaward buffer over the coastal stretch named in :data:`RESERVE_LAT`.
-Every count below inherits that approximation. The *conclusion* is robust to it — a few hundred
-metres of coastline either way does not change a pixel budget this small — but the exact numbers
-are not, and must not be quoted as the Reserve's own.
+⚠⚠ **CORRECTED 2026-08-08. The original count was against a geometric approximation, and it was
+too big.** This gate first ran with the gazetted polygon "not in hand", using a latitude band
+(:data:`RESERVE_LAT`) plus a 350 m buffer, and reported **3.017 km² of Reserve water and 249
+pure-water 100 m cells**. The gazetted marine area is **2.713 km²** — so the approximation was
+larger than the entire property and some of those 249 cells were outside it. At 100 m the
+arithmetic ceiling over 2.713 km² is **271 cells before any land-fraction exclusion at all**, so
+249 was implausibly close to a bound it should have sat well below.
+
+The polygon is now in hand (:mod:`aqaba_chl.benthic.reserve`, from Figure 3 of the AMR Management
+Plan 2022-2026). Three things the approximation got wrong, in order of size:
+
+1. **It buffered from any land, not from the gulf.** Sentinel-2 resolves 239 detached inland water
+   bodies over this AOI, the Tala Bay marina among them, and a marina basin inside the latitude
+   band sits within 350 m of land and was counted as Reserve water. This is the eleventh silent
+   trap (``decisions.md`` 2026-08-07) reaching a second gate.
+2. **Its latitude band was wider than the Reserve** — 29.395-29.460 against a gazetted
+   29.3988-29.4594, about 420 m of extra coast at the southern end.
+3. **A latitude band is not an alongshore band.** The coast bears ~10-15° off north here.
+
+**Both counts are printed.** The gazetted figure is the Reserve's; the legacy figure is kept so
+the size of the correction stays visible rather than being quietly replaced.
 """
 
 from __future__ import annotations
@@ -44,8 +60,9 @@ log = logging.getLogger(__name__)
 
 STAC = "https://earth-search.aws.element84.com/v1/search"
 
-#: Latitude span of the Jordanian marine reserve stretch, ~7 km of coast. ⚠ Approximate — see
-#: the module docstring. The gazetted boundary was not available.
+#: ⚠ **SUPERSEDED — the pre-2026-08-08 approximation**, kept only so the correction stays
+#: visible. Latitude span of the reserve stretch. The gazetted alongshore extent is
+#: 29.3988-29.4594; this band is wider at the southern end by about 420 m of coast.
 RESERVE_LAT = (29.395, 29.460)
 
 #: Seaward extent of the Reserve's marine boundary, metres from the mean high-water mark.
@@ -156,26 +173,62 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     pd.set_option("display.width", 150, "display.float_format", lambda v: f"{v:.3f}")
 
+    from ..benthic import reserve as R
+
     feat = clean_scene()
     log.info("mask from %s (cloud %.2f%%)", feat["id"], feat["properties"]["eo:cloud_cover"])
     water, land, dist, tf, crs = water_mask(feat)
     lat = latitude_grid(water.shape, tf, crs)
 
+    # ⚠ The gazetted alongshore extent is a UTM 36N northing range, so the mask grid must be in
+    # that CRS. Sentinel-2 tile 36RXT is; assert rather than assume, because a silent CRS
+    # mismatch here would shift the Reserve by kilometres and still return a plausible count.
+    if crs.to_epsg() != R.EPSG:
+        raise RuntimeError(f"mask grid is EPSG:{crs.to_epsg()}, expected {R.EPSG} — the gazetted "
+                           f"alongshore extent cannot be applied to it")
+    nh, nw = water.shape
+    xs = tf.c + (np.arange(nw) + 0.5) * tf.a
+    ys = tf.f + (np.arange(nh) + 0.5) * tf.e
+
+    gaz = R.marine_band(xs, ys, water, 10.0, width_m=RESERVE_WIDTH_M)
+    reserve = gaz["band"]
+
+    # The superseded approximation, recomputed so the correction is measured rather than recalled.
     in_stretch = (lat >= RESERVE_LAT[0]) & (lat <= RESERVE_LAT[1])
-    reserve = water & in_stretch & (dist <= RESERVE_WIDTH_M)
+    legacy = water & in_stretch & (dist <= RESERVE_WIDTH_M)
     reef = water & (dist <= REEF_BAND_M)
 
     print("=" * 78)
     print("GATE B1 — pure-water TIRS pixels inside the Aqaba Marine Reserve")
     print("=" * 78)
     print(f"mask: Sentinel-2 SCL at 10 m, scene {feat['id']}")
-    print(f"Reserve approximated as lat {RESERVE_LAT[0]}-{RESERVE_LAT[1]}, "
-          f"<= {RESERVE_WIDTH_M:.0f} m from shore")
-    print(f"\n  Reserve water area      : {reserve.sum() * 100 / 1e6:.3f} km2 "
-          f"({int(reserve.sum()):,} cells at 10 m)")
-    print(f"  Reef band (<1 km) water : {reef.sum() * 100 / 1e6:.2f} km2")
+    print("boundary: GAZETTED polygon, AMR Management Plan 2022-2026 Fig. 3 (EPSG:3066),")
+    print(f"          {RESERVE_WIDTH_M:.0f} m seaward of the measured waterline, gulf only")
 
-    print("\n--- pixel budget, evaluated at each grid ---")
+    gaz_km2 = reserve.sum() * 100 / 1e6
+    leg_km2 = legacy.sum() * 100 / 1e6
+    ceiling = gaz_km2 * 1e6 / TIRS_GSD_M**2
+    print(f"\n  Reserve water area, GAZETTED : {gaz_km2:.3f} km2 "
+          f"({int(reserve.sum()):,} cells at 10 m)")
+    print(f"  ⚠ superseded approximation    : {leg_km2:.3f} km2 "
+          f"({leg_km2 / gaz_km2:.2f}x — LARGER than the whole gazetted marine area)")
+    print(f"  arithmetic ceiling at {TIRS_GSD_M:.0f} m      : {ceiling:.0f} cells "
+          f"before ANY land-fraction exclusion")
+    print(f"  Reef band (<1 km) water       : {reef.sum() * 100 / 1e6:.2f} km2  "
+          f"⚠ GULF-scoped, not Reserve-scoped")
+
+    # ⚠ Two routes to one geometric quantity, and they differ by 3.4%. This gate builds its
+    # waterline from a SINGLE Sentinel-2 SCL scene; benthic.reserve builds it from the 3-year
+    # NDWI median composite and gets 2.713 km2. Neither is wrong — a single scene resolves the
+    # instantaneous waterline, a 3-year median resolves the persistent one — but they are not
+    # interchangeable, and quoting one gate's area beside the other gate's pixel count would be
+    # mixing them. The pixel budget below is computed on THIS gate's own mask throughout.
+    print("\n  ⚠ cross-check: benthic.reserve, same polygon, 3-year NDWI median mask, gives")
+    print(f"    2.713 km2 against this gate's {gaz_km2:.3f} km2 "
+          f"({gaz_km2 / 2.713:.3f}x) — a single-scene waterline against a persistent one.")
+    print(f"    2.713 km2 is the canonical Reserve marine area; {gaz_km2:.3f} is this mask's.")
+
+    print("\n--- pixel budget, evaluated at each grid, on the GAZETTED polygon ---")
     rows = []
     for label, m in (("TIRS instrument (100 m)", TIRS_GSD_M),
                      ("TIRS delivered grid (30 m)", TIRS_DELIVERED_M)):
@@ -192,13 +245,21 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  ({pure30 / max(pure100, 1):.1f}x overcount — the delivered grid is a resampling, "
           "not a measurement)")
 
-    print("\n--- for comparison, the wider water body ---")
+    legacy100 = int(block_stats(water, land, legacy, int(TIRS_GSD_M / 10))["pure_water_cells"])
+    print("\n--- THE CORRECTION ---")
+    print(f"  superseded count (approximate boundary) : {legacy100}")
+    print(f"  corrected count  (gazetted polygon)     : {pure100}")
+    print(f"  the approximation overcounted by        : {legacy100 - pure100} cells "
+          f"({legacy100 / max(pure100, 1):.2f}x)")
+
+    print("\n--- for comparison, the wider water body (GULF-scoped, never 'the Reserve') ---")
     for label, zone in (("reef band <1 km", reef), ("all water in AOI", water)):
         st = block_stats(water, land, zone, int(TIRS_GSD_M / 10))
         print(f"  {label:20s} pure 100 m water cells: {st['pure_water_cells']:,}")
 
     tag = "PASS" if pure100 >= 10 else ("MARGINAL" if pure100 >= 3 else "FAIL")
-    print(f"\n{'=' * 78}\nVERDICT: {tag} — {pure100} pure-water 100 m samples inside the Reserve")
+    print(f"\n{'=' * 78}\nVERDICT: {tag} — {pure100} pure-water 100 m samples inside the gazetted "
+          f"Reserve")
     print("=" * 78)
     return 0
 

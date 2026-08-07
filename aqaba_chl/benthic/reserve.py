@@ -238,6 +238,34 @@ def marine_band(x: np.ndarray, y: np.ndarray, water: np.ndarray, res_m: float,
     }
 
 
+def corridor(x: np.ndarray, y: np.ndarray, water: np.ndarray, res_m: float,
+             seaward_m: float = MARINE_WIDTH_M,
+             landward_m: float = TERRESTRIAL_WIDTH_M) -> dict[str, np.ndarray]:
+    """The **whole** gazetted Reserve: 350 m of sea plus 50 m of land, over its alongshore extent.
+
+    :func:`marine_band` is the right region for a question about the seafloor. It is the wrong one
+    for a question about the **shoreline**, because a land/water conversion happens *at* the
+    waterline and therefore straddles both sides of it. Gate D1 measures exactly that, so it needs
+    this corridor rather than the band.
+
+    Returns ``sea``, ``land`` and their union ``corridor``. Total area should come to roughly the
+    published 2.8 km² — 7 km x 400 m — and :func:`verify` prints it against that figure.
+    """
+    from scipy import ndimage
+
+    m = marine_band(x, y, water, res_m, width_m=seaward_m)
+    gulf, in_span = m["gulf"], m["in_span"]
+
+    # Distance from the gulf, evaluated on land: how far inland a pixel sits from the waterline.
+    dist_from_gulf = ndimage.distance_transform_edt(~gulf) * res_m
+    east = m["east_land"]
+
+    sea = m["band"]
+    land = east & (dist_from_gulf <= landward_m) & in_span
+    return {"sea": sea, "land": land, "corridor": sea | land, "gulf": gulf,
+            "dist_m": m["dist_m"], "in_span": in_span}
+
+
 def verify(sensor: str = "s2") -> dict[str, float]:
     """Print every cross-check on the Reserve geometry, and return the numbers.
 
@@ -302,6 +330,16 @@ def verify(sensor: str = "s2") -> dict[str, float]:
     print(f"  ... against the MEASURED length {implied:.3f} km2 "
           f"({out['alongshore_km']:.3f} km x {MARINE_WIDTH_M:.0f} m)"
           f"  ({out['band_vs_measured_length']:.1%})")
+
+    cor = corridor(x, y, water, res_m)
+    out["corridor_km2"] = float(cor["corridor"].sum()) * px_km2
+    out["corridor_land_km2"] = float(cor["land"].sum()) * px_km2
+    print(f"\n  whole corridor (350 m sea + {TERRESTRIAL_WIDTH_M:.0f} m land)"
+          f"  {out['corridor_km2']:.3f} km2   against a published {PUBLISHED_TOTAL_KM2} km2"
+          f"  ({out['corridor_km2'] / PUBLISHED_TOTAL_KM2:.0%})")
+    print(f"    of which land                 {out['corridor_land_km2']:.3f} km2")
+    print("    ⚠ This, not the band, is the region for a SHORELINE question — a land/water")
+    print("      conversion happens at the waterline and straddles both sides of it (Gate D1).")
 
     # The vertex probe — the check that decided whether any of this was trustworthy.
     ndwi = ds["ndwi"].isel(year=slice(0, composites.BASELINE_YEARS)).median("year")

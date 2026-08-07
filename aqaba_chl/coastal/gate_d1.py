@@ -149,9 +149,15 @@ def cumulative_conversion(ds: xr.Dataset, strips: dict) -> dict:
     w2l = base & late_land & zone
     l2w = ~base & late_water & zone
     res_m = float(ds.attrs["res_m"])
+    conv = w2l | l2w
     out = {"water_to_land_km2": float(w2l.sum() * px_km2),
            "land_to_water_km2": float(l2w.sum() * px_km2),
-           "in_reserve_km2": float((w2l | l2w)[C.reserve_mask(ds)].sum() * px_km2),
+           # ⚠ Two different regions, never one number. The box is 84.9 km2 of coastal STRETCH;
+           # the corridor is the 2.8 km2 gazetted Reserve. Reporting only the first as "inside
+           # the Reserve" is the mislabelling this correction exists to remove.
+           "in_reserve_box_km2": float(conv[C.reserve_mask(ds)].sum() * px_km2),
+           "in_reserve_gazetted_km2": float(conv[strips["reserve_gazetted"]].sum() * px_km2),
+           "reserve_gazetted_km2": float(strips["reserve_gazetted"].sum() * px_km2),
            "pixel_m": res_m}
     out |= {f"w2l_{k}": v for k, v in largest_patches(w2l, px_km2).items()}
     out |= {f"l2w_{k}": v for k, v in largest_patches(l2w, px_km2).items()}
@@ -183,8 +189,14 @@ def surface_change(ds: xr.Dataset, strips: dict) -> pd.DataFrame:
         for name in ("coastal", "control"):
             m = strips[name]
             r[f"{name}_changed_frac"] = float(persisted[i][m].mean()) if m.any() else np.nan
-        r["reserve_changed_frac"] = (float(persisted[i][strips["reserve_coastal"]].mean())
-                                     if strips["reserve_coastal"].any() else np.nan)
+        # ⚠ Both regions, explicitly named. `box` is the 84.9 km2 coastal stretch; `gazetted` is
+        # the 2.8 km2 Reserve corridor. A column called just "reserve" invited exactly the
+        # conflation this correction removes.
+        r["reserve_box_changed_frac"] = (float(persisted[i][strips["reserve_coastal"]].mean())
+                                         if strips["reserve_coastal"].any() else np.nan)
+        gz = strips["reserve_gazetted_coastal"]
+        r["reserve_gazetted_changed_frac"] = (float(persisted[i][gz].mean())
+                                              if gz.any() else np.nan)
         r["excess_over_control"] = r["coastal_changed_frac"] - r["control_changed_frac"]
         rows.append(r)
     out = pd.DataFrame(rows).set_index("year")
@@ -193,8 +205,25 @@ def surface_change(ds: xr.Dataset, strips: dict) -> pd.DataFrame:
 
 
 def build_strips(ds: xr.Dataset) -> dict:
+    """Strips, plus BOTH Reserve regions — the stretch box and the gazetted corridor.
+
+    ⚠ **Corrected 2026-08-08.** ``C.reserve_mask`` is an 84.9 km² *stretch box*; the gazetted
+    Reserve is 2.8 km². Both are kept and both are reported, because they answer different
+    questions and blurring them is what this correction exists to stop.
+
+    ⚠ **The gazetted region here is the CORRIDOR, not the marine band.** A land/water conversion
+    happens *at* the waterline and straddles it, so scoring it against a seaward-only band would
+    miss every reclamation the moment it became land. 350 m of sea plus 50 m of land, per the
+    management plan's own definition.
+    """
+    from ..benthic import reserve as R
+
     s = C.strips(ds)
-    s["reserve_coastal"] = s["coastal"] & C.reserve_mask(ds)
+    s["reserve_coastal"] = s["coastal"] & C.reserve_mask(ds)      # stretch box, as before
+    res_m = float(ds.attrs["res_m"])
+    cor = R.corridor(ds["x"].values, ds["y"].values, s["water"], res_m)
+    s["reserve_gazetted"] = cor["corridor"]
+    s["reserve_gazetted_coastal"] = s["coastal"] & cor["corridor"]
     return s
 
 
@@ -244,8 +273,11 @@ def main(argv: list[str] | None = None) -> int:
               f"{ds.sizes['year']} annual composites at {ds.attrs['res_m']:.0f} m")
         print(f"  baseline water {s['water'].sum() * px_km2:.2f} km2 | "
               f"coastal strip (0-2 km) {s['coastal'].sum() * px_km2:.2f} km2 | "
-              f"control strip (5-8 km) {s['control'].sum() * px_km2:.2f} km2 | "
-              f"Reserve coastal {s['reserve_coastal'].sum() * px_km2:.2f} km2")
+              f"control strip (5-8 km) {s['control'].sum() * px_km2:.2f} km2")
+        print(f"  ⚠ two Reserve regions, never merged: "
+              f"stretch-box coastal {s['reserve_coastal'].sum() * px_km2:.2f} km2 | "
+              f"GAZETTED corridor {s['reserve_gazetted'].sum() * px_km2:.2f} km2 "
+              f"(of which coastal-strip {s['reserve_gazetted_coastal'].sum() * px_km2:.2f})")
 
         lw = land_water_change(ds, s)
         print("\n  --- metric 1: land/water conversion, and its flip-flop floor (km2) ---")
