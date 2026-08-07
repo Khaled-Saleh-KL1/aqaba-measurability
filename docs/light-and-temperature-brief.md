@@ -474,7 +474,28 @@ Cloud is negligible in Aqaba (median scene cloud 0.61% for Sentinel-2), but **ve
 > the wind series available here starts in 2011 while the CTD casts start in 2004, so a
 > wind-dependent cool-skin model cannot be fitted across the matchup set either.
 >
-> ### The detection limit, as a number — and the kill condition is genuinely marginal
+> ### ⚠⚠ CORRECTED 2026-08-07 — the mapping verdict below was WRONG and is overturned
+>
+> The section that follows compared the within-Reserve spatial sd against the **validation
+> RMSE**. Those are different quantities: the RMSE carries atmospheric-correction residual,
+> skin/bulk offset, overpass-vs-cast time mismatch and geolocation error, **all common-mode within
+> a scene** and therefore cancelling pixel-to-pixel. Measured directly on a registered open-water
+> patch (`docs/thermal-pixel-noise-preregistration.md`, 491 scenes):
+>
+> | comparison | noise floor | vs 1.283 K structure | verdict |
+> |---|---|---|---|
+> | ~~validation RMSE~~ | 1.386 K | 0.93 | ~~cannot map~~ **wrong comparison** |
+> | **per-pixel noise** | **0.112 K** (IQR 0.079–0.167) | **11.5** | **CAN map** |
+>
+> **Reef-scale thermal structure is resolvable at ~11× the pixel noise.** §B6 items 1 and 2 —
+> reef-scale thermal structure and a high-resolution baseline — are **supported**, not just item 3.
+> The 1.386 K remains the correct figure for *absolute accuracy against in-situ*, which is a
+> different claim from *spatial resolvability*.
+>
+> ⚠ Noise is seasonal: **0.076 K in DJF, 0.147 K in JJA**, tracking sun elevation at Spearman
+> +0.531. Quote the median with its IQR.
+>
+> ### ~~The detection limit, as a number — and the kill condition is genuinely marginal~~ `[superseded]`
 >
 > §B5 asks whether RMSE exceeds the spatial variation we want to detect. Measured on eight L8/9
 > scenes over the Reserve, QA-masked:
@@ -493,8 +514,9 @@ Cloud is negligible in Aqaba (median scene cloud 0.61% for Sentinel-2), but **ve
 >   and the Reserve routinely spans ~2.8 K between its coolest and warmest 5%.
 >
 > ⚠ Part of that 1.283 K "structure" is itself retrieval noise, so the ratio of 0.93 is an upper
-> bound on the real signal-to-noise. The honest product statement is **anomaly detection above
-> ~1.4 K, not thermal mapping** — which is §B6 item 3, not items 1 or 2.
+> bound on the real signal-to-noise. ~~The honest product statement is anomaly detection above
+> ~1.4 K, not thermal mapping — which is §B6 item 3, not items 1 or 2.~~ **RETRACTED: measured
+> per-pixel noise is 0.112 K, so mapping IS supported. See the correction above.**
 >
 > ⚠ n = 18 spans 2013–2018 only, because the RT intermediate bands ship with Landsat 8/9. The
 > pre-2013 archive can still be validated against the delivered ST band, but not with the

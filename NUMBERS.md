@@ -1,0 +1,83 @@
+# NUMBERS — the canonical value of every quotable figure, and the command that prints it
+
+> **Status:** current · **Opened:** 2026-08-07
+> **Owns:** one canonical value per figure, its source command, and what is retired.
+> **Does not own:** the derivations ([RESULTS.md](RESULTS.md)), the reasoning ([docs/decisions.md](docs/decisions.md)).
+
+**The rule this file exists to enforce:** *a number is real only if a command prints it.* One
+headline in this project lived in four markdown files and no code. If a figure is not below with
+a command beside it, do not quote it.
+
+---
+
+## 1 · Chlorophyll — the short-range forecast
+
+| Figure | Value | Command |
+|---|---|---|
+| Record span | 2002-01-01 → 2025-12-31, 8,766 days | `python -m aqaba_chl.verification --report` |
+| Days observed | 2,713 (**31.0%**) | as above |
+| Median revisit gap | **2 d** (mean 3.16) | as above |
+| Anomaly memory, e-folding | **~5 d** (+0.755 @1d, +0.301 @7d, +0.241 @14d) | as above |
+| Climatology R² (log, LOYO) — **the skill baseline** | **0.628** | as above |
+| Skill vs climatology, lead 1 | **+0.270** (21/24 yr positive, CI [+0.175, +0.352]) | as above |
+| Skill, lead 7 | **+0.085** (19/24 yr, CI [+0.031, +0.125]) | as above |
+| Interval calibration | 77.8% @ nominal 80%, 94.3% @ 95% | as above |
+| Day census | 31.9% observation / 64.8% persistence / **3.3% climatology-only** | as above |
+
+## 2 · Underwater light (Kd) — Variable A
+
+| Figure | Value | Command |
+|---|---|---|
+| Secchi readings | **1,194**, 8 stations, 2004–2018 | `python -m aqaba_chl.light.gate_a1` |
+| Secchi median / IQR | **24.0 m / 6.0 m (25% of median)** | as above |
+| Secchi range | 4 – 42 m | as above |
+| Seasonal amplitude | 4.2 m (clearest Oct, murkiest Mar) | as above |
+| Clearing trend | **+0.25 m/yr**, consistent across the 2011 split | as above |
+| Secchi ↔ chlorophyll correlation | **−0.125 (p = 0.70)** — *not* a chlorophyll proxy | as above |
+| Usable MODIS matchups | **54, at ONE station** (OpenSea) | `python -m aqaba_chl.light.gate_a2` |
+| ⚠ Pseudo-replicated count — **do not quote** | ~~316~~ | — |
+
+## 3 · Sea temperature — Variable B
+
+| Figure | Value | Command |
+|---|---|---|
+| Pure-water TIRS cells in the Reserve | **249** at 100 m | `python -m aqaba_chl.thermal.gate_b1` |
+| ⚠ On the delivered 30 m grid — **do not quote** | ~~3,223~~ (12.9× overcount) | as above |
+| Landsat thermal archive | **1984-04-15 → present**, 42 yr | `python -m aqaba_chl.thermal.gate_b2` |
+| Usable thermal days | 959 (9.5%), median gap **8 d** | as above |
+| Thermal usable share, Jun–Aug | **100%** (optical: near zero) | as above |
+| **Per-pixel noise (spatial)** | **0.112 K**, IQR 0.079–0.167 | `python -m aqaba_chl.thermal.pixel_noise` |
+| Per-pixel noise, DJF / JJA | 0.076 K / 0.147 K | as above |
+| **Absolute accuracy vs CTD (RMSE)** | **1.386 K**, CI [0.777, 1.882], n = 18 | `python -m aqaba_chl.thermal.gate_b34` |
+| Bias vs CTD | −0.187 K, CI [−0.863, +0.403] — **spans zero** | as above |
+| Within-Reserve spatial sd | 1.283 K | as above |
+| **Structure ÷ pixel noise** | **11.5× — mapping supported** | §2.17 |
+| Pier bias (time-of-day artefact) | +2.161 K, n = 134 | `python -m aqaba_chl.thermal.gate_b4b` |
+
+## 4 · Turbidity / clarity — closed
+
+| Figure | Value | Command |
+|---|---|---|
+| Sentinel-2 usable days after glint | **4.8%** (15.2% raw) | `python -m aqaba_chl.turbidity.gate_a` |
+| Sun-glint fraction | **67.3%** | `python -m aqaba_chl.turbidity.gate_b_report` |
+| Reef-band signal ÷ noise floor | **1.16–1.60×** — no signal | as above |
+
+---
+
+## 5 · RETIRED — do not quote any of these
+
+| Figure | Why |
+|---|---|
+| **−11.4% weekly skill** | No source in any code; sign was an unshrunk-estimator artefact. Correct: **≈ 0.00** |
+| "45.6% blind" | Correct only for the retired 1-day persistence cap. Now **3.3%** |
+| Basis splits 34.2/20.2/45.6 and 30.8/23.0/46.2 | Neither reproducible |
+| "Memory 2–3 days" | 24-yr record gives **~5 d** |
+| Persistence "harmful at 3 days, −0.374" | Not reproducible |
+| "4–7 day layer is dead" | Reversed — shrunk estimator gives **+0.085** at lead 7 |
+| "Thermal: anomaly detection, not mapping" | Wrong noise floor. **Mapping is supported** (§2.17) |
+| Thermal detection limit "1.4 K" *for spatial structure* | 1.386 K is **absolute accuracy**; spatial floor is **0.112 K** |
+| MODIS Kd matchups "316" | Pseudo-replication; **54** at one station |
+| TIRS "3,223 pixels" in the Reserve | Delivered-grid overcount; **249** independent |
+
+⚠ **Climatology R² has four correct values** — 0.638 / 0.628 / 0.116 / 0.111 by space and
+validation. State both every time. The skill baseline is **0.628** (log, LOYO).

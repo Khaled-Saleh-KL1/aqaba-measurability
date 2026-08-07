@@ -1,8 +1,63 @@
 # Pre-registration — per-pixel thermal noise, and re-deriving the mapping kill condition
 
 **Registered:** 2026-08-07, **before** any patch variance was computed.
-**Status:** NOT RUN at time of writing. Committed **alone**, so the commit timestamp is the proof.
+**Status:** ✅ **RUN 2026-08-07. The original verdict was WRONG and is overturned.**
+Registration committed alone as `bcd5c32` at **19:03:37 +03**; the analysis was written after it.
+**Run it:** `python -m aqaba_chl.thermal.pixel_noise`
 **Task:** follow-up Task 1 to Gates B3/B4.
+
+---
+
+## 0a. OUTCOME — pixel noise is 0.112 K, not 1.386 K, and mapping IS supported
+
+491 L8/L9 scenes, 2013-04-08 → 2026-07-24, median **3,668 clean 100 m cells per scene**.
+
+| per-scene spatial sd in the registered patch | K |
+|---|---|
+| minimum | 0.045 |
+| p25 | 0.079 |
+| **median** | **0.112** |
+| p75 | 0.167 |
+| maximum | 2.014 |
+
+### The two derivations, side by side — and which is correct
+
+| comparison | noise floor | within-Reserve structure (1.283 K) | verdict |
+|---|---|---|---|
+| ~~vs validation RMSE~~ | 1.386 K | ratio **0.93** | ~~cannot map~~ **WRONG** |
+| **vs per-pixel noise** | **0.112 K** | ratio **11.5** | **CAN map** |
+
+**The second is the correct comparison**, for the reason registered in §0: the validation RMSE
+carries atmospheric-correction residual, skin/bulk offset, overpass-vs-cast time mismatch and
+geolocation error, all of which are *common-mode within a scene* and cancel when one pixel is
+compared to its neighbour. Only per-pixel radiometric noise survives that cancellation, and it is
+**12× smaller**.
+
+Per §4 of this registration, measured noise below 0.5 K means **the original verdict was wrong and
+every "anomaly detection, not mapping" statement must be corrected wherever it appears.** Done.
+
+### The noise floor is not constant — report it as a range, not a number
+
+| | scenes | median sd (K) |
+|---|---|---|
+| DJF | 108 | **0.076** |
+| JJA | 139 | **0.147** |
+| other | 244 | 0.108 |
+| Landsat 8 | 366 | 0.115 |
+| Landsat 9 | 125 | 0.099 |
+
+Summer noise is **~1.9× winter noise**, and it tracks sun elevation directly:
+**Spearman +0.531 (p < 0.0001)**. Higher sun means more atmospheric water vapour and a larger
+correction to make, so the residual grows. Platforms agree to 0.016 K, which is reassuring about
+cross-sensor consistency for L8/L9 at least.
+
+⚠ **Even the worst scene (2.014 K) is an outlier**: p75 is 0.167 K. Quote the median with the IQR,
+never a single number.
+
+⚠ **This remains an UPPER BOUND, as registered.** Real sub-kilometre SST structure sits inside the
+0.112 K and cannot be separated from noise without an independent reference. The true noise is at
+or below this, so the 11.5× ratio is a *lower bound* on the real signal-to-noise — which is the
+safe direction for a "can map" verdict.
 
 ---
 

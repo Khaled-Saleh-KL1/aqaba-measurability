@@ -1111,12 +1111,96 @@ wind record spanning them — wind here starts 2011, the CTD casts start 2004.
 - **The strongest gradients are detectable** — above ~**1.4 K**, and the Reserve routinely spans
   ~2.8 K between its coolest and warmest 5%.
 
-⚠ Part of that 1.283 K is itself retrieval noise, so 0.93 is an **upper bound** on real
-signal-to-noise. The honest product is **anomaly detection above ~1.4 K, not thermal mapping** —
-§B6 item 3, not items 1 or 2.
+⚠⚠ **SUPERSEDED 2026-08-07 by §2.17 — this comparison was wrong.** The validation RMSE is not
+the noise floor for spatial structure. Measured per-pixel noise is **0.112 K**, so the ratio is
+**11.5×, not 0.93×, and mapping IS supported.** 1.386 K remains correct for *absolute accuracy
+against in-situ*, which is a different claim.
 
 ⚠ n = 18, 2013–2018 only: the RT intermediates ship with Landsat 8/9. Pre-2013 can be validated
 against the delivered ST band but not with the two-method comparison.
+
+---
+
+### 2.17 Gates B3/B4 follow-up — the mapping verdict was wrong, and is overturned
+
+Four registered tasks. **Task 1 reverses §2.16's central conclusion.**
+
+#### Task 1 — per-pixel noise is 0.112 K, not 1.386 K
+
+Registered as `bcd5c32` at 19:03:37, **before** any patch variance was computed.
+`python -m aqaba_chl.thermal.pixel_noise` · 491 L8/L9 scenes, median 3,668 clean 100 m cells each.
+
+| comparison | noise floor | vs 1.283 K structure | verdict |
+|---|---|---|---|
+| ~~validation RMSE~~ | 1.386 K | 0.93 | ~~cannot map~~ **wrong quantity** |
+| **per-pixel noise** | **0.112 K** (IQR 0.079–0.167) | **11.5** | **CAN map** |
+
+**The validation RMSE was never the right noise floor for spatial structure.** It carries
+atmospheric-correction residual, skin/bulk offset, overpass-vs-cast time mismatch and geolocation
+error — all **common-mode within a scene**, all cancelling when one pixel is compared to its
+neighbour. Only per-pixel radiometric noise survives, and it is **12× smaller**.
+
+**Reef-scale thermal mapping is supported.** Brief §B6 items 1 and 2 are back in scope, not just
+item 3. **1.386 K remains correct for absolute accuracy against in-situ** — a different claim.
+
+⚠ **The noise floor is seasonal:** 0.076 K (DJF) vs 0.147 K (JJA), tracking sun elevation at
+Spearman **+0.531** (p < 0.0001). L8 and L9 agree to 0.016 K. Quote median + IQR, never one number.
+
+⚠ Registered in advance and still binding: 0.112 K is an **upper bound** — real sub-km structure
+sits inside it — so 11.5× is a **lower bound** on true signal-to-noise. Safe direction.
+
+#### Task 2 — a near-daily in-situ SST record exists
+
+**4,239 valid daily pier water temperatures, 2004–2018**, sampled 07:00–09:00 (15 zero sentinels
+and 1 sub-15 °C reading excluded). Two orders of magnitude more coincidences than the 18 CTD casts.
+
+#### Task 3 — the ladder
+
+| source | window | n | bias K | RMSE K | bias 95% CI | spans zero |
+|---|---|---|---|---|---|---|
+| CTD | ±0 | 18 | −0.187 | 1.385 | [−0.865, +0.388] | **yes** |
+| CTD | ±1 | 18 | −0.187 | 1.385 | [−0.872, +0.398] | yes |
+| CTD | ±2 | 18 | −0.187 | 1.385 | [−0.858, +0.399] | yes |
+| **PIER** | **±0** | **134** | **+2.161** | 2.669 | [+1.910, +2.429] | **no** |
+| PIER | ±1 | 163 | +2.181 | 2.759 | [+1.912, +2.435] | no |
+| PIER | ±2 | 167 | +2.239 | 2.811 | [+1.970, +2.501] | no |
+
+**±0 remains the headline, as registered** — widening degrades the pier bias and RMSE monotonically,
+so the degradation is *not* negligible. The CTD ladder is flat because those casts are monthly:
+±1 and ±2 add no pairs.
+
+⚠⚠ **The pier CI stops spanning zero — and that is NOT a resolution of the cool-skin question.**
+Registered in advance that this call had to be made explicitly. The pier bias is **+2.16 K, the
+satellite WARMER**, while cool-skin physics predicts the satellite **cooler by 0.1–0.5 K**. The
+sign is inverted, so it is a different phenomenon. Its seasonal cycle names it:
+
+| month | J | F | M | A | M | J | J | A | S | O | N | D |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pier bias (K) | −0.09 | 0.81 | 1.55 | 2.35 | 3.25 | **3.46** | 3.21 | 3.31 | 2.45 | 1.58 | 0.27 | 0.61 |
+
+Near zero in midwinter, peaking in June — the signature of **1–3 hours of morning solar heating
+between the 07:00–09:00 pier reading and the ~10:00 overpass, amplified by shallow nearshore
+water.** Not a skin effect, and not an artefact of correlated observations either: a real bias, of
+a different thing.
+
+#### Task 4 — wind, and the cool skin stays unresolved
+
+| sample | n | Spearman(wind, sat−in-situ) | slope | registered expectation |
+|---|---|---|---|---|
+| CTD | 18 | +0.087 (p = 0.73) | +0.411 K per m/s | **positive** ✓ sign, ✗ significance |
+| PIER | 134 | −0.060 (p = 0.49) | −0.006 K per m/s | ✗ both |
+
+**The offset remains UNRESOLVED**, exactly as before. The CTD sample has the right sign and no
+power; the pier sample has power but its bias is dominated by the diurnal effect above, so a wind
+signal cannot be separated from it. **No intercept was fitted anywhere** — the guard test holds.
+
+#### Task 5 — B3 relabelled, B3b left open
+
+What was run is now **B3a (emissivity)**: both arms shared the USGS single-channel algorithm and
+its atmospheric correction, so it tested an emissivity substitution, not two methods. **B3b
+(split-window)** — which corrects the atmosphere internally via differential water-vapour
+absorption between Bands 10 and 11 — remains **open and unrun**. Band 11's greater stray-light
+sensitivity means it may perform worse; that is a result either way.
 
 ---
 

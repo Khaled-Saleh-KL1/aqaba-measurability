@@ -114,7 +114,8 @@ def wind_series() -> pd.Series:
               "data/processed/daily_analysis.parquet"):
         try:
             d = pd.read_parquet(p)
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 — a missing candidate path is expected
+            log.debug("wind source %s unavailable: %s", p, exc)
             continue
         if "wind_speed_mean" in d:
             s = d["wind_speed_mean"].dropna()
