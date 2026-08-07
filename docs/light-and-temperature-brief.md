@@ -449,11 +449,37 @@ Cloud is negligible in Aqaba (median scene cloud 0.61% for Sentinel-2), but **ve
 - **Report per month.** Glint made summer disappear for optical; confirm thermal does not have its own seasonal hole
 - Note the overpass time and that it is mid-morning, not the diurnal maximum
 
-## B4-RESULT. Gates B3 + B4 → **RUN 2026-08-07**
+## B3b. Split-window — **BLOCKED ON DATA ACCESS, not on method** (2026-08-07)
+
+> Split-window is the genuinely different retrieval: it corrects the atmosphere **internally**,
+> from differential water-vapour absorption between Bands 10 and 11, rather than importing an
+> external profile as the single-channel method does. It needs **Band 11 top-of-atmosphere
+> brightness temperature**, which is a Level-1 product.
+>
+> | route to Landsat Level-1 with Band 11 | status |
+> |---|---|
+> | Planetary Computer `landsat-c2-l1` | ❌ **temporal extent ends 2013-01-07**, platforms Landsat 1–5 only — no TIRS at all |
+> | AWS `usgs-landsat` | ❌ **Requester-Pays bucket**, refuses anonymous reads (found at Gate B1) |
+> | USGS EarthExplorer | account + non-COG bulk order |
+> | Google Earth Engine | account |
+>
+> **The Collection 2 Level-2 product ships no Band 11 asset** — only `lwir11`, which is the
+> band-10 surface temperature. So B3b cannot be run from either free anonymous source.
+>
+> **This is a blocker, not a result.** It says nothing about whether split-window would outperform
+> single-channel here — Band 11's greater stray-light sensitivity means it might not, and that
+> would have been worth knowing either way. Reopening it needs a USGS or Earth Engine account,
+> which is a ten-minute registration, not a technical obstacle.
+>
+> ⚠ **B3a's finding stands and is unaffected:** the emissivity substitution changed the answer by
+> 0.003 K because Collection 2 already uses a near-correct seawater emissivity (0.9880). That is a
+> valid negative result about *emissivity*, and it was never a two-method comparison.
+
+## B4-RESULT. Gates B3a + B4 → **RUN 2026-08-07**
 
 > **`python -m aqaba_chl.thermal.gate_b34`** · matchups at `data/processed/thermal_matchups_qa.csv`
 >
-> ### B3 — the two retrievals turn out to be one retrieval
+> ### B3a — the two retrievals turn out to be one retrieval
 >
 > Both were built as specified: the delivered C2 L2 Surface Temperature, and a **recomputed
 > single-channel radiative transfer** from the intermediate bands the product ships alongside it

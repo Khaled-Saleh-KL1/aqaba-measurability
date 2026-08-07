@@ -35,7 +35,9 @@ a command beside it, do not quote it.
 | Clearing trend | **+0.25 m/yr**, consistent across the 2011 split | as above |
 | Secchi ↔ chlorophyll correlation | **−0.125 (p = 0.70)** — *not* a chlorophyll proxy | as above |
 | ⚠ Usable **Kd** matchups | **12** at one station (54 was a chlorophyll-based overestimate) | `python -m aqaba_chl.light.gate_a3` |
-| Kd(490) observed range | 0.023–0.050 m⁻¹ (pure water ~0.017) | as above |
+| Kd(490) observed range vs the seawater floor | **0.023–0.050 m⁻¹** against pure water ~0.017 — retrieval uncertainty (±30–40%) spans the range | `python -m aqaba_chl.light.gate_a3` |
+| Kd trend, basin, 2004–2018 | **+1.07e−05 m⁻¹/yr**, CI [−3.44e−04, +3.32e−04] — **null, underpowered** | `python -m aqaba_chl.light.kd_trend` |
+| Kd trend detectability | expected −2.87e−04 is **0.43×** the 80%-power threshold | as above |
 | Kd → Secchi skill vs climatology | **−1.43** (box: −2.98) → **Layer 1 only** | as above |
 | ⚠ Pseudo-replicated Secchi count — **do not quote** | ~~316~~ | — |
 | ⚠ Projected Kd matchups — **do not quote** | ~~54~~ | — |
@@ -49,9 +51,9 @@ a command beside it, do not quote it.
 | Landsat thermal archive | **1984-04-15 → present**, 42 yr | `python -m aqaba_chl.thermal.gate_b2` |
 | Usable thermal days | 959 (9.5%), median gap **8 d** | as above |
 | Thermal usable share, Jun–Aug | **100%** (optical: near zero) | as above |
-| **Per-pixel noise (spatial)** | **0.112 K**, IQR 0.079–0.167 | `python -m aqaba_chl.thermal.pixel_noise` |
+| **Per-pixel noise (spatial)** — the floor for *resolvability* | **0.112 K**, IQR 0.079–0.167 | `python -m aqaba_chl.thermal.pixel_noise` |
 | Per-pixel noise, DJF / JJA | 0.076 K / 0.147 K | as above |
-| **Absolute accuracy vs CTD (RMSE)** | **1.386 K**, CI [0.777, 1.882], n = 18 | `python -m aqaba_chl.thermal.gate_b34` |
+| **Absolute accuracy vs CTD (RMSE)** — *not* the spatial floor | **1.386 K**, CI [0.777, 1.882], n = 18 | `python -m aqaba_chl.thermal.gate_b34` |
 | Bias vs CTD | −0.187 K, CI [−0.863, +0.403] — **spans zero** | as above |
 | Within-Reserve spatial sd | 1.283 K | as above |
 | **Structure ÷ pixel noise** | **11.5× — mapping supported** | §2.17 |
@@ -65,9 +67,18 @@ a command beside it, do not quote it.
 | Sun-glint fraction | **67.3%** | `python -m aqaba_chl.turbidity.gate_b_report` |
 | Reef-band signal ÷ noise floor | **1.16–1.60×** — no signal | as above |
 
+## 5 · Pier / skin-bulk
+
+| Figure | Value | Command |
+|---|---|---|
+| Pier in-situ SST record | **4,239 daily values**, 2004–2018 | `python -m aqaba_chl.thermal.gate_b4b` |
+| Satellite−pier bias (time-of-day artefact, **not** cool skin) | **+2.161 K**, n = 134, seasonal −0.09→+3.46 K | as above |
+| Satellite−CTD bias | −0.187 K, CI **spans zero** — cool skin **unresolved** | `python -m aqaba_chl.thermal.gate_b34` |
+| Wind dependence of the offset | CTD +0.087 (p = 0.73); pier −0.060 (p = 0.49) — unresolved | `python -m aqaba_chl.thermal.gate_b4b` |
+
 ---
 
-## 5 · RETIRED — do not quote any of these
+## 6 · RETIRED — do not quote any of these
 
 | Figure | Why |
 |---|---|
@@ -79,7 +90,8 @@ a command beside it, do not quote it.
 | "4–7 day layer is dead" | Reversed — shrunk estimator gives **+0.085** at lead 7 |
 | "Thermal: anomaly detection, not mapping" | Wrong noise floor. **Mapping is supported** (§2.17) |
 | Thermal detection limit "1.4 K" *for spatial structure* | 1.386 K is **absolute accuracy**; spatial floor is **0.112 K** |
-| MODIS Kd matchups "316" | Pseudo-replication; **54** at one station |
+| MODIS Secchi matchups "316" | Pseudo-replication; **54** distinct days at one station |
+| Kd matchups "54" | Chlorophyll-based overestimate; the real Kd count is **12** |
 | TIRS "3,223 pixels" in the Reserve | Delivered-grid overcount; **249** independent |
 
 ⚠ **Climatology R² has four correct values** — 0.638 / 0.628 / 0.116 / 0.111 by space and

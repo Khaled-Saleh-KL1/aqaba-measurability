@@ -81,6 +81,37 @@ between a skill score and a self-portrait.
 
 ---
 
+## §0 · Why claims are scored against climatology, not reported as correlations
+
+**The clearest demonstration this project has produced**, and it is worth stating on its own
+rather than leaving buried in a gate result.
+
+Gate A3 tested satellite Kd(490) against in-situ Secchi two ways — a sparse clean pixel, and a
+denser box that mixes in land-adjacent pixels:
+
+| sampling | n | correlation | **skill vs climatology** |
+|---|---|---|---|
+| clean pixel | 12 | −0.420 (**p = 0.17**) | **−1.43** |
+| 3×3 box | 35 | −0.469 (**p = 0.004**) | **−2.98** |
+
+**The correlation gets better and more significant. The skill gets worse.**
+
+A correlation asks *"do these two move together?"* A skill score asks *"is this more useful than
+the seasonal average?"* Those are different questions and they can point in opposite directions —
+here, moving from p = 0.17 to p = 0.004 came with the product becoming **twice as bad** as saying
+nothing.
+
+Reported as a correlation, this looks like a finding. Reported as skill, it is a failure. **Only
+the second is what anyone would use the product for**, which is why this project's first standing
+rule is that every predictive claim is scored against day-of-year climatology, never against zero
+and never as a raw correlation or R².
+
+⚠ The same shape has now appeared four times here: a plausible statistic that a proper baseline,
+a year-block, or an era split does not support. See [decisions.md](docs/decisions.md) for the
+others.
+
+---
+
 ## §1 · Verified numbers
 
 **Source:** `data/processed/goa_gridded_full.zarr` — MODIS-Aqua 4 km, GOA_NORTH box,
@@ -1239,6 +1270,56 @@ genuinely varies (IQR 25% of median, coherent season, +0.25 m/yr trend). **The v
 the satellite cannot see it.** The Layer 1 statement for ASEZA is specific and useful — *underwater
 light varies meaningfully in this water, MODIS-class ocean colour cannot measure it here, and the
 in-situ Secchi programme is the instrument that can.*
+
+---
+
+### 2.19 Kd trend test — null, underpowered, and the trend stays uncorroborated
+
+Registered as `f0bdefb` at 19:55:18, **before any slope existed**.
+`python -m aqaba_chl.light.kd_trend` · [registration](docs/kd-trend-preregistration.md)
+
+⚠⚠ **NOT a re-run of Gate A3.** A3 asked whether Kd converts to a Secchi *depth* (absolute
+accuracy) and failed. This asked whether Kd is *changing*, which needs only that retrieval error
+be random rather than systematic. **Both statements hold simultaneously.**
+
+| sampling | n days | slope (m⁻¹/yr) | 95% CI (year-block) | P(<0) |
+|---|---|---|---|---|
+| **basin (primary)** | 1,751 | +1.07e−05 | [−3.44e−04, +3.32e−04] | 0.452 |
+| clean pixel | 306 | +1.74e−04 | [−2.90e−04, +4.73e−04] | 0.169 |
+
+**NULL — UNDERPOWERED**, and the registration's own §5 warning is why:
+
+| | registered | **measured** |
+|---|---|---|
+| residual sd of annual means | 0.00082 | **0.00401 — 4.9× larger** |
+| expected ÷ detectable | 2.09 (adequate) | **0.43 (underpowered)** |
+
+**Interannual variability is 5× the sampling-noise estimate.** The test that looked adequately
+powered on paper is not, and §5 registered in advance that this had to be recomputed from measured
+scatter before any null was interpreted.
+
+⚠ **Era check: both within-era slopes are negative (the registered direction) while the
+full-record slope is positive** — the signature of a step. But the step is **not significant
+(p = 0.43)**, and two outlier years (2007: 0.0388, 2012: 0.0411) sit ~25% above a 0.029–0.033
+baseline. **Described, not re-analysed** — dropping them after seeing them is the move the rules
+forbid.
+
+**Consequences:** Gate A3 unchanged (still failed, Variable A still Layer 1 only). The Secchi
+clearing trend is **not** undermined — a null from an underpowered test is not evidence of absence.
+**The +0.25 m/yr trend remains uncorroborated by an independent instrument**, which is the gap this
+test was run to close and it stays open. More MODIS years will not close it: the limit is
+interannual variability, not record length.
+
+### 2.20 B3b split-window — blocked on data access, not on method
+
+Band 11 TOA brightness temperature is a **Level-1** product. Neither free anonymous route serves
+it: Planetary Computer's `landsat-c2-l1` **ends 2013-01-07 with Landsat 1–5 only** (no TIRS), and
+AWS `usgs-landsat` is **Requester-Pays**. Collection 2 Level-2 ships no Band 11 asset — `lwir11`
+is the band-10 surface temperature.
+
+**A blocker, not a result.** It says nothing about whether split-window would beat single-channel
+here. Reopening needs a USGS or Earth Engine account — a registration, not a technical obstacle.
+**B3a's emissivity finding is unaffected.**
 
 ---
 

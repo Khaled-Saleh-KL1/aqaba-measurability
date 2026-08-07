@@ -74,8 +74,14 @@ FLUX_VARS = (
     "surface_latent_heat_flux",
 )
 
-VARIABLES = (*FLUX_VARS,
-             "10m_u_component_of_wind", "10m_v_component_of_wind",
+#: 10 m wind, for the skin/bulk question. ⚠ **This is now the ONLY live purpose of the ERA5
+#: pull.** The flux components were fetched to drive Component B's mixed-layer chain, and that
+#: chain died with the Step 1 null (RESULTS.md §2.6) — nothing downstream needs them. The wind
+#: has a live use the fluxes never had: the cool-skin offset is wind-dependent, and ERA5 covers
+#: every thermal matchup date back to 1940.
+WIND_VARS = ("10m_u_component_of_wind", "10m_v_component_of_wind")
+
+VARIABLES = (*FLUX_VARS, *WIND_VARS,
              "2m_temperature", "2m_dewpoint_temperature", "evaporation")
 
 RAW_DIR = config.RAW / "era5"
@@ -238,6 +244,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--years", nargs=2, type=int, metavar=("START", "END"), default=[2002, 2026])
     p.add_argument("--out", default=str(RAW_DIR))
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--wind-only", action="store_true",
+                   help="10 m u/v wind only — the only variables with a live purpose since the "
+                        "Component B null retired the mixed-layer chain the fluxes were for")
     p.add_argument("--fluxes-only", action="store_true",
                    help="the four heat-flux components only — the Component B critical path. "
                         "The other five are only needed to force a 1-D mixed-layer model, which "
@@ -247,7 +256,8 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
                         datefmt="%H:%M:%S")
     out = Path(args.out)
-    variables = FLUX_VARS if args.fluxes_only else VARIABLES
+    variables = (WIND_VARS if args.wind_only
+                 else FLUX_VARS if args.fluxes_only else VARIABLES)
     years = range(args.years[0], args.years[1] + 1)
     log.info("%d years x %d variables = %d CDS requests, each queued server-side",
              len(years), len(variables), len(years) * len(variables))

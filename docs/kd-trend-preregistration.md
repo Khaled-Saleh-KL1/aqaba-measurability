@@ -1,7 +1,69 @@
 # Pre-registration — does satellite Kd(490) show a declining trend, 2004–2018?
 
 **Registered:** 2026-08-07, **before** any trend, slope or annual mean was computed.
-**Status:** NOT RUN at time of writing. Committed **alone**, so the commit timestamp is the proof.
+**Status:** ✅ **RUN 2026-08-07. Result: NULL — and UNDERPOWERED, as §5 warned it might be.**
+Registration committed alone as `f0bdefb` at **19:55:18 +03**; the analysis was written after it.
+**Run it:** `python -m aqaba_chl.light.kd_trend`
+
+---
+
+## 0z. OUTCOME — null, underpowered, and the §5 warning was the load-bearing part
+
+| sampling | n days | slope (m⁻¹/yr) | 95% CI (year-block bootstrap) | P(slope < 0) |
+|---|---|---|---|---|
+| **BASIN (primary)** | 1,751 | **+1.07e−05** | [−3.44e−04, +3.32e−04] | 0.452 |
+| clean pixel (secondary) | 306 | +1.74e−04 | [−2.90e−04, +4.73e−04] | 0.169 |
+
+**Both CIs span zero. Verdict: NULL — UNDERPOWERED.**
+
+### ⚠ The registered power estimate was optimistic by 5×, exactly as registered
+
+§5 stated: *"σ of the annual mean is estimated as σ_daily/√n and this is optimistic. Real
+interannual variability adds to it… the measured residual scatter must be reported, and the power
+recomputed from it, before any null is interpreted."* Doing that:
+
+| | registered estimate | **measured** |
+|---|---|---|
+| residual sd of annual means | 0.00082 | **0.00401** (**4.9× larger**) |
+| detectable @80% power | 1.37e−04 | **6.72e−04** |
+| expected ÷ detectable | **2.09 (adequate)** | **0.43 (underpowered)** |
+
+**Interannual variability in basin Kd is five times the sampling-noise estimate**, so the test
+that looked adequately powered on paper is not. **A null here carries no information about whether
+the water is clearing.**
+
+### The era check — and it is *not* a processing artefact
+
+| | basin | clean pixel |
+|---|---|---|
+| step, early ÷ late | 0.945 | 0.879 |
+| within-era slope, 2004–2011 | **−4.36e−04** | −1.14e−05 |
+| within-era slope, 2012–2018 | **−8.78e−04** | −6.16e−05 |
+| full-record slope | **+1.07e−05** | +1.74e−04 |
+
+⚠ **Both within-era slopes are negative — the registered direction — while the full-record slope
+is positive.** That is the signature of a positive step between eras cancelling them. But the step
+is **not significant (t = −0.81, p = 0.43)**, and the annual means show the likelier cause: **two
+outlier years, 2007 (0.0388) and 2012 (0.0411), sit ~25% above a 0.029–0.033 baseline.**
+
+**This is reported as a description, not re-analysed.** Dropping those years and re-fitting after
+seeing them is exactly the move this project's rules forbid. It is noted so a future test with
+more years knows where to look.
+
+### ⚠ What this does NOT mean — §6, applied
+
+- **Gate A3 is unchanged.** Still failed, Variable A still Layer 1 only.
+- **The Secchi clearing trend is not undermined.** A null from an underpowered test is not
+  evidence of absence, and given A3's finding that Kd retrieval uncertainty is comparable to the
+  whole dynamic range, a satellite failure to see a 14%-per-15-years signal is unsurprising.
+- **The +0.25 m/yr trend remains uncorroborated by an independent instrument** — which is exactly
+  the gap this test was run to close, and it stays open.
+
+### What would close it
+
+Not more MODIS years — the limit is interannual variability, not record length, and the expected
+effect is under half the detection threshold. It needs either an instrument with materially lower
+Kd uncertainty in clear water, or a second in-situ clarity record.
 
 ---
 
