@@ -1728,6 +1728,286 @@ geometrically impossible.
 
 ---
 
+### 2.25 Variable F — the bottom IS visible, and its year-to-year signal is indistinguishable from bare rock
+
+The eighth and last variable. Scoped in `docs/benthic-change-brief.md`, registered in
+`docs/benthic-preregistration.md` (committed alone, `4d1a3ae`, before any F2/F3/F4 number
+existed). **F1 PASS · F2 PASS · F3 FAIL · F4 reported as the registered null.**
+
+Run it: `python -m aqaba_chl.benthic.gate_f1` · `gate_f2 --sensitivity` · `gate_f3` · `gate_f4`
+
+#### 2.25a The Reserve had to be built before any fraction of it could be quoted
+
+Every earlier gate used `coastal.composites.RESERVE`, the box `(34.95, 29.38, 35.03, 29.48)`,
+described as "the Aqaba Marine Reserve stretch". **That box is 84.9 km². The gazetted reserve is
+2.8 km².** It was the right object for Gates B1/B2/D1, which report over a *stretch of coast* —
+and it is the wrong denominator for a gate whose kill condition is a *fraction of the Reserve*.
+Scoring "what share is visible" against it would have failed Gate F2 by arithmetic whatever the
+imagery showed, which is precisely the defect that got Gate A's original bar withdrawn.
+
+The real boundary is **12 vertices in Figure 3 of the Aqaba Marine Reserve Management Plan
+2022–2026** (UNDP / ASEZA / Ministry of Environment; the figure is credited ASEZA 2020). Declared
+8 December 2020, IUCN Category VI, 7 km of coast from the Passenger Terminal to the Royal Diving
+Club, terrestrial boundary 50 m east of the Mean High-Water Mark and marine boundary 350 m west
+of it.
+
+⚠ **The plan calls them "UTM coordinates" and they are not UTM.** A UTM 36N northing here is
+~3,264,000; these read ~255,000–261,000. They are **Jordan Transverse Mercator, EPSG:3066** —
+identified by transformation, not assumed: EPSG:28191, EPSG:28193 and EPSG:2039 were each tested
+and each put the reserve in a different country.
+
+| Quantity | Route 1 | Route 2 | Published |
+|---|---|---|---|
+| Reserve area | gazetted polygon, shoelace in JTM **2.577 km²** | — | **2.8 km²** (92%) |
+| Alongshore length | landward chain **7.596 km** | — | **7 km** |
+| Marine area | constructed 350 m band from our own waterline **2.669 km²** (20 m) / **2.713 km²** (10 m) | 7.596 km × 350 m = **2.659 km²** | 7 km × 350 m = 2.45 km² |
+
+**Route 1 against route 2 is 100.4%.** The 9% gap against the published 2.45 is entirely the
+rounding of *its* input — the plan quotes a coastline of 7 km, we measure 7.596 off the plan's own
+vertices.
+
+The boundary was checked against our measured waterline **before anything was built on it**: on
+the 2015–17 Sentinel-2 composite, **5 of 6 landward vertices fall on land and 5 of 6 seaward
+vertices fall in water**. Both exceptions are named rather than waved away — the southern terminus
+(vertices 11/12, 5 m apart) sits on the beach, and the landward vertex at (303791, 255807) reads
+water because it falls inside the **Tala Bay marina basin**, one of the 239 detached inland water
+bodies that produced the eleventh silent trap. `benthic.reserve.marine_band` measures distance
+from the largest connected water component for exactly that reason.
+
+⚠ Vertex 2's northing is illegible in the scan (`2614.6`). Across every reading consistent with
+the digits the polygon spans **2.571–2.610 km², a 1.5% range**, and the marine band does not
+depend on it at all.
+
+#### 2.25b Gate F1 — Aqaba IS mapped, and Earth Engine was never needed
+
+The brief specifies `ACA/reef_habitat/v2_0` on Earth Engine, which needs a Google Cloud project
+and an interactive OAuth consent. **The Allen Coral Atlas also runs an anonymous GeoServer** at
+`https://allencoralatlas.org/geoserver/ows` serving the same polygons over WFS. No account, no
+token. Recorded so nobody logs this variable as blocked on a registration it does not require.
+
+⚠ **The endpoint 403s the default `python-requests` User-Agent** — 403 with a 134-byte body, and
+200 with 4,873 bytes for the identical request under `curl/8.7.1`. **A User-Agent filter and an
+authentication wall are indistinguishable from the status code**, and reading it as the latter
+would have closed a route that is wide open.
+
+Over the Jordanian coast AOI, every area computed **two ways** — the Atlas's own `area_sqkm`
+attribute against our rasterisation onto a 10 m UTM grid:
+
+| | polygons | in box, km² | ACA attribute, km² | ratio |
+|---|---|---|---|---|
+| **Benthic** | **533** | **2.225** | 2.244 | 0.99 |
+| Coral/Algae | 189 | 1.792 | 1.805 | 0.99 |
+| Rock | 295 | 0.402 | 0.408 | 0.99 |
+| Sand | 25 | 0.028 | 0.028 | 1.01 |
+| Rubble | 22 | 0.002 | 0.002 | 0.89 |
+| **Seagrass** | **2** | **0.0008** | 0.0007 | 1.19 |
+| **Geomorphic** | **230** | **2.152** | 2.171 | 0.99 |
+| Outer Reef Flat | 83 | 1.383 | 1.401 | 0.99 |
+| Reef Slope | 59 | 0.639 | 0.638 | 1.00 |
+| Reef Crest | 50 | 0.078 | 0.080 | 0.98 |
+
+**Inside the gazetted marine band (2.713 km²): 0.538 km² mapped = 19.8%.** Four fifths of the
+property is not in the global product — that is the gap, defined as a number.
+
+⚠ **The Atlas's seagrass class over the entire Jordanian coast is 2 polygons totalling 800 m².**
+UNESCO rated seagrasses *Fair*, the only ecosystem below Good in the property. This is a measured
+confirmation of the brief's §2 point 3 — the Atlas carries seagrass only where it is part of a
+coral reef, so standalone beds are under-represented — and it is the single most useful thing F1
+found for ASEZA.
+
+⚠ **The product carries no date and no version field.** `DescribeFeatureType` returns exactly
+three elements: `class_name`, `geom`, `area_sqkm`. The epoch must be quoted from the Atlas's
+documentation (Planet Dove mosaic, 5 m, global maps completed 2021-09-08, accuracy update late
+2022, benthic to ~10 m and geomorphic to ~15 m). **Third instance of the silent-metadata trap**
+after the Sentinel-2 baseline offset and the Landsat TIRS resampling.
+
+⚠ **The endpoint serves benthic and geomorphic only** — no bathymetry, no seagrass layers. So the
+brief's F4 bullet 3, the 2019–20 vs 2023–24 Atlas seagrass comparison, **cannot be run through the
+free route**. A data-access limit, not a method limit, and registered as unavailable *before* it
+was attempted.
+
+#### 2.25c Depth in metres is not measurable here, and the search is recorded rather than asserted
+
+**ICESat-2 ATL24** — refraction-corrected coastal bathymetry, the obvious free source in water
+this clear. CMR reports **53 granules intersecting the Aqaba box**. Every one is a false positive
+of the granule polygon: checked on **8 granules covering all 4 distinct ground tracks, the
+smallest AND the largest of each** so the absence cannot be an artefact of picking cheap files,
+every beam returns **zero photons of any class at our latitudes**, nearest retained photon
+**133 km away**. ATL24 keeps only coastal photons and these tracks cross this latitude band over
+desert.
+
+⚠⚠ **Twelfth silent data trap, and it is the eighth one again in a different archive.** *A granule
+that intersects your search box is not a granule with data in your box.* The 2026-08-07 entry said
+this about a STAC bbox and a fill margin; here it is a CMR orbit polygon and **133 km**. Probe the
+pixels, never the polygon.
+
+GEBCO is deliberately **not** used: at 15 arc-sec one cell spans the entire 350 m cross-shore
+width of the Reserve, so it would put a number on the page the grid cannot support. UHSLC has no
+Eilat or Aqaba station. **F2 therefore reports its limit as an area and a cross-shore distance,
+both measured, and never in metres.**
+
+#### 2.25d Gate F2 — PASS. 29.7% of the Reserve has an optically detectable bottom
+
+267 winter Sentinel-2 scenes (Oct–Mar, cloud < 20%, one tile 36RXT), 2015–2026. **102 glinted
+(38.2%)**, 7 rejected for a clamped atmospheric correction, **158 used**. Deep-water reflectance
+on the used scenes is blue 0.0257 / green 0.0176 / NIR 0.0129 — decreasing with wavelength, the
+correct spectral shape for clear water and the opposite of glint's flat spectrum.
+
+Registered criterion: `R_pixel − median(R_deep) > 3 × (1.4826 × MAD of R_deep)` in the same scene,
+**one-sided** because a bottom can only add to the water-leaving signal, and a pixel counts as
+visible only if it clears that in **≥ 50% of usable scenes over ≥ 5 scenes**.
+
+| band | visible km² | % of the 2.713 km² marine band |
+|---|---|---|
+| **B02, primary** | **0.806** | **29.7%** |
+| B03, registered cross-check | 0.837 | 30.8% |
+
+**Registered kill condition was 25%. Measured 29.7% → PASS.**
+
+The optical limit as a distance — visible share of gulf water by distance from the waterline:
+
+| 0–50 m | 50–100 | 100–150 | 150–200 | 200–250 | 250–300 | 300–350 | 350–500 | 500–1000 |
+|---|---|---|---|---|---|---|---|---|
+| **82.5%** | 51.7% | 26.2% | 11.5% | 4.7% | 2.8% | 1.1% | **0.0%** | 0.0% |
+
+⚠ **The property ends almost exactly where the sensor does.** The Reserve's seaward boundary is at
+350 m and visibility reaches zero at 350 m. That coincidence is worth stating to ASEZA: a
+satellite-visible product and the gazetted marine area cover nearly the same ground, and nothing
+offshore of the boundary is recoverable optically anyway.
+
+Two products over one piece of ground, inside the band:
+
+| | km² |
+|---|---|
+| Allen Coral Atlas maps | 0.538 |
+| we measure as optically visible | 0.806 |
+| **both agree** | **0.477** |
+| visible to us, unmapped by the Atlas | 0.328 |
+| mapped by the Atlas, not visible to us | 0.061 |
+
+**We see 89% of what the Atlas maps.** The two are not the same quantity — a 5 m classified
+habitat map with a ~10 m depth cut against a 10 m detectability mask with none — and they agree
+on the part where they should.
+
+**`ki/kj` = 0.826, IQR 0.757–0.899**, below 1 on every scene, which is the physically correct sign
+for blue attenuating less than green in oligotrophic water. ⚠ It was fitted on the **registered
+fallback** region, not the Atlas `Sand` class, which yields only **50 pixels** here against a
+registered minimum of 200. The fallback mixes substrates and biases `ki/kj`; declared, not quietly
+substituted.
+
+⚠ **One threshold on this gate was not pre-registered, and it is flagged on the page it appears
+on.** Seven glint-free scenes returned deep-water blue of 0.0001–0.0040 against a median of
+0.0256, one with a robust sigma of exactly zero — Sen2Cor clamping dark winter water to its floor.
+Per scene that is fatal, because a collapsed sigma makes the whole gulf read as seafloor. The gate
+is recomputed with the filter off and both answers printed: **164 scenes and 29.6% against 158 and
+29.7%, PASS either way.** The registered "≥ 50% of scenes" rule had already absorbed it — 7 bad
+scenes in 165 cannot carry a majority vote. **The majority-vote construction was doing more work
+than it was registered to do.**
+
+#### 2.25e Gate F3 — FAIL at 0.94×. The reef varies no more than bare rock
+
+Eleven annual winter composites, 2016–2026, none below the registered 3-scene minimum, so **no GAP
+years**. The statistic is the per-pixel year-to-year standard deviation of the depth-invariant
+index, over pixels with ≥ 5 winter-years.
+
+| | median | p25 | p75 | pixels |
+|---|---|---|---|---|
+| static reference — Atlas Sand/Rock, > 100 m from a Gate D1 conversion | **0.1548** | 0.1211 | 0.2114 | 613 |
+| reef band — Atlas Coral/Algae inside the marine band | **0.1449** | 0.1149 | 0.1806 | 3,740 |
+
+**Ratio 0.94× against a registered 2.0× bar → FAIL.** The signal is fractionally *smaller* than
+the noise.
+
+⚠ **The margin is 2.0, and it is registered rather than borrowed.** The brief points at Gate D1's
+7.9×, but 7.9 was D1's *achieved* ratio; its *registered* bar was 2×, and 2× is the bar
+Sentinel-2 then failed at 1.4×.
+
+**A null indicts the implementation as well as the hypothesis, so the obvious confound was tested
+before the verdict was recorded.** Noise falls steeply with distance from shore, and the static set
+sits shoreward of the reef set (median 40 m against 51 m), which on its own would inflate the floor:
+
+| bin | 0–25 m | 25–50 | 50–75 | 75–100 |
+|---|---|---|---|---|
+| floor | 0.2041 | 0.1578 | 0.1297 | 0.1320 |
+| signal | 0.1626 | 0.1540 | 0.1462 | 0.1257 |
+| **ratio** | **0.80** | **0.98** | **1.13** | **0.95** |
+
+**Depth-matched, the ratio never approaches 2×. The null is not a depth confound**, and this table
+is now part of the gate rather than a footnote — it is the same class of error Gate B4 made when
+it compared a spatial sd against a validation RMSE.
+
+**Second check, and it closes the obvious escape route: more data would not help.** Flip rate
+against composite depth gives **Spearman −0.135, p = 0.711**. Thin composites do not flip more
+than deep ones, so the floor is **not a sampling limit** — it lives in the scene-to-scene
+radiometry and water column, not in the number of looks.
+
+**Tide** is reported as **M2 phase, never height** — no free tide model covers these dates (UHSLC
+has no local station; FES and TPXO need registration), and phase needs no model because it is
+astronomy. Nine of eleven composites spread across the cycle (resultant length R < 0.5); 2016
+(R = 0.509) and 2017 (R = 0.652) cluster and are flagged. This can show composites sample the
+cycle comparably; it cannot say how much water was over the reef.
+
+#### 2.25f Gate F4 — the registered null, and the change field is a noise map with structure
+
+F3 failed, so **F4 does not run as a change product and no benthic change is claimed for the
+Aqaba Marine Reserve, in any direction, over 2016–2026.** The change field is computed only to
+show what it contains. **None of the three checks below was pre-registered**, and none of them
+can promote a null to a result.
+
+| check | result | reading |
+|---|---|---|
+| **Direction** | 1,579 px = 0.158 km² exceed 2σ; **46.9% up, 53.1% down** | a real change has a direction; a coin flip is what symmetric noise gives — the same tell that overturned the flood signature |
+| **Spatial structure** | largest patch **67 px** against a reshuffled p95 of **14**; 523 patches against 1,018 | **CLUSTERED — and clustered is not real.** Residual glint, surf and atmospheric gradients all vary smoothly, so noise makes patches. The largest is 0.25% of the Reserve |
+| **Where the patches are** | change rate vs **local noise** Spearman **+0.714**; vs distance **−0.086** | the patches sit where the measurement is worst |
+| **Atlas agreement** | inside the mapped benthic extent **16.6%**, outside **24.0%**, ratio **0.69** | a real benthic signal concentrates where benthos is. This one avoids it |
+| **Temporal ordering** | the only works overlapping the Reserve, Aqaba New Port, completed **June 2014** — two winters before the series starts | clean by construction; a change field that *did* cluster there would indict the method |
+
+⚠ The spatial-structure check came back CLUSTERED, which is the exact shape of a post-hoc
+reversal. It is answered by asking *where* rather than by being reported as a finding, and the
+warning is printed beside the verdict rather than left in a docstring — the printed page is what
+gets quoted.
+
+**THE DELIVERABLE — the detection limit for a World Heritage property**
+
+> Of the Aqaba Marine Reserve's 2.713 km² of gazetted marine area, **29.7% (0.806 km²) has an
+> optically detectable bottom** in Sentinel-2. Over that area we can detect a benthic change of
+> more than **11.2% of the visible area between consecutive winters — 0.090 km²/yr**.
+> **Over eleven years, nothing exceeded it.**
+
+⚠ **That is a statement about this instrument in this water, not about the reef.** It does not say
+the Reserve is stable. It says a 10 m multispectral satellite cannot tell whether it is. The Atlas
+maps this coast at 5 m from PlanetScope and is the better instrument for *extent*; field survey
+remains the instrument for *condition*, and the UNDP/ASEZA seagrass assessment under the Global
+Fund for Coral Reefs is exactly that instrument already operating.
+
+#### 2.25g What Variable F needed that no previous variable anticipated — the rebuild log
+
+**Transferred unmodified, again, and the list is now boringly stable.** Register-before-looking;
+"a null indicts the implementation"; split before believing; two routes to every quantity; the
+glint detector at deep-water NIR > 0.02; the Sentinel-2 baseline 04.00 correction; the 10 m water
+mask and the largest-connected-component rule; windowed COG reads.
+
+**Rebuilt, and not predictable from any previous variable:**
+
+| Component | Why nothing before it needed one |
+|---|---|
+| **A gazetted boundary read out of a scanned figure in a management plan** | Every previous gate took its region from a box in `config.py`. None had a *legal* denominator, and none had to identify the CRS of a table that was mislabelled in its own source |
+| **A national grid (EPSG:3066) and a transform check against three wrong candidates** | Everything before was WGS84 → UTM 36N. A country's own cadastral projection had never appeared |
+| **A depth-invariant index** — Lyzenga log-ratio with a per-scene `ki/kj` fit | Every previous optical index was a fixed normalised difference. This one has a **fitted parameter**, which means it needs a training region, a minimum sample size, and a declared fallback |
+| **A per-scene atmospheric-correction quality gate** | Four variables of L2A and L2 surface reflectance, and none had met a product that clamps to its floor and reports it as data |
+| **A "was this granule's metadata lying?" probe at both size extremes** | The STAC-bbox lesson transferred; the *habit of checking the check* did not exist as code until ATL24 |
+| **Circular statistics** — resultant length over tidal phase | Every previous spread statistic was on a linear axis. Phase wraps, and an ordinary standard deviation over it is meaningless |
+| **A patch-size permutation null** | The project has temporal nulls, a spatial-box null and a temporal placebo. **A shuffle-within-mask null on the *morphology* of a change field is a fifth kind** |
+
+⚠ **The correction to the pattern, and it is the sharpest instance yet.** §2.24 concluded that the
+diagnostic layer's *rules* transfer while its *instruments* do not. Variable F is the cleanest
+confirmation: every rule transferred and **not one instrument did** — the boundary, the index, the
+quality gate, the metadata probe, the circular statistic and the morphology null are all new. The
+retrieval layer's cost still cannot be estimated from outside, and after eight variables that
+should now be treated as a property of the work rather than a failure of estimation.
+
+---
+
 ---
 
 ## §3 · Still blocked, and what it blocks

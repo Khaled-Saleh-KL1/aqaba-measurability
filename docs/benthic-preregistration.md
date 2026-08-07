@@ -1,8 +1,46 @@
 # Pre-registration — Variable F, Gates F2 / F3 / F4 (benthic change)
 
 **Registered:** 2026-08-08, **before** any depth-invariant index, noise floor or change field was
-computed. Gate F1 had already run — it is a coverage census, not a test, and its result is quoted
-below because it sets two of the thresholds registered here.
+computed. Registration committed **alone** as `4d1a3ae`; the analysis was written after it. Gate
+F1 had already run — it is a coverage census, not a test, and its result is quoted below because
+it sets two of the thresholds registered here.
+**Status:** ✅ **RUN 2026-08-08. F2 PASS · F3 FAIL · F4 reported as the registered null.**
+
+---
+
+## 0a. OUTCOME — the bottom is visible, and its signal is indistinguishable from bare rock
+
+| Gate | Registered bar | Measured | Verdict |
+|---|---|---|---|
+| **F2** visible share of the gazetted marine band | ≥ **25%** | **29.7%** (B02) · 30.8% (B03) | **PASS** |
+| **F3** reef-band variation ÷ noise floor | ≥ **2.0×** | **0.94×** (0.1449 ÷ 0.1548) | **FAIL** |
+| **F4** change field | conditional on F3 | not run as a product | **NULL** |
+
+**The deliverable, per §3.1:** of the Reserve's 2.713 km² of gazetted marine area, **29.7%
+(0.806 km²) has an optically detectable bottom**, and over it we can detect a benthic change of
+more than **11.2% of the visible area between consecutive winters — 0.090 km²/yr**. **Over eleven
+years nothing exceeded it.**
+
+**What this registration bought, concretely:**
+
+- **§1.1 saved the gate.** The denominator was fixed at 2.713 km² before the fraction was known.
+  Against the 84.9 km² box every earlier gate calls "the Reserve", 0.806 km² is 0.9% and F2 fails
+  by arithmetic.
+- **§2.3 saved the verdict.** The margin was registered at 2.0 rather than the 7.9 the brief
+  points at. Both give FAIL here, but 7.9 was an *achieved* value and copying it would have set a
+  threshold from a previous result.
+- **§1.5 was right in advance.** Depth in metres was registered as not measurable *before* ATL24
+  was searched; the search then confirmed it at 133 km. That is the difference between a
+  limitation and an excuse.
+- **§3.3 was right in advance.** The Atlas seagrass cross-check was registered as unobtainable
+  through the free route before it was attempted, so its absence is a recorded data-access limit
+  rather than a quietly dropped deliverable.
+
+⚠ **One threshold on the page was NOT registered** — the atmospheric-correction quality gate
+(`AC_MIN_BLUE_DEEP = 0.005`), added after seven scenes came back with deep-water blue clamped to
+the product's floor. It is declared wherever it appears and the gate is recomputed with it
+disabled: **29.6% against 29.7%, PASS either way.** The registered "≥ 50% of scenes" rule had
+already absorbed it.
 **Run it:** `python -m aqaba_chl.benthic.gate_f2` · `gate_f3` · `gate_f4`
 **Scope:** `docs/benthic-change-brief.md`. **Standing rules:** `docs/decisions.md`.
 

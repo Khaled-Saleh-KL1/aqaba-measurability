@@ -168,27 +168,43 @@ In priority order. **None of these may be claimed before its gate passes.**
 
 ```
 FIRST — the cheap checks. Nothing built before these report.
-  [ ] F1  what already exists (Atlas coverage, dates, classes)   ~hours
-  [ ] F2  optical depth limit + % of Reserve visible             ~1 day
+  [x] F1  what already exists (Atlas coverage, dates, classes)   PASS — Aqaba IS mapped; 19.8%
+  [x] F2  optical depth limit + % of Reserve visible             PASS — 29.7% vs a 25% bar
 
 THEN — only if the Reserve is meaningfully visible
-  [ ] F3  noise floor vs actual year-to-year variation           ~1–2 days
-  [ ] F4  the change field, cross-checked against the Atlas      ~1–2 days
+  [x] F3  noise floor vs actual year-to-year variation           FAIL — 0.94x vs a 2.0x bar
+  [x] F4  the change field, cross-checked against the Atlas      NULL — detection limit reported
 ```
 
 Two variables in this project cost time by building before checking. Do not make it three.
+
+**It did not become a third.** The order held: F1 cost hours and returned the gap as a number,
+F2 and F3 were built on one shared streaming pass over 267 scenes, and F3's failure stopped F4
+from being built as a product. Nothing was built before its gate reported.
 
 ---
 
 ## 7. Definition of done
 
-- [ ] F1 reported — exactly what already exists, and the gap defined in writing
-- [ ] F2 reported — optical depth limit and the fraction of the Reserve above it
-- [ ] F3 reported — noise floor, actual variation, and the ratio against a registered margin
-- [ ] F4 reported — change field or a null with the detection limit as a number
-- [ ] Cross-check against the Atlas performed and reported, agreement or not
-- [ ] `RESULTS.md` and `NUMBERS.md` updated with a source command per figure
-- [ ] The rebuild log: which components were needed here that no previous variable anticipated
+- [x] F1 reported — 533 benthic + 230 geomorphic Atlas polygons; **19.8% of the gazetted marine
+      band is mapped**, so the gap is the other 80%. Atlas seagrass on this coast: **2 polygons,
+      800 m²**
+- [x] F2 reported — **29.7% of the Reserve optically visible** (0.806 km² of 2.713), visibility
+      82.5% → 0% between the shore and 350 m. ⚠ **Depth in metres is NOT reported**: ATL24 is
+      empty within 133 km, GEBCO cannot resolve a 350 m band, and saying so is the finding
+- [x] F3 reported — floor **0.1548**, reef-band variation **0.1449**, **ratio 0.94× against a
+      registered 2.0× margin → FAIL**; depth-matched 0.80–1.13, and not a sampling limit
+- [x] F4 reported — **null**, with the detection limit at **11.2% of the visible Reserve per
+      winter step (0.090 km²/yr)**, nothing exceeding it in eleven years
+- [x] Cross-check against the Atlas performed and reported — **we see 89% of what the Atlas maps**
+      (0.477 of 0.538 km²) plus 0.328 km² it does not. ⚠ The **seagrass** comparison the brief
+      asked for is **not obtainable through the free route**: the anonymous GeoServer serves
+      benthic and geomorphic only, and that was registered before it was attempted
+- [x] `RESULTS.md` §2.25 and `NUMBERS.md` §4e updated, with a source command per figure
+- [x] The rebuild log — `RESULTS.md` §2.25g. **Every diagnostic rule transferred and not one
+      instrument did**: a gazetted boundary from a scanned figure, a national grid mislabelled in
+      its own source, an index with a *fitted* parameter, a per-scene atmospheric-correction gate,
+      a metadata-lied probe, circular statistics, and a morphology permutation null
 
 ---
 

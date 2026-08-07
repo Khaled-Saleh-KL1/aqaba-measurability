@@ -151,6 +151,87 @@ event criterion is a rank, so *n* was fixed at 20 in advance.
 | ⚠ Median rainfall with / without a signature | **15.68 / 20.93 mm**; signatures-at-larger-events **p = 0.993** | as above |
 | Largest six events showing a signature | **0 of 6**, including both 47 mm floods | as above |
 
+## 4e · Benthic change — Variable F
+
+⚠ **Layer 1 change detection, never habitat mapping.** No field data exist for this coast, so no
+pixel carries a class. ⚠ **We did not produce a benthic map** — the Allen Coral Atlas maps this
+coast at 5 m and is cited, not replaced.
+
+### 4e(i) · The Reserve itself — the denominator, and it is not the box earlier gates used
+
+| Figure | Value | Command |
+|---|---|---|
+| **Gazetted AMR marine band** — the Gate F denominator | **2.713 km²** at 10 m | `python -m aqaba_chl.benthic.reserve` |
+| Gazetted polygon, shoelace in **EPSG:3066** (Jordan TM, *not* UTM) | **2.577 km²** against a published **2.8** | as above |
+| Alongshore length, landward chain | **7.596 km** against a published **7 km** | as above |
+| Constructed band ÷ measured length × 350 m | **100.4%** — the two routes agree | as above |
+| Vertex probe against our own waterline | **5/6 landward on land, 5/6 seaward in water** | as above |
+| ⚠ `coastal.composites.RESERVE` — a **stretch box**, correct for Gates B1/B2/D1 | **84.9 km², 30× the reserve** — never a Gate F denominator | as above |
+
+### 4e(ii) · Gate F1 — what already exists
+
+| Figure | Value | Command |
+|---|---|---|
+| Allen Coral Atlas **benthic** polygons, Jordanian coast | **533**, **2.225 km²** | `python -m aqaba_chl.benthic.gate_f1` |
+| Allen Coral Atlas **geomorphic** polygons | **230**, **2.152 km²** | as above |
+| Two-route area check (our raster ÷ ACA `area_sqkm`) | **0.99** on both layers | as above |
+| **Atlas coverage of the gazetted marine band** | **0.538 km² = 19.8%** — 4/5 unmapped | as above |
+| ⚠ **Atlas seagrass, entire Jordanian coast** | **2 polygons, 800 m²** | as above |
+| Access route | **anonymous GeoServer WFS — NOT Earth Engine** | as above |
+| ⚠ Product date/version field | **none exists** — epoch quoted from documentation only | as above |
+| ⚠ Bathymetry / seagrass layers on that endpoint | **not served** — F4's Atlas seagrass check is unavailable free | as above |
+
+### 4e(iii) · Depth — measured to be unobtainable
+
+| Figure | Value | Command |
+|---|---|---|
+| ICESat-2 **ATL24** granules CMR reports over Aqaba | **53** | `python -m aqaba_chl.benthic.atl24` |
+| Distinct ground tracks | **4** | as above |
+| **Bathymetry photons actually in the AOI** | **0**, on the smallest *and* largest granule of every track | `--download` |
+| **Nearest retained photon** | **133 km** | as above |
+| ⚠ Depth in metres | **not reported** — no free source supports it | — |
+
+### 4e(iv) · Gate F2 — PASS
+
+| Figure | Value | Command |
+|---|---|---|
+| Winter Sentinel-2 scenes (Oct–Mar, cloud < 20%, tile 36RXT) | **267**; **102 glinted (38.2%)**, 7 AC-clamped, **158 used** | `python -m aqaba_chl.benthic.gate_f2` |
+| Deep-water reflectance, used scenes | blue **0.0257** / green 0.0176 / NIR 0.0129 | as above |
+| Detection threshold, median 3σ (blue) | **0.0062** | as above |
+| **Optically visible Reserve area — B02, primary** | **0.806 km² = 29.7%** | as above |
+| B03, registered cross-check | 0.837 km² = 30.8% | as above |
+| **Kill condition** | ≥ 25% → **PASS** | as above |
+| Visible share at 0–50 / 100–150 / 300–350 / > 350 m from shore | **82.5% / 26.2% / 1.1% / 0.0%** | as above |
+| Atlas ∩ ours inside the band | **0.477 km²** — we see **89%** of what the Atlas maps | as above |
+| Lyzenga `ki/kj` | **0.826**, IQR 0.757–0.899 (< 1 on every scene — correct sign) | as above |
+| ⚠ `ki/kj` training region | **registered fallback**, not Atlas `Sand` (50 px vs a 200 minimum) | as above |
+| ⚠ Sensitivity to the **unregistered** AC gate | **29.6% / 164 scenes** with it off vs **29.7% / 158** on — **PASS either way** | `gate_f2 --sensitivity` |
+
+### 4e(v) · Gate F3 — FAIL, and the null survives its own audit
+
+| Figure | Value | Command |
+|---|---|---|
+| Winter composites, 2016–2026 | **11**, no GAP years | `python -m aqaba_chl.benthic.gate_f3` |
+| **Noise floor** — year-to-year sd of DII, Atlas Sand/Rock | **0.1548** (613 px) | as above |
+| **Reef-band variation** — Atlas Coral/Algae in the band | **0.1449** (3,740 px) | as above |
+| **RATIO** | **0.94× against a registered 2.0× bar → FAIL** | as above |
+| Depth-matched ratios, 0–25 / 25–50 / 50–75 / 75–100 m | **0.80 / 0.98 / 1.13 / 0.95** — not a depth confound | as above |
+| Would more scenes help? flip rate vs composite depth | **Spearman −0.135, p = 0.711 — no** | as above |
+| Tide, M2 phase (**never height**) | 9 of 11 composites spread, R < 0.5; 2016 and 2017 clustered | as above |
+
+### 4e(vi) · Gate F4 — the registered null, and the detection limit
+
+| Figure | Value | Command |
+|---|---|---|
+| **Detection limit** | **11.2% of the visible Reserve per winter step = 0.090 km²/yr** | `python -m aqaba_chl.benthic.gate_f4` |
+| Per-pixel limit | **0.310 DII** (2× the floor) | as above |
+| **Change exceeding it, 2016 → 2026** | **none — NULL** | as above |
+| Direction of the change field | **46.9% up / 53.1% down** — a coin flip | as above |
+| Spatial structure | **CLUSTERED** (largest patch 67 px vs a reshuffled p95 of 14) | as above |
+| ⚠ …but change rate vs **local noise** / vs distance | **+0.714 / −0.086** — patches sit where measurement is worst | as above |
+| Change inside vs outside the Atlas benthic extent | **16.6% vs 24.0%, ratio 0.69** — avoids the reef | as above |
+| ⚠ **Benthic change claimed** | **none, in any direction** | — |
+
 ## 5 · Pier / skin-bulk
 
 | Figure | Value | Command |
