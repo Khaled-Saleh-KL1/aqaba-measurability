@@ -201,8 +201,18 @@ def fetch_precip(start: int = PRECIP_START_YEAR, end: int | None = None,
 # --------------------------------------------------------------------------------------
 
 def _open(files: list[Path]) -> xr.Dataset:
+    """Merge the store's files on their shared time axis.
+
+    ⚠ ``join="outer"`` is **pinned, not inherited**. xarray is changing this default to
+    ``"exact"``, which raises when the files' time axes are not identical — and they are not
+    identical here by design, because CDS may deliver ``u`` as one full-range file while ``v``
+    arrives in two halves. Leaving it to the default means this loader keeps working until an
+    xarray upgrade turns a working store into a ``ValueError``. A default that is about to change
+    under you is the same class of hazard as an undeclared reflectance offset: nothing in the call
+    tells you, and the failure arrives later and elsewhere.
+    """
     ds = xr.open_mfdataset([str(f) for f in files], combine="by_coords",
-                           compat="override", coords="minimal")
+                           compat="override", coords="minimal", join="outer")
     return ds.rename({"valid_time": "time"}) if "valid_time" in ds.dims else ds
 
 
@@ -232,10 +242,32 @@ def load_wind_speed(out_dir: Path = WIND_DIR) -> pd.Series:
             f"from {len(files)} file(s). Wait for `python -m aqaba_chl.ingest.era5_aux --what wind` "
             "to finish; a speed computed from one component alone is wrong and biased low.")
     u, v = ds[got["u"]], ds[got["v"]]
+
+    # ⚠ **The two components' time axes must match, and a split store is where they stop matching.**
+    # CDS delivers whatever blocks it manages, so u may arrive as one full-range file while v
+    # arrives as two halves. Any step present in one component and absent from the other becomes a
+    # silent NaN in the speed — harmless downstream, because `gate_c1.wind_at` refuses to
+    # extrapolate and Gate C1 counts unresolved acquisitions separately rather than calling them
+    # "outside the window" — but a store with a seam is a store worth knowing about. This is the
+    # "two routes to the same quantity" check (`decisions.md` 2026-08-08) applied to the store's
+    # own axis: u's time steps and v's time steps are two routes to "when was it windy".
+    other = [d for d in u.dims if d != "time"]
+    u_ok = u.notnull().any(dim=other).to_series()
+    v_ok = v.notnull().any(dim=other).to_series()
+    seam = int((u_ok & ~v_ok).sum() + (v_ok & ~u_ok).sum())
+    if seam:
+        miss = sorted(set(u_ok[u_ok & ~v_ok].index) | set(v_ok[v_ok & ~u_ok].index))
+        log.warning("⚠ %d time step(s) have one wind component but not the other (%s .. %s) — "
+                    "a seam between blocks. They become NaN and are reported as unresolved, "
+                    "never as outside the wind window.", seam, miss[0], miss[-1])
+
     spd = (u ** 2 + v ** 2) ** 0.5
     dims = [d for d in spd.dims if d != "time"]
     s = spd.mean(dim=dims).to_series().sort_index()
-    return s[~s.index.duplicated(keep="first")].rename("wind_ms")
+    s = s[~s.index.duplicated(keep="first")].rename("wind_ms")
+    s.attrs["seam_steps"] = seam
+    s.attrs["n_files"] = len(files)
+    return s
 
 
 def load_precip(out_dir: Path = PRECIP_DIR) -> pd.Series:

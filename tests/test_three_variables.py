@@ -489,3 +489,36 @@ def test_every_cost_line_carries_a_confidence_label():
     assert len(headers) >= 5
     for ln in headers:
         assert any(tag in ln for tag in ("[listed", "[quote", "[regulatory")), ln
+
+
+def test_a_split_wind_store_merges_and_reports_its_seam(tmp_path):
+    """CDS delivers whatever blocks it manages, so u may arrive full-range while v arrives in two
+    halves. The merge must work, and any step with one component but not the other must be
+    reported rather than becoming a silent NaN nobody counted."""
+    import warnings
+
+    import xarray as xr
+
+    from aqaba_chl.ingest import era5_aux as A
+
+    def mk(name, var, y0, y1, val):
+        t = pd.date_range(f"{y0}-01-01 03:00", f"{y1}-12-31 16:00", freq="6h")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            xr.Dataset({var: (("valid_time", "latitude", "longitude"),
+                              np.full((len(t), 2, 2), val, dtype="float32"))},
+                       coords={"valid_time": t, "latitude": [29.5, 29.25],
+                               "longitude": [34.9, 35.1]}).to_netcdf(tmp_path / name)
+
+    mk("era5_s1wind_2014_2026_10m_u_component_of_wind.nc", "u10", 2014, 2026, 3.0)
+    mk("era5_s1wind_2014_2019_10m_v_component_of_wind.nc", "v10", 2014, 2019, 4.0)
+    mk("era5_s1wind_2020_2026_10m_v_component_of_wind.nc", "v10", 2020, 2026, 4.0)
+
+    s = A.load_wind_speed(tmp_path)
+    assert s.index.min().year == 2014 and s.index.max().year == 2026
+    assert s.index.is_monotonic_increasing and not s.index.duplicated().any()
+    resolved = s.dropna()
+    assert np.allclose(resolved.values, 5.0), "sqrt(3^2 + 4^2) on every resolved step"
+    # the seam is counted, not hidden
+    assert s.attrs["seam_steps"] == int(s.isna().sum())
+    assert s.attrs["n_files"] == 3
