@@ -211,3 +211,71 @@ outside the rule the project holds everything else to.
 
 **Stage 1 should happen regardless of whether anything else does**, because it is not a feature.
 It is the difference between results that can be defended and results that are remembered.
+
+---
+
+## (worth revisiting) — notes from the ingest-build session
+
+Added 2026-08-06 by the session that wrote `aqaba_chl/ingest/`. These are things a
+systemization pass is likely to get wrong, written by the party that made the mistakes.
+
+### The gap is coverage, not bash
+
+Nothing load-bearing ever lived only in a shell command. The decade pull ran through
+`python -m aqaba_chl.ingest.gridded` — argparse, batching, retries, checkpointing, tests.
+The genuinely ad-hoc work was three throwaway things, and none of it is missing:
+
+| Ad-hoc thing | Where its result was persisted |
+| --- | --- |
+| CMR product discovery | `CHL_PRODUCTS` / `L2_PRODUCTS` + `PRODUCTS_VERIFIED_ON` in the ingest modules |
+| Store inspections (`open_zarr`, print stats) | nowhere — throwaway by design |
+| Chart palette validation | not part of the system |
+
+### ⚠ Three packages are STUBS, not implementations
+
+Their directories exist and their `__init__.py` names the owning task, so a reader
+scanning module names will assume the capability exists. It does not.
+
+| Path | Lines | Task | What is actually absent |
+| --- | --- | --- | --- |
+| `aqaba_chl/masks/` | 16 | `B1` | land-adjacency buffer, depth mask, `l2_flags` decoding |
+| `aqaba_chl/app/` | 11 | `E2` | the dashboard |
+| — | — | `E1`, `E3` | **forecast registry and the scheduled run loop** |
+
+**`E1` is the one that matters.** Until a forecast is archived at issue time with the data
+situation that produced it, the system can forecast but cannot tell you whether it forecasts
+*well* — skill is only measurable after the fact, and an overwritten forecast is gone. Two
+rules it must enforce: rows are append-only (a correction is a new row with a new
+`model_version`, never an edit), and CRPS is imported from the modelling module rather than
+reimplemented, or the dashboard and the model will quietly disagree.
+
+### Do not re-derive the ingest traps — they are already written down
+
+`docs/findings-log.md` §4 catalogues ten failure modes that each cost real hours. Point at it;
+do not rediscover it. The dangerous ones produced **no error at all**:
+
+- `earthaccess.open()` **short-returns** under load; `zip()` then truncates silently — lost
+  ~⅓ of a decade with zero warnings, zero retries, zero errors.
+- CMR **lists every granule twice from 2023 onward** — would have double-weighted three years
+  of any climatology, and still passed schema validation.
+- A logger at INFO under a root handler at WARNING — a multi-hour run went completely silent.
+
+**The meta-rule for any systemization work: instrument the thing that would look normal if it
+broke.** Every silent failure above was caught only by a counter advancing more slowly than
+arithmetic said it should.
+
+### Two structural habits worth keeping
+
+- **Checkpoint before anything long-running.** Nothing was written until the whole pull
+  finished, and that cost an hour twice. `gridded.py` now writes chlorophyll before SST is
+  attempted.
+- **Declare verified facts in the registry rather than probing for them.** `MODISA_L3m_SST`
+  carries `streamable=False` because probing for it cost a batch *and* once hung a run
+  indefinitely (120 sockets, 0% CPU, no timeout).
+
+### One stale claim to fix while you are in here
+
+`docs/findings-log.md` §2.5 still describes the latitude gradient as surviving. It did not —
+expanding from 12 to 23 basins collapsed it (Spearman +0.580 → +0.394, p = 0.063; high-latitude
+alone +0.220, p = 0.47), and Labrador and the Gulf of Alaska sit at the same latitude with
+opposite signs. That is the last known-stale claim in the repo.
