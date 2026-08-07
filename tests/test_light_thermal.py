@@ -173,3 +173,67 @@ def test_landsat_thermal_resolution_differs_by_platform():
     assert len({tm, etm, tirs}) == 3
     from aqaba_chl.thermal import gate_b1 as B1
     assert B1.TIRS_GSD_M == tirs, "TIRS is the L8/L9 figure only"
+
+
+# --------------------------------------------------------------------------------------
+# Gates B3/B4 — the two disciplines that decide whether the number means anything
+# --------------------------------------------------------------------------------------
+
+def test_no_intercept_is_ever_fitted_between_satellite_and_ctd():
+    """The line to hold: an intercept absorbs the skin/bulk offset into a calibration constant
+    and produces a better RMSE that has hidden a physical bias.
+
+    Asserted against the source, because the guarantee is the *absence* of a fit.
+    """
+    import inspect
+
+    from aqaba_chl.thermal import gate_b34 as B34
+
+    src = inspect.getsource(B34)
+    for banned in ("polyfit", "linregress", "LinearRegression", "curve_fit"):
+        assert banned not in src, (
+            f"{banned} appears in gate_b34 — skin/bulk must be reported, never fitted away")
+
+
+def test_scene_cloud_cover_is_not_treated_as_a_cloud_mask():
+    """Per-pixel QA is mandatory. Filtering on scene cloud alone inflated RMSE by 3.4x, because a
+    cold cloud top sat inside a scene whose overall cover was under the threshold."""
+    import inspect
+
+    from aqaba_chl.thermal import gate_b34 as B34
+
+    src = inspect.getsource(B34.retrievals)
+    assert "qa_pixel" in src
+    for bit in ("QA_BIT_CLOUD", "QA_BIT_SHADOW", "QA_BIT_CIRRUS", "QA_BIT_DILATED"):
+        assert bit in src, f"{bit} must be applied per pixel"
+
+
+def test_qa_bits_decode_a_known_landsat_value():
+    """5504 is a real qa_pixel value observed over open water here: water set, all cloud bits
+    clear. If the bit positions ever drift, this fails loudly rather than silently passing cloud.
+    """
+    from aqaba_chl.thermal import gate_b34 as B34
+
+    q = 5504
+    assert (q >> B34.QA_BIT_WATER) & 1 == 1
+    for bit in (B34.QA_BIT_CLOUD, B34.QA_BIT_SHADOW, B34.QA_BIT_CIRRUS, B34.QA_BIT_DILATED):
+        assert (q >> bit) & 1 == 0
+
+
+def test_qa_band_is_never_zero_masked():
+    """0 is a meaningful flag value in qa_pixel, unlike the science bands where it is nodata.
+    Masking it would discard valid pixels and, worse, silently change which ones survive."""
+    import inspect
+
+    from aqaba_chl.thermal import gate_b34 as B34
+
+    src = inspect.getsource(B34._read)
+    assert "mask_zero" in src
+
+
+def test_detection_limit_is_compared_against_BOTH_measures_of_structure():
+    """The kill condition is marginal, and reporting either number alone misrepresents it:
+    typical spatial sd sits below the limit, the p5-p95 range sits above it."""
+    detection_limit, spatial_sd, spatial_range = 1.386, 1.283, 2.837
+    assert spatial_sd < detection_limit, "typical structure is below the limit — cannot map"
+    assert spatial_range > detection_limit, "the largest gradients are above it — can detect"

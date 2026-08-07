@@ -397,6 +397,109 @@ Cloud is negligible in Aqaba (median scene cloud 0.61% for Sentinel-2), but **ve
 - **Report per month.** Glint made summer disappear for optical; confirm thermal does not have its own seasonal hole
 - Note the overpass time and that it is mid-morning, not the diurnal maximum
 
+## B4-RESULT. Gates B3 + B4 → **RUN 2026-08-07**
+
+> **`python -m aqaba_chl.thermal.gate_b34`** · matchups at `data/processed/thermal_matchups_qa.csv`
+>
+> ### B3 — the two retrievals turn out to be one retrieval
+>
+> Both were built as specified: the delivered C2 L2 Surface Temperature, and a **recomputed
+> single-channel radiative transfer** from the intermediate bands the product ships alongside it
+> (`trad`, `urad`, `drad`, `atran`), with seawater emissivity substituted.
+>
+> | | bias | RMSE |
+> |---|---|---|
+> | as delivered | −0.187 K | 1.386 K |
+> | recomputed, ε = 0.99 | −0.192 K | 1.389 K |
+>
+> **They differ by 0.003 K. These are not two methods.** The reason is measurable: **the product's
+> own emissivity over this water is 0.9880, identical on every matchup**, against the 0.99 the
+> recomputation substitutes. The nearshore study §B4 cites attributed its improvement to
+> *emissivity assumptions over water* — **that hypothesis does not transfer here**, because
+> Collection 2 already applies a near-correct seawater value. A genuinely different second method
+> would have to change the **atmospheric** correction, not the emissivity.
+>
+> ### ⚠⚠ B4 — a 3.4× error in our own implementation, found before it was reported
+>
+> The first pass returned **RMSE 4.66 K** against the brief's 0.2–1.1 K expectation band. The
+> outliers decided it:
+>
+> ```text
+>   station   date         CTD      satellite   diff
+>   A         2014-01-12   22.4 C    9.7 C     -12.8 K
+>   OS        2014-01-12   22.5 C    9.8 C     -12.6 K
+>   FF        2014-01-12   22.5 C   12.4 C     -10.1 K
+> ```
+>
+> **All three stations read 10–13 K too cold on the same day.** Water does not cool 13 K at three
+> separate locations at once — that is a cold cloud top, inside a scene whose *overall* cloud
+> cover was below the 20% filter. **Scene-level cloud cover is not a cloud mask**, and per-pixel
+> `qa_pixel` was missing.
+>
+> The outliers were **not** dropped. The mask was fixed and everything re-run:
+>
+> | | n | bias | median | RMSE |
+> |---|---|---|---|---|
+> | scene cloud only | 23 | −1.732 K | −0.271 | **4.660 K** |
+> | **per-pixel QA** | 18 | **−0.187 K** | +0.073 | **1.386 K** |
+>
+> **One date was responsible for a 3.4× RMSE inflation.** The mask also correctly rejects Landsat 7
+> SLC-off gap pixels, which the first pass was silently averaging across.
+>
+> ### Validation, with confidence intervals because n = 18
+>
+> | | value | 95% CI |
+> |---|---|---|
+> | RMSE | **1.386 K** | [0.777, 1.882] |
+> | bias | −0.187 K | **[−0.863, +0.403]** |
+>
+> RMSE sits just above the brief's 0.2–1.1 K expectation band, and the CI overlaps it.
+>
+> ### ⚠⚠ SKIN VERSUS BULK — REPORTED AS UNRESOLVED, NOT FITTED AWAY
+>
+> **No intercept is fitted anywhere in this module.** An intercept would have absorbed the
+> skin/bulk offset into a calibration constant and produced a better-looking RMSE that had quietly
+> hidden a physical bias.
+>
+> | | |
+> |---|---|
+> | expected cool-skin offset (literature) | 0.1 – 0.5 K, satellite cooler |
+> | measured bias | −0.187 K — **CI spans zero** |
+> | scatter (sd) | 1.373 K |
+> | **offset ÷ scatter** | **0.22×** |
+>
+> **The offset we are trying to see is roughly a fifth of our noise, so it cannot be measured at
+> n = 18.** The sign is right and the magnitude is plausible, and that is all that may be said.
+> **Reported as unresolved.** Resolving it needs more matchups and a wind record spanning them —
+> the wind series available here starts in 2011 while the CTD casts start in 2004, so a
+> wind-dependent cool-skin model cannot be fitted across the matchup set either.
+>
+> ### The detection limit, as a number — and the kill condition is genuinely marginal
+>
+> §B5 asks whether RMSE exceeds the spatial variation we want to detect. Measured on eight L8/9
+> scenes over the Reserve, QA-masked:
+>
+> | | value | vs detection limit |
+> |---|---|---|
+> | **detection limit (RMSE, 1σ)** | **1.386 K** | — |
+> | typical within-Reserve spatial sd | 1.283 K | **0.93× — below the limit** |
+> | within-Reserve p5–p95 range | 2.837 K | **2.05× — above the limit** |
+>
+> **So the answer is neither pass nor fail, and saying either alone would misrepresent it:**
+>
+> - **Typical reef-scale structure cannot be mapped.** The everyday spatial sd is at or under the
+>   uncertainty, so a routine thermal map of the Reserve would be showing mostly noise.
+> - **The strongest gradients can be detected.** Anything above roughly **1.4 K** is resolvable,
+>   and the Reserve routinely spans ~2.8 K between its coolest and warmest 5%.
+>
+> ⚠ Part of that 1.283 K "structure" is itself retrieval noise, so the ratio of 0.93 is an upper
+> bound on the real signal-to-noise. The honest product statement is **anomaly detection above
+> ~1.4 K, not thermal mapping** — which is §B6 item 3, not items 1 or 2.
+>
+> ⚠ n = 18 spans 2013–2018 only, because the RT intermediate bands ship with Landsat 8/9. The
+> pre-2013 archive can still be validated against the delivered ST band, but not with the
+> two-method comparison.
+
 ## B4. Gate B3 — retrieval
 
 Retrieval method has **regional dependence** — the best performer varies by coastal area. Do not assume; test at least two and report both.

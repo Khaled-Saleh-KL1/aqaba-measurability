@@ -65,6 +65,13 @@ CHL_PRODUCTS = {
     "seawifs": {"short_name": "SeaWiFS_L3m_CHL", "version": "2022.0", "var": "chlor_a"},
 }
 
+#: Diffuse attenuation coefficient at 490 nm — the underwater-light product, added 2026-08-07
+#: for Variable A of the light/temperature brief. Same collection family, same processing version
+#: and same OB_CLOUD provider as chlorophyll, so it rides the identical ingest path.
+KD_PRODUCTS = {
+    "modis_aqua": {"short_name": "MODISA_L3m_KD", "version": "2022.0", "var": "Kd_490"},
+}
+
 SST_PRODUCTS = {
     # streamable=False is a verified fact, not a default: oceandata.sci.gsfc.nasa.gov does not
     # serve HTTP range requests. Probing for it costs a batch and, at scale, hung a run
