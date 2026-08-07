@@ -904,6 +904,70 @@ there, not just for known new work.
 
 ---
 
+### 2.14 Day-1 gates of the light/temperature brief — both PASS
+
+[light-and-temperature-brief.md](docs/light-and-temperature-brief.md) §5 Day 1. Both gates are
+the cheap kill-checks that decide whether either variable is worth building, and **both survived**
+— the first time in this project that a Day-1 gate has passed for a new variable.
+
+#### Gate A1 — does Secchi vary? `python -m aqaba_chl.light.gate_a1`
+
+1,194 readings, 8 stations, 2004–2018.
+
+| | value | kill threshold |
+|---|---|---|
+| median | 24.0 m | |
+| **IQR** | **6.0 m = 25.0% of median** | < 15% → stop |
+| range | **4 – 42 m** | |
+| seasonal amplitude | **4.2 m**, clearest Oct, murkiest Mar | needs coherence |
+
+**PASS on both limbs.** Variance split: seasonal 10.9%, interannual 6.1%, **within-month residual
+32.5%** — most of it short-timescale, consistent with a hand-read disk. Expect noisy per-cast
+matchups even if the seasonal signal is real.
+
+- ⚠ **29 readings of exactly 0.0 m treated as missing.** A sentinel, not a measurement; counting
+  them would have inflated the spread and could have flipped the verdict.
+- ✅ **No era step, and reassuringly so:** medians 24.0 vs 25.0 m across 2011, with within-era
+  slopes **+0.287 and +0.239 m/yr**. Consistent slopes across a boundary are a real trend, not an
+  observer change (standing rule 6, satisfied in the positive direction). **The water is getting
+  clearer at ~0.25 m/yr.**
+- ⚠ **Clarity is NOT a chlorophyll proxy here** — the two monthly climatologies correlate at
+  **−0.125 (p = 0.70)**. In water this oligotrophic, phytoplankton contributes little to
+  attenuation. Good: Secchi carries independent information. Bad: **chlorophyll cannot validate
+  it**, and the clear-water-floor risk in §A6 is sharpened.
+
+#### Gate B1 — pure-water TIRS pixels in the Reserve? `python -m aqaba_chl.thermal.gate_b1`
+
+| | count |
+|---|---|
+| Reserve water area | 3.017 km² |
+| **100 m cells entirely water** | **249** |
+| cells with any land | 54 |
+
+**PASS.** The brief's "3–4 pixels wide" was right about width and understated the budget: the
+Reserve is ~3.5 pixels across but ~70 long.
+
+⚠⚠ **The trap this gate caught.** Landsat Collection 2 delivers TIRS **resampled onto the 30 m
+OLI grid**; the instrument resolves **100 m**. Same water, two grids:
+
+| grid | "pure water pixels" |
+|---|---|
+| instrument, 100 m | **249** |
+| delivered, 30 m | **3,223** — a **12.9× overcount** |
+
+Any uncertainty built on the delivered grid would be wrong by √12.9 ≈ 3.6×. **Report thermal
+statistics at 100 m; the 30 m grid is a resampling, not a measurement.** This is the ninth silent
+data trap in this project and the brief predicted there would be one.
+
+⚠ The Reserve boundary is a geometric approximation, not the gazetted polygon. Counts must not be
+quoted as the Reserve's own.
+
+**Blocker recorded:** Landsat C2 on AWS is Requester-Pays and refuses anonymous access.
+**Planetary Computer serves the same collection with anonymous SAS signing (verified)** — that is
+the route for Gates B2–B4, and no USGS account is needed.
+
+---
+
 ---
 
 ## §3 · Still blocked, and what it blocks
