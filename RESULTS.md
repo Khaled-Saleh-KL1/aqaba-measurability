@@ -1423,7 +1423,53 @@ resolution, threshold or processing choice recovers it; a 700 m² slick is not a
 **Verdict: CASE STUDY, NOT VALIDATION.** Two events, one look each at useful lag, is not a detection
 rate. Registered §1.5 stands: **no operational oil-spill alert may be claimed.**
 
-### 2.23 The rebuild log — what these three variables needed that no previous one anticipated
+### 2.23 Variable E — the flood catalogue, and floods happen in the optical record's *good* season
+
+Registered `069c863`, source amended to CHIRPS in `6da3f82`, both before any total was ranked.
+`python -m aqaba_chl.flood.catalogue --events-only` · [registration](docs/three-variables-preregistration.md) §3
+
+⚠⚠ **Not a product, and no outcome makes it one.** Rainfall forecasting for Aqaba is the Jordan
+Meteorological Department's job. This closes a question the Gate B clarity null left open.
+
+**The rainfall series.** CHIRPS v2.0 p05 (0.05°, ~5.5 km), catchment mean over Wadi Yutum,
+**15,522 days, 1984-01-01 → 2026-06-30, all 43 years present**. Mean 0.258 mm/d; 1,881 days above
+0.1 mm; **54 days above 10 mm**.
+
+**The catalogue — top 20 by rank, declustered at 7 days:**
+
+| | |
+|---|---|
+| range | **14.83 – 47.08 mm/day** catchment mean |
+| **clearing the descriptive 10 mm bar** | **20 of 20** |
+| span | 1984-12-26 → 2025-12-06 |
+| in the Sentinel-2 era (2015+) | 6 of 20 |
+| largest two | **2025-12-06 (47.08 mm)** and **1985-12-17 (47.05 mm)** |
+
+**The base rate corroborates the published one, and that was not guaranteed.** §3.2 registered
+n = 20 because Aqaba's flash floods are reported as roughly biennial. Twenty events over 42 years is
+**one per 2.1 years** — and every one of them clears an independently registered 10 mm bar. A rank
+criterion returns 20 events whether or not any is a flood; the mm column is what shows they are.
+
+#### The finding that makes a null informative rather than ambiguous
+
+| month | Dec | Jan | Mar | Feb | Nov | **Apr–Oct** |
+|---|---|---|---|---|---|---|
+| events | **11** | 3 | 3 | 2 | 1 | **0** |
+
+**Every event in the catalogue falls between November and March.** Now put that beside the glint
+result (`decisions.md` 2026-08-07): the optical record over this basin delivers **22.4 clear looks a
+year in Oct–Mar and 1.9 in Apr–Sep**, with **zero in August across 9.6 years**.
+
+⚠ **Floods here occur entirely inside the optical record's good season.** That closes the most
+obvious escape route from a null: if no surface signature is found at these events, it cannot be
+because the satellite was blind when they happened. **The hyperpycnal test is being run in the best
+observing conditions this basin offers**, which is the strongest position from which to report
+either outcome — and it is a coincidence of climate, not a design choice.
+
+⚠ **The catalogue is not a flood climatology and may not be quoted as one.** A rank criterion
+fixes n in advance; it says nothing about how many floods there were.
+
+### 2.24 The rebuild log — what these three variables needed that no previous one anticipated
 
 Brief §7 asks for this, and `decisions.md` (2026-08-07) already recorded *why* the question is hard:
 the "70% transfers / 30% rebuild" estimate was **wrong in kind**, because the two components that

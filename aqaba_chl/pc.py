@@ -119,6 +119,7 @@ def search(sensor: str, bbox, start: str, end: str, cloud_max: float = 20.0) -> 
                         or f"{p.get('landsat:wrs_path')}/{p.get('landsat:wrs_row')}",
                 # Load-bearing for Sentinel-2 — see S2_BOA_ADD_OFFSET. Nothing else announces it.
                 "baseline": p.get("s2:processing_baseline"),
+                "bbox": f.get("bbox"),
                 "assets": {k: v["href"] for k, v in f["assets"].items()},
             })
         nxt = [ln for ln in j.get("links", []) if ln.get("rel") == "next"]
