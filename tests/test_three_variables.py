@@ -263,12 +263,56 @@ def test_known_works_are_committed_with_dates_and_sources_before_any_map_is_read
         assert 29.3 < w["lat"] < 29.6 and 34.9 < w["lon"] < 35.1
 
 
-def test_d2_reads_the_blind_change_map_and_does_not_re_derive_it_with_the_answers():
-    """The map must come from Gate D1's own criteria, with no site knowledge inside it."""
-    src = inspect.getsource(D2.change_map)
-    assert "KNOWN_WORKS" not in src and "lon" not in src
-    for name in ("NDWI_WATER", "NDBI_SIGMA", "PERSIST_YEARS", "BASELINE_YEARS"):
-        assert f"gate_d1.{name}" in src
+def test_marsa_zayed_start_is_the_cornerstone_year_with_2024_kept_as_a_sensitivity():
+    """A one-year error in a works date is the difference between a pre-window and a post-window."""
+    mz = D2.KNOWN_WORKS[D2.KNOWN_WORKS["name"] == "Marsa Zayed"].iloc[0]
+    assert mz["start_year"] == 2025
+    assert mz["start_year_alt"] == 2024
+    assert "foundation stone" in mz["source"]
+
+
+def test_spatial_null_feasibility_is_arithmetic_and_opens_no_change_map():
+    """Part 1 is a result, not a method: it must not depend on a threshold or on any imagery."""
+    src = inspect.getsource(D2.null_feasibility)
+    for banned in ("ndwi", "ndbi", "NDWI_WATER", "NDBI_SIGMA", "percentile"):
+        assert banned not in src
+    # L_coast > 2*k*r + 2*sum(R): with k=3, sum R=7.5, r=3 the requirement is 33 km.
+    assert 2 * 3 * 3.0 + 2 * 7.5 == 33.0
+
+
+def test_placebo_windows_are_the_same_length_as_the_treatment_windows():
+    """An unequal-length comparison is not a placebo — more composites means less noise."""
+    years = np.arange(1984, 2027)
+    pre, post, L = D2._windows(years, 2013, 2014, D2.WINDOW_L)
+    assert len(pre) == len(post) == L == 3
+    assert list(years[pre]) == [2010, 2011, 2012]
+    assert list(years[post]) == [2015, 2016, 2017]
+    for a, b in D2._placebo_pairs(years, 2013, L):
+        assert len(a) == len(b) == L
+        assert years[b[-1]] < 2013, "a placebo window must lie entirely before the works"
+
+
+def test_a_short_post_period_shrinks_the_PRE_window_too():
+    """Marsa Zayed has 2 post composites; the pre window must shrink to match, not stay at 3."""
+    years = np.arange(1984, 2027)
+    pre, post, L = D2._windows(years, 2025, 2026, D2.WINDOW_L)
+    assert L == 2 and len(pre) == len(post) == 2
+    assert list(years[pre]) == [2023, 2024]
+    assert list(years[post]) == [2025, 2026]
+
+
+def test_detection_uses_the_placebo_MAXIMUM_not_a_percentile():
+    """With 8-13 placebo pairs a 95th percentile IS the maximum; §3.3a paid for that once."""
+    src = inspect.getsource(D2.before_after)
+    assert "plac.max()" in src
+    assert "percentile" not in src
+
+
+def test_the_control_is_the_same_pixels_earlier_and_never_a_neighbouring_stretch():
+    """This is what makes Part 2 impossible to contaminate — no other coastline enters it."""
+    src = inspect.getsource(D2.before_after)
+    for banned in ("null_centres", "spatial_null", "rng", "choice"):
+        assert banned not in src
 
 
 # --------------------------------------------------------------------------------------

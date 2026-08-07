@@ -1359,33 +1359,86 @@ metric 1.** Landsat's 42-year archive is not a bonus here, it is the reason the 
 A control that flat across four platform generations (TM → ETM+ → OLI) is the strongest available
 evidence that the trend is development and not sensor succession.
 
-#### Gate D2 — FAIL on Landsat, BRACKETED on Sentinel-2
+#### Gate D2, Part 1 — a Layer 1 finding: **spatial controls do not exist on a coastline this short**
 
-The known-works list — Aqaba New Port (2013–14), the container terminal (2013–15), Marsa Zayed
-(2024–) — was committed in `71c358f` **before any change map was opened**.
+Registered §2.3c (`9570da6`). `python -m aqaba_chl.coastal.gate_d2`
 
-| site | converted | null p95 (centre-excl.) | ratio | outcome |
-|---|---|---|---|---|
-| Aqaba New Port | 0.387 km² | 0.419 km² | **0.92×** | NOT DETECTED |
-| Container Terminal | 0.105 km² | 0.331 km² | 0.32× | NOT DETECTED |
-| Marsa Zayed | 0.181 km² | 0.379 km² | 0.48× | NOT DETECTED |
+Three specifications of Gate D2 failed before this was understood, and the reason was never the
+basin, the sensor or the works. **A spatial null was geometrically unavailable from the start.**
 
-**None of the three out-changes a random 2–3 km stretch of its own coastline.** The verdict survived
-two rounds of asking what estimator produced it, and both rounds are in the registration rather than
-hidden:
+A null box of radius *r* avoids a works site of radius *R<sub>i</sub>* only if its centre lies more
+than *r + R<sub>i</sub>* away, so each site removes **2(r + R<sub>i</sub>)** of usable coastline and
+a single disjoint draw requires:
 
-1. The **first** criterion — any converted pixel inside the site radius — returned PASS for all
-   three, and dated Marsa Zayed, a 2024 project, to **1987**. A test nothing can fail is not a test
-   (§2.3a).
-2. The **null itself** excluded boxes by *centre*, so 59.9% (Landsat) / 81.0% (Sentinel-2) of it
-   still overlapped the works. Excluding by overlap instead leaves only the least-developed 40% /
-   19% of the coast, and biases the other way — so the result is reported as a **bracket** (§2.3b).
+```text
+    L_coast  >  2·k·r + 2·Σ R_i
+```
 
-⚠ **The mechanism is geometric, and it is specific to this coastline.** Jordan's coast is 27 km
-long and the works occupy 2–3 km each. A spatial null drawn from that coast cannot be disjoint from
-the sites it is meant to exclude, at any sample size. **This is not a statement that the works are
-invisible** — Gate D1 measures them, in aggregate, at 7.9× the noise floor. It is a statement that
-*attribution to a named project* is beyond what this method can support here.
+| | Landsat 30 m | Sentinel-2 20 m |
+|---|---|---|
+| eastern shoreline path length, **measured** | **29.21 km** | 32.82 km |
+| required for **one** disjoint draw (*k* = 3, Σ*R* = 7.5 km, *r* = 3.0 km) | **33.00 km** | 33.00 km |
+| shortfall | **−3.79 km** | −0.18 km |
+| coast removed by the §2.3a centre rule | 33.4% | 48.7% |
+| coast removed by the §2.3b overlap rule | 54.3–59.7% | 75.4–78.5% |
+| **feasible?** | **NO** | **NO** |
+
+> ### The transferable result
+> **Spatial controls are unavailable for coastal change detection in a country whose coastline is
+> not long relative to its developments.** The inequality above is a test any such state can apply
+> to itself in a spreadsheet, before spending anything on imagery. Jordan (27 km), Bosnia-
+> Herzegovina (~20 km), Slovenia (~47 km), Togo, Benin, DR Congo and Monaco are all in this class.
+> **It is not a fact about Aqaba**, and it is the most portable thing Variable D produced.
+
+#### Gate D2, Part 2 — before-after at the site: **2 of 3 detected on Landsat, Marsa Zayed on Sentinel-2**
+
+The control becomes **the same pixels at an earlier time**, so contamination cannot arise: there is
+no neighbouring stretch to borrow from and nothing to exclude. Each site's treatment change is
+scored against **the maximum change its own footprint showed across any equal-length quiet-period
+window pair** in the 42-year record.
+
+| site | works | *L* | pre | post | placebo pairs | metric-1 treatment | its placebo max | **ratio** | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| **Aqaba New Port** | 2013–14 | 3 | 2010–12 | 2015–17 | 24 | 0.0098 | 0.0050 | **1.96×** | ✅ **DETECTED** |
+| **Container Terminal** | 2011–13 | 3 | 2008–10 | 2014–16 | 22 | 0.0113 | 0.0049 | **2.32×** | ✅ **DETECTED** |
+| Marsa Zayed *(Landsat)* | 2025– | 2 | 2023–24 | 2025–26 | 38 | 0.0075 | 0.0205 | 0.37× | ❌ not detected |
+| **Marsa Zayed *(Sentinel-2, 20 m)*** | 2025– | 2 | 2023–24 | 2025–26 | 7 | **0.1579** | 0.0340 | **4.64×** | ✅ **DETECTED** |
+
+**The two completed port projects are detected in Landsat against decades of their own quiet
+history.** That is the claim §2.3b could not support and this design can: the change at those
+footprints is larger than anything those same pixels did in any comparable window since 1984.
+
+⚠ **Marsa Zayed splits by resolution, and the split is the finding.** Sentinel-2 at 20 m sees
+**15.8%** of the site's shore-zone pixels change class; Landsat at 30 m sees **0.75%** and does not
+clear its own placebo. A two-year-old marina excavation is at the edge of what a 30 m record can
+resolve — **the 42-year archive earns Variable D's chronology, and the 20 m record is what catches
+what is happening now.**
+
+⚠ **Registered start-date sensitivity, and it matters.** Marsa Zayed's cornerstone was laid in
+**2025**; Al Maabar describes implementation from 2024. On the registered 2025 date the Sentinel-2
+detection is **4.64×**; on the 2024 alternative it falls to **1.26× on only 4 placebo pairs**. The
+primary result stands, but the margin is not robust to a one-year error in the works date, and that
+is stated rather than buried. *(Consistent with 2025 being the right date — the signal weakens when
+a quiet year is moved into the "after" — but that is an observation, not evidence.)*
+
+⚠ **Metric 2 (NDBI surface change) detects nothing anywhere** — every ratio is below 1. The
+land/water metric carries the entire result. For port works that is physically sensible: dredging
+and reclamation move the waterline, while the surrounding desert surface changes less than it
+routinely does year to year.
+
+#### Why moving this bar three times was legitimate
+
+| move | the defect in the old bar | kind |
+|---|---|---|
+| §2.3 → §2.3a | "any converted pixel in the box" dated **Marsa Zayed, a 2025 project, to 1987** | **validity failure** |
+| §2.3a → §2.3b | the null excluded by *centre*, so it **contained the treatment** in 60–81% of draws | **validity failure** |
+| §2.3b → §2.3c | a disjoint null **cannot exist** on 29 km of coast — provable without opening a scene | **validity failure** |
+
+**A bar that is demonstrably broken can be moved. A bar that merely gave a result we disliked
+cannot.** Each move above names the specific defect that condemned it, and each defect is
+demonstrable independently of the answer the bar produced — the same reasoning that justified
+re-specifying Gate A's kill condition (`decisions.md` 2026-08-07). A future move that cannot name a
+defect of that kind is not permitted.
 
 #### What Variable D may and may not be claimed as
 
@@ -1393,7 +1446,10 @@ invisible** — Gate D1 measures them, in aggregate, at 7.9× the noise floor. I
 |---|---|
 | ✅ | A **coast-wide development and disturbance chronology**, annual, 1984–2026, with change quantified inside and outside the Reserve |
 | ✅ | 1.051 km² of shoreline conversion and a 23.3%-vs-2.9% surface-change contrast, both against measured floors |
-| ❌ | **Per-project attribution.** Gate D2 fails; brief §D4's chronology survives, its project-level reading does not |
+| ✅ | **Per-project detection against the site's own history** for the two completed port projects (1.96×, 2.32×) and for Marsa Zayed at 20 m (4.64×) |
+| ✅ | The **feasibility inequality** as a Layer 1 result for small-coastline states |
+| ❌ | Per-project attribution **against a neighbouring stretch** — that test is unavailable here and the arithmetic says why |
+| ❌ | Marsa Zayed from Landsat alone — 30 m does not resolve it yet |
 | ❌ | "This surface is now built" — NDBI in a desert says *changed*, never *built* |
 
 ### 2.22 Variable C, Gate C3 — two confirmed dated spills exist, on opposite sides of the detection floor

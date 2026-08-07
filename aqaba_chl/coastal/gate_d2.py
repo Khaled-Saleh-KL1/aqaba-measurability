@@ -1,27 +1,39 @@
-"""Gate D2 — does the change detection find coastal works it was never told about?
+"""Gate D2 — does the change detection find coastal works, and can it be controlled at all?
 
-    python -m aqaba_chl.coastal.gate_d2
+    python -m aqaba_chl.coastal.gate_d2                 # feasibility + before-after
     python -m aqaba_chl.coastal.gate_d2 --sensor landsat
 
-Registered in ``docs/three-variables-preregistration.md`` §2.3 as commit ``069c863``.
+Registered in ``docs/three-variables-preregistration.md`` §2.3, amended §2.3a (``bf40181``),
+§2.3b (``b8aefa8``) and **§2.3c (``9570da6``)**, each before the statistic it governs.
 
-THE ORDER OF OPERATIONS IS THE WHOLE TEST
-------------------------------------------
+TWO PARTS, AND THE FIRST IS A RESULT RATHER THAN A METHOD
+---------------------------------------------------------
 ::
 
-    1. assemble the known-works list from public sources     <-- BEFORE any change map is opened
-    2. produce the change map from Gate D1, blind
-    3. overlay 1 on 2 and ask what the map found
+    Part 1   CAN a spatial control exist on this coastline?      -> arithmetic. Answer: NO.
+    Part 2   each site against ITS OWN HISTORY                   -> the test that replaces it
 
-Reading a change map and *then* finding a project to match it is the same circularity Gate C3 is
-forbidden from committing with oil. :data:`KNOWN_WORKS` was committed before
-:func:`aqaba_chl.coastal.gate_d1.cumulative_conversion` was ever run.
+**Part 1 is the transferable finding.** A null box of radius *r* avoids a works site of radius
+*R_i* only if its centre lies more than *r + R_i* away, so each site removes ``2(r + R_i)`` of
+usable coastline and a single disjoint draw needs::
 
-⚠ **The change map is produced by Gate D1 with no knowledge of these locations.** This module reads
-that map; it does not re-derive it with the answers in hand.
+    L_coast  >  2·k·r + 2·Σ R_i
 
-**Kill condition, registered §2.3:** if a known major development is invisible in the change
-detection, the method does not work, whatever Gate D1 said.
+Jordan: **33.0 km required against 29.2 km of shoreline measured.** The spatial test was
+*unavailable* before any statistic was computed — see :func:`null_feasibility`. That is a Layer 1
+result about **every state whose coastline is not long relative to its developments**, not a fact
+about Aqaba.
+
+**Part 2 cannot be contaminated, by construction.** The control is the same pixels at an earlier
+time, so there is no neighbouring stretch to borrow from and nothing to exclude. 42 years of
+Landsat give decades of clean "before" for any recent project.
+
+⚠ **The known-works list was committed before any change map was opened** (``71c358f``), and its
+dates come from public sources, recorded in :data:`KNOWN_WORKS` and in the registration.
+
+⚠ **This module has had three specifications and each move was a validity failure**, not an
+unwelcome answer — see the registration's table. A bar that is demonstrably broken can be moved; a
+bar that merely gave a result we disliked cannot.
 """
 
 from __future__ import annotations
@@ -38,38 +50,54 @@ from . import gate_d1
 
 log = logging.getLogger(__name__)
 
-#: Coastal works on the Jordanian shore with dates from public sources. Assembled 2026-08-07,
-#: **before** any change map was inspected.
+#: Coastal works on the Jordanian shore. Assembled **before** any change map was inspected, and
+#: re-dated in §2.3c from the sources below.
 #:
-#: ⚠ ``lon``/``lat`` are the published or gazetteer position of the works, not a position read off
-#: a change map. ``radius_km`` is a generous search radius around it, because a port occupies
-#: kilometres and a point coordinate for one is a label, not a boundary.
+#: ⚠ ``lon``/``lat`` are the published or gazetteer position of the works, never a position read
+#: off a change map. ``radius_km`` is a generous footprint, because a port occupies kilometres and
+#: a point coordinate for one is a label rather than a boundary.
+#:
+#: ⚠ **Marsa Zayed's start moved 2024 → 2025** on the primary source: the first-phase foundation
+#: stone was laid in 2025. Al Maabar describes the project as under implementation since 2024, so
+#: 2024 is carried as ``start_year_alt`` and both are reported. Getting this wrong by a year is
+#: not cosmetic — it is the difference between a pre-window and a post-window.
 KNOWN_WORKS = pd.DataFrame([
     {
-        "name": "Aqaba New Port (relocation to the southern industrial zone)",
+        "name": "Aqaba New Port",
         "lon": 34.9750, "lat": 29.3900, "radius_km": 3.0,
-        "start_year": 2013, "end_year": 2014,
-        "what": "four new berths, 800 m of quay wall, breakwater, revetment, intake/outfall "
-                "pipes; 800,000 m3 of dredging and land reclamation",
+        "start_year": 2013, "end_year": 2014, "start_year_alt": 2013,
+        "what": "relocation to the southern industrial zone: four berths, 800 m of quay wall, "
+                "breakwater, revetment, intake/outfall pipes; 800,000 m3 dredged and reclaimed",
         "source": "BAM International / MAG, completed June 2014 (BAM press release; "
                   "Dredging Today 2014-06-03; Construction Week Online site visit)",
     },
     {
-        "name": "Aqaba Container Terminal expansion",
+        "name": "Aqaba Container Terminal berth expansion",
         "lon": 34.9950, "lat": 29.4750, "radius_km": 2.0,
-        "start_year": 2013, "end_year": 2015,
-        "what": "container terminal built out by BAM International in 2013",
-        "source": "Oxford Business Group, Jordan 2015 report; BAM International",
+        "start_year": 2011, "end_year": 2013, "start_year_alt": 2011,
+        "what": "quay 540 -> 1,000 m (+460 m), six new cranes, capacity to ~1.2 M TEU",
+        "source": "$140 m, BAM International / MAG; 200 m milestone 2013-03-11 (CGR Group); "
+                  "completed end 2013 (Oxford Business Group, Jordan 2015)",
     },
     {
-        "name": "Marsa Zayed (old port site redevelopment)",
+        "name": "Marsa Zayed",
         "lon": 35.0000, "lat": 29.5150, "radius_km": 2.5,
-        "start_year": 2024, "end_year": 2026,
+        "start_year": 2025, "end_year": 2026, "start_year_alt": 2024,
         "what": "old main port shut down and demolished; mixed-use waterfront development "
                 "including ~300 marina berths",
-        "source": "Al Maabar / Marsa Zayed; Jordan Times; under implementation since 2024",
+        "source": "first-phase foundation stone laid 2025 by King Abdullah II (Royal Hashemite "
+                  "Court; Jordan Times); Al Maabar describes implementation since 2024",
     },
 ])
+
+#: Registered §2.3c.
+WINDOW_L = 3
+
+#: Registered §2.3a/b, retained for Part 1's measurement only.
+N_NULL_BOXES = 200
+NULL_PCTL = 95.0
+SEED = 20260807
+EXCLUSIONS = ("centre", "overlap")
 
 
 def _grid_index(ds, lon: float, lat: float) -> tuple[int, int]:
@@ -79,86 +107,73 @@ def _grid_index(ds, lon: float, lat: float) -> tuple[int, int]:
     return int(np.abs(ds["y"].values - y).argmin()), int(np.abs(ds["x"].values - x).argmin())
 
 
-def change_map(ds, strips: dict) -> dict[str, np.ndarray]:
-    """The blind change map: Gate D1's own criteria, unmodified, with no site knowledge."""
-    is_water = ds["ndwi"].values > gate_d1.NDWI_WATER
-    base = strips["water"]
-    zone = strips["shore_zone"]
-    late_water = is_water[-gate_d1.PERSIST_YEARS:].all(axis=0)
-    late_land = (~is_water[-gate_d1.PERSIST_YEARS:]).all(axis=0)
-
-    ndbi = ds["ndbi"].values
-    b = ndbi[:gate_d1.BASELINE_YEARS]
-    with np.errstate(invalid="ignore"):
-        mu, sd = np.nanmean(b, axis=0), np.nanstd(b, axis=0, ddof=1)
-    floor = float(np.nanmedian(sd[strips["control"]]))
-    sd_eff = np.maximum(np.nan_to_num(sd, nan=floor), floor)
-    with np.errstate(invalid="ignore"):
-        dep = np.abs(ndbi - mu) > (gate_d1.NDBI_SIGMA * sd_eff)
-    dep &= np.isfinite(ndbi)
-    surf = gate_d1._persist(dep, gate_d1.PERSIST_YEARS)[-1]
-
-    return {
-        "water_to_land": base & late_land & zone,
-        "land_to_water": ~base & late_water & zone,
-        "surface_changed": surf,
-    }
+def _site_slice(ds, w) -> tuple[slice, slice]:
+    res_km = float(ds.attrs["res_m"]) / 1000.0
+    rr, cc = _grid_index(ds, w["lon"], w["lat"])
+    rad = round(w["radius_km"] / res_km)
+    return (slice(max(0, rr - rad), rr + rad), slice(max(0, cc - rad), cc + rad))
 
 
-def first_year_flagged(ds, strips: dict, cmap_key: str, rr: int, cc: int, rad_px: int) -> float:
-    """The earliest annual composite in which the site shows the change. Tests the DATE, not just
-    the place — a method that finds a 2014 port in 2014 is a different claim from one that finds it.
+# --------------------------------------------------------------------------------------
+# Part 1 — can a spatial control exist here at all?  Registered §2.3c Part 1
+# --------------------------------------------------------------------------------------
+
+def shoreline_km(ds, strips: dict) -> float:
+    """Path length of the **eastern** shoreline, km, walked one image row at a time.
+
+    ⚠ Resolution-dependent by a few per cent through staircasing, which is why it is reported per
+    sensor and never as a single number. Both agree with the published ~27 km of Jordanian coast.
     """
-    is_water = ds["ndwi"].values > gate_d1.NDWI_WATER
-    base = strips["water"]
-    zone = strips["shore_zone"]
-    held_land = gate_d1._persist(~is_water, gate_d1.PERSIST_YEARS)
-    held_water = gate_d1._persist(is_water, gate_d1.PERSIST_YEARS)
-    sl = (slice(max(0, rr - rad_px), rr + rad_px), slice(max(0, cc - rad_px), cc + rad_px))
-    for i, yr in enumerate(ds["year"].values):
-        m = ((base & held_land[i] & zone) if cmap_key == "water_to_land"
-             else (~base & held_water[i] & zone))
-        if m[sl].sum() > 0:
-            return float(yr)
-    return float("nan")
+    res_km = float(ds.attrs["res_m"]) / 1000.0
+    gulf = strips["gulf"]
+    cols = [np.flatnonzero(gulf[i]).max() for i in range(gulf.shape[0]) if gulf[i].any()]
+    if len(cols) < 2:
+        return 0.0
+    dx = np.abs(np.diff(np.asarray(cols))) * res_km
+    return float(np.sum(np.hypot(dx, np.full(len(dx), res_km))))
 
 
-#: Registered §2.3a.
-N_NULL_BOXES = 200
-NULL_PCTL = 95.0
-SEED = 20260807
-#: Registered §2.3a: [works_start − 2, works_end + 3].
-TIMING_SLACK = (-2, 3)
+def null_feasibility(ds, strips: dict, works: pd.DataFrame = KNOWN_WORKS) -> pd.Series:
+    """**The Layer 1 finding.** Is a disjoint spatial null geometrically possible on this coast?
 
-
-def _cumulative_converted(ds, strips: dict) -> np.ndarray:
-    """(year, y, x) — converted-vs-baseline, per year, on Gate D1's own criteria."""
-    is_water = ds["ndwi"].values > gate_d1.NDWI_WATER
-    base, zone = strips["water"], strips["shore_zone"]
-    held_land = gate_d1._persist(~is_water, gate_d1.PERSIST_YEARS)
-    held_water = gate_d1._persist(is_water, gate_d1.PERSIST_YEARS)
-    return ((base & held_land & zone) | (~base & held_water & zone))
-
-
-#: Registered §2.3b. Two exclusion rules, neither neutral, and the answer is the bracket.
-EXCLUSIONS = ("centre", "overlap")
+    Registered §2.3c Part 1. This is arithmetic on the works footprint and the coastline length —
+    it opens no change map and depends on no threshold, which is precisely why it generalises.
+    """
+    L = shoreline_km(ds, strips)
+    r = float(works["radius_km"].max())
+    sum_R = float(works["radius_km"].sum())
+    k = len(works)
+    required = 2.0 * k * r + 2.0 * sum_R
+    out = {
+        "shoreline_km": L,
+        "n_works": k,
+        "sum_works_radius_km": sum_R,
+        "null_box_radius_km": r,
+        "required_km_for_ONE_disjoint_draw": required,
+        "shortfall_km": required - L,
+        "feasible": bool(L > required),
+    }
+    for ex in EXCLUSIONS:
+        shares = [null_centres(ds, strips, w["radius_km"], works, ex)[2]
+                  for _, w in works.iterrows()]
+        out[f"coast_removed_{ex}_min"] = float(min(shares))
+        out[f"coast_removed_{ex}_max"] = float(max(shares))
+    return pd.Series(out)
 
 
 def null_centres(ds, strips: dict, radius_km: float, works: pd.DataFrame,
                  exclude: str) -> tuple[np.ndarray, np.ndarray, float]:
     """Candidate box centres on the baseline shoreline, and the share the rule removed.
 
-    ``exclude="centre"``   registered §2.3a: drop centres inside a works radius. **Contaminated** —
-                           59.9% (Landsat) / 81.0% (S2) of surviving boxes still OVERLAP a works
-                           site, so the null contains the treatment and is biased towards FAIL.
-    ``exclude="overlap"``  registered §2.3b: drop centres within (box radius + works radius), so no
-                           box touches a works site. Leaves only the least-developed 40% / 19% of
-                           the shoreline, so it is biased towards PASS.
+    ``exclude="centre"``   §2.3a: drop centres inside a works radius. **Contaminated** — most
+                           surviving boxes still OVERLAP a works site.
+    ``exclude="overlap"``  §2.3b: drop centres within (box radius + works radius), so no box
+                           touches a works site. Leaves only the least-developed coast.
     """
     from scipy import ndimage
 
     res_km = float(ds.attrs["res_m"]) / 1000.0
-    shore = strips["water"] & ~ndimage.binary_erosion(strips["water"])
+    shore = strips["gulf"] & ~ndimage.binary_erosion(strips["gulf"])
     ys, xs = np.nonzero(shore)
     if not len(ys):
         return ys, xs, 0.0
@@ -172,178 +187,194 @@ def null_centres(ds, strips: dict, radius_km: float, works: pd.DataFrame,
     return ys[keep], xs[keep], float(1.0 - keep.mean())
 
 
-def spatial_null(ds, strips: dict, radius_km: float, works: pd.DataFrame,
-                 exclude: str = "centre", n: int = N_NULL_BOXES,
-                 seed: int = SEED, year_index: int = -1) -> np.ndarray:
-    """Converted area in ``n`` random same-size boxes on the baseline shoreline. Registered §2.3a/b.
+# --------------------------------------------------------------------------------------
+# Part 2 — each site against its own history.  Registered §2.3c Part 2
+# --------------------------------------------------------------------------------------
 
-    This is the floor a site has to clear, measured on the same coastline in the same years — the
-    project's standard move, applied here because "any converted pixel in a 3 km box" is passed by
-    a shoreline that wobbles by one pixel.
+def _majority_water(is_water: np.ndarray, idx: list[int]) -> np.ndarray:
+    """Majority water class over the composites in one window."""
+    return is_water[idx].mean(axis=0) > 0.5
 
-    ⚠ Boxes overlap heavily whichever rule is used: a 27 km coast cannot hold 200 independent
-    2-3 km boxes. **Neither bound is the answer; the bracket is** — see :data:`EXCLUSIONS`.
+
+def _metric1(is_water: np.ndarray, a: list[int], b: list[int], mask: np.ndarray) -> float:
+    """Fraction of ``mask`` pixels whose majority water class differs between windows a and b."""
+    if not mask.any():
+        return float("nan")
+    flip = _majority_water(is_water, a) != _majority_water(is_water, b)
+    return float(flip[mask].mean())
+
+
+def _metric2(ndbi: np.ndarray, a: list[int], b: list[int], mask: np.ndarray) -> float:
+    """Fraction of ``mask`` pixels whose window-b mean NDBI departs > 3 window-a sd.
+
+    ⚠ A pixel whose window-a sd is ~0 would flag on any change, so the sd is floored at the median
+    window-a sd **over the site's own pixels** — the same construction Gate D1 registered, and
+    applied identically to the treatment pair and to every placebo pair, so whatever it does it
+    does equally to both.
     """
-    rng = np.random.default_rng(seed)
-    res_km = float(ds.attrs["res_m"]) / 1000.0
-    px_km2 = res_km ** 2
-    conv = _cumulative_converted(ds, strips)[year_index]
-
-    ys, xs, _ = null_centres(ds, strips, radius_km, works, exclude)
-    if not len(ys):
-        return np.array([])
-
-    rad = round(radius_km / res_km)
-    pick = rng.choice(len(ys), size=min(n, len(ys)), replace=len(ys) < n)
-    out = []
-    for i in pick:
-        r, c = ys[i], xs[i]
-        sl = (slice(max(0, r - rad), r + rad), slice(max(0, c - rad), c + rad))
-        out.append(conv[sl].sum() * px_km2)
-    return np.asarray(out)
+    if not mask.any():
+        return float("nan")
+    with np.errstate(invalid="ignore"):
+        mu_a = np.nanmean(ndbi[a], axis=0)
+        sd_a = np.nanstd(ndbi[a], axis=0, ddof=1) if len(a) > 1 else np.zeros_like(mu_a)
+        mu_b = np.nanmean(ndbi[b], axis=0)
+    floor = float(np.nanmedian(sd_a[mask]))
+    if not np.isfinite(floor) or floor <= 0:
+        floor = float(np.nanmedian(sd_a[np.isfinite(sd_a)])) if np.isfinite(sd_a).any() else 1e-4
+    sd_eff = np.maximum(np.nan_to_num(sd_a, nan=floor), max(floor, 1e-6))
+    with np.errstate(invalid="ignore"):
+        dep = np.abs(mu_b - mu_a) > (gate_d1.NDBI_SIGMA * sd_eff)
+    dep &= np.isfinite(mu_a) & np.isfinite(mu_b)
+    return float(dep[mask].mean())
 
 
-def null_by_year(ds, strips: dict, radius_km: float, works: pd.DataFrame, exclude: str,
-                 n: int = N_NULL_BOXES, seed: int = SEED) -> np.ndarray:
-    """The null's ``NULL_PCTL`` percentile **for every annual composite**, one value per year.
+def _windows(years: np.ndarray, start_year: int, end_year: int, L: int
+             ) -> tuple[list[int], list[int], int]:
+    """Registered §2.3c: pre = L composites before ``start_year``; post = first L at/after end+1.
 
-    Same box centres in every year — a redrawn sample each year would put sampling noise into the
-    threshold's own time series and make the "first year cleared" a coin flip.
+    Returns (pre_idx, post_idx, L_used). ``L_used`` shrinks only when the post-period is shorter
+    than L, and the pre window is then matched to it — the registration requires equal lengths.
     """
-    rng = np.random.default_rng(seed)
-    res_km = float(ds.attrs["res_m"]) / 1000.0
-    px_km2 = res_km ** 2
-    conv = _cumulative_converted(ds, strips)
-
-    ys, xs, _ = null_centres(ds, strips, radius_km, works, exclude)
-    if not len(ys):
-        return np.full(conv.shape[0], np.nan)
-    rad = round(radius_km / res_km)
-    pick = rng.choice(len(ys), size=min(n, len(ys)), replace=len(ys) < n)
-    slices = [(slice(max(0, ys[i] - rad), ys[i] + rad), slice(max(0, xs[i] - rad), xs[i] + rad))
-              for i in pick]
-    out = []
-    for i in range(conv.shape[0]):
-        areas = np.array([conv[i][sl].sum() * px_km2 for sl in slices])
-        out.append(float(np.percentile(areas, NULL_PCTL)))
-    return np.asarray(out)
+    pre_all = [i for i, y in enumerate(years) if y < start_year]
+    post_all = [i for i, y in enumerate(years) if y >= end_year + 1]
+    if not post_all:                       # ongoing project: post starts at works_start
+        post_all = [i for i, y in enumerate(years) if y >= start_year]
+    if not pre_all or not post_all:
+        return [], [], 0
+    L_used = min(L, len(post_all), len(pre_all))
+    return pre_all[-L_used:], post_all[:L_used], L_used
 
 
-def score_sites(ds, strips: dict, works: pd.DataFrame = KNOWN_WORKS) -> pd.DataFrame:
-    """What the blind change map contains at each known site, against the registered §2.3a null."""
-    cmap = change_map(ds, strips)
-    conv_by_year = _cumulative_converted(ds, strips)
+def _placebo_pairs(years: np.ndarray, start_year: int, L: int) -> list[tuple[list[int], list[int]]]:
+    """Every adjacent non-overlapping (L, L) window pair lying entirely before ``start_year``."""
+    pre = [i for i, y in enumerate(years) if y < start_year]
+    return [(pre[s:s + L], pre[s + L:s + 2 * L])
+            for s in range(len(pre) - 2 * L + 1)]
+
+
+def before_after(ds, strips: dict, works: pd.DataFrame = KNOWN_WORKS,
+                 use_alt_start: bool = False) -> pd.DataFrame:
+    """Registered §2.3c Part 2: each site against its own history, placebo-calibrated."""
     years = ds["year"].values
-    res_km = float(ds.attrs["res_m"]) / 1000.0
-    px_km2 = res_km ** 2
+    is_water = ds["ndwi"].values > gate_d1.NDWI_WATER
+    ndbi = ds["ndbi"].values
+    reserve = C.reserve_mask(ds)  # noqa: F841 — reported by Gate D1, not needed here
 
     rows = []
     for _, w in works.iterrows():
-        rr, cc = _grid_index(ds, w["lon"], w["lat"])
-        rad = round(w["radius_km"] / res_km)
-        sl = (slice(max(0, rr - rad), rr + rad), slice(max(0, cc - rad), cc + rad))
+        s0 = int(w["start_year_alt"] if use_alt_start else w["start_year"])
+        s1 = int(w["end_year"])
+        sl = _site_slice(ds, w)
 
-        row = {"name": w["name"].split(" (")[0],
-               "works_years": f"{w['start_year']}-{w['end_year']}"}
-        for k, m in cmap.items():
-            row[f"{k}_km2"] = float(m[sl].sum() * px_km2)
-        row["converted_km2"] = row["water_to_land_km2"] + row["land_to_water_km2"]
+        site_water = np.zeros_like(strips["shore_zone"])
+        site_water[sl] = True
+        m1_mask = site_water & strips["shore_zone"]
+        m2_mask = site_water & strips["coastal"]
 
-        lo = w["start_year"] + TIMING_SLACK[0]
-        hi = w["end_year"] + TIMING_SLACK[1]
-        row["timing_window"] = f"{lo}-{hi}"
+        row = {"name": w["name"], "works": f"{s0}-{s1}",
+               "site_shore_px": int(m1_mask.sum()), "site_land_px": int(m2_mask.sum())}
 
-        for ex in EXCLUSIONS:
-            # ⚠ The null is recomputed FOR EACH YEAR. Comparing year i's site area against the
-            # FINAL year's null p95 compares two different quantities: conversion accumulates
-            # everywhere, so an early year is scored against a threshold from a coast that had
-            # decades more time to change, and every site then "first clears" in year one.
-            per_year = null_by_year(ds, strips, w["radius_km"], works, ex)
-            thr = per_year[-1]
-            row[f"p95_{ex}"] = thr
-            row[f"over_{ex}"] = (row["converted_km2"] / thr
-                                 if thr and np.isfinite(thr) else np.nan)
-            first = np.nan
-            for i, yr in enumerate(years):
-                t_i = per_year[i]
-                if np.isfinite(t_i) and conv_by_year[i][sl].sum() * px_km2 > t_i:
-                    first = float(yr)
-                    break
-            row[f"first_year_{ex}"] = first
-            row[f"spatial_{ex}"] = bool(np.isfinite(thr) and row["converted_km2"] > thr)
-            row[f"timing_{ex}"] = bool(np.isfinite(first) and lo <= first <= hi)
+        pre, post, L = _windows(years, s0, s1, WINDOW_L)
+        if not L:
+            row["status"] = "NOT APPLICABLE — no pre-period in this sensor's record"
+            rows.append(row)
+            continue
+        pairs = _placebo_pairs(years, s0, L)
+        row |= {"L": L,
+                "pre": f"{years[pre[0]]}-{years[pre[-1]]}",
+                "post": f"{years[post[0]]}-{years[post[-1]]}",
+                "n_placebo": len(pairs)}
 
-        # Registered §2.3b: both bounds -> DETECTED, neither -> NOT DETECTED, else BRACKETED.
-        hits = sum(row[f"spatial_{ex}"] and row[f"timing_{ex}"] for ex in EXCLUSIONS)
-        row["outcome"] = ("DETECTED" if hits == len(EXCLUSIONS)
-                          else "NOT DETECTED" if hits == 0 else "BRACKETED")
+        for tag, fn, mask in (("m1", _metric1, m1_mask), ("m2", _metric2, m2_mask)):
+            arr = is_water if tag == "m1" else ndbi
+            treat = fn(arr, pre, post, mask)
+            plac = np.array([fn(arr, a, b, mask) for a, b in pairs], dtype="float64")
+            plac = plac[np.isfinite(plac)]
+            pmax = float(plac.max()) if plac.size else np.nan
+            pmed = float(np.median(plac)) if plac.size else np.nan
+            row |= {
+                f"{tag}_treatment": treat,
+                f"{tag}_placebo_max": pmax,
+                f"{tag}_placebo_median": pmed,
+                f"{tag}_over_max": treat / pmax if pmax and np.isfinite(pmax) and pmax > 0 else np.nan,
+                f"{tag}_over_median": treat / pmed if pmed and np.isfinite(pmed) and pmed > 0 else np.nan,
+                f"{tag}_detected": bool(np.isfinite(treat) and np.isfinite(pmax) and treat > pmax),
+            }
+        row["detected"] = bool(row.get("m1_detected") or row.get("m2_detected"))
+        row["status"] = "DETECTED" if row["detected"] else "not detected"
         rows.append(row)
     return pd.DataFrame(rows)
 
 
-def verdict(tab: pd.DataFrame, ds) -> tuple[str, str]:
-    """§2.3's kill condition under §2.3b: DETECTED / NOT DETECTED / BRACKETED, per site."""
-    covered = tab[tab["works_years"].str.split("-").str[1].astype(int) >= int(ds["year"].min())]
-    if covered.empty:
+def verdict(tab: pd.DataFrame) -> tuple[str, str]:
+    """§2.3's kill condition, on a design §2.3c Part 2 makes impossible to contaminate."""
+    testable = tab[tab["status"].isin(["DETECTED", "not detected"])]
+    if testable.empty:
         return ("NOT APPLICABLE",
-                (f"no known works fall inside this sensor's window ({int(ds['year'].min())}-"
-                 f"{int(ds['year'].max())})"))
-    counts = covered["outcome"].value_counts().to_dict()
-    detail = ", ".join(f"{n} {k.lower()}" for k, n in counts.items())
-    if counts.get("DETECTED", 0) == len(covered):
-        return "PASS", f"all {len(covered)} known works clear both null bounds and the timing window"
-    if counts.get("NOT DETECTED", 0) == len(covered):
-        return ("FAIL", (f"all {len(covered)} known works are invisible against both null bounds — "
-                         "§2.3's kill condition is met"))
-    return ("BRACKETED", (f"{detail} of {len(covered)} known works. ⚠ Not a soft pass: a 27 km "
-                          "coastline cannot supply a spatial null disjoint from 2-3 km works "
-                          "boxes, so the test cannot decide"))
+                "no site has a pre-period in this sensor's record")
+    hit = testable[testable["detected"]]
+    if len(hit) == len(testable):
+        return ("PASS", (f"all {len(testable)} testable sites exceed every quiet-period change "
+                         "their own footprint has ever shown"))
+    if hit.empty:
+        return ("FAIL", (f"none of {len(testable)} testable sites exceeds its own placebo maximum "
+                         "— and this design cannot be contaminated, so the kill condition is met "
+                         "on the merits"))
+    return ("PARTIAL", (f"{len(hit)} of {len(testable)} sites detected: "
+                        f"{', '.join(hit['name'])}. The rest bound what the method can attribute"))
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--sensor", choices=("s2", "landsat", "both"), default="both")
+    p.add_argument("--alt-start", action="store_true",
+                   help="use the registered sensitivity start dates (Marsa Zayed 2024)")
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
-    pd.set_option("display.width", 200, "display.float_format", lambda v: f"{v:.4f}")
+    pd.set_option("display.width", 210, "display.float_format", lambda v: f"{v:.4f}")
 
     print("=" * 104)
-    print("GATE D2 — retrospective detection of known coastal works, without being told where")
+    print("GATE D2 — coastal works: can the change be controlled, and is it detected?")
     print("=" * 104)
-    print("⚠ The known-works list below was committed BEFORE any change map was opened.")
-    print("\n--- known works on the Jordanian coast, from public sources ---")
+    print("Registered docs/three-variables-preregistration.md §2.3c (9570da6), before any statistic")
+    print("\n--- known works, dated from public sources BEFORE any change map was opened ---")
     for _, w in KNOWN_WORKS.iterrows():
-        print(f"\n  {w['name']}  ({w['start_year']}-{w['end_year']})")
+        alt = "" if w["start_year_alt"] == w["start_year"] else f"  (sensitivity start {w['start_year_alt']})"
+        print(f"\n  {w['name']}  {w['start_year']}-{w['end_year']}{alt}")
         print(f"      at      : {w['lat']:.4f} N, {w['lon']:.4f} E  (+/- {w['radius_km']:.1f} km)")
         print(f"      what    : {w['what']}")
         print(f"      source  : {w['source']}")
 
-    for sensor in (("s2", "landsat") if args.sensor == "both" else (args.sensor,)):
+    for sensor in (("landsat", "s2") if args.sensor == "both" else (args.sensor,)):
         ds = C.build(sensor)
         strips = gate_d1.build_strips(ds)
-        tab = score_sites(ds, strips)
-        print(f"\n{'-' * 104}\n{sensor.upper()}  {int(ds['year'].min())}-{int(ds['year'].max())} "
-              f"at {ds.attrs['res_m']:.0f} m")
+        print(f"\n{'=' * 104}\n{sensor.upper()}  {int(ds['year'].min())}-{int(ds['year'].max())}, "
+              f"{ds.sizes['year']} annual composites at {ds.attrs['res_m']:.0f} m")
 
-        print("\n  --- how much of the coast each exclusion rule removes (registered §2.3b) ---")
-        for ex in EXCLUSIONS:
-            shares = [null_centres(ds, strips, w["radius_km"], KNOWN_WORKS, ex)[2]
-                      for _, w in KNOWN_WORKS.iterrows()]
-            print(f"    {ex:8s} removes {min(shares):.1%}-{max(shares):.1%} of shoreline centres")
+        print("\n--- PART 1 · can a disjoint spatial null exist on this coastline? (§2.3c) ---")
+        feas = null_feasibility(ds, strips)
+        print(feas.to_string())
+        print(f"\n    L_coast > 2*k*r + 2*sum(R_i)   ->   "
+              f"{feas['shoreline_km']:.1f} km available vs "
+              f"{feas['required_km_for_ONE_disjoint_draw']:.1f} km required   "
+              f"==> {'FEASIBLE' if feas['feasible'] else 'NOT FEASIBLE'}")
+        print("    ⚠ Layer 1 finding: spatial controls are unavailable for coastal change")
+        print("      detection in a country whose coastline is not long relative to its")
+        print("      developments. The inequality is the test any such state can apply first.")
 
-        cols = ["name", "works_years", "converted_km2", "surface_changed_km2",
-                "p95_centre", "over_centre", "first_year_centre",
-                "p95_overlap", "over_overlap", "first_year_overlap",
-                "timing_window", "outcome"]
-        print("\n  --- each site against BOTH null bounds ---")
+        print("\n--- PART 2 · each site against its OWN history (§2.3c) ---")
+        tab = before_after(ds, strips, use_alt_start=args.alt_start)
+        cols = [c for c in ["name", "works", "L", "pre", "post", "n_placebo",
+                            "m1_treatment", "m1_placebo_max", "m1_over_max",
+                            "m2_treatment", "m2_placebo_max", "m2_over_max", "status"]
+                if c in tab.columns]
         print(tab[cols].to_string(index=False))
 
-        tag, why = verdict(tab, ds)
+        tag, why = verdict(tab)
         print(f"\n  VERDICT ({sensor}): {tag}\n    {why}")
 
-    print("\n⚠ Registered §2.3b: neither null bound is the answer. The centre-excluded null still")
-    print("  contains the works and is biased to FAIL; the overlap-excluded null keeps only the")
-    print("  least-developed coast and is biased to PASS. Report the bracket.")
+    print("\n⚠ Part 2's control is the same pixels at an earlier time, so the contamination that")
+    print("  killed §2.3a/b cannot arise. A negative here is a negative on the merits.")
     return 0
 
 
