@@ -1321,6 +1321,108 @@ is the band-10 surface temperature.
 here. Reopening needs a USGS or Earth Engine account — a registration, not a technical obstacle.
 **B3a's emissivity finding is unaffected.**
 
+### 2.21 Variable D — the coast IS changing, and the pipeline still cannot say *which* project did it
+
+Registered as `069c863`, amended `2860b4d` / `bf40181` / `b8aefa8`, all before the statistic each
+one governs was computed. [registration](docs/three-variables-preregistration.md) §2
+`python -m aqaba_chl.coastal.gate_d1` · `python -m aqaba_chl.coastal.gate_d2`
+
+**The first variable in this project to clear its cheap kill-check on a *water-adjacent* target —
+because the target is land.** Every previous failure was dark, low-contrast and glint-prone; land
+is bright and high-contrast and the signal-to-noise is an order of magnitude better, exactly as
+brief §D1 predicted. What §D1 did *not* predict is that passing D1 would not buy D2.
+
+#### Gate D1 — PASS on both sensors
+
+| | Landsat 30 m, 1984–2026 | Sentinel-2 20 m, 2015–2026 |
+|---|---|---|
+| annual composites | **43** | **12** |
+| baseline water / coastal strip / control strip | 145.94 / 49.43 / 66.83 km² | 146.02 / **49.34** / 67.07 km² |
+| **land → water converted** (dredged basins) | **0.473 km²** | 0.170 km² |
+| **water → land converted** (reclamation) | **0.579 km²** | 0.360 km² |
+| total converted | **1.051 km²** | 0.530 km² |
+| flip-flop floor (median) | **0.134 km²** | 0.379 km² |
+| **converted ÷ floor** | **7.9×** | 1.4× |
+| coastal surface changed, final year | **23.3%** | 8.4% |
+| inland control, same year | **2.9%** | 2.3% |
+| **coastal excess over control** | **+0.204** | +0.061 |
+| inside the Reserve buffer | **0.229 km²** | 0.181 km² |
+
+⚠ **The two sensors disagree on metric 1 and the disagreement is the expected one.** Shoreline
+conversion accumulates; the flip-flop floor does not. Over 43 years the signal clears its own noise
+by 7.9×; over 12 years it reaches only 1.4× and **does not** clear the registered 2× bar. **The
+long record is doing the work, and a Sentinel-2-only version of this product would have failed
+metric 1.** Landsat's 42-year archive is not a bonus here, it is the reason the gate passes.
+
+**Metric 2 rises monotonically from 1988 and never reverses** — 3.4% (1989) → 8.5% (2000) →
+14.3% (2009) → 21.6% (2024) → 23.3% (2026) against an inland control that stays at 2–3% throughout.
+A control that flat across four platform generations (TM → ETM+ → OLI) is the strongest available
+evidence that the trend is development and not sensor succession.
+
+#### Gate D2 — FAIL on Landsat, BRACKETED on Sentinel-2
+
+The known-works list — Aqaba New Port (2013–14), the container terminal (2013–15), Marsa Zayed
+(2024–) — was committed in `71c358f` **before any change map was opened**.
+
+| site | converted | null p95 (centre-excl.) | ratio | outcome |
+|---|---|---|---|---|
+| Aqaba New Port | 0.387 km² | 0.419 km² | **0.92×** | NOT DETECTED |
+| Container Terminal | 0.105 km² | 0.331 km² | 0.32× | NOT DETECTED |
+| Marsa Zayed | 0.181 km² | 0.379 km² | 0.48× | NOT DETECTED |
+
+**None of the three out-changes a random 2–3 km stretch of its own coastline.** The verdict survived
+two rounds of asking what estimator produced it, and both rounds are in the registration rather than
+hidden:
+
+1. The **first** criterion — any converted pixel inside the site radius — returned PASS for all
+   three, and dated Marsa Zayed, a 2024 project, to **1987**. A test nothing can fail is not a test
+   (§2.3a).
+2. The **null itself** excluded boxes by *centre*, so 59.9% (Landsat) / 81.0% (Sentinel-2) of it
+   still overlapped the works. Excluding by overlap instead leaves only the least-developed 40% /
+   19% of the coast, and biases the other way — so the result is reported as a **bracket** (§2.3b).
+
+⚠ **The mechanism is geometric, and it is specific to this coastline.** Jordan's coast is 27 km
+long and the works occupy 2–3 km each. A spatial null drawn from that coast cannot be disjoint from
+the sites it is meant to exclude, at any sample size. **This is not a statement that the works are
+invisible** — Gate D1 measures them, in aggregate, at 7.9× the noise floor. It is a statement that
+*attribution to a named project* is beyond what this method can support here.
+
+#### What Variable D may and may not be claimed as
+
+| | |
+|---|---|
+| ✅ | A **coast-wide development and disturbance chronology**, annual, 1984–2026, with change quantified inside and outside the Reserve |
+| ✅ | 1.051 km² of shoreline conversion and a 23.3%-vs-2.9% surface-change contrast, both against measured floors |
+| ❌ | **Per-project attribution.** Gate D2 fails; brief §D4's chronology survives, its project-level reading does not |
+| ❌ | "This surface is now built" — NDBI in a desert says *changed*, never *built* |
+
+### 2.22 Variable C, Gate C3 — two confirmed dated spills exist, on opposite sides of the detection floor
+
+`python -m aqaba_chl.sar.gate_c3 --no-pixels` · [registration](docs/three-variables-preregistration.md) §1.3
+
+Registered §1.3 forbids validating the detector against a dark feature that merely looks like oil.
+Both dates below came from **outside the imagery**.
+
+| date | event | published size | vs the registered 0.1 km² minimum feature |
+|---|---|---|---|
+| **2016-08-23** | burst pipe at Aqaba port, **~200 t crude** | not published | plausibly above |
+| **2022-08-14** | fuel-tank fault, cargo ship *Flower of Sea*, at the container terminal berth | **700 m² = 0.0007 km²** | **0.007× — 143× BELOW** |
+
+Sources: Haaretz and Times of Israel (2016); ASEZA / Jordan Maritime Commission / Prince Hamzah
+Centre, Jordan Times, The National, Egyptian Streets (2022).
+
+**Sentinel-1 looked at both.** Five acquisitions fall within ±10 days of the 2016 event, including
+one at **+2 days** (2016-08-25, ascending, relative orbit 87); one falls at −3 days of the 2022 one.
+
+⚠⚠ **The most useful single number here is the one that says the sensor cannot help.** The 2022
+spill closed dive centres and oiled reef at **700 m²** — seven Sentinel-1 pixels, two orders of
+magnitude below the smallest feature the registered detector is allowed to call a feature. **That is
+a statement about the size distribution of real spills on this coast, not about Sentinel-1.** No
+resolution, threshold or processing choice recovers it; a 700 m² slick is not a radar target.
+
+**Verdict: CASE STUDY, NOT VALIDATION.** Two events, one look each at useful lag, is not a detection
+rate. Registered §1.5 stands: **no operational oil-spill alert may be claimed.**
+
 ---
 
 ---

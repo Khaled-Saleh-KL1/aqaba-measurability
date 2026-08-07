@@ -67,6 +67,33 @@ a command beside it, do not quote it.
 | Sun-glint fraction | **67.3%** | `python -m aqaba_chl.turbidity.gate_b_report` |
 | Reef-band signal ÷ noise floor | **1.16–1.60×** — no signal | as above |
 
+## 4b · Coastal construction and dredging — Variable D
+
+⚠ **Landsat and Sentinel-2 are never pooled.** Two grids, two records, two rows.
+
+| Figure | Value | Command |
+|---|---|---|
+| Landsat annual composites | **43**, 1984–2026, 30 m | `python -m aqaba_chl.coastal.gate_d1 --sensor landsat` |
+| Sentinel-2 annual composites | **12**, 2015–2026, 20 m | `python -m aqaba_chl.coastal.gate_d1 --sensor s2` |
+| Coastal strip (0–2 km) / control strip (5–8 km) | **49.4 / 66.8 km²** (Landsat); 49.3 / 67.1 (S2) | as above |
+| **Shoreline conversion, Landsat 1984–2026** | **1.051 km²** (0.579 reclaimed + 0.473 dredged) | `python -m aqaba_chl.coastal.gate_d1 --sensor landsat` |
+| Flip-flop noise floor (median) | **0.134 km²** → **7.9×** | as above |
+| Shoreline conversion, Sentinel-2 2015–2026 | 0.530 km², floor 0.379 → **1.4× — does NOT clear the 2× bar** | `--sensor s2` |
+| Conversion inside the Reserve buffer | **0.229 km²** (Landsat) | as above |
+| **Coastal surface changed, 2026** | **23.3%** against a **2.9%** inland control | as above |
+| Gate D2 — known works detected against their own coast | **0 of 3** (Landsat FAIL, S2 BRACKETED) | `python -m aqaba_chl.coastal.gate_d2` |
+| Spatial null contaminated by the works it excludes | **59.9%** (Landsat) / **81.0%** (S2) of boxes overlap | as above |
+| ⚠ Coastal strip from *any* water — **do not quote** | ~~119.5 km²~~ (2.8× overcount; 239 inland ponds) | — |
+
+## 4c · Oil and surface films — Variable C
+
+| Figure | Value | Command |
+|---|---|---|
+| Sentinel-1 IW GRDH acquisitions, 2014-10 → 2026-08 | **1,379** distinct passes | `python -m aqaba_chl.sar.gate_c1` |
+| Confirmed dated spills in the Gulf of Aqaba | **2** — 2016-08-23 (~200 t) and 2022-08-14 (700 m²) | `python -m aqaba_chl.sar.gate_c3 --no-pixels` |
+| **2022 spill size ÷ registered minimum feature** | **0.007× — 143× below detection** | as above |
+| Sentinel-1 looks within ±10 d of the 2016 event | **5**, closest at **+2 days** | as above |
+
 ## 5 · Pier / skin-bulk
 
 | Figure | Value | Command |
