@@ -265,6 +265,51 @@ the method does not work, whatever D1 said.
 committed to this file as an appendix when it exists. Reading a change map and then finding a
 project to match it is the same circularity §1.3 forbids for oil.
 
+### 2.3a AMENDMENT, 2026-08-07 — §2.3 had no detection criterion, and the obvious reading passes by construction
+
+**Declared plainly: the naive version was run first and it returned PASS.** This amendment is
+written *after* seeing that, which is the situation this file exists to make dangerous. What
+follows is therefore stated in full, including why the replacement is not a threshold chosen to
+produce a particular answer.
+
+**What happened.** §2.3 said "test whether the pipeline detects them without being told where to
+look" and never defined *detects*. The obvious reading — any converted pixel inside the site's
+search radius — gave:
+
+| site | works | converted area found | first year flagged |
+|---|---|---|---|
+| Aqaba New Port | 2013–2014 | 0.385 km² | **1987** |
+| Container Terminal | 2013–2015 | 0.105 km² | **1987** |
+| Marsa Zayed | 2024–2026 | 0.181 km² | **1987** |
+
+**A 2024 project cannot be detected in 1987.** The criterion is passed by a multi-kilometre box
+placed anywhere on a shoreline that wobbles by a pixel — it measures the box size, not the works.
+A test that nothing can fail is not a test; this is standing rule 5 applied to Gate D2, exactly as
+it was applied to Gate A's kill condition on 2026-08-07.
+
+**The replacement, registered here.** Detection now has to clear a **spatial null** and a **timing
+window**, and a site must clear both:
+
+| Registered parameter | Value |
+|---|---|
+| Spatial null | **200 random boxes** of the same radius, centred on baseline-shoreline pixels inside the AOI, excluding any box whose centre lies within a known-works radius |
+| Detection, spatial | the site's converted area exceeds the **95th percentile** of that null |
+| Detection, timing | the year in which the site's converted area **first** exceeds the null p95 falls in **[works_start − 2, works_end + 3]** |
+| Verdict | a site counts as detected only if **both** hold |
+| Seed | **20260807**, as elsewhere in this file |
+
+**Why this is not answer-shopping.** The replacement was not chosen from a menu of thresholds
+after seeing which one gave PASS. It is the standard this project already applies everywhere else —
+score a signal against a floor measured on the same data, and check the timing — and it is *harder*
+than the criterion it replaces in both dimensions. It can turn a PASS into a FAIL and cannot turn a
+FAIL into a PASS.
+
+⚠ **Registered limitation of the spatial null.** Jordan's coast is 27 km long and the boxes are
+2–3 km in radius, so 200 draws overlap heavily and are not independent. The null therefore answers
+"is this site more changed than a typical stretch of *this* coast?" — which is the right question,
+and a stricter one than a null drawn from undeveloped coastline would be, because this whole
+coastline is developed.
+
 ---
 
 ## 3. Variable E — the flood-event catalogue and the hyperpycnal test
