@@ -190,6 +190,14 @@ The construction-exclusion buffer is registered because Variable D already measu
 conversion inside the Reserve buffer. A floor computed over pixels that were dredged is not a
 floor.
 
+> ⚠ **Post-hoc note, 2026-08-08 — the registered text above is left unedited, as a registration
+> must be.** That 0.229 km² was scoped to the 84.9 km² stretch **box**, not to the gazetted
+> Reserve; against the gazetted corridor it is **0.036 km²** (RESULTS.md §2.26b). **The
+> registration is unaffected**: the buffer excludes pixels near *any* Gate D1 conversion
+> regardless of which region it was totalled over, so the exclusion Gate F3 actually applied is
+> the same one either way. Recorded because a reader checking the premise would otherwise find a
+> retired number and no explanation.
+
 ### 2.3 The statistic and the margin
 
 For each pixel with ≥ 5 non-GAP winter-years, the **year-to-year standard deviation** of its DII.

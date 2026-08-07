@@ -158,7 +158,9 @@ In priority order. **None of these may be claimed before its gate passes.**
 | **Landsat 4–9** (Planetary Computer) | 30 m, 1984– — coarse for benthic, useful for context | None; anonymous SAS verified |
 | Existing repo assets | 10 m land mask, glint detector, coastal-change machinery | Held |
 
-**Reuse, do not rebuild:** the glint detector (deep-water NIR > 0.02), the Sentinel-2 10 m water mask, the reef-band geometry (34 px, 249 pure-water thermal pixels), and the composite machinery from the coastal-change work.
+**Reuse, do not rebuild:** the glint detector (deep-water NIR > 0.02), the Sentinel-2 10 m water mask, the reef-band geometry (34 px, ~~249~~ **233** pure-water thermal pixels — recounted against the gazetted polygon, RESULTS.md §2.26a), and the composite machinery from the coastal-change work.
+
+> ⚠ **All three were reused and all three held.** The glint detector rejected 38.2% of winter scenes unchanged; the water mask became Gate F's coastline; the composite machinery became the winter-DII builder. **The 249 was the one number in this paragraph that turned out to be wrong, and Variable F is what found it** — the boundary this brief asked for in Gate F1 is the boundary that corrected Gate B1.
 
 ⚠ Landsat C2 on AWS is Requester-Pays. Use Planetary Computer.
 

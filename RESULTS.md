@@ -969,22 +969,29 @@ matchups even if the seasonal signal is real.
 
 #### Gate B1 — pure-water TIRS pixels in the Reserve? `python -m aqaba_chl.thermal.gate_b1`
 
-| | count |
-|---|---|
-| Reserve water area | 3.017 km² |
-| **100 m cells entirely water** | **249** |
-| cells with any land | 54 |
+⚠⚠ **SUPERSEDED 2026-08-08 — see §2.26. The counts below were against a boundary approximation
+that was larger than the gazetted Reserve. Corrected: 233 cells, not 249.**
 
-**PASS.** The brief's "3–4 pixels wide" was right about width and understated the budget: the
-Reserve is ~3.5 pixels across but ~70 long.
+| | count | *corrected (`RESERVE`)* |
+|---|---|---|
+| ~~Reserve water area~~ | ~~3.017 km²~~ | **2.806 km²** |
+| **~~100 m cells entirely water~~** | ~~**249**~~ | **233** |
+| cells with any land | 54 | 51 |
+
+**PASS either way.** The brief's "3–4 pixels wide" was right about width and understated the
+budget: the Reserve is ~3.5 pixels across but ~70 long.
 
 ⚠⚠ **The trap this gate caught.** Landsat Collection 2 delivers TIRS **resampled onto the 30 m
 OLI grid**; the instrument resolves **100 m**. Same water, two grids:
 
-| grid | "pure water pixels" |
-|---|---|
-| instrument, 100 m | **249** |
-| delivered, 30 m | **3,223** — a **12.9× overcount** |
+| grid | "pure water pixels" | *corrected (`RESERVE`)* |
+|---|---|---|
+| instrument, 100 m | ~~249~~ | **233** |
+| delivered, 30 m | ~~**3,223**~~ — a **12.9× overcount** | **2,992** — a **12.8× overcount** |
+
+**The trap's magnitude is unchanged by the boundary correction** — 12.9× against 12.8× — because
+a resampling ratio is a property of the two grids, not of the region they are counted over. Two
+independent errors, and correcting one did not disturb the other.
 
 Any uncertainty built on the delivered grid would be wrong by √12.9 ≈ 3.6×. **Report thermal
 statistics at 100 m; the 30 m grid is a resampling, not a measurement.** This is the ninth silent
@@ -1346,7 +1353,8 @@ brief §D1 predicted. What §D1 did *not* predict is that passing D1 would not b
 | coastal surface changed, final year | **23.3%** | 8.4% |
 | inland control, same year | **2.9%** | 2.3% |
 | **coastal excess over control** | **+0.204** | +0.061 |
-| inside the Reserve buffer | **0.229 km²** | 0.181 km² |
+| ~~inside the Reserve buffer~~ ⚠ that is the **`BOX`** — see §2.26 | ~~0.229 km²~~ | ~~0.181 km²~~ |
+| **inside the gazetted Reserve (`CORRIDOR`)** | **0.036 km²** | **0.065 km²** |
 
 ⚠ **The two sensors disagree on metric 1 and the disagreement is the expected one.** Shoreline
 conversion accumulates; the flip-flop floor does not. Over 43 years the signal clears its own noise
@@ -1815,6 +1823,13 @@ confirmation of the brief's §2 point 3 — the Atlas carries seagrass only wher
 coral reef, so standalone beds are under-represented — and it is the single most useful thing F1
 found for ASEZA.
 
+📄 **Written up separately as [docs/seagrass-mapping-gap.md](docs/seagrass-mapping-gap.md)**,
+because it is a statement about what ASEZA currently has rather than about anything we built, and
+it should not have to be excavated from a gate report to be read. It carries the class table, the
+three independent reasons to read 800 m² as under-representation rather than absence, and four
+recommendations — the first being *do not use the Atlas reef-habitat product as a seagrass
+baseline*.
+
 ⚠ **The product carries no date and no version field.** `DescribeFeatureType` returns exactly
 three elements: `class_name`, `geom`, `area_sqkm`. The epoch must be quoted from the Atlas's
 documentation (Planet Dove mosaic, 5 m, global maps completed 2021-09-08, accuracy update late
@@ -2008,6 +2023,118 @@ should now be treated as a property of the work rather than a failure of estimat
 
 ---
 
+### 2.26 CORRECTION — every Reserve-scoped claim re-derived against the gazetted polygon
+
+Gate F1 produced a boundary the project had never had. Every claim that said *"the Reserve"* and
+was computed before it existed was therefore computed against something else. This section
+re-derives all of them.
+
+**Three regions have been called "the Reserve" in this project.** They are now named, and
+`NUMBERS.md` carries a `scope` column on every spatial figure.
+
+| tag | region | area | use for |
+|---|---|---|---|
+| **`RESERVE`** | gazetted marine band | **2.713 km²** | seafloor questions |
+| **`CORRIDOR`** | gazetted band + 50 m of land | **3.03 km²** | **shoreline** questions |
+| **`BOX`** | `composites.RESERVE` stretch box | **84.9 km²** | scene censuses, strip statistics |
+
+⚠ **Shoreline questions take the corridor, not the band.** A land/water conversion happens *at*
+the waterline and straddles it, so a seaward-only band loses every reclamation the moment it
+becomes land.
+
+#### 2.26a Gate B1 — recounted, 249 → 233
+
+The gate reported **3.017 km² of "Reserve water"**. The gazetted marine area is **2.713 km²**, so
+the region being counted was *larger than the entire property*. At 100 m the arithmetic ceiling
+over the gazetted area is ~271 cells before any land-fraction exclusion at all — **249 sat
+implausibly close to a bound it should have been well below**, and that is the tell that should
+have been noticed at the time.
+
+| | superseded | corrected (`RESERVE`) |
+|---|---|---|
+| Reserve water area | 3.017 km² | **2.806 km²** |
+| **pure-water 100 m cells** | **249** | **233** |
+| pure "cells" on the delivered 30 m grid | 3,223 | 2,992 |
+| overcount ratio, 30 m ÷ 100 m | 12.9× | **12.8×** |
+
+**Three causes, largest first:**
+
+1. **It buffered from any land, not from the gulf.** Sentinel-2 resolves 239 detached inland water
+   bodies over this AOI; a marina basin within 350 m of land and inside the latitude band counted
+   as Reserve water. **This is the eleventh silent trap reaching a second gate** — it was fixed in
+   `coastal/composites.py` in August and Gate B1 was never revisited.
+2. **The latitude band overran the southern boundary** by about 420 m of coast — 29.395 against a
+   gazetted 29.3988.
+3. **A latitude band is not an alongshore band.** This coast bears 10–15° off north.
+
+⚠ **The 12.9× → 12.8× resampling ratio barely moved, and that is meaningful.** A grid-to-grid
+overcount is a property of the two grids, not of the region counted over. **Two independent
+errors sat in one table, and correcting the boundary left the trap's magnitude intact.**
+
+⚠ **Two waterlines, 3.4% apart, both correct.** Gate B1 builds its shoreline from a *single*
+Sentinel-2 SCL scene and measures the gazetted band at **2.806 km²**; `benthic.reserve` uses a
+*three-year NDWI median* and gets **2.713 km²**. A single scene resolves the instantaneous
+waterline, a median the persistent one. **2.713 km² is canonical for the Reserve's area**, but
+B1's pixel budget is computed on its own mask end to end — quoting one gate's area beside another
+gate's pixel count is exactly the mixing this correction exists to stop.
+
+#### 2.26b Gate D1 — recounted, and the two metrics move in OPPOSITE directions
+
+| | superseded (`BOX`) | corrected (`CORRIDOR`) | |
+|---|---|---|---|
+| conversion inside the Reserve, Landsat | 0.229 km² | **0.036 km²** | **6.4× overstated** |
+| conversion inside the Reserve, Sentinel-2 | 0.181 km² | **0.065 km²** | 2.8× overstated |
+| surface change 2026, inside the Reserve | 12.9% | **20.4%** | ⚠ **understated** |
+
+⚠⚠ **This is the finding, not the arithmetic.** Metric 1 was **overstated** because the box adds
+21.9 km² of coastline outside the property, and conversion is an *area* — more region, more area.
+Metric 2 was **understated** because it is a *fraction*, and a large quiet region dilutes a small
+intense one. **A blurred scope biases different statistics in different directions, so no single
+correction factor exists and none can be inferred.** That is what makes an unstated scope worse
+than a wrong one: a wrong number can be rescaled, a blurred one cannot.
+
+⚠ The headline Gate D1 verdict is **unaffected**: 1.051 km² of conversion against a 0.134 km²
+flip-flop floor (7.9×) is coast-wide, never Reserve-scoped.
+
+**Geometry cross-check.** The gazetted corridor measures **3.030 km² on the Landsat 30 m grid and
+3.031 km² on the Sentinel-2 20 m grid** — two sensors, two resolutions, one polygon, agreeing to
+**0.03%**. Pure geometry must agree across sensors, so agreement is the test; this is the same
+check that confirmed the gulf-only distance fix (49.34 vs 49.43 km²).
+
+#### 2.26c Gate B2 — relabelled, and deliberately NOT recounted
+
+B2 counts **scenes**, downloads no pixels, and contains no area-scoped quantity. A Landsat scene
+is ~180 km across, so whether the target is 84.9 km², 2.713 km² or one pixel makes no difference
+to how many scenes contain it — **the census is boundary-invariant by three orders of magnitude.**
+
+**Every B2 number stands unchanged; only the label was wrong.** A recount would have been theatre,
+and saying so is part of the correction: *Gate B1 was overcounting area, B2 was mislabelling
+scope, and the two need opposite fixes.* Conflating "this claim is wrong" with "this claim is
+imprecisely worded" would have cost a day and changed nothing.
+
+#### 2.26d The general rule this bought
+
+⚠⚠ **Thirteenth silent data trap: a declared CRS is metadata, and metadata lies.** The AMR
+Management Plan's Figure 3 presents its boundary table as **"UTM coordinates"**. It is **Jordan
+Transverse Mercator, EPSG:3066**. Read as UTM 36N the reserve lands ~3,000 km from Aqaba — which
+at least fails loudly; the case to fear is two *plausible* projections differing by a few hundred
+metres, which fails silently.
+
+**The rule, in two parts, and the second is the one usually skipped:**
+
+1. **Transform against candidates and check where they land.** EPSG:28191 put the reserve in
+   northern Jordan, EPSG:28193 in Sudan, EPSG:2039 in the Saudi desert, EPSG:3066 on the Aqaba
+   coast — matching the plan's own data sheet. Identified by transformation, never by label.
+2. **Then check the geometry against an independent measurement.** 5 of 6 landward vertices fall
+   on land and 5 of 6 seaward vertices in water on our own composite, with both exceptions
+   physically named. **A CRS that transforms into the right country can still be the wrong CRS;
+   only geometry against an independent measurement tests it.**
+
+Same family as the tenth and eleventh traps: the file does not tell you, every value stays finite
+and plausible, and the number you compute is entirely believable.
+
+---
+
 ---
 
 ## §3 · Still blocked, and what it blocks
@@ -2015,10 +2142,40 @@ should now be treated as a property of the work rather than a failure of estimat
 | Blocker | Blocks | Nature |
 |---|---|---|
 | ~~ERA5 10 m wind~~ | ~~Gate C1 → Gate C2~~ | ⚠ **NOT A BLOCKER, and listing it as one was misleading. Variable C's verdict does not depend on it** — see §2.22b. Left unrun by decision, not by obstacle. `u` for 2014–2026 is on disk, the requests were cancelled to release the CDS slot, and the resume path is two commands whenever someone wants the record completed |
+| ERA5 **`v`** for 2014–2026 | Gates C1 / C2 — still **by decision**, not by obstacle | **Checked 2026-08-08 and NOT delivered.** `era5_s1wind_2014_2026_..._u_...nc` is on disk; the matching `v` is not, and wind *speed* needs both. ⚠ **A different request is currently live** — the 2004–2018 thermal wind pull, `status: running` — and CDS enforces **one concurrent request per user**, so opening a C1 request now would queue behind it and slow both. **Waiter left armed; not polled.** See §3a |
 | ~~CHIRPS p05 download~~ | ~~Variable E~~ | ✅ **RESOLVED** — all 43 years cached, catalogue and optical test **run**: §2.23 |
 | ~~`data/raw/nmp/` absent~~ | ~~Component B Step 1~~ | ✅ **RESOLVED 2026-08-06** — arrived in a teammate's working copy; 509 casts installed at `data/raw/Aqaba/nmp`. Test **run**, result null: §2.6 |
 | CDS **licence not accepted** (credential itself works) | ERA5 pull → cumulative winter heat loss → the whole B1 physics chain | **One click, by a human, ~30 s** — see below |
 | MERRA-2 GES DISC authorisation unverified | Dust deposition, the real nutrient input to this gulf | Unknown until tried |
+
+### §3a · C1 / C2 — checked 2026-08-08, still not runnable, and left alone on purpose
+
+**Checked once, not polled.** Per the CDS finding of 2026-08-08 — the service enforces **one
+concurrent request per user**, and *"the only lever that shortens the wait is fewer and smaller
+requests, never more of them."* Polling costs nothing but adds nothing; opening a competing
+request actively slows the queue.
+
+| | state on 2026-08-08 |
+|---|---|
+| `u` 2014–2026 (Variable C) | ✅ on disk, 1.3 MB |
+| `v` 2014–2026 (Variable C) | ❌ **absent** — and wind *speed* needs both components |
+| live CDS job | the **2004–2018 thermal** wind pull, `status: running` — a *different* request |
+| per-year thermal wind on disk | `u` 11 years, `v` 10 years of 2004–2018 — **neither complete** |
+
+**So C1/C2 remain unrun, and the reason is unchanged from 2026-08-08's entry: by decision, not by
+obstacle.** Gate C3 already closed Variable C — the confirmed 2022 spill was **700 m², 143× below
+the registered detection floor** — and C1 (wind window) and C2 (false-positive floor) are both
+statements about *cadence and specificity*, neither of which is a statement about *size*. A
+perfect result on both would still leave Sentinel-1 unable to see the spills this basin actually
+has.
+
+⚠ **What stays lost, stated precisely:** registered §C5's first deliverable — *"detection
+capability and its cadence, with the false-positive floor stated"* — **cannot be claimed**,
+because the floor was never measured. Everything else about Variable C stands.
+
+**Resume path, whenever someone wants the record complete:** wait for the running job to finish,
+then request `v` for 2014–2026 as a single per-variable call. Two commands, no new findings
+expected.
 
 ### ERA5 — credential installed 2026-08-06, one manual step remains
 

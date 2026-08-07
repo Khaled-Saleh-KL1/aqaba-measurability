@@ -8,6 +8,25 @@
 headline in this project lived in four markdown files and no code. If a figure is not below with
 a command beside it, do not quote it.
 
+## ⚠ The scope convention — added 2026-08-08, and it is load-bearing
+
+Three different regions have all been called "the Reserve" in this project. **Every spatial figure
+below now carries its scope in a `scope` column, and a figure without one is a bug.**
+
+| tag | region | area | what it is |
+|---|---|---|---|
+| **`RESERVE`** | gazetted Aqaba Marine Reserve, **marine band** | **2.713 km²** | 350 m seaward of the waterline over the gazetted 7 km. The legal property. Use for seafloor questions |
+| **`CORRIDOR`** | gazetted Reserve, **whole corridor** | **3.03 km²** | the band plus 50 m of land. Use for **shoreline** questions — a conversion happens *at* the waterline and straddles it |
+| **`BOX`** | `coastal.composites.RESERVE` stretch box | **84.9 km²** | a bounding box over the coastal *stretch*. Correct for scene censuses and strip statistics; **30× the property** and never a Reserve denominator |
+| **`GULF`** | open water / whole AOI | varies | anything measured over the basin rather than the property |
+
+**Why this exists:** Gate B1 reported 249 pure-water TIRS pixels "inside the Reserve" against a
+region larger than the entire gazetted marine area, and Gate D1 reported 0.229 km² of conversion
+"inside the Reserve buffer" against the 84.9 km² box. Both are corrected below. ⚠ **The two
+corrections go in opposite directions** — B1's overcounted, while D1's *metric 2* was diluted by
+the box and reads *higher* on the gazetted corridor. There is no single correction factor, which
+is why the scope must be stated rather than adjusted for.
+
 ---
 
 ## 1 · Chlorophyll — the short-range forecast
@@ -44,20 +63,30 @@ a command beside it, do not quote it.
 
 ## 3 · Sea temperature — Variable B
 
-| Figure | Value | Command |
-|---|---|---|
-| Pure-water TIRS cells in the Reserve | **249** at 100 m | `python -m aqaba_chl.thermal.gate_b1` |
-| ⚠ On the delivered 30 m grid — **do not quote** | ~~3,223~~ (12.9× overcount) | as above |
-| Landsat thermal archive | **1984-04-15 → present**, 42 yr | `python -m aqaba_chl.thermal.gate_b2` |
-| Usable thermal days | 959 (9.5%), median gap **8 d** | as above |
-| Thermal usable share, Jun–Aug | **100%** (optical: near zero) | as above |
-| **Per-pixel noise (spatial)** — the floor for *resolvability* | **0.112 K**, IQR 0.079–0.167 | `python -m aqaba_chl.thermal.pixel_noise` |
-| Per-pixel noise, DJF / JJA | 0.076 K / 0.147 K | as above |
-| **Absolute accuracy vs CTD (RMSE)** — *not* the spatial floor | **1.386 K**, CI [0.777, 1.882], n = 18 | `python -m aqaba_chl.thermal.gate_b34` |
-| Bias vs CTD | −0.187 K, CI [−0.863, +0.403] — **spans zero** | as above |
-| Within-Reserve spatial sd | 1.283 K | as above |
-| **Structure ÷ pixel noise** | **11.5× — mapping supported** | §2.17 |
-| Pier bias (time-of-day artefact) | +2.161 K, n = 134 | `python -m aqaba_chl.thermal.gate_b4b` |
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| **Pure-water TIRS cells in the Reserve** | **233** at 100 m | `RESERVE` | `python -m aqaba_chl.thermal.gate_b1` |
+| ⚠ ~~249~~ — **superseded 2026-08-08**, boundary approximation | ~~249~~ (1.07× overcount) | ~~approx~~ | as above |
+| Arithmetic ceiling at 100 m before land exclusion | **281** cells on this gate's own mask | `RESERVE` | as above |
+| Reserve water area, this gate's single-scene mask | **2.806 km²** | `RESERVE` | as above |
+| ⚠ …the same polygon on a 3-yr NDWI median mask | **2.713 km²** — canonical; 3.4% apart, both correct | `RESERVE` | `python -m aqaba_chl.benthic.reserve` |
+| ⚠ On the delivered 30 m grid — **do not quote** | ~~3,223~~ / now 2,992 (12.8× overcount) | `RESERVE` | `python -m aqaba_chl.thermal.gate_b1` |
+| Pure-water 100 m cells, reef band < 1 km | 1,187 | `GULF` | as above |
+| Pure-water 100 m cells, all AOI water | 2,444 | `GULF` | as above |
+| Landsat thermal archive | **1984-04-15 → present**, 42 yr | `BOX` (scene census) | `python -m aqaba_chl.thermal.gate_b2` |
+| Usable thermal days | 959 (9.5%), median gap **8 d** | `BOX` (scene census) | as above |
+| Thermal usable share, Jun–Aug | **100%** (optical: near zero) | `BOX` (scene census) | as above |
+| **Per-pixel noise (spatial)** — the floor for *resolvability* | **0.112 K**, IQR 0.079–0.167 | `GULF` | `python -m aqaba_chl.thermal.pixel_noise` |
+| Per-pixel noise, DJF / JJA | 0.076 K / 0.147 K | `GULF` | as above |
+| **Absolute accuracy vs CTD (RMSE)** — *not* the spatial floor | **1.386 K**, CI [0.777, 1.882], n = 18 | `GULF` (CTD stations) | `python -m aqaba_chl.thermal.gate_b34` |
+| Bias vs CTD | −0.187 K, CI [−0.863, +0.403] — **spans zero** | `GULF` | as above |
+| Within-Reserve spatial sd | 1.283 K | `BOX` | as above |
+| **Structure ÷ pixel noise** | **11.5× — mapping supported** | `BOX` ÷ `GULF` | `python -m aqaba_chl.thermal.pixel_noise` |
+| Pier bias (time-of-day artefact) | +2.161 K, n = 134 | pier station | `python -m aqaba_chl.thermal.gate_b4b` |
+
+⚠ **Gate B2's figures are a SCENE census and are boundary-invariant.** A Landsat scene is ~180 km
+across, so it makes no difference whether the target is the box, the gazetted Reserve or one
+pixel. B2 was **relabelled, not recounted**; every number stands.
 
 ## 4 · Turbidity / clarity — closed
 
@@ -71,18 +100,27 @@ a command beside it, do not quote it.
 
 ⚠ **Landsat and Sentinel-2 are never pooled.** Two grids, two records, two rows.
 
-| Figure | Value | Command |
-|---|---|---|
-| Landsat annual composites | **43**, 1984–2026, 30 m | `python -m aqaba_chl.coastal.gate_d1 --sensor landsat` |
-| Sentinel-2 annual composites | **12**, 2015–2026, 20 m | `python -m aqaba_chl.coastal.gate_d1 --sensor s2` |
-| Coastal strip (0–2 km) / control strip (5–8 km) | **49.4 / 66.8 km²** (Landsat); 49.3 / 67.1 (S2) | as above |
-| **Shoreline conversion, Landsat 1984–2026** | **1.051 km²** (0.579 reclaimed + 0.473 dredged) | `python -m aqaba_chl.coastal.gate_d1 --sensor landsat` |
-| Flip-flop noise floor (median) | **0.134 km²** → **7.9×** | as above |
-| Shoreline conversion, Sentinel-2 2015–2026 | 0.530 km², floor 0.379 → **1.4× — does NOT clear the 2× bar** | `--sensor s2` |
-| Conversion inside the Reserve buffer | **0.229 km²** (Landsat) | as above |
-| **Coastal surface changed, 2026** | **23.3%** against a **2.9%** inland control | as above |
-| ⚠ Gate D2 against a *spatial* null — **superseded, do not quote** | ~~0 of 3~~ (the test was unavailable; see below) | — |
-| ⚠ Coastal strip from *any* water — **do not quote** | ~~119.5 km²~~ (2.8× overcount; 239 inland ponds) | — |
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| Landsat annual composites | **43**, 1984–2026, 30 m | `BOX` AOI | `python -m aqaba_chl.coastal.gate_d1 --sensor landsat` |
+| Sentinel-2 annual composites | **12**, 2015–2026, 20 m | `BOX` AOI | `python -m aqaba_chl.coastal.gate_d1 --sensor s2` |
+| Coastal strip (0–2 km) / control strip (5–8 km) | **49.4 / 66.8 km²** (Landsat); 49.3 / 67.1 (S2) | strip | as above |
+| **Shoreline conversion, Landsat 1984–2026** | **1.051 km²** (0.579 reclaimed + 0.473 dredged) | whole coast | `python -m aqaba_chl.coastal.gate_d1 --sensor landsat` |
+| Flip-flop noise floor (median) | **0.134 km²** → **7.9×** | whole coast | as above |
+| Shoreline conversion, Sentinel-2 2015–2026 | 0.530 km², floor 0.379 → **1.4× — does NOT clear the 2× bar** | whole coast | `--sensor s2` |
+| **Conversion inside the gazetted Reserve** | **0.036 km²** (Landsat) · **0.065 km²** (S2) | **`CORRIDOR`** | as above |
+| ⚠ ~~0.229 km²~~ "inside the Reserve buffer" — **superseded 2026-08-08** | ~~0.229~~ (Landsat) / ~~0.181~~ (S2) — that is the **`BOX`**, 6.4× the property | `BOX` | as above |
+| Gazetted Reserve corridor area | **3.030 km²** (Landsat 30 m) / **3.031** (S2 20 m) — geometry agrees to 0.03% | `CORRIDOR` | as above |
+| **Coastal surface changed, 2026** | **23.3%** against a **2.9%** inland control | strip vs control | as above |
+| Surface change 2026 inside the gazetted Reserve | **20.4%** — ⚠ **higher** than the `BOX`'s 12.9% | `CORRIDOR` | as above |
+| ⚠ Gate D2 against a *spatial* null — **superseded, do not quote** | ~~0 of 3~~ (the test was unavailable; see below) | — | — |
+| ⚠ Coastal strip from *any* water — **do not quote** | ~~119.5 km²~~ (2.8× overcount; 239 inland ponds) | — | — |
+
+⚠ **The two Reserve corrections go in OPPOSITE directions and there is no single factor.** Metric 1
+(conversion area) was **overstated** 6.4× by the box, because the box adds coastline outside the
+property. Metric 2 (surface-change fraction) was **understated** — 12.9% on the box against 20.4%
+on the corridor — because a fraction over a large quiet region dilutes a small intense one.
+**A blurred scope biases different statistics in different directions.**
 
 ### 4b(i) · Gate D2 Part 1 — the spatial null was never available (Layer 1, and it generalises)
 
@@ -257,7 +295,10 @@ coast at 5 m and is cited, not replaced.
 | Thermal detection limit "1.4 K" *for spatial structure* | 1.386 K is **absolute accuracy**; spatial floor is **0.112 K** |
 | MODIS Secchi matchups "316" | Pseudo-replication; **54** distinct days at one station |
 | Kd matchups "54" | Chlorophyll-based overestimate; the real Kd count is **12** |
-| TIRS "3,223 pixels" in the Reserve | Delivered-grid overcount; **249** independent |
+| TIRS "3,223 pixels" in the Reserve | Delivered-grid overcount; **233** independent at 100 m |
+| **TIRS "249 pixels" in the Reserve** | Boundary approximation larger than the whole gazetted marine area. Correct: **233** (`RESERVE`) |
+| **"3.017 km² of Reserve water"** | Same approximation; it exceeded the 2.713 km² property. Correct: **2.806 km²** on that gate's mask |
+| **"0.229 km² converted inside the Reserve"** | That is the 84.9 km² **`BOX`**, not the property. Correct: **0.036 km²** (`CORRIDOR`, Landsat) |
 
 ⚠ **Climatology R² has four correct values** — 0.638 / 0.628 / 0.116 / 0.111 by space and
 validation. State both every time. The skill baseline is **0.628** (log, LOYO).
