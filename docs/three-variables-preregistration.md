@@ -310,6 +310,44 @@ FAIL into a PASS.
 and a stricter one than a null drawn from undeveloped coastline would be, because this whole
 coastline is developed.
 
+### 2.3b AMENDMENT, 2026-08-07 — §2.3a's null excludes by centre and is therefore contaminated; the result becomes a bracket
+
+**Written after §2.3a returned FAIL on both sensors, and before the second bound below was
+computed.** Standing rule 4 — *a null indicts the implementation as well as the hypothesis, so
+before honouring a kill, ask what estimator produced it* — is what prompted the check.
+
+**The defect, measured.** §2.3a excludes a null box when its **centre** lies inside a known-works
+radius. A box centred just outside that radius still *overlaps* the works almost entirely. Measured
+on the shoreline pixels of each sensor:
+
+| | Landsat 30 m | Sentinel-2 20 m |
+|---|---|---|
+| candidate centres removed by the registered centre rule | 8–13% per site | 6–30% per site |
+| candidate boxes that actually **overlap** some known-works site | **59.9%** | **81.0%** |
+
+So the majority of the null contains the treatment. Its p95 is raised by the works themselves, and
+a site is being asked to out-change a distribution that is largely made of it. That biases the
+verdict **towards FAIL**.
+
+**Why the obvious fix is not neutral either.** Excluding by overlap leaves only 40% (Landsat) /
+19% (Sentinel-2) of shoreline positions, and those survivors are precisely the *least* developed
+stretches. That null is too low, and biases the verdict **towards PASS**.
+
+**Registered replacement: report the bracket, not a point.**
+
+| Registered parameter | Value |
+|---|---|
+| Lower-bias bound | null with **centre** exclusion (as §2.3a) — contaminated, biased to FAIL |
+| Upper-bias bound | null with **overlap** exclusion, centre distance > (box radius + works radius) — biased to PASS |
+| Verdict, DETECTED | the site clears **both** bounds, and clears the timing window |
+| Verdict, NOT DETECTED | the site clears **neither** bound |
+| Verdict, **BRACKETED** | the site clears the overlap-excluded null but not the centre-excluded one — **the coast is too short for a spatial null to settle it, and that is the finding** |
+
+⚠ **A bracketed outcome is not a soft pass and may not be reported as one.** It says the test cannot
+decide, for a reason about the geometry of Jordan's coastline rather than about the method or the
+works. Gate D2's kill condition is not satisfied and not refuted in that case, and Variable D's
+attribution claim stops there.
+
 ---
 
 ## 3. Variable E — the flood-event catalogue and the hyperpycnal test
