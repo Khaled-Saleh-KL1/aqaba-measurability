@@ -451,3 +451,41 @@ def test_an_incomplete_rainfall_record_is_refused_because_the_criterion_is_a_ran
         assert "INCOMPLETE" in str(exc) and "RANK" in str(exc)
     else:
         raise AssertionError("load() accepted a record with five missing years")
+
+
+# --------------------------------------------------------------------------------------
+# The detection gap — what would actually see a 700 m2 spill
+# --------------------------------------------------------------------------------------
+
+def test_detection_criterion_is_johnsons_and_not_one_invented_here():
+    """A published criterion cannot be tuned to the answer; a chosen one can."""
+    from aqaba_chl.sar import detection_gap as G
+    assert (G.PX_DETECT, G.PX_RECOGNISE, G.PX_IDENTIFY) == (4.0, 16.0, 26.0)
+    assert "Johnson" in G.__doc__
+
+
+def test_sentinel1_gsd_is_the_RESOLUTION_not_the_pixel_spacing():
+    """Quoting 10 m spacing for a ~20 m resolution overstates what it resolves by 2x — the same
+    class of error as counting TIRS pixels on the delivered 30 m grid."""
+    from aqaba_chl.sar import detection_gap as G
+    s1 = G.SENSORS[G.SENSORS["name"].str.startswith("Sentinel-1")].iloc[0]
+    assert s1["gsd_m"] == 20.0
+    assert "NOT resolution" in s1["binds"]
+
+
+def test_no_free_sensor_reaches_the_confirmed_spill():
+    from aqaba_chl.sar import detection_gap as G
+    cap = G.capability(G.SPILL_M2)
+    assert not cap[cap["access"] == "free"]["detects"].any()
+    s2 = cap[cap["name"] == "Sentinel-2 MSI"].iloc[0]
+    assert 2.0 < s2["px_across"] < 3.0, "S2 is the closest free option and is still short"
+    assert G.verdict(cap)[0].startswith("NOT REACHABLE")
+
+
+def test_every_cost_line_carries_a_confidence_label():
+    """A guessed price presented as a figure is exactly what this project exists to prevent."""
+    from aqaba_chl.sar import detection_gap as G
+    headers = [ln for ln in G.COST_LINES if ln.startswith("OPTION")]
+    assert len(headers) >= 5
+    for ln in headers:
+        assert any(tag in ln for tag in ("[listed", "[quote", "[regulatory")), ln

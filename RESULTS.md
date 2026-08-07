@@ -1479,6 +1479,63 @@ resolution, threshold or processing choice recovers it; a 700 m² slick is not a
 **Verdict: CASE STUDY, NOT VALIDATION.** Two events, one look each at useful lag, is not a detection
 rate. Registered §1.5 stands: **no operational oil-spill alert may be claimed.**
 
+#### 2.22a The detection gap — what *would* see a 700 m² spill, and roughly what it costs
+
+`python -m aqaba_chl.sar.detection_gap`
+
+A manager told the satellite cannot see it needs the next sentence. **700 m² is 26.5 m across.**
+The criterion below is **Johnson's (1958)** — detection at ~2 line pairs, i.e. **4 pixels** across
+the critical dimension — chosen because it is published and long predates this project, so it
+cannot have been tuned to the answer.
+
+| option | GSD | px across the spill | smallest it *could* detect | vs the 700 m² event | access |
+|---|---|---|---|---|---|
+| Landsat 8/9 OLI | 30 m | 0.88 | 14,400 m² | **20.6× too big** | free |
+| Sentinel-1 IW GRDH | **20 m** (resolution, *not* the 10 m spacing) | 1.32 | 6,400 m² | **9.1× too big** | free |
+| **Sentinel-2 MSI** | 10 m | **2.65** | **1,600 m²** | **2.3× too big** | free |
+| PlanetScope | 3 m | 8.8 | 144 m² | ✅ detects | commercial |
+| ICEYE / Capella spotlight | 0.5 m | 52.9 | 4 m² | ✅ identifies | commercial, tasked |
+| Pléiades Neo / WorldView | 0.3 m | 88.2 | 1.4 m² | ✅ identifies | commercial, tasked |
+| UAV at 100 m AGL | 0.05 m | 529 | 0.04 m² | ✅ identifies | own asset |
+
+**VERDICT: not reachable from orbit for free.** Sentinel-2 is the closest and is still short —
+2.65 pixels against Johnson's 4.
+
+⚠ **The binding constraint is a different one for each sensor, and conflating them misleads.**
+
+| | what actually stops it |
+|---|---|
+| **Sentinel-1** | the **false-positive floor**, not resolution. It resolves a 6,400 m² dark patch and cannot separate it from the look-alikes Gate C2 exists to count — hence the registered 0.1 km² minimum feature, which is 15× stricter than its resolution limit |
+| **Sentinel-2** | **resolution**, then glint, then revisit |
+| commercial / airborne | neither — **price and tasking latency** |
+
+⚠ **And it would rarely be looking.** Chance of at least one usable look during a 3-day slick:
+**Sentinel-1 68%** (day share 31.9%, mean gap 3.1 d) but it cannot resolve the spill at any revisit
+rate; **Sentinel-2 14%** (4.8% of days usable after the 67.3% glint loss). *Even the sensor that
+could almost resolve it is looking one day in seven.*
+
+##### The procurement specification
+
+Costs are labelled by confidence. `[listed]` = a public list price exists; `[quote]` = the vendor
+prices per contract and publishes no rate card; `[regulatory]` = a rule, not a purchase.
+
+| # | option | cost | what it buys |
+|---|---|---|---|
+| **1** | **Quay and headland cameras** | `[listed]` low thousands USD per station | **The 2022 spill was *at a berth*** — a fixed, known, small location. A camera on the quay sees a 700 m² sheen continuously, which no orbital asset does. **The best value on this list is not a satellite.** |
+| 2 | UAV / drone response flight | `[listed]` ~3–16 k USD airframe + crew | 5 cm GSD → ~530 px across: identification, not just detection. ~1 km² per sortie. Right for **response and extent mapping**, wrong for continuous watch over 27 km |
+| 3 | PlanetScope tasking | `[quote]` | 8.8 px — clears detection, below recognition. **Daily revisit is the real attraction**, since a 3-day slick and a 5-day orbit rarely meet |
+| 4 | VHR optical / SAR spotlight | `[quote]` | Resolves it many times over. ⚠ **Tasking latency, not resolution, is the risk** — a slick cleaned up in days may be gone before the pass is scheduled |
+| 5 | Vessel reporting + port-state control | `[regulatory]` ~zero marginal capex | MARPOL Annex I already obliges masters to report discharges. **The 2022 event was identified by the port, not by a sensor.** Enforcement is the cheapest detector there is and it is already mandated |
+
+⚠ **No price is invented.** ICEYE's own API returns a tasking price only against a contract ID, so
+options 3 and 4 are reported as *obtain a quotation* rather than as a figure this project cannot
+source. Planning against a guessed number is the failure mode `NUMBERS.md` exists to prevent.
+
+> **The one-paragraph version for a decision-maker.** The spills that actually happen in this gulf
+> are two orders of magnitude below anything a free satellite can see, and they happen at berths.
+> Buy cameras for the berths and a drone for response; use free satellite imagery for the *coastal
+> change* record, where it demonstrably works (§2.21), and not for oil.
+
 ### 2.23 Variable E — the flood catalogue, and floods happen in the optical record's *good* season
 
 Registered `069c863`, source amended to CHIRPS in `6da3f82`, both before any total was ranked.
