@@ -1567,8 +1567,8 @@ largest-water-body test.
 
 | Blocker | Blocks | Nature |
 |---|---|---|
-| **ERA5 10 m wind, CDS queue** | Gate C1 (wind window) → Gate C2 (false-positive floor) | **Throughput, not access.** The request is accepted and `running` server-side; `~/.cdsapirc` works and the catalogue side of C1 is already cached (1,379 acquisitions). Re-run `python -m aqaba_chl.sar.gate_c1` when `data/raw/era5_s1_wind/` holds both u and v |
-| **CHIRPS p05 download** | Variable E (flood catalogue + optical test) | **Throughput, not access.** 9 of 43 years cached at `data/processed/wadi_yutum_chirps_daily.csv`; the reader resumes, so re-running `python -m aqaba_chl.ingest.chirps` picks up where it stopped and never re-fetches a cached year |
+| **ERA5 10 m wind, CDS queue** | Gate C1 (wind window) → Gate C2 (false-positive floor) | **Throughput, not access, and everything else is ready.** The `u` component is on disk; `v` has been `running` server-side for over an hour against `u`'s 23 minutes. `~/.cdsapirc` works, the Sentinel-1 catalogue is cached (1,379 acquisitions), and `load_wind_speed` **refuses a one-component store** rather than computing a speed from `u` alone. **Re-run `python -m aqaba_chl.ingest.era5_aux --what wind` then `python -m aqaba_chl.sar.gate_c1`** — the fetcher skips what is already downloaded |
+| ~~CHIRPS p05 download~~ | ~~Variable E~~ | ✅ **RESOLVED** — all 43 years cached, catalogue and optical test **run**: §2.23 |
 | ~~`data/raw/nmp/` absent~~ | ~~Component B Step 1~~ | ✅ **RESOLVED 2026-08-06** — arrived in a teammate's working copy; 509 casts installed at `data/raw/Aqaba/nmp`. Test **run**, result null: §2.6 |
 | CDS **licence not accepted** (credential itself works) | ERA5 pull → cumulative winter heat loss → the whole B1 physics chain | **One click, by a human, ~30 s** — see below |
 | MERRA-2 GES DISC authorisation unverified | Dust deposition, the real nutrient input to this gulf | Unknown until tried |
