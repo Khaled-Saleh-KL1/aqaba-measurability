@@ -81,9 +81,30 @@ a command beside it, do not quote it.
 | Shoreline conversion, Sentinel-2 2015–2026 | 0.530 km², floor 0.379 → **1.4× — does NOT clear the 2× bar** | `--sensor s2` |
 | Conversion inside the Reserve buffer | **0.229 km²** (Landsat) | as above |
 | **Coastal surface changed, 2026** | **23.3%** against a **2.9%** inland control | as above |
-| Gate D2 — known works detected against their own coast | **0 of 3** (Landsat FAIL, S2 BRACKETED) | `python -m aqaba_chl.coastal.gate_d2` |
-| Spatial null contaminated by the works it excludes | **59.9%** (Landsat) / **81.0%** (S2) of boxes overlap | as above |
+| ⚠ Gate D2 against a *spatial* null — **superseded, do not quote** | ~~0 of 3~~ (the test was unavailable; see below) | — |
 | ⚠ Coastal strip from *any* water — **do not quote** | ~~119.5 km²~~ (2.8× overcount; 239 inland ponds) | — |
+
+### 4b(i) · Gate D2 Part 1 — the spatial null was never available (Layer 1, and it generalises)
+
+| Figure | Value | Command |
+|---|---|---|
+| Eastern shoreline path length, measured | **29.21 km** (Landsat 30 m) / 32.82 km (S2 20 m) | `python -m aqaba_chl.coastal.gate_d2` |
+| Length required for **one** disjoint null draw | **33.00 km** (`2·k·r + 2·ΣR`, k=3, ΣR=7.5, r=3.0) | as above |
+| Shortfall | **−3.79 km** (Landsat) / −0.18 km (S2) → **NOT FEASIBLE** | as above |
+| Coast removed by the §2.3a centre rule | 33.4% (Landsat) / 48.7% (S2) | as above |
+| Coast removed by the §2.3b overlap rule | 54.3–59.7% / 75.4–78.5% | as above |
+| ⚠ Null boxes still overlapping the works after the centre rule | **59.9%** (Landsat) / **81.0%** (S2) | as above |
+
+### 4b(ii) · Gate D2 Part 2 — before-after at the site (registered §2.3c, `9570da6`)
+
+| Figure | Value | Command |
+|---|---|---|
+| Aqaba New Port (2013–14), Landsat | **1.96×** its own placebo max (24 pairs) → **DETECTED** | `python -m aqaba_chl.coastal.gate_d2` |
+| Container Terminal (2011–13), Landsat | **2.32×** (22 pairs) → **DETECTED** | as above |
+| Marsa Zayed (2025–), Landsat 30 m | 0.37× (38 pairs) → not detected | as above |
+| **Marsa Zayed (2025–), Sentinel-2 20 m** | **4.64×** (7 pairs); 15.8% of site pixels flipped vs 0.75% on Landsat → **DETECTED** | as above |
+| ⚠ Marsa Zayed, 2024 sensitivity start | **1.26×** on 4 placebo pairs — margin not robust to a one-year date error | `python -m aqaba_chl.coastal.gate_d2 --alt-start` |
+| Metric 2 (NDBI surface change) | **detects nothing anywhere** — every ratio < 1 | `python -m aqaba_chl.coastal.gate_d2` |
 
 ## 4c · Oil and surface films — Variable C
 
@@ -93,6 +114,22 @@ a command beside it, do not quote it.
 | Confirmed dated spills in the Gulf of Aqaba | **2** — 2016-08-23 (~200 t) and 2022-08-14 (700 m²) | `python -m aqaba_chl.sar.gate_c3 --no-pixels` |
 | **2022 spill size ÷ registered minimum feature** | **0.007× — 143× below detection** | as above |
 | Sentinel-1 looks within ±10 d of the 2016 event | **5**, closest at **+2 days** | as above |
+
+### 4c(i) · The detection gap — what *would* see a 700 m² spill
+
+Criterion: **Johnson (1958)** — detection at 4 pixels across the critical dimension.
+
+| Figure | Value | Command |
+|---|---|---|
+| The 2022 spill as a linear dimension | **26.5 m** across (700 m² equivalent square) | `python -m aqaba_chl.sar.detection_gap` |
+| Landsat 30 m | 0.88 px; detects ≥ **14,400 m²** = 20.6× too big | as above |
+| Sentinel-1, at its **20 m resolution** (not 10 m spacing) | 1.32 px; detects ≥ **6,400 m²** = 9.1× too big | as above |
+| **Sentinel-2 10 m — the closest free option** | **2.65 px**; detects ≥ **1,600 m²** = **2.3× too big** | as above |
+| PlanetScope 3 m | 8.8 px — clears detection | as above |
+| Pléiades Neo 0.3 m / UAV 5 cm | 88 / 529 px — clears identification | as above |
+| Chance of ≥ 1 usable look during a 3-day slick | **Sentinel-1 68%** (cannot resolve it anyway); **Sentinel-2 14%** | as above |
+| ⚠ Sentinel-1's binding constraint | the **false-positive floor**, not resolution — 0.1 km² registered vs 6,400 m² resolvable | as above |
+| ⚠ Commercial tasking price | **not published** — ICEYE prices per contract; obtain a quotation | as above |
 
 ## 4d · Floods and the hyperpycnal test — Variable E
 

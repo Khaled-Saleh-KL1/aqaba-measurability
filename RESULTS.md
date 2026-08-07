@@ -1666,11 +1666,27 @@ every one earned its place here.
 | **HTTP range reads of a remote 1.26 GB netCDF** | Previous ingests downloaded whole files or streamed granules |
 | **A ground-truth table sourced from press and authority records** | Gate C3's dates cannot come from an instrument, because the instrument is the thing on trial |
 
-**The pattern, now visible twice.** What transfers is the **diagnostic layer** — how you decide
-whether a number means anything. What must be rebuilt is the **retrieval layer**, and its cost is
-still not estimable from outside: nothing about chlorophyll, temperature, light or clarity would
-have told anyone that a coastal-change gate needs a connected-component labeller and a
-largest-water-body test.
+**Added after the Gate D2 redesign and the C3 follow-through — three more, and one of them
+contradicts the "diagnostic layer transfers" claim above:**
+
+| Component | Why nothing before it needed one |
+|---|---|
+| **A feasibility test for a *control*** — does a valid null even exist, before any statistic (§2.21 Part 1) | Every previous gate assumed a control was available and argued about its construction. None had to ask whether the geometry permitted one at all |
+| **A temporal placebo** — the same pixels across matched earlier window *pairs* | Previous nulls were year-blocked bootstraps, permutations, or random spatial boxes. A *within-site, across-time, matched-length window-pair* null is a fourth kind, and it is the only one immune to a short coastline |
+| **A published detection criterion applied to sensor selection** (Johnson 1958) | No previous variable produced a **procurement** answer. Scoring a *question* against instruments, rather than a model against data, needed a criterion from outside the project so it could not be tuned |
+
+⚠ **The correction to the pattern.** §2.24 said the diagnostic layer transfers and the retrieval
+layer must be rebuilt. The first of the three above is a **diagnostic** component that did *not*
+transfer, because no earlier variable ever needed it. The honest statement is narrower: **what
+transfers is the diagnostic layer's *rules*; its *instruments* are still variable-specific.**
+Year-blocking transferred; the null that year-blocking is applied to did not.
+
+**The pattern, now visible three times.** What transfers is the **diagnostic layer's rules** — how
+you decide whether a number means anything. What must be rebuilt is the **retrieval layer** and,
+it turns out, the **specific null**, and neither cost is estimable from outside: nothing about
+chlorophyll, temperature, light or clarity would have told anyone that a coastal-change gate needs
+a connected-component labeller, a largest-water-body test, and a proof that a spatial control is
+geometrically impossible.
 
 ---
 
