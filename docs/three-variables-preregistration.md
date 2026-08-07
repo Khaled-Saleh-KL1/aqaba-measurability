@@ -292,6 +292,44 @@ optical remote sensing, and the Gate B clarity null was never an instrument fail
 > small storm, it cannot invent a large one. Registered here so the direction of the bias is fixed
 > before any total is seen.
 
+### 3.1a AMENDMENT, 2026-08-07 — the rainfall source moves to CHIRPS, at 0.05°
+
+**Registered before any event was selected.** Filed as a new dated entry, per this file's own rule.
+
+**The operational reason.** CDS's `derived-era5-single-levels-daily-statistics` service accepts
+**one year per request** over this box — probed at 10, 5, 3, 2 and 1 years, and only 1 year was
+accepted. The 1984–2026 record is therefore 43 separately queued server-side requests, which is not
+a viable path.
+
+**The scientific reason, which matters more.** §3.1 registered ERA5's 0.25° cell as a known
+one-directional bias: ~28 km against a far smaller convective cell, so the catchment mean
+understates peaks. **CHIRPS v2.0 is 0.05° — about 5.5 km — so it relieves the exact limitation
+§3.1 declared**, and it starts in 1981, covering the whole Landsat window.
+
+| Registered parameter | Value |
+|---|---|
+| Source | **CHIRPS v2.0 global daily, p05 (0.05°)**, `data.chc.ucsb.edu`, annual netCDF read by HTTP range request over the catchment window |
+| Catchment box | **unchanged** — N 30.00, W 34.95, S 29.45, E 35.75 |
+| Statistic | **unchanged** — catchment-mean daily total, mm/day |
+| Window | **unchanged** — 1984–2026 |
+| Missing-data sentinel | values `< 0` are CHIRPS's `-9999` fill and are excluded, never averaged |
+| ERA5 | **abandoned on access grounds, not on method.** Nothing here says ERA5 would have given a different catalogue |
+
+⚠ **Nothing in §3.2 changes.** The event criterion is a **rank** — the top 20 declustered days —
+so it does not depend on the units, the magnitude, or the resolution of the source. The descriptive
+10 mm bar and the 7-day declustering window are also unchanged.
+
+⚠ **Declared for the record: one number was seen before this amendment was written.** The
+feasibility read of the 2018 file printed that year's maximum catchment-mean daily total,
+**8.44 mm**, and the annual mean, 0.31 mm/day. Neither can tune anything — the selection criterion
+is a rank fixed in `069c863`, and the 10 mm bar was fixed in the same commit. It is recorded here
+because "I only glanced at it" is exactly the sentence this file exists to make unnecessary.
+
+⚠ **CHIRPS is a gauge-satellite blend and the Jordanian desert is gauge-sparse**, so over this
+catchment it leans on thermal-infrared cold-cloud duration. That is a different error structure from
+ERA5's, not obviously a smaller one — it is better *resolved*, which is the specific thing §3.1
+needed. Do not read the switch as a claim of higher accuracy.
+
 ### 3.2 The event threshold — a rank criterion, and why
 
 The published Aqaba intensities are **point gauge** 24-hour totals: 34 mm (1953), 65 mm (1975),
