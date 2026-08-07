@@ -203,6 +203,55 @@ is 9× the mixed-pixel area. Pooling them would put a resolution change into the
 are both **within the inland control's own values**, the coast is static within measurement error
 and there is nothing to monitor.
 
+### 2.2a AMENDMENT, 2026-08-07 — the control strip as first registered was not a control
+
+**Registered before any change statistic was computed.** Filed as a new dated entry rather than an
+edit, per this file's own rule.
+
+**What was wrong.** §2.1 defined the control as the coastal strip "shifted +0.06° east". The
+coastal strip is lon 34.94–35.06, so the shifted strip is lon 35.00–35.06 — **half of it is the
+coastal strip itself.** A control that overlaps the treatment is not a control, and had this run as
+written the control's "false-positive floor" would have contained the very construction it was
+meant to exclude, biasing the verdict towards *no detectable change*.
+
+**Why this is not a threshold moved in sight of an answer:** the defect is geometric and visible
+without opening a single pixel. Nothing below is informed by any change statistic.
+
+**The corrected definitions.** Both strips are now defined by **distance from the baseline
+shoreline** rather than by a longitude offset, because the Jordanian coast runs diagonally
+(SSW–NNE) and no rectangle follows it.
+
+| Registered parameter | Value |
+|---|---|
+| AOI | lon **34.90 – 35.14**, lat **29.355 – 29.545** |
+| Baseline shoreline | the water mask of the first 3 annual composites of each platform's window, NDWI > 0.0 as already registered |
+| **Coastal strip** | land pixels **0 – 2 km** from the baseline shoreline |
+| **Inland control strip** | land pixels **5 – 8 km** from the baseline shoreline |
+| Both restricted to | pixels **east of the water in their own image row** — the eastern shore is Jordan; the western shore at these latitudes is Sinai and, at the head, Israel |
+| Latitude clip | 29.355 (Saudi border) – 29.545 (Israeli border), so no foreign coast enters either strip |
+
+⚠ **An inland control cannot be a control for metric 1.** There is no land/water boundary 5 km
+inland, so it returns zero by construction and would look like a perfect floor. Metric 1 gets its
+own floor instead, registered here:
+
+> **The flip-flop rate.** Count pixels that change class between consecutive annual composites and
+> then change *back*. A reclamation does not un-reclaim itself, so every flip-flop is noise — tide,
+> misregistration, or a cloud-contaminated composite. That rate, measured on the same pixels in the
+> same years, is metric 1's false-positive floor and needs no external strip.
+
+Reported alongside it, because the two failure modes look different in space: the **largest
+connected converted patch** and the **share of converted area in the largest three patches**.
+Construction is contiguous; tide and misregistration are a thin ribbon smeared along the whole
+shoreline.
+
+**Sampling and grid, registered here because they were not registered before:**
+
+| Registered parameter | Value | Reasoning |
+|---|---|---|
+| Scenes per annual composite | the **6 least-cloudy** qualifying scenes of that year, minimum **4** | A median over a desert with near-zero cloud gains almost nothing from the 7th scene, and 12 years × 2 tiles × 4 bands makes the difference between an afternoon and a week |
+| Analysis grid | **20 m** for Sentinel-2, **30 m** for Landsat | Sentinel-2's SWIR is natively 20 m, so 20 m is the finest grid on which NDBI is a measurement rather than an interpolation |
+| Tiles | Sentinel-2 **36RXT + 36RYT**, mosaicked per date | The AOI straddles the tile boundary; one tile alone truncates the control strip |
+
 ### 2.3 Gate D2 — retrospective detection of known works
 
 Identify coastal construction or dredging projects on the Jordanian coast with dates from public
