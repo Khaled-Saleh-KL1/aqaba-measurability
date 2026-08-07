@@ -389,3 +389,21 @@ def test_scene_cloud_cover_is_never_used_as_the_pixel_mask():
     src = inspect.getsource(C._scene_indices)
     assert "pc.valid_mask" in src
     assert "eo:cloud_cover" not in src
+
+
+def test_an_incomplete_rainfall_record_is_refused_because_the_criterion_is_a_rank(tmp_path):
+    """A year never downloaded is indistinguishable from a year with no rain, and dropping it
+    silently promotes ten other days into the top 20. Same guard as merge_backfill's."""
+    from aqaba_chl.ingest import chirps
+
+    idx = pd.date_range("1984-01-01", "1985-12-31", freq="D")
+    p = tmp_path / "s.csv"
+    pd.Series(0.0, index=idx, name="precip_mm").to_csv(p)
+
+    chirps.load(p, start=1984, end=1985)          # complete for its declared window: fine
+    try:
+        chirps.load(p, start=1984, end=1990)      # 5 years missing: must refuse
+    except ValueError as exc:
+        assert "INCOMPLETE" in str(exc) and "RANK" in str(exc)
+    else:
+        raise AssertionError("load() accepted a record with five missing years")

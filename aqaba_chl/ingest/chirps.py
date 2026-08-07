@@ -92,45 +92,83 @@ def fetch_year(year: int, catchment=CATCHMENT) -> pd.Series:
     return pd.Series(np.nanmean(vals, axis=(1, 2)), index=times, name="precip_mm")
 
 
+#: Concurrent year fetches. Each year is an independent read of a different file, so this is
+#: bounded by the server rather than by CPU. Kept modest — this is a public research host.
+WORKERS = 6
+
+
 def build(start: int = START_YEAR, end: int = END_YEAR, out: Path = OUT,
-          *, refresh: bool = False) -> pd.Series:
+          *, refresh: bool = False, workers: int = WORKERS) -> pd.Series:
     """The whole record, cached to CSV. Resumes: years already in the cache are not re-fetched.
 
     ⚠ A year that fails is **skipped and logged**, never written as zeros. A year of zero rainfall
     and a year that was never downloaded are byte-identical downstream, and the second one would
-    quietly move every rank in the event catalogue.
+    quietly move every rank in the event catalogue — the same trap
+    ``scripts/merge_backfill.py`` refuses to write past.
     """
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
     have = pd.Series(dtype="float64")
     if out.exists() and not refresh:
         have = pd.read_csv(out, index_col=0, parse_dates=True)["precip_mm"]
         log.info("%d days already cached in %s", len(have), out)
 
     got = {int(y) for y in have.index.year.unique()} if len(have) else set()
-    for year in range(start, end + 1):
-        if year in got:
-            continue
-        try:
-            s = fetch_year(year)
-        except Exception as exc:  # noqa: BLE001 — one bad year must not lose the rest
-            log.error("%d failed: %s", year, str(exc).splitlines()[-1][:120])
-            continue
-        have = pd.concat([have, s]).sort_index()
-        have = have[~have.index.duplicated(keep="last")]
-        out.parent.mkdir(parents=True, exist_ok=True)
-        have.rename("precip_mm").to_csv(out)
-        log.info("%d: %d days, max %.2f mm, mean %.3f mm/d  (%d days cached)",
-                 year, len(s), float(s.max()), float(s.mean()), len(have))
+    todo = [y for y in range(start, end + 1) if y not in got]
+    if not todo:
+        return have.rename("precip_mm")
+    log.info("fetching %d years with %d workers", len(todo), workers)
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(fetch_year, y): y for y in todo}
+        for fut in as_completed(futures):
+            year = futures[fut]
+            try:
+                s = fut.result()
+            except Exception as exc:  # noqa: BLE001 — one bad year must not lose the rest
+                log.error("%d failed: %s", year, str(exc).splitlines()[-1][:120])
+                continue
+            have = pd.concat([have, s]).sort_index()
+            have = have[~have.index.duplicated(keep="last")]
+            out.parent.mkdir(parents=True, exist_ok=True)
+            have.rename("precip_mm").to_csv(out)
+            log.info("%d: %d days, max %.2f mm, mean %.3f mm/d  (%d days cached)",
+                     year, len(s), float(s.max()), float(s.mean()), len(have))
     return have.rename("precip_mm")
 
 
-def load(out: Path = OUT) -> pd.Series:
-    """The cached catchment-mean daily rainfall series."""
+def load(out: Path = OUT, *, require_complete: bool = True,
+         start: int = START_YEAR, end: int = END_YEAR) -> pd.Series:
+    """The cached catchment-mean daily rainfall series.
+
+    ⚠⚠ **Refuses a record with missing years unless explicitly overridden**, because Variable E's
+    event criterion is a **rank over the whole record** (registered §3.2). A year that was never
+    downloaded is indistinguishable downstream from a year with no rain, and dropping it silently
+    promotes ten other days into the top 20 — a catalogue that looks complete and is not.
+
+    This is the same guard, for the same reason, as ``scripts/merge_backfill.py``'s refusal to
+    write when a year on the merged axis has zero observed days. Per ``docs/findings-log.md`` §4,
+    every expensive failure in this project's ingest history was a silent one.
+    """
     if not out.exists():
         raise FileNotFoundError(
             f"no CHIRPS series at {out} — run `python -m aqaba_chl.ingest.chirps`")
     s = pd.read_csv(out, index_col=0, parse_dates=True)["precip_mm"]
     s.index = pd.DatetimeIndex(s.index).normalize()
-    return s.sort_index().rename("precip_mm")
+    s = s.sort_index().rename("precip_mm")
+
+    have = set(s.index.year.unique())
+    missing = [y for y in range(start, end + 1) if y not in have]
+    if missing and require_complete:
+        raise ValueError(
+            f"CHIRPS record is INCOMPLETE — {len(missing)} of {end - start + 1} years missing: "
+            f"{missing}. The event catalogue is a RANK over the whole record, so a missing year "
+            "promotes other days into the top 20 and the catalogue would look complete and not "
+            "be. Finish `python -m aqaba_chl.ingest.chirps`, or pass require_complete=False and "
+            "state the gap in every number derived from it.")
+    if missing:
+        log.warning("⚠ %d years MISSING and the caller accepted it: %s", len(missing), missing)
+    return s
 
 
 def main(argv: list[str] | None = None) -> int:
