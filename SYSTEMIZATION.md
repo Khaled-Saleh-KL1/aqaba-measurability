@@ -1,0 +1,213 @@
+# Systemization — what is real code, what is not, and how to close the gap
+
+> **Status:** written 2026-08-07, after a reproducibility audit of the repository as it stands.
+> **Owns:** the honest inventory of what exists as software versus what exists only as a result,
+> and the concrete path from one to the other.
+> **Does not own:** the science ([RESULTS.md](RESULTS.md)), the numbers ([NUMBERS.md](NUMBERS.md)),
+> the reasoning ([docs/decisions.md](docs/decisions.md)).
+
+## The short answer
+
+**No — the analysis is not ad-hoc bash. It is a committed, tested Python package, and bash was
+used to *invoke* it.** But the instinct behind the question is sound, and the audit found three
+real gaps. Two of them are cosmetic. **One is a genuine violation of this project's own rules.**
+
+| | |
+|---|---|
+| Module code | **6,565 lines**, 36 files, 19 with command-line entry points |
+| Tests | **2,275 lines, 313 passing**, covering leakage, estimators, masks and thresholds |
+| Every gate, ingest and scoring step | a committed module with a CLI |
+| ⚠ **Numbers with no committed producer** | **~9, including one load-bearing** |
+| ⚠ Orchestration layer | **none** |
+| ⚠ Packaging for another operator | **none** |
+
+---
+
+## 1 · What is genuinely real
+
+This is not a notebook and not a pile of one-liners. The package has a deliberate shape.
+
+```text
+  aqaba_chl/
+  ├── schema.py            the data contract every ingest path must satisfy
+  ├── config.py            region boxes, station coordinates, paths — one source of truth
+  ├── ingest/              gridded.py · era5.py · l2.py        satellite + reanalysis pulls
+  ├── insitu/              nmp.py · mld.py · consolidate.py    CTD, bottles, Component B
+  ├── verification.py      THE SCORING SUBSTRATE — every skill number is grouped out of this
+  ├── nowcast.py           the product surface
+  ├── olci.py              second-sensor bias correction
+  ├── light/               gate_a1 · gate_a2 · gate_a3 · kd_trend       Variable A
+  ├── thermal/             gate_b1 · gate_b2 · gate_b34 · gate_b4b · pixel_noise
+  ├── turbidity/           gate_a · gate_b · gate_b_report
+  └── scarcity/            the 23-basin cross-region programme
+```
+
+```mermaid
+flowchart TB
+    CFG["config.py + schema.py<br/>one contract, one source of truth"]
+    ING["ingest/<br/>MODIS · OLCI · ERA5 · Landsat"]
+    INS["insitu/<br/>CTD · bottles · Secchi · pier"]
+    VER["verification.py<br/>THE SCORING SUBSTRATE"]
+    GATE["light/ · thermal/ · turbidity/<br/>one module per registered gate"]
+    OUT["RESULTS.md · NUMBERS.md<br/>every figure + its command"]
+
+    CFG --> ING --> VER
+    CFG --> INS --> VER
+    VER --> GATE --> OUT
+    CFG -.-> GATE
+
+    classDef good fill:#d4edda,stroke:#155724,color:#000
+    class CFG,VER good
+```
+
+**What the diagram is meant to show:** there is exactly one arrow into scoring. No gate computes
+its own skill score — they all go through `verification.py`, which is why a leakage bug is fixed
+in one place. That is the single best structural decision in the repository and it should survive
+any rewrite.
+
+### Three things the architecture already gets right
+
+1. **A data contract that is enforced, not documented.** `schema.py::validate` raises with the
+   full list of violations and never returns a boolean, so a contract violation cannot be
+   downgraded to a warning.
+2. **Scoring is centralised and leakage is tested, not trusted.** Three separate guards —
+   leave-one-year-out, leave-today-out, only-the-past — each with a named test. Removing one
+   fails the suite rather than quietly inflating a number.
+3. **The expensive knowledge is in the code, not in someone's head.** Twelve silent data failures
+   are documented at the point of temptation: the 150× COG read bug, the SCL alignment drift, the
+   30 m-vs-100 m resampling trap, the fluorometer break, the Requester-Pays blocker.
+
+---
+
+## 2 · ⚠ The real gap — numbers that no command can regenerate
+
+This project's **first standing rule** is *a number is real only if a command prints it*. The
+audit found that rule is violated by roughly nine published figures. They were computed by inline
+`python -c` invocations during analysis and never committed.
+
+| Number | Where it appears | Producer |
+|---|---|---|
+| **Permutation test, p = 0.0005** | persistence cap justification | ⚠ **scratchpad file, lost** |
+| Nested cap selection, +0.084 vs +0.123 | `nowcast.PERSISTENCE_MAX_AGE_D` docstring | inline |
+| Within-Reserve spatial sd 1.283 K, range 2.837 K | thermal mapping verdict | inline |
+| Bootstrap CI on thermal RMSE [0.777, 1.882] | Gate B4 | inline |
+| Secchi ↔ chlorophyll correlation −0.125 | Gate A1 | inline |
+| Pier seasonal bias, −0.09 → +3.46 K | Task 3 | inline |
+| Fluorescence era-split, +0.20 / −0.19 | the artefact catch | inline |
+| Kd matchup diagnosis, 12 vs 54 | Gate A3 | inline |
+| OLCI per-year bootstrap CI [−0.077, +0.176] | §2.4 | inline |
+
+**The permutation test is the serious one.** It is what justified changing
+`PERSISTENCE_MAX_AGE_D` from 1 to 3 — a change that altered the product's headline skill — and it
+**cannot currently be re-run**. Everything else is recoverable in minutes; that one needs
+rewriting from the description in the docstring.
+
+⚠ **This is not a small irony.** The rule exists because a previous headline (−11.4%) lived in
+four markdown files and no code. The same failure recurred, in a smaller way, while enforcing it.
+
+### The other two gaps, which are ordinary
+
+**No orchestration.** There are 19 CLIs and no way to run them in the right order. Reproducing the
+project from a clean checkout means knowing that `backfill_modis.sh` precedes `merge_backfill.py`
+precedes `verification --report`, and that Gate B3 needs Gate B1's geometry. That ordering exists
+only in `RESULTS.md` prose and in this conversation.
+
+**No packaging for another operator.** It runs on this machine with these credentials. There is no
+service, no scheduler, no state store, no API. That is appropriate for what it has been — a
+research instrument — and insufficient for what it is being asked to become.
+
+---
+
+## 3 · The conversion path
+
+Four stages, ordered by value per unit of work. **Stage 1 is not optional** — it repairs a rule
+violation. The rest is engineering.
+
+### Stage 1 — close the reproducibility gap (about a day)
+
+Every number in `NUMBERS.md` must have a committed producer.
+
+1. **Rewrite the permutation test** as `aqaba_chl/permutation.py` with a CLI, from the method
+   recorded in `nowcast.PERSISTENCE_MAX_AGE_D`'s docstring: shuffle anomaly values within each
+   year, rebuild the full cap search inside every one of 2,000 shuffles, report the null
+   distribution. Verify it reproduces p ≈ 0.0005 — **and if it does not, that is a finding, not a
+   bug to hide.**
+2. **Move the other eight inline computations** into the modules that own their subject —
+   `pixel_noise.py` gains the within-Reserve structure measurement, `gate_a1.py` gains the
+   chlorophyll cross-check, and so on.
+3. **Add a test that enforces the rule mechanically**: parse `NUMBERS.md`, extract every
+   `python -m …` command, assert each resolves to an importable module with a `main`. A weaker
+   version already exists in this audit; make it a test so it cannot rot.
+
+> **Done looks like:** `pytest tests/test_numbers_are_reproducible.py` passes, and no figure in
+> `NUMBERS.md` lacks a command.
+
+### Stage 2 — orchestration (two to three days)
+
+Replace "know the order" with "declare the order."
+
+- One entry point — `python -m aqaba_chl.pipeline run <target>` — over a **declared DAG** of
+  stages, each with inputs, outputs and a validation gate.
+- **Content-addressed caching**: a stage that has run against unchanged inputs is skipped. The
+  MODIS backfill is 90 minutes and should never run twice.
+- **Checkpoint after every stage**, which is already the lesson of findings-log §4 trap 9 — an
+  hour was lost twice to writing nothing until the end.
+- Prefer a small hand-rolled DAG over Airflow or Prefect here. The graph is ~15 nodes and the
+  operational burden of a scheduler exceeds its value at this size.
+
+⚠ **Do not let the DAG own the validation gates.** They belong to the modules, where the domain
+knowledge is. The DAG decides *what runs when*; the module decides *whether the result is
+admissible*.
+
+### Stage 3 — make it a product surface (one to two weeks)
+
+Only this stage turns an instrument into a system.
+
+| Component | What it does | Why it is not optional at this stage |
+|---|---|---|
+| **Forecast store** | append-only verification log, already specified in `verification.py` | it is what lets skill be recomputed as truth arrives |
+| **Scheduled run** | daily ingest → nowcast → append | without it, the product is a snapshot |
+| **API / export** | today's value, provenance, interval | `basis` must travel with every number |
+| **Diagnostic-as-a-service** | run Layer 1 on an arbitrary bounding box | this is the part that generalises, and it already works |
+
+⚠ **The `basis` field is not a nicety.** Rule 7 says a prediction resting on climatology must say
+so. Any API that drops it converts an honest product into a dishonest one.
+
+### Stage 4 — what would need real engineering
+
+Deliberately last, and worth naming so it is not assumed:
+
+- **Credential management.** Four providers, currently in `~/.netrc` and `~/.cdsapirc`.
+- **Cost and rate limits.** CDS queues, Requester-Pays buckets, CMR throttling.
+- **Backfill vs live paths.** They have different failure modes and currently share code.
+- **Monitoring the silent failures.** Twelve are documented; the meta-lesson is that the dangerous
+  ones produce no error. A production system needs assertions on the things that would look normal
+  if they broke — counters that advance too slowly, arrays that are all one value, years that are
+  suspiciously empty.
+
+---
+
+## 4 · What to keep, whatever gets rebuilt
+
+If any of this is rewritten, these are the parts whose absence would cost the most:
+
+1. **`verification.py` as the single scoring path**, with its three leakage guards.
+2. **The registration discipline** — a pre-registration committed *alone*, before the analysis
+   exists, so the commit timestamp is the proof. Used seven times here; it caught a false positive
+   at p = 0.003 and reversed two verdicts.
+3. **`schema.py` raising rather than returning a boolean.**
+4. **The twelve documented silent failures**, each recorded at the point of temptation.
+5. **`decisions.md`** — the record of what was tried and abandoned. It is the only artefact that
+   stops the same dead end being re-proposed in three months, and it is unrecoverable from code.
+
+---
+
+## 5 · Honest summary
+
+**It is real software with a research repository's discipline and a research repository's gaps.**
+The scoring, ingest, gate and test layers are genuine, tested and committed. The orchestration and
+delivery layers do not exist. And a handful of numbers — one of them load-bearing — currently sit
+outside the rule the project holds everything else to.
+
+**Stage 1 should happen regardless of whether anything else does**, because it is not a feature.
+It is the difference between results that can be defended and results that are remembered.
