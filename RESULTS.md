@@ -1536,6 +1536,44 @@ source. Planning against a guessed number is the failure mode `NUMBERS.md` exist
 > Buy cameras for the berths and a drone for response; use free satellite imagery for the *coastal
 > change* record, where it demonstrably works (§2.21), and not for oil.
 
+### 2.22b Variable C is CLOSED, and Gates C1/C2 are left unrun by decision
+
+**The verdict does not depend on the two gates that were never run, and the record should not have
+implied otherwise.** §3 listed the ERA5 wind download as a *blocker*, which reads as "Variable C is
+unresolved pending data". It is not.
+
+**What C3 settled, and why nothing downstream can move it.** The confirmed 2022 spill — the one
+that closed dive centres and oiled reef — was **700 m², 143× below the registered detection floor
+and 2.3× below what even Sentinel-2 could resolve** (§2.22a). Gate C1 measures the *wind window*,
+i.e. how often Sentinel-1 could look. Gate C2 measures the *false-positive floor*, i.e. how often
+it would cry wolf. **Neither is a statement about size.**
+
+> **Even a perfect result on both leaves the verdict where it is.** A 100% wind window and a
+> zero false-positive floor would mean Sentinel-1 could look at Aqaba every 3.1 days and never
+> report a slick that was not there — and it would still be unable to see the spills that actually
+> happen here, because they are two orders of magnitude too small. **Cadence and specificity cannot
+> substitute for resolution.**
+
+**What is therefore lost, stated precisely so nobody thinks it is nothing.** Registered §C5's
+first deliverable — *"detection capability and its cadence, with the false-positive floor stated"* —
+**cannot be claimed**, because the floor was never measured. That is a real gap in the Layer 1
+record. What it would have bounded is Sentinel-1's capability against **large** spills, of the
+2016-08-23 class (~200 t), which are the events this basin has had *twice in a decade* and which
+the port already knows about within hours.
+
+| | Variable C, final |
+|---|---|
+| ❌ | An operational oil-spill product for the Gulf of Aqaba — **the events that matter are 143× below the floor** |
+| ❌ | "Detection capability with its false-positive floor stated" — §C5's first deliverable, **not claimable**, floor unmeasured |
+| ✅ | The **detection gap** and its procurement answer (§2.22a) — which is what a manager actually needed |
+| ✅ | Two confirmed dated events, with sources outside the imagery (§2.22) |
+| 🔓 | Gates C1/C2 remain runnable at any time — two commands, `u` already on disk. **Completeness, not decision** |
+
+⚠ **Why this is recorded rather than quietly dropped.** An unrun gate and a *deliberately* unrun
+gate look identical in a repository six months later. This one was left because the answer it
+produces cannot change the verdict — and that reasoning has to be written down, or the next person
+reads a stalled download as an open question.
+
 ### 2.23 Variable E — the flood catalogue, and floods happen in the optical record's *good* season
 
 Registered `069c863`, source amended to CHIRPS in `6da3f82`, both before any total was ranked.
@@ -1696,7 +1734,7 @@ geometrically impossible.
 
 | Blocker | Blocks | Nature |
 |---|---|---|
-| **ERA5 10 m wind, CDS queue** | Gate C1 (wind window) → Gate C2 (false-positive floor) | ⚠ **Corrected diagnosis: the service was never stalled — CDS runs exactly ONE request per user at a time**, stated verbatim in each job's `metadata.qos.status.user[0]`, and it was working through my backlog serially at 10–23 min per job with 8–9 s handovers. Three **orphaned jobs from killed clients** were holding the single slot ahead of the live ones and have been cancelled. `u` for 2014–2026 is on disk; the two `v` half-range requests are now at the front. **Re-run `python -m aqaba_chl.ingest.era5_aux --what wind` then `python -m aqaba_chl.sar.gate_c1`** — the fetcher skips what is on disk. Three safeguards mean nothing can go quietly wrong meanwhile: `load_wind_speed` **refuses a one-component store** rather than computing a speed from `u` alone; it **counts and logs any seam** where one component has a step and the other does not; and the split-store merge is **proved by test against the exact shape CDS is delivering**, not assumed. See `decisions.md` 2026-08-08 for why parallel clients made this *worse* |
+| ~~ERA5 10 m wind~~ | ~~Gate C1 → Gate C2~~ | ⚠ **NOT A BLOCKER, and listing it as one was misleading. Variable C's verdict does not depend on it** — see §2.22b. Left unrun by decision, not by obstacle. `u` for 2014–2026 is on disk, the requests were cancelled to release the CDS slot, and the resume path is two commands whenever someone wants the record completed |
 | ~~CHIRPS p05 download~~ | ~~Variable E~~ | ✅ **RESOLVED** — all 43 years cached, catalogue and optical test **run**: §2.23 |
 | ~~`data/raw/nmp/` absent~~ | ~~Component B Step 1~~ | ✅ **RESOLVED 2026-08-06** — arrived in a teammate's working copy; 509 casts installed at `data/raw/Aqaba/nmp`. Test **run**, result null: §2.6 |
 | CDS **licence not accepted** (credential itself works) | ERA5 pull → cumulative winter heat loss → the whole B1 physics chain | **One click, by a human, ~30 s** — see below |
