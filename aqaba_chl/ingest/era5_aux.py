@@ -60,6 +60,25 @@ log = logging.getLogger(__name__)
 DATASET = "reanalysis-era5-single-levels"
 DAILY_DATASET = "derived-era5-single-levels-daily-statistics"
 
+#: ⚠⚠ **MEASURED: CDS runs exactly ONE request per user at a time against the CDS-MARS archive.**
+#: The API says so itself — every job carries ``metadata.qos.status.user[0].info`` reading
+#: *"The maximum number of per-user requests that access the CDS-MARS data is 1"*, with live
+#: ``queued`` / ``running`` counts beside it. Observed on 2026-08-07: run times of 10-23 minutes
+#: each and an **8-9 second handover** between consecutive jobs, against a service-wide 460
+#: running / ~3,500 queued.
+#:
+#: **Three things follow, and the second is a mistake this file's author made twice:**
+#:
+#: 1. ``cdsapi`` logs only ``accepted`` / ``running``, which looks identical whether you are second
+#:    in line or the service is down. **The queue state is in the job metadata, not the log** —
+#:    ``GET {url}/retrieve/v1/jobs?limit=50``.
+#: 2. **Splitting work across parallel clients parallelises nothing.** Two processes each fetching
+#:    u and v produce *four* serial requests where two would have done. With a per-user
+#:    concurrency of 1 the only lever is **fewer and smaller requests**.
+#: 3. ⚠ **A killed client leaves its job holding the slot.** Cancel it with
+#:    ``DELETE {url}/retrieve/v1/jobs/{jobID}`` or you queue behind yourself.
+CDS_MAX_CONCURRENT_PER_USER = 1
+
 # --------------------------------------------------------------------------------------
 # Gate C1 — wind at the Sentinel-1 overpass
 # --------------------------------------------------------------------------------------
