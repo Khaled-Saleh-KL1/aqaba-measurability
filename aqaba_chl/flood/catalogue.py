@@ -340,6 +340,39 @@ def verdict(ev_tab: pd.DataFrame, ct_tab: pd.DataFrame) -> tuple[str, str]:
              "threshold may exist; read the per-event table"))
 
 
+def plausibility(ev_tab: pd.DataFrame, ev: pd.DataFrame) -> pd.Series:
+    """Two physical checks on whatever the registered verdict returned. **Not thresholds.**
+
+    ⚠ These are applied *after* the registered verdict and change it in no way. They are here
+    because a reader would apply them without being told to, and because a "signature" that fails
+    either one is not a plume whatever the hit rate says:
+
+    ``lag``        a flood plume cannot appear **before** its flood. A signature at negative lag
+                   is a false positive by physics, not by threshold.
+    ``magnitude``  a plume should scale with the flood that made it. §3.4 registered "signature at
+                   large events only" as the magnitude-threshold outcome; if the signatures sit at
+                   the *small* events instead, that outcome is not merely absent, it is inverted.
+    """
+    from scipy import stats
+
+    look = ev_tab[~ev_tab["no_look"]].merge(ev[["date", "precip_mm"]], on="date", how="left")
+    hits = look[look["signature"]]
+    by_ev = (look.groupby("date")
+                 .agg(precip_mm=("precip_mm", "first"), sig=("signature", "any")))
+    with_sig, without = by_ev[by_ev["sig"]], by_ev[~by_ev["sig"]]
+    out = {
+        "events_with_a_look": int(by_ev.shape[0]),
+        "signatures": len(hits),
+        "signatures_BEFORE_their_event": int((hits["lag_d"] < 0).sum()),
+        "median_mm_with_signature": float(with_sig["precip_mm"].median()) if len(with_sig) else np.nan,
+        "median_mm_without_signature": float(without["precip_mm"].median()) if len(without) else np.nan,
+    }
+    if len(with_sig) and len(without):
+        u = stats.mannwhitneyu(with_sig["precip_mm"], without["precip_mm"], alternative="greater")
+        out["p_signatures_at_LARGER_events"] = float(u.pvalue)
+    return pd.Series(out)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--events-only", action="store_true")
@@ -405,7 +438,15 @@ def main(argv: list[str] | None = None) -> int:
                                        hits=("signature", "sum")).to_string())
 
     tag, why = verdict(ev_tab, ct_tab)
-    print(f"\n{'=' * 96}\nVERDICT: {tag}\n  {why}\n{'=' * 96}")
+    print(f"\n{'=' * 96}\nREGISTERED VERDICT: {tag}\n  {why}\n{'=' * 96}")
+
+    pl = plausibility(ev_tab, ev)
+    print("\n--- physical checks on that verdict (applied AFTER it; they change nothing) ---")
+    print(pl.to_string())
+    print("\n  A plume cannot precede its flood, and a plume should scale with the flood that")
+    print("  made it. §3.4 registered 'signature at large events only' as the magnitude-threshold")
+    print("  outcome — a p near 1 above means the signatures sit at the SMALL events instead,")
+    print("  which does not weaken that outcome so much as invert it.")
     print(f"\n⚠ Registered power warning: {len(ev)} events over "
           f"{ev['year'].max() - ev['year'].min() + 1} years can confirm or refute a MECHANISM.")
     print("  It cannot support a predictive claim, and no outcome above turns it into one.")

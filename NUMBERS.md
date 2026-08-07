@@ -94,6 +94,26 @@ a command beside it, do not quote it.
 | **2022 spill size ÷ registered minimum feature** | **0.007× — 143× below detection** | as above |
 | Sentinel-1 looks within ±10 d of the 2016 event | **5**, closest at **+2 days** | as above |
 
+## 4d · Floods and the hyperpycnal test — Variable E
+
+⚠ **Not a product and not a forecast.** No figure below may be quoted as a flood climatology — the
+event criterion is a rank, so *n* was fixed at 20 in advance.
+
+| Figure | Value | Command |
+|---|---|---|
+| CHIRPS catchment rainfall record | **15,522 days, 43 years, 1984–2026, no gaps** | `python -m aqaba_chl.ingest.chirps` |
+| Catchment-mean daily rainfall | mean **0.258 mm/d**; 54 days ≥ 10 mm | as above |
+| **Dated flood events** | **20**, 1984-12-26 → 2025-12-06, **14.83 – 47.08 mm/d** | `python -m aqaba_chl.flood.catalogue --events-only` |
+| Events clearing the descriptive 10 mm bar | **20 of 20** | as above |
+| Base rate | **one per 2.1 years** — matches the published biennial figure | as above |
+| **Seasonality** | **20 of 20 in Nov–Mar; 11 in December; zero Apr–Oct** | as above |
+| Scenes scored for the optical test | **310** (Landsat 156, Sentinel-2 154) | `python -m aqaba_chl.flood.catalogue` |
+| Events with a scorable look | **16 of 20** (12 with a *post-event* look) | as above |
+| **Event hit rate / control hit rate** | **31.2% / 6.7%** → registered verdict **PARTIAL** | as above |
+| ⚠ Signatures appearing **before** their event | **2 of 5** — false positives by physics | as above |
+| ⚠ Median rainfall with / without a signature | **15.68 / 20.93 mm**; signatures-at-larger-events **p = 0.993** | as above |
+| Largest six events showing a signature | **0 of 6**, including both 47 mm floods | as above |
+
 ## 5 · Pier / skin-bulk
 
 | Figure | Value | Command |

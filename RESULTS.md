@@ -1469,6 +1469,64 @@ either outcome — and it is a coincidence of climate, not a design choice.
 ⚠ **The catalogue is not a flood climatology and may not be quoted as one.** A rank criterion
 fixes n in advance; it says nothing about how many floods there were.
 
+#### The optical-signature test — registered verdict PARTIAL, and two physical checks that overturn it
+
+`python -m aqaba_chl.flood.catalogue` · **310 scenes scored** (Landsat 156, Sentinel-2 154), on
+tiles measured to deliver both polygons.
+
+| | events | control |
+|---|---|---|
+| dates with a scorable look | **16 of 20** | 15 of 20 |
+| sensor-looks | 21 | 18 |
+| **date hit rate** | **31.2%** | **6.7%** |
+
+**Registered verdict: PARTIAL** — "a magnitude threshold may exist; read the per-event table."
+So read it.
+
+| the five signatures | lag | rainfall |
+|---|---|---|
+| 2019-02-06 (S2) | +9 d | 20.00 mm |
+| 2015-12-29 (Landsat) | +4 d | 18.29 mm |
+| **2016-12-24 (Landsat)** | **−5 d** | 15.68 mm |
+| 1984-12-26 (Landsat) | +1 d | 15.33 mm |
+| **2020-03-12 (S2)** | **−6 d** | 14.83 mm |
+
+**Check 1 — a plume cannot precede its flood.** **Two of the five signatures appear *before* the
+event they are attributed to**, at −5 and −6 days. Those are false positives by physics, not by
+threshold.
+
+**Check 2 — a plume should scale with the flood that made it.** It does the opposite:
+
+| | |
+|---|---|
+| median rainfall of events **with** a signature | **15.68 mm** |
+| median rainfall of events **without** one | **20.93 mm** |
+| Mann-Whitney, signatures at *larger* events (§3.4's registered direction) | **p = 0.993** |
+
+**Every one of the six largest events is blank** — including both 47 mm floods, the largest in the
+42-year record. The signatures sit at the *bottom* of the catalogue. §3.4 registered "signature at
+large events only" as the magnitude-threshold outcome; what the data show is not a weak version of
+that, it is **its inverse**.
+
+> ### The reading, stated as a reading and not as a registered verdict
+>
+> **The 31% is not flood signal.** Half its lags are physically impossible and its magnitude
+> ordering is inverted. The most likely mechanism is the obvious one: event windows are, by
+> construction, the days around heavy rain, and residual cloud edge and shadow in a storm-adjacent
+> scene produce exactly what a p95 − median spatial excess is built to find.
+>
+> **So the hyperpycnal explanation is not contradicted.** No optical surface signature attaches to
+> any of the six largest floods in 42 years, in the season when this basin is at its clearest.
+>
+> ⚠ **This is not the registered CONFIRMED outcome and must not be quoted as one.** §3.4's
+> confirmation row required *no signature at any event*; five appeared, and they were argued away
+> on physical grounds after the fact. The honest statement is: **the registered test returned
+> PARTIAL, and the partial result does not survive two checks any reader would apply.**
+
+⚠ **Registered power warning, unchanged.** 16 events with a look, 12 with a *post-event* look. This
+can speak to a mechanism; it cannot support a predictive claim, and **§E3's prohibition on flood
+forecasting stands regardless of outcome.**
+
 ### 2.24 The rebuild log — what these three variables needed that no previous one anticipated
 
 Brief §7 asks for this, and `decisions.md` (2026-08-07) already recorded *why* the question is hard:
