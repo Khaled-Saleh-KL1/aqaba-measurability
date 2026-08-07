@@ -1423,6 +1423,38 @@ resolution, threshold or processing choice recovers it; a 700 m² slick is not a
 **Verdict: CASE STUDY, NOT VALIDATION.** Two events, one look each at useful lag, is not a detection
 rate. Registered §1.5 stands: **no operational oil-spill alert may be claimed.**
 
+### 2.23 The rebuild log — what these three variables needed that no previous one anticipated
+
+Brief §7 asks for this, and `decisions.md` (2026-08-07) already recorded *why* the question is hard:
+the "70% transfers / 30% rebuild" estimate was **wrong in kind**, because the two components that
+decided the clarity outcome — sun-glint detection and 10 m nearshore masking — appeared on neither
+list. Here is the same accounting done honestly for Variables C, D and E.
+
+**Transferred unmodified, again.** Anomaly construction, the register-before-looking discipline,
+year-blocking, the era-split habit, "count the product you are claiming", and the within-scene
+spatial-excess estimator Gate B had to discover twice. Every one of these is variable-agnostic and
+every one earned its place here.
+
+**Rebuilt, and not predictable from any previous variable:**
+
+| Component | Why nothing before it needed one |
+|---|---|
+| **Radar ingest and calibrated γ⁰ reading** | Three variables of optics; the first non-optical sensor in the project |
+| **Speckle filtering, in linear power before the log** | Multiplicative noise. Optical noise is additive, so no previous module had to care whether a filter ran before or after a transform |
+| **Spatial morphology** — connected components, minimum feature area, distance transforms, binary erosion | Everything before was per-pixel or basin-mean. Nothing had ever needed the *shape* of a region |
+| **A land/water classifier and shoreline geometry** | Every previous variable masked land as a **nuisance**. Variable D measures it |
+| **Multi-tile mosaicking onto a fixed analysis grid** | Chlorophyll came as gridded L3; thermal fitted one Landsat scene. The Jordanian coast straddles two MGRS tiles |
+| **A processing-baseline correction** (§2.21's tenth trap) | MODIS L3 arrives harmonised; Sentinel-2 L2A does not |
+| **A *spatial* null** — random box resampling along the coast | Every previous null in this project was temporal: year-blocked bootstrap, permutation, leave-one-year-out |
+| **HTTP range reads of a remote 1.26 GB netCDF** | Previous ingests downloaded whole files or streamed granules |
+| **A ground-truth table sourced from press and authority records** | Gate C3's dates cannot come from an instrument, because the instrument is the thing on trial |
+
+**The pattern, now visible twice.** What transfers is the **diagnostic layer** — how you decide
+whether a number means anything. What must be rebuilt is the **retrieval layer**, and its cost is
+still not estimable from outside: nothing about chlorophyll, temperature, light or clarity would
+have told anyone that a coastal-change gate needs a connected-component labeller and a
+largest-water-body test.
+
 ---
 
 ---
