@@ -17,14 +17,29 @@ TWO PULLS, TWO PURPOSES
             wind *at the overpass instant*, not a daily mean — a daily mean over a basin where the
             afternoon sea breeze runs hard would answer a different question.
 
-``precip``  Variable E. A dated flood catalogue over the Wadi Yutum catchment, 1984-2026, from
-            which the hyperpycnal claim gets tested against our own optical record.
+``precip``  ⚠ **ABANDONED on access grounds — Variable E now uses** :mod:`aqaba_chl.ingest.chirps`.
+            Kept because it records a measured API limit, not because it is on any live path.
+
+⚠⚠ **MEASURED, so nobody re-probes it: ``derived-era5-single-levels-daily-statistics`` accepts
+exactly ONE YEAR per request over this box.** Probed against the live API on 2026-08-07::
+
+    10 years   REJECTED   "Your request is too large, please reduce your selection."
+     5 years   REJECTED
+     3 years   REJECTED
+     2 years   REJECTED
+     1 year    ACCEPTED
+
+That makes 1984-2026 **43 separately queued server-side requests**, which is why
+``docs/three-variables-preregistration.md`` §3.1a moves the rainfall series to CHIRPS. Note this
+limit is far stricter than the ~19,440-field ceiling on ``reanalysis-era5-single-levels``
+(:data:`aqaba_chl.ingest.era5.CDS_MAX_FIELDS_ACCEPTED`) — the derived services are budgeted
+separately, so a size that works on one says nothing about the other.
 
 ⚠ **ERA5 is 0.25 deg — about 28 km.** Wadi Yutum's catchment is ~4,000 km², so it spans roughly a
 dozen cells, but a desert flash flood is driven by a convective cell far smaller than one of them.
 ERA5 therefore reports a catchment-scale average that **under-states peak intensity**, which biases
-the event catalogue towards missing small events rather than inventing large ones. Registered in
-``docs/three-variables-preregistration.md`` §3 as a known and one-directional limitation.
+the event catalogue towards missing small events rather than inventing large ones. CHIRPS at
+0.05 deg relieves exactly this; §3.1a is the registration for the swap.
 """
 
 from __future__ import annotations
@@ -55,11 +70,22 @@ AQABA_WIND_AREA = [29.60, 34.80, 29.20, 35.20]
 
 WIND_VARS = ("10m_u_component_of_wind", "10m_v_component_of_wind")
 
-#: ⚠ **Eight hours a day, not twenty-four.** Sentinel-1 crosses this box at ~03:37 UTC descending
-#: and ~15:40 UTC ascending, so hours 02-05 and 14-17 bracket both with room for orbital drift and
-#: leave a neighbour on each side for linear interpolation onto the exact acquisition second. The
-#: other sixteen hours would be 3x the download for a question nobody is asking.
-WIND_HOURS = (2, 3, 4, 5, 14, 15, 16, 17)
+#: ⚠ **Four hours a day, not twenty-four, and the count is set by the CDS cost limit rather than
+#: by taste.** Every Sentinel-1 acquisition over this box in the 2014-2026 catalogue falls at
+#: 03:35-03:37 or 15:39-15:48 UTC, so these four hours bracket every one of them and linear
+#: interpolation onto the exact acquisition second has a neighbour on each side.
+#:
+#: The arithmetic that fixes the number: ``13 years x 12 months x 31 days x 4 hours = 19,344``
+#: fields, which sits just inside the measured CDS ceiling of 19,440 accepted (see
+#: :data:`aqaba_chl.ingest.era5.CDS_MAX_FIELDS_ACCEPTED`). That makes the whole record **one
+#: request per variable**. Eight hours would need four blocked requests per variable, and CDS
+#: queues each one server-side for tens of minutes — 2 requests against 8 is the difference
+#: between an hour and half a day.
+#:
+#: ⚠ An acquisition outside these hours yields **NaN**, not a wrong number:
+#: :func:`aqaba_chl.sar.gate_c1.wind_at` refuses to extrapolate, and Gate C1 reports unresolved
+#: acquisitions separately rather than counting them as outside the wind window.
+WIND_HOURS = (3, 4, 15, 16)
 
 WIND_DIR = config.RAW / "era5_s1_wind"
 
@@ -87,12 +113,12 @@ def _year_blocks(start: int, end: int, size: int) -> list[list[int]]:
 
 
 def fetch_wind(start: int = WIND_START_YEAR, end: int | None = None, out_dir: Path = WIND_DIR,
-               *, dry_run: bool = False, block: int = 4) -> list[Path]:
+               *, dry_run: bool = False, block: int = 20) -> list[Path]:
     """10 m u/v over the Aqaba box at :data:`WIND_HOURS`, one file per variable per year block.
 
-    Blocked at four years because ``12 x 31 x 8 x 4 = 11,904`` fields sits inside the measured CDS
-    ceiling of (19,440, 39,096] recorded in :mod:`aqaba_chl.ingest.era5`. One variable per request
-    so the response is a bare netCDF rather than the zip a multi-variable request returns.
+    ``block`` defaults to 20 years, i.e. **the whole record in one request per variable** — see
+    :data:`WIND_HOURS` for the field arithmetic that makes that fit. One variable per request so
+    the response is a bare netCDF rather than the zip a multi-variable request returns.
     """
     end = end or pd.Timestamp.now().year
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -129,7 +155,7 @@ def fetch_wind(start: int = WIND_START_YEAR, end: int | None = None, out_dir: Pa
 
 def fetch_precip(start: int = PRECIP_START_YEAR, end: int | None = None,
                  out_dir: Path = PRECIP_DIR, *, dry_run: bool = False,
-                 block: int = 3) -> list[Path]:
+                 block: int = 15) -> list[Path]:
     """Daily total precipitation over the Wadi Yutum box, from CDS's daily-statistics service.
 
     ⚠ **Daily sums are requested from CDS rather than summed here from hourly data.** ERA5's
@@ -193,8 +219,19 @@ def load_wind_speed(out_dir: Path = WIND_DIR) -> pd.Series:
         raise FileNotFoundError(
             f"no ERA5 wind under {out_dir} — run `python -m aqaba_chl.ingest.era5_aux --what wind`")
     ds = _open(files)
-    u = ds["u10"] if "u10" in ds else ds["10m_u_component_of_wind"]
-    v = ds["v10"] if "v10" in ds else ds["10m_v_component_of_wind"]
+    names = {"u": ("u10", "10m_u_component_of_wind"), "v": ("v10", "10m_v_component_of_wind")}
+    got = {k: next((n for n in cands if n in ds), None) for k, cands in names.items()}
+    if None in got.values():
+        # ⚠ Refuse rather than fall back. CDS queues each variable-year block separately, so a
+        # half-downloaded store is the NORMAL mid-run state — and |u| alone is a plausible-looking
+        # wind speed that is wrong by up to sqrt(2) and biased low, which would move Gate C1's
+        # window fraction without anything looking broken.
+        missing = [k for k, v in got.items() if v is None]
+        raise FileNotFoundError(
+            f"ERA5 wind store under {out_dir} is INCOMPLETE — {missing} component(s) missing "
+            f"from {len(files)} file(s). Wait for `python -m aqaba_chl.ingest.era5_aux --what wind` "
+            "to finish; a speed computed from one component alone is wrong and biased low.")
+    u, v = ds[got["u"]], ds[got["v"]]
     spd = (u ** 2 + v ** 2) ** 0.5
     dims = [d for d in spd.dims if d != "time"]
     s = spd.mean(dim=dims).to_series().sort_index()

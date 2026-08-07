@@ -249,11 +249,23 @@ def strips(ds: xr.Dataset) -> dict[str, np.ndarray]:
 
     water = baseline_water(ds)
     res_km = float(ds.attrs.get("res_m", 20.0)) / 1000.0
+
+    # ⚠⚠ **ELEVENTH SILENT TRAP: distance is measured from the GULF, not from any water pixel.**
+    # Sentinel-2 at 20 m resolves 239 detached inland water bodies over this AOI (marina and port
+    # basins, pools, tanks) totalling 0.63 km2; Landsat at 30 m resolves 4, totalling 0.011 km2.
+    # Buffering 2 km around every one of them inflates the "coastal" strip from 43.4 to 119.5 km2
+    # — a 2.8x overcount — so a hotel pool 6 km inland would contribute its neighbourhood to a
+    # coastal statistic. Same class of error as counting TIRS pixels on the delivered 30 m grid:
+    # a finer sensor resolves more of the ANCILLARY mask and silently changes the region the
+    # statistic is computed over.
+    lab, n = ndimage.label(water)
+    gulf = water if n <= 1 else (lab == (np.bincount(lab.ravel())[1:].argmax() + 1))
+
     # Distance to the shoreline measured from both sides: on land, the distance to the nearest
-    # water; in water, the distance to the nearest land.
-    dist_km = np.where(water,
-                       ndimage.distance_transform_edt(water),
-                       ndimage.distance_transform_edt(~water)) * res_km
+    # gulf water; in the gulf, the distance to the nearest land.
+    dist_km = np.where(gulf,
+                       ndimage.distance_transform_edt(gulf),
+                       ndimage.distance_transform_edt(~gulf)) * res_km
 
     # The eastern shoreline, per image row: the largest x-index that is water. Rows with no water
     # at all contribute nothing. Land east of it is Jordan; water west of it is the gulf.
@@ -261,16 +273,20 @@ def strips(ds: xr.Dataset) -> dict[str, np.ndarray]:
     on_east_side = np.zeros_like(water, dtype=bool)
     half = round(COASTAL_KM[1] / res_km)
     for i in range(water.shape[0]):
-        idx = np.flatnonzero(water[i])
+        idx = np.flatnonzero(gulf[i])
         if not idx.size:
             continue
         e = idx.max()
         east_of_shore[i, e + 1:] = True
         on_east_side[i, max(0, e - half):e + half + 1] = True
 
-    land = ~water & east_of_shore
+    # Land, for strip purposes, is "not the gulf" — a marina basin is a change to be detected, not
+    # a piece of coastline to buffer around. Metric 1 still scores it, through ``shore_zone``.
+    land = ~gulf & east_of_shore
     return {
         "water": water,
+        "gulf": gulf,
+        "n_water_bodies": n,
         "coastal": land & (dist_km > COASTAL_KM[0]) & (dist_km <= COASTAL_KM[1]),
         "control": land & (dist_km >= CONTROL_KM[0]) & (dist_km <= CONTROL_KM[1]),
         "shore_zone": on_east_side & (dist_km <= COASTAL_KM[1]),

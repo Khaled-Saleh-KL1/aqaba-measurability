@@ -315,7 +315,9 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     pd.set_option("display.width", 180, "display.float_format", lambda v: f"{v:.4f}")
 
-    from ..ingest.era5_aux import load_precip
+    # Registered §3.1a: CHIRPS at 0.05 deg replaces ERA5 at 0.25 deg. The event criterion is a
+    # rank, so nothing about the selection depends on which source is behind it.
+    from ..ingest.chirps import load as load_precip
 
     precip = load_precip()
     ev = events(precip)
