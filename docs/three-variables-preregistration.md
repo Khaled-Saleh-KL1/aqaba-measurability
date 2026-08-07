@@ -332,6 +332,34 @@ reflectance because all three move the whole polygon together (`decisions.md` 20
 drawn from the same months as the events. Its hit rate is the false-positive rate, and no
 "signature" count is interpretable without it.
 
+### 3.3a AMENDMENT, 2026-08-07 — the baseline as first registered cannot estimate a 95th percentile
+
+**Registered before any scene was opened.** Filed as a new dated entry, per this file's own rule.
+
+**What was wrong.** §3.3 set the baseline as "every qualifying scene in a ±45-day seasonal window
+around the event date". Over one such window a single sensor delivers of order **10 scenes**, and a
+95th percentile of 10 values *is* the maximum. The registered criterion — "exceeds the 95th
+percentile of the baseline" — would then have meant "exceeds every baseline scene", a much harsher
+and undeclared test, and its strictness would have varied event by event with however many scenes
+that particular window happened to contain.
+
+**Why this is not a threshold moved in sight of an answer:** it is arithmetic about sample size,
+settled without opening a scene. The criterion itself (p95) is unchanged; only the sample it is
+computed from changes, and it changes in the direction that makes the declared criterion mean what
+it says.
+
+| Registered replacement | Value |
+|---|---|
+| Baseline pool | **120 scenes per sensor**, drawn **10 per calendar month** at random, from scenes ≥ 10 days away from every event date |
+| Comparison | an event scene is compared against the baseline scenes of **its own calendar month ± 1**, pooled across all years |
+| Sampling seed | **20260807**, fixed here so the draw is reproducible |
+| If a month yields fewer than 10 qualifying scenes | take all of them and report the shortfall; never substitute a neighbouring month silently |
+
+⚠ **Pooling across years is a deliberate trade and it costs something.** The baseline now contains
+interannual variability that a same-year window would have excluded, which makes it **wider** and
+the test **more conservative** — a signature has to clear more to count. That is the safe direction
+for a test whose headline outcome is a null.
+
 ### 3.4 How the verdict may move — registered before any scene is opened
 
 | Outcome | Interpretation |
