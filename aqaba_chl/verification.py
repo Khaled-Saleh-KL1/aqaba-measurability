@@ -103,12 +103,22 @@ COLUMNS = [
 # ---------------------------------------------------------------------------------------
 def _fit_by_gap(
     target_anom: pd.Series, source_anom: pd.Series, gaps: range, min_n: int = 20,
+    *, shrink: bool = True,
 ) -> dict[int, tuple[float, np.ndarray]]:
     """Per gap: how much of a ``g``-day-old anomaly to believe, and how wrong it still is.
 
     Returns ``{gap: (beta, residuals)}`` where ``beta`` is the least-squares slope of the truth
     anomaly on the source anomaly ``g`` days earlier, and ``residuals`` is what is left after
     applying it. Both are measured on training years only.
+
+    ⚠ ``beta`` is indexed by **gap, not by lead** — the age of the reading that is actually in
+    hand, which at lead ``L`` is anything from ``L`` to ``PERSISTENCE_MAX_AGE_D``. There is no
+    per-lead coefficient anywhere in this module. :mod:`aqaba_chl.skill_estimand` reports both the
+    gap-indexed fits and the per-lead mixture of them that a lead actually applies.
+
+    ``shrink=False`` forces every slope to 1.0 — *copy the old anomaly forward unchanged*, which
+    is what this module did before 2026-08-06 and what :mod:`aqaba_chl.skill_estimand` scores the
+    shrunk estimator against. It is not a tuning knob; nothing in the pipeline sets it.
 
     ⚠⚠ **``beta`` is the whole reason the medium-range horizons are usable, and omitting it is
     the single most expensive mistake made in this module's history.** Copying an old anomaly
@@ -143,6 +153,8 @@ def _fit_by_gap(
         # training years' mean departure and carry it into a year that never had it.
         beta = float((src * tgt).sum() / (src * src).sum()) if var > 0 else 0.0
         beta = min(max(beta, 0.0), 1.0)  # a negative or >1 slope is noise, not an anti-forecast
+        if not shrink:
+            beta = 1.0
         out[g] = (beta, tgt - beta * src)
     return out
 
@@ -177,6 +189,8 @@ def backfill(
     truth: pd.Series | None = None,
     secondary: pd.Series | None = None,
     secondary_basis: str = "olci",
+    shrink: bool = True,
+    beta_trace: list[dict] | None = None,
 ) -> pd.DataFrame:
     """Replay the whole historical record and log every forecast that could have been made.
 
@@ -202,6 +216,16 @@ def backfill(
     ⚠ The climatology, the anomaly distribution and the interval widths are always fitted on
     ``truth``. A climatology built from a sensor that damps the seasonal cycle by a third would
     move the yardstick that every claim in this project is measured against.
+
+    ``shrink=False`` runs the same replay with every gap's slope forced to 1.0 — the unshrunk
+    "copy it forward" estimator this module used before 2026-08-06. Row-for-row paired with the
+    default run (same days, same chosen source, same gap), so the two are differenced honestly;
+    see :mod:`aqaba_chl.skill_estimand`.
+
+    ``beta_trace``, if given, is appended one dict per (held-out year, source, gap) with the slope
+    that fold fitted and the number of matched pairs behind it. That is the only way to see the
+    per-fold spread of the shrinkage coefficient, because the log stores the *applied* forecast
+    and not the coefficient that produced it.
     """
     truth = y if truth is None else truth
     obs_all = y.dropna()          # what the system can SEE
@@ -231,7 +255,7 @@ def backfill(
             np.log(obs_all.values) - predict_climatology(beta, obs_all.index), index=obs_all.index)
         sources["persistence"] = (
             prim_anom, _fit_by_gap(train_anom, prim_anom[prim_anom.index.year != yr],
-                                   range(1, max_gap + 1)))
+                                   range(1, max_gap + 1), shrink=shrink))
         if secondary is not None:
             sec = secondary.dropna()
             sec_anom = pd.Series(
@@ -240,7 +264,14 @@ def backfill(
                 # The explicit 0 is the point — contrast the primary's range(1, ...) above.
                 # A second sensor may read the target day; the truth sensor may not.
                 sec_anom, _fit_by_gap(train_anom, sec_anom[sec_anom.index.year != yr],
-                                      range(0, max_gap + 1)))  # noqa: PIE808
+                                      range(0, max_gap + 1), shrink=shrink))  # noqa: PIE808
+
+        if beta_trace is not None:
+            for name, (_, fits) in sources.items():
+                for g, (b_g, resid) in sorted(fits.items()):
+                    beta_trace.append({"held_out_year": int(yr), "source": name, "gap": g,
+                                       "beta": float(b_g), "n_pairs": len(resid),
+                                       "n_train_obs": len(train)})
 
         for target_date, actual in test.items():
             clim_log = float(predict_climatology(beta, pd.DatetimeIndex([target_date]))[0])
