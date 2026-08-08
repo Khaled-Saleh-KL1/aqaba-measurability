@@ -46,6 +46,7 @@ import logging
 import math
 import sys
 
+from .. import config
 from . import Role, SourceRecord, Status
 from ._cli import errored, run
 from ._http import cache_dir, download
@@ -195,3 +196,112 @@ def probe(*, refresh: bool = False) -> SourceRecord:
 
 if __name__ == "__main__":
     sys.exit(run(probe, __doc__))
+
+
+# ---------------------------------------------------------------------------------------
+# The gridded product — the cross-check the virtual station cannot support
+# ---------------------------------------------------------------------------------------
+#: ⚠ **CoralTemp v1.0 is a NIGHT-ONLY daily analysis, and this is the fact that decides the
+#: cross-check.** Read off the dataset's own ``summary`` attribute, not assumed. It is blended
+#: from three sources with two seams:
+#:
+#:     1985-2002   UK Met Office OSTIA night-only SST REANALYSIS
+#:     2002-2016   NOAA/NESDIS reprocessed geo-polar blended night-only
+#:     2016-       NOAA/NESDIS operational near-real-time geo-polar blended night-only
+#:
+#: So unlike the virtual station it *is* a single daily value per cell rather than a polygon
+#: min/max — the estimand problem the station has is fixed. **A different and larger one replaces
+#: it**: our Landsat record is a ~08:11 UTC *daytime* overpass, and this project has already
+#: measured a **+2.161 K time-of-day artefact** against the pier (NUMBERS.md §5). Differencing a
+#: daytime skin temperature against a night-only analysis measures the diurnal cycle, not a bias.
+#:
+#: ⚠⚠ **AND THE LICENCE IS NOT UNIFORM.** The 1985-2002 OSTIA portion carries the Met Office's
+#: terms — **"pure academic research only, with no commercial or other application"**, a five-year
+#: use limit, and a reproduction-licence form. The post-2002 portion is open GHRSST/NOAA. The
+#: inventory's "US Government work — public domain" is correct for the recent record and WRONG for
+#: the first seventeen years. Any commercial deliverable must start in 2002.
+GRIDDED_ERAS: dict[str, tuple[str, str]] = {
+    "OSTIA reanalysis (Met Office)": ("1985-04-01", "2002-06-01"),
+    "NESDIS reprocessed": ("2002-06-01", "2016-01-01"),
+    "NESDIS operational NRT": ("2016-01-01", "2100-01-01"),
+}
+
+GRIDDED_DIR = cache_dir("crw") / "gridded"
+GRIDDED_ERDDAP = "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv"
+
+#: The cell the Reserve sits in. ⚠ It spans 34.95-35.00 E, so its eastern half is inland Jordan;
+#: CoralTemp still publishes a value there, which is a blended analysis over a part-land cell.
+RESERVE_CELL_LAT, RESERVE_CELL_LON = 29.425, 34.975
+
+
+def gridded_series(var: str = "CRW_SST"):
+    """Whatever year-chunks of the gridded product are cached, concatenated. No network.
+
+    Pulled by year because the PacIOOS ERDDAP takes ~2 minutes per variable-year for a
+    single-cell time series; see ``docs/rebuild-log.md``.
+    """
+    import pandas as pd
+
+    frames = []
+    for f in sorted(GRIDDED_DIR.glob(f"{var}_*.csv")):
+        d = pd.read_csv(f, skiprows=[1])          # row 1 is the units row, not data
+        # ⚠ CRW stamps every daily field at 12:00:00Z. Normalising to midnight is required or a
+        # merge against a date key silently returns zero pairs.
+        d["time"] = (pd.to_datetime(d["time"], errors="coerce", utc=True)
+                     .dt.tz_localize(None).dt.normalize())
+        frames.append(d[["time", var]].dropna())
+    if not frames:
+        return pd.DataFrame(columns=["time", var])
+    return pd.concat(frames, ignore_index=True).sort_values("time").reset_index(drop=True)
+
+
+def cross_check_against_landsat() -> dict:
+    """Two routes to sea temperature at the Reserve, compared the only way that is honest.
+
+    ⚠ **Absolute temperatures are NOT compared, and the refusal is the point.** CoralTemp is
+    night-only and Landsat is a mid-morning overpass, so their difference is dominated by the
+    diurnal cycle. Both are converted to anomalies against their **own** day-of-year climatology
+    first; what is then compared is whether the two products agree about *departures*, which is
+    the quantity a heatwave or a trend actually rests on.
+
+    The raw absolute difference is reported alongside, unused, so the size of the diurnal term is
+    visible rather than quietly divided out.
+    """
+    import numpy as np
+    import pandas as pd
+
+    from ..qc.checks import two_routes
+
+    crw = gridded_series("CRW_SST")
+    if crw.empty:
+        return {"status": "no gridded cache — run the year-chunk pull first"}
+
+    ls = pd.read_csv(config.PROCESSED / "thermal_pixel_noise.csv", parse_dates=["date"])
+    ls["day"] = ls.date.dt.normalize()
+    ls = ls.groupby("day", as_index=False).mean_C.mean()
+
+    def anom(t: pd.Series, y: pd.Series) -> pd.Series:
+        w = 2 * np.pi * t.dt.dayofyear.to_numpy(float) / 365.25
+        X = np.column_stack([np.ones_like(w), np.sin(w), np.cos(w), np.sin(2*w), np.cos(2*w)])
+        v = y.to_numpy(float)
+        return pd.Series(v - X @ np.linalg.lstsq(X, v, rcond=None)[0], index=y.index)
+
+    crw["anom"] = anom(crw.time, crw.CRW_SST)
+    ls["anom"] = anom(ls.day, ls.mean_C)
+
+    j = ls.merge(crw, left_on="day", right_on="time", how="inner", suffixes=("_ls", "_crw"))
+    if len(j) < 10:
+        return {"status": f"only {len(j)} same-day pairs in the cached span"}
+
+    absolute = two_routes(j.set_index("day").mean_C, j.set_index("day").CRW_SST,
+                          name_a="Landsat 100 m (day)", name_b="CoralTemp 5 km (night)",
+                          statistic_a="daytime skin temperature",
+                          statistic_b="night-only blended analysis")
+    anomalies = two_routes(j.set_index("day").anom_ls, j.set_index("day").anom_crw,
+                           name_a="Landsat anomaly", name_b="CoralTemp anomaly",
+                           statistic_a="anomaly", statistic_b="anomaly")
+    r = float(np.corrcoef(j.anom_ls, j.anom_crw)[0, 1])
+    return {"status": "ok", "n_pairs": len(j),
+            "span": (str(j.day.min().date()), str(j.day.max().date())),
+            "raw_mean_difference_K": float((j.mean_C - j.CRW_SST).mean()),
+            "absolute": absolute, "anomaly": anomalies, "anomaly_correlation": r}

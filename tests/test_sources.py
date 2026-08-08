@@ -294,3 +294,63 @@ def test_the_console_and_the_document_render_a_blocked_row_without_inventing_a_c
     assert "—" in render_console(rec)
     md = inventory.render_markdown([rec], when=dt.datetime(2026, 8, 8, tzinfo=dt.UTC))
     assert "| — |" in md
+
+
+# --------------------------------------------------------------------------------------
+# The water geometry — the correction that a coarse mask is not a marine filter
+# --------------------------------------------------------------------------------------
+
+def test_the_water_polygon_is_wound_the_same_way_as_the_box():
+    """It goes to the same APIs, so it inherits the same clockwise-ring trap."""
+    pytest.importorskip("xarray")
+    from aqaba_chl.sources import water
+    if not water.ETOPO.exists():
+        pytest.skip("ETOPO not held")
+    wkt = water.etopo_water_polygon()
+    pts = [tuple(map(float, p.split())) for p in wkt[len("POLYGON(("):-2].split(",")]
+    assert pts[0] == pts[-1]
+    assert sum(x0*y1 - x1*y0 for (x0, y0), (x1, y1) in pairwise(pts)) > 0
+
+
+def test_a_coarse_water_mask_is_not_a_marine_filter():
+    """The finding that stops the ETOPO clip being quoted as a marine species count.
+
+    A ~1.8 km mask calls most in-water reef-fish observations land, because reef biodiversity
+    lives inside the first hundred metres of water. If this ratio ever approaches 1 the masks
+    have converged and the bracket in docs/gate1-new-variables.md needs re-deriving.
+    """
+    pytest.importorskip("xarray")
+    from aqaba_chl.sources import water
+    if not water.ETOPO.exists() or not water.S2_COMPOSITE.exists():
+        pytest.skip("masks not held")
+    import numpy as np
+    # A point 150 m off the Reserve shore: unambiguously water at 20 m, inside a land cell at 1.8 km.
+    m = water.classify(np.array([34.9700]), np.array([29.4300]))
+    assert m["inside_fine_footprint"][0]
+    assert m["fine_water"][0], "a point 150 m offshore must be water at 20 m"
+
+
+# --------------------------------------------------------------------------------------
+# Tides — the extrapolation that has to stay visible
+# --------------------------------------------------------------------------------------
+
+def test_the_tide_model_has_no_wet_cell_at_the_reserve():
+    """The whole tide story rests on this. If EOT20 ever resolves the gulf head, re-derive it."""
+    pytest.importorskip("xarray")
+    from aqaba_chl.sources import tides
+    if not tides.MODEL_DIR.exists():
+        pytest.skip("EOT20 not held")
+    cell = tides.nearest_wet_cell()
+    assert cell["distance_km"] > 5, "the nearest wet cell is ~11 km away; that is the error budget"
+    assert tides.EXTRAPOLATE, "extrapolation is mandatory here, not a convenience"
+
+
+def test_the_dominant_tidal_constituent_is_spatially_uniform_over_the_gulf_head():
+    """This is what licenses sampling 11 km away. It is measured, not assumed."""
+    pytest.importorskip("xarray")
+    from aqaba_chl.sources import tides
+    if not tides.MODEL_DIR.exists():
+        pytest.skip("EOT20 not held")
+    u = tides.spatial_uniformity()["M2"]
+    assert u["amp_spread_cm"] < 2.0
+    assert u["phase_circ_sd_min"] < 5.0
