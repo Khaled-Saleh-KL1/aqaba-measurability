@@ -44,7 +44,8 @@ from ._http import cache_dir, download
 
 NAME = "PSMSL"
 URL = "https://psmsl.org/data/obtaining/"
-LICENCE = "free for research and non-commercial use; cite PSMSL and the supplying authority"
+LICENCE = ("⚠ UNVERIFIED — no licence text was found anywhere on psmsl.org (2026-08-08). "
+           "Read the actual terms before any deliverable rests on this source")
 UNLOCKS = "sea-level trend, IF a record long enough exists — see the gate verdict below"
 
 RLR_LIST = "https://psmsl.org/data/obtaining/rlr.annual.data/filelist.txt"

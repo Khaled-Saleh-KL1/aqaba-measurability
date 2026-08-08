@@ -48,7 +48,8 @@ from ._http import cache_dir, get_json
 NAME = "OBIS"
 URL = "https://obis.org"
 API = "https://api.obis.org/v3"
-LICENCE = "CC-BY 4.0 (per-dataset; a few records are CC0 or CC-BY-NC — check before republishing)"
+LICENCE = ("MIXED per dataset — ⚠ 42.8% of in-box records (23 of 86 datasets) are CC-BY-NC. "
+           "Measured 2026-08-08, NOT 'a few'. Filter on licence before any redistribution")
 UNLOCKS = "species inventory · invasive watchlist · a biodiversity baseline for WH reporting"
 
 #: Recorded in the Gulf of Eilat/Aqaba literature and flagged for the invasive-species work.

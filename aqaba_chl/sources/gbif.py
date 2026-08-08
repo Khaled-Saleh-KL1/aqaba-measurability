@@ -38,7 +38,8 @@ from ._http import cache_dir, get_json
 NAME = "GBIF"
 URL = "https://www.gbif.org"
 API = "https://api.gbif.org/v1/occurrence/search"
-LICENCE = "per-record: CC0 / CC-BY / CC-BY-NC — mixed, so check before any redistribution"
+LICENCE = ("MIXED per record — measured over the box: CC-BY 74.8%, ⚠ CC-BY-NC 18.7%, CC0 6.5%. "
+           "Filter on licence; the box count is not redistributable as one object")
 UNLOCKS = "the effort-and-contamination check on OBIS; terrestrial context for the coastal work"
 
 #: GBIF backbone class keys, resolved against ``api.gbif.org/v1/species/<key>`` rather than

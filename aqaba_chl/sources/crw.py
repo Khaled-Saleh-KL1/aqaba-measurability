@@ -55,9 +55,10 @@ log = logging.getLogger(__name__)
 
 NAME = "NOAA Coral Reef Watch"
 URL = "https://coralreefwatch.noaa.gov/product/vs/gauges/gulf_of_aqaba.php"
-LICENCE = "US Government work — public domain; cite NOAA CRW"
+LICENCE = ("MIXED — ⚠ 1985-2002 is Met Office OSTIA, ACADEMIC RESEARCH ONLY, 5-yr limit; "
+           "2002- is GHRSST/NOAA, free and open. A paid product starts at 2002-06-01")
 UNLOCKS = ("an independent basin-scale thermal record, 1985- · DHW and bleaching alerts without "
-           "building them · a second route to check our 42-year Landsat record against")
+           "building them · a second route to check our own Landsat thermal record against")
 
 VS_URL = "https://coralreefwatch.noaa.gov/product/vs/data/gulf_of_aqaba.txt"
 

@@ -85,8 +85,50 @@ def test_the_cross_sensor_offset_survives_blocking_and_exceeds_the_noise_floor()
     from aqaba_chl.qc import cross_sensor
     if not cross_sensor.SERIES.exists():
         pytest.skip("thermal series not held")
-    r = cross_sensor.run()
-    h = r["headline"]
-    assert h["excludes_zero"], "the L8-L9 offset CI excluded zero when this was written"
+    r = cross_sensor.run(cross_sensor.SERIES)   # pin the L8/L9 file, not whatever is newest
+    h = r["l8_l9"]
+    assert h is not None and h["excludes_zero"], "the L8-L9 offset CI excluded zero when written"
     assert abs(h["offset_K"]) > cross_sensor.PIXEL_NOISE_K
     assert r["gap_census"].get(0) is None, "L8 and L9 never image this site on the same day"
+
+
+def test_an_overlap_is_an_operating_period_not_a_set_of_calendar_years():
+    """Year granularity gave L8 ten months before L9 flew, and that flipped the artefact verdict.
+
+    The window must be [max(first), min(last)]. This guards the regression directly: a sensor
+    whose record starts mid-year must not contribute its pre-overlap scenes.
+    """
+    import pandas as pd
+
+    from aqaba_chl.qc import cross_sensor
+    # a runs Jan-Dec; b starts in November and runs past a's end. The true intersection is
+    # 2021-11-20 → 2021-12-01, and a's twelve January scenes must be outside it.
+    d = pd.DataFrame({
+        "date": pd.to_datetime(["2021-01-05"] * 12 + ["2021-12-01"] * 12
+                               + ["2021-11-20"] * 6 + ["2021-12-15"] * 6),
+        "sensor": ["a"] * 24 + ["b"] * 12,
+    })
+    d["year"] = d.date.dt.year
+    pairs = cross_sensor.overlaps(d, min_scenes=5)
+    assert pairs, "a and b overlap between 2021-11-20 and 2021-12-01"
+    _, _, (lo, hi) = pairs[0]
+    assert lo == pd.Timestamp("2021-11-20"), "the window starts when the LATER sensor starts"
+    assert hi == pd.Timestamp("2021-12-01"), "and ends when the EARLIER sensor ends"
+    assert d[(d.sensor == "a") & (d.date >= lo) & (d.date <= hi)].shape[0] == 12, \
+        "a's January scenes must fall outside the overlap window"
+
+
+def test_sensors_that_never_co_operate_are_reported_as_unlinked_not_silently_joined():
+    """If TM and TIRS never overlap, a 42-year series cannot be calibrated end to end.
+
+    The module must say so rather than emitting a number for a pair it cannot compare.
+    """
+    import pandas as pd
+
+    from aqaba_chl.qc import cross_sensor
+    d = pd.DataFrame({
+        "date": pd.to_datetime(["1990-01-01"] * 20 + ["2020-01-01"] * 20),
+        "sensor": ["tm"] * 20 + ["tirs"] * 20,
+    })
+    d["year"] = d.date.dt.year
+    assert cross_sensor.overlaps(d) == [], "non-overlapping sensors must yield no pair"
