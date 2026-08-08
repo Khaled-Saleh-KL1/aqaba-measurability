@@ -21,6 +21,11 @@ skill =  0   you have built a calendar
 skill <  0   worse than doing nothing
 ```
 
+⚠ **The estimand, over multiple years, is the POOLED ratio** — squared errors summed across all
+years, then divided once. Not the mean of the annual scores. The two differ because skill is a
+nonlinear ratio, and the pooled form is variance-weighted, so the loud years carry more of it.
+Both are reported at every lead in §2.27a; a skill number quoted without its estimand is a bug.
+
 Four findings in this project have died to an unchecked baseline. Assume any impressive number
 is climatology until a script proves otherwise.
 
@@ -30,7 +35,8 @@ is climatology until a script proves otherwise.
 
 ```bash
 python -m aqaba_chl.verification --report     # every §1 number below
-pytest tests/test_verification.py tests/test_olci.py   # 27 guards on the scoring itself
+python -m aqaba_chl.skill_estimand            # §2.27: the estimand, the CIs, the β protocol
+pytest tests/test_verification.py tests/test_olci.py tests/test_skill_estimand.py   # 45 guards
 ```
 
 `aqaba_chl/verification.py` is the scoring substrate. Nothing in §1 is copied from a previous
@@ -377,13 +383,16 @@ information was there the whole time.
 | **shrunk** | **+0.270** | **+0.210** | **+0.152** | **+0.104** | **+0.088** | **+0.086** | **+0.085** |
 
 **Shrinkage slopes by gap** (β, fitted on training years only — the amount of an old anomaly
-worth believing):
+worth believing). ⚠ **Fitted per held-out year, on the other 23 — the row below is the mean of 24
+folds, and its across-fold spread is in §2.27c.** β is indexed by *gap*, not by lead:
 
 | gap | 1 d | 2 d | 3 d | 5 d | 7 d | 10 d | 14 d |
 |---|---|---|---|---|---|---|---|
 | β | 0.631 | 0.508 | 0.482 | 0.275 | 0.289 | 0.285 | 0.239 |
 
-**Year-blocked before being believed** — this time first, not after writing it up:
+**Year-blocked before being believed** — this time first, not after writing it up. ⚠ **The
+estimand is the pooled MSE ratio over all 24 years, and the bootstrap resamples years and
+re-divides inside each draw — confirmed in §2.27b, which also adds the missing leads 2, 4 and 6:**
 
 | lead | pooled skill | years > 0 | bootstrap 95% CI | P(>0) |
 |---|---|---|---|---|
@@ -395,6 +404,10 @@ worth believing):
 **No interval includes zero.** Contrast §2.4, where the OLCI gain looked comparable and its CI
 crossed zero — the difference between a result and a hopeful number is this table, not the
 headline.
+
+⚠ **This table had no source command until 2026-08-08** — it came from an uncommitted run, and
+`verification --report` prints no bootstrap. It reproduces to ±0.002 under
+`python -m aqaba_chl.skill_estimand`; **quote §2.27b's values**, which are the regenerated ones.
 
 **Consequences.**
 
@@ -2132,6 +2145,322 @@ metres, which fails silently.
 
 Same family as the tenth and eleventh traps: the file does not tell you, every value stays finite
 and plausible, and the number you compute is entirely believable.
+
+---
+
+### 2.27 The skill score, defined — estimand, bootstrap, and the third shrinkage's protocol
+
+Two definitional questions from an external review on 2026-08-08, plus four items left open on
+2026-08-07. **Every answer below is regenerated, and the command is new:**
+
+```bash
+python -m aqaba_chl.skill_estimand      # every table in this section, ~10 s
+pytest tests/test_skill_estimand.py     # 11 guards on the definitions themselves
+```
+
+⚠ **The finding that came before any of the answers: the §2.3 intervals had no source.** The
+bootstrap CIs, the 21/24 year counts and the leads-1/3/5/7 table were produced by an uncommitted
+ad-hoc run on 2026-08-06 and were **not reproducible from anything in this repository** —
+`verification --report` prints no bootstrap. They are correct, and they reproduce below, but by
+this file's own rule they were never eligible to be quoted. They are now.
+
+⚠ **`data/processed/verification_log_full.parquet` on disk is PRE-shrinkage — do not score from
+it.** Written 20:33 on 2026-08-06, thirty minutes before the shrinkage fix (`119489e`, 21:03). It
+gives **+0.119** at lead 1 and exactly **0.000** at leads 4–7, which is the retired `cap = 3`
+configuration. Regenerate from the zarr; nothing in the codebase reads this file.
+
+#### 2.27a Which estimand — **B, the pooled ratio**, and it is now stated rather than implied
+
+The two definitions are not the same number, because skill is a nonlinear ratio:
+
+```text
+A   mean over years of ( 1 - SSE_y / SSE_clim_y )      every year weighted equally
+B   1 - ( Σ_y SSE_y ) / ( Σ_y SSE_clim_y )             variance-weighted; loud years dominate
+```
+
+**This project reports B.** `verification._skill` sums `sq_error` and `sq_error_clim` over the
+group it is handed ([verification.py:372](aqaba_chl/verification.py#L372)) and `score_by_lead`
+groups by lead alone, so all 24 years enter one ratio. Guarded by
+`tests/test_skill_estimand.py::test_the_reported_estimand_is_the_pooled_ratio`.
+
+| lead | **B pooled (reported)** | A mean-of-24 | B − A | worst year | best year | years > 0 | sign p |
+|---|---|---|---|---|---|---|---|
+| 1 | **+0.270** | +0.250 | +0.020 | −0.083 | +0.497 | 21/24 | 0.0003 |
+| 2 | **+0.210** | +0.187 | +0.024 | −0.178 | +0.404 | 21/24 | 0.0003 |
+| 3 | **+0.152** | +0.122 | +0.030 | −0.251 | +0.389 | 19/24 | 0.0066 |
+| 4 | **+0.104** | +0.100 | +0.004 | −0.232 | +0.362 | 21/24 | 0.0003 |
+| 5 | **+0.088** | +0.091 | −0.003 | −0.248 | +0.383 | 20/24 | 0.0015 |
+| 6 | **+0.086** | +0.085 | +0.001 | −0.213 | +0.382 | 19/24 | 0.0066 |
+| 7 | **+0.085** | +0.083 | +0.002 | −0.191 | +0.346 | 19/24 | 0.0066 |
+
+*(Lead 0 is bit-identical to lead 1 — see 2.27d.)*
+
+**They differ by 0.020–0.030 at leads 1–3 and by under 0.005 from lead 4 out.** The gap is small,
+but its *sign* is consistent and worth knowing: **B > A means the high-variance years — the ones
+with a large climatological error to beat — are where the forecast does relatively better.**
+
+⚠ **So the headline is not the typical year's skill.** The typical year is A = **+0.250**, not
++0.270. Nothing needs restating, because the difference is inside the CI at every lead, but "+0.270"
+should be read as *error reduction pooled over 24 years*, never as *what a given year looks like*.
+
+#### 2.27b The bootstrap already resamples the right thing — checked, not assumed
+
+The published [+0.175, +0.352] at lead 1 reproduces as **[+0.177, +0.350]** by resampling *years*
+and recomputing the pooled ratio inside each draw. Resampling the 24 precomputed annual scores
+gives **[+0.186, +0.311]** — 27% narrower, and the wrong interval for a pooled headline. The
+published intervals do not make that mistake, so **nothing needed republishing for this reason**.
+What did need publishing is the four leads that never had an interval.
+
+| lead | skill (B) | **95% CI — pooled, resampled by year** | P(>0) | *(memo)* CI of estimand A |
+|---|---|---|---|---|
+| 1 | +0.270 | **[+0.177, +0.350]** | 1.000 | [+0.186, +0.311] |
+| **2** | +0.210 | **[+0.116, +0.295]** ← new | 1.000 | [+0.121, +0.248] |
+| 3 | +0.152 | **[+0.057, +0.238]** | 0.999 | [+0.058, +0.182] |
+| **4** | +0.104 | **[+0.036, +0.158]** ← new | 0.999 | [+0.047, +0.150] |
+| 5 | +0.088 | **[+0.028, +0.136]** | 0.997 | [+0.035, +0.145] |
+| **6** | +0.086 | **[+0.031, +0.128]** ← new | 0.998 | [+0.034, +0.136] |
+| 7 | +0.085 | **[+0.034, +0.126]** | 0.999 | [+0.034, +0.134] |
+
+**No interval at any lead includes zero.** 5,000 draws, seed 20260808. Leads 0 and 1 are the same
+2,713 rows drawn on two streams, so the distance between their intervals *is* the Monte-Carlo
+error: **±0.002**, which is why three decimals is the honest precision.
+
+#### 2.27c The shrinkage coefficient was fitted **per fold** — protocol (ii), no leakage to report
+
+**β is refitted for every held-out year on the other 23.** The call sits inside `backfill`'s
+`for yr in years` loop and *both* arguments exclude the scored year
+([verification.py:256-258](aqaba_chl/verification.py#L256-L258)):
+
+```python
+_fit_by_gap(train_anom,                            # truth anomalies, other 23 years
+            prim_anom[prim_anom.index.year != yr], # source anomalies, other 23 years
+            range(1, max_gap + 1))
+```
+
+**There is therefore no leakage magnitude for this shrinkage** — the in-sample variant was never
+run and no published lead number rests on one. That is the opposite of the persistence cap, and
+the two must not be conflated:
+
+```text
+  the THREE shrinkages, and their three different protocols
+  ─────────────────────────────────────────────────────────────────────────────────
+  persistence cap        a DISCRETE choice over a registered set {1,2,3,4,5,7}
+   §2.1                  nested LOYO      +0.084   ← real
+                         tuned all years  +0.123   ← inflated
+                         ─────────────────────────  0.039 measured selection bias
+                         CAN leak, and did until it was nested
+
+  OLCI β    §2.4         a SLOPE, refit per fold      0.266 – 0.324 across 9 folds
+  gap β     §2.3 / here  a SLOPE, refit per fold      see the table below, 24 folds
+                         cannot leak — nothing is chosen, only estimated
+```
+
+⚠ **β is indexed by GAP, not by lead — there is no per-lead coefficient in the codebase.** At lead
+`L` the reading in hand is between `L` and 14 days old, and the slope for its *actual* age is
+applied, so each lead consumes a mixture of gap-fits. Both cuts are reported.
+
+**By gap — the parameter that exists.** Directly comparable to OLCI's 0.266–0.324 across 9 folds,
+and tighter, on 23 training years per fold instead of 8:
+
+| gap | 1 d | 2 d | 3 d | 5 d | 7 d | 10 d | 14 d |
+|---|---|---|---|---|---|---|---|
+| β, mean of 24 folds | 0.631 | 0.504 | 0.478 | 0.274 | 0.289 | 0.284 | 0.236 |
+| **β, across-fold range** | **0.623–0.636** | **0.498–0.536** | **0.380–0.508** | **0.231–0.335** | **0.257–0.307** | **0.224–0.336** | **0.150–0.295** |
+| fold sd | 0.004 | 0.007 | 0.023 | 0.017 | 0.009 | 0.020 | 0.023 |
+| min matched pairs per fold | 708 | 1,161 | 553 | 849 | 1,421 | 610 | 1,082 |
+
+⚠ *The §2.3 β row reproduces to **±0.004** at every gap, but which of two things it was cannot be
+recovered — because they are the same to three decimals. Fitting β once on all 24 years gives
+0.6311 / 0.5041 / 0.4796 / 0.2744 / 0.2896 / 0.2848 / 0.2361 against the fold means 0.6309 /
+0.5039 / 0.4783 / 0.2743 / 0.2895 / 0.2843 / 0.2359 — **apart by under 0.002 everywhere.***
+
+**That near-identity is the substantive point, not a caveat.** A *slope* estimated on 2,700
+observations barely moves when one of 24 years is removed, which is why refitting it per fold costs
+nothing and why there is no leakage to measure. The persistence cap behaved differently for a
+structural reason: it is a **choice among candidates**, and a choice picks up the noise of whichever
+candidate happened to win on the data it was scored against. **Slopes shrink toward the truth as n
+grows; selections do not.** That is the general rule, and it is why the protocol has to be checked
+per shrinkage rather than inferred from a sibling.
+
+**By lead — the mixture each lead applies**, as a row-weighted mean within each fold, so the range
+is genuinely across folds and not across gaps:
+
+| lead | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| effective β | 0.469 | 0.406 | 0.323 | 0.279 | 0.282 | 0.288 | 0.291 |
+| across-fold range | 0.441–0.498 | 0.386–0.435 | 0.274–0.348 | 0.239–0.300 | 0.235–0.308 | 0.236–0.306 | 0.243–0.307 |
+| median gap in hand | 2 d | 3 d | 5 d | 5 d | 6 d | 7 d | 7 d |
+
+⚠ **What makes this checkable rather than asserted.** An in-sample fit is invisible in any table of
+skill scores — it produces output of identical shape. So the protocol is pinned by a test rather
+than by this paragraph: `test_shrinkage_slope_is_refitted_for_every_held_out_year` fails if the
+across-fold spread is ever zero, and `test_a_folds_training_set_excludes_the_year_that_fold_scores`
+checks each fold's training count equals the record minus that year's own observations.
+
+#### 2.27d The four items left open on 2026-08-07
+
+**1 · Paired shrunk-minus-raw, differenced within year before resampling.** The unshrunk replay is
+row-for-row paired with the shrunk one — same days, same chosen source, same gap, *asserted* by
+`skill_estimand.pair`, which raises rather than silently comparing two different day pools. One
+year-resample, both numerators recomputed on it; subtracting two independently-blocked CIs would
+invent a covariance that is not there.
+
+| lead | shrunk | copied forward | **delta** | **95% CI of the delta** | years shrunk won | sign p |
+|---|---|---|---|---|---|---|
+| 1 | +0.270 | +0.053 | **+0.217** | **[+0.076, +0.375]** | 22/24 | 3.6e−05 |
+| 2 | +0.210 | −0.110 | **+0.320** | **[+0.136, +0.548]** | 22/24 | 3.6e−05 |
+| 3 | +0.152 | −0.252 | **+0.404** | **[+0.158, +0.698]** | 20/24 | 1.5e−03 |
+| 4 | +0.104 | −0.398 | **+0.502** | **[+0.252, +0.802]** | 22/24 | 3.6e−05 |
+| 5 | +0.088 | −0.356 | **+0.444** | **[+0.232, +0.709]** | 22/24 | 3.6e−05 |
+| 6 | +0.086 | −0.318 | **+0.404** | **[+0.202, +0.661]** | 19/24 | 6.6e−03 |
+| 7 | +0.085 | −0.270 | **+0.355** | **[+0.182, +0.608]** | 19/24 | 6.6e−03 |
+
+The delta **grows with lead** — +0.217 at lead 1 to +0.502 at lead 4 — which is the `2r−1` vs `r²`
+identity showing up in data: copying loses more as `r` falls. Every CI excludes zero and every sign
+test clears 0.01.
+
+**2 · Sign test per lead** — reported twice above, and they answer different questions: *is this
+year's skill positive* (19–21 of 24, p ≤ 0.0066, table 2.27a) and *did shrinking beat copying this
+year* (19–22 of 24, p ≤ 0.0066, table above).
+
+**3 · Intervals at leads 2, 4 and 6** — published in 2.27b, marked ← new.
+
+**4 · Does the lead-1 pool exclude days the satellite also saw?** **Yes, on four independent
+checks.** Every scored target date *is* a MODIS observation day — that is what makes it scorable —
+so the question is whether the forecast was allowed to use it:
+
+| check | result |
+|---|---|
+| lead-1 rows | 2,713 (2,687 persistence, 26 climatology) |
+| persistence rows whose source is dated **on or after** the target day | **0** |
+| persistence rows whose source is dated **after the issue date** | **0** |
+| minimum gap between source and target | **1 day** (max 14) |
+| **lead 0 scored bit-identically to lead 1** | **True** |
+
+The last row is the sharp one. Lead 0 is the case where the target day's own reading *would* be in
+hand if leave-today-out were leaking; it comes out identical to lead 1 on all 2,713 rows, so the
+guard holds where it is hardest. Guarded by
+`test_no_lead_one_forecast_rests_on_the_day_it_is_graded_against`.
+
+⚠ **This concerns the MODIS-only configuration.** The §2.4 OLCI runs are the deliberate exception —
+a *second* instrument may read the target date, because that is exactly what a coverage sensor
+exists for, and those numbers are reported at lead 0 rather than lead 1
+([verification.py:293](aqaba_chl/verification.py#L293)). Do not carry this audit across to §2.4.
+
+---
+
+### 2.28 The multi-source layer — Day 1 of the foundation brief, seven sources probed
+
+`python -m aqaba_chl.sources.inventory --write` · full rows in
+[docs/source-inventory.md](docs/source-inventory.md) · Gate 1 verdicts in
+[docs/gate1-new-variables.md](docs/gate1-new-variables.md)
+
+**What was built.** `aqaba_chl/sources/` — a probe per source that answers *one* question, cheaply:
+does this cover our box, over what span, under what licence, and what is it allowed to support?
+Seven ran: NOAA CRW, OBIS, GBIF, PSMSL, WOD, Global Fishing Watch, ERA5. **Six reachable, one
+blocked, none errored.** Nothing was analysed — Day 2 is gated behind this by the brief, and this
+section is the report that opens it.
+
+**⚠ The layer is deliberately shallow, and that is the point.** Gate 1 has now killed or reshaped
+three variables for the cost of a few HTTP calls. Two variables in this project cost days by
+building first.
+
+#### 2.28a The counts, and the two that were surprises
+
+| Source | In-box (GOA_FULL) | The number that matters |
+|---|---|---|
+| NOAA CRW virtual station | 15,193 daily rows, 1985-01-01 → 2026-08-06 | **100.00% complete** — an unbroken 41.6-year daily record |
+| OBIS | 57,117 records, 2,166 species | a real inventory; **no time axis** |
+| GBIF | 222,136 records | **62.7% are birds** |
+| PSMSL | 3 gauges, 264 monthly values | **0 Jordanian gauges**, longest record **10 yr** |
+| World Ocean Database | 153 casts of 10,718 in the square | **0 CTD, 0 Argo** |
+| ERA5 | 49 files | 2002–2018 **with 2014 missing** |
+| Global Fishing Watch | — | HTTP 401 — **blocked, not empty** |
+
+**Surprise one — WOD is empty of exactly what we wanted.** The brief hoped WOD would extend our
+509-cast CTD record and rescue the thermal matchup count from n = 18. It holds **zero CTD casts**
+in this gulf and **zero profiling floats** (the latter predicted by the brief, now measured), and
+of the 153 casts it does hold only **60 are surface-trustworthy bottle casts, 1896–1990**. The
+other 93 are XBT and MBT probe drops whose shallowest reading is their least reliable — so the
+usable matchup pool is a fraction of the headline count. **Both of the brief's hopes for this
+source are closed for one 30 MB download.**
+
+**Surprise two — the box is not the ecosystem.** OBIS and GBIF were run as two routes to the same
+quantity, expecting rough agreement. They disagree by **3.9×**, and the disagreement is a property
+of the study box rather than of the sea: 63% of GBIF's records in a rectangle around this gulf are
+**birds**, because the rectangle is mostly desert and its northern end is a world-class migration
+bottleneck. **This is the spatial-clustering rule in a new costume** — *before believing a count
+over a region, check what the region contains* — and it is the second time that rule has changed a
+reading rather than merely confirming one.
+
+#### 2.28b Variable I is dead twice over, and the second death is the instructive one
+
+Gate 1 for sea level **FAILS on both halves, for unrelated reasons**:
+
+```text
+  the trend .......... no record long enough exists
+                       3 gauges, all Israeli, 0 Jordanian (searched by COORDINATE, not by name)
+                       1962-1971 (10 yr) │ 38-year hole │ 2010-2013 (4 yr) │ 2011-2019 (9 yr)
+                       longest single record 10 yr against a 30 yr floor
+
+  the tide-stage ..... WRONG PRODUCT, not thin coverage
+  covariate          PSMSL publishes MONTHLY MEANS; the tidal signal is averaged out by
+                       construction. No better gauge fixes this.
+```
+
+⚠ **The splice is forbidden and it is tempting.** Station 1022 is in PSMSL's metric list and *not*
+its RLR list — no established datum continuity — so joining it to the 2010s gauges to manufacture
+a 57-year series would yield a plausible trend that means nothing.
+
+The covariate the benthic and coastal work actually wants still has a route: hourly water levels
+(GESLA, UHSLC) or a barotropic tide model evaluated per acquisition. **That is a separate Gate 1
+and it has not been run.**
+
+#### 2.28c CRW is a second thermal route, but not the one it looks like
+
+NOAA runs a **named "Gulf of Aqaba" virtual station**, and two facts read out of the file's own
+header decide what it can support:
+
+- its polygon centre is **34.625 E, 28.600 N** — mid-gulf, **~92 km south** of the Marine Reserve;
+- its columns are **`SST_MIN` / `SST_MAX` / SST at the 90th-percentile hotspot**. There is **no
+  mean SST column at all**.
+
+⚠ **New standing rule, and it strengthens the two-routes rule rather than excusing it: when two
+routes to "the same quantity" exist, check they are the same STATISTIC before differencing them.**
+Differencing our Reserve mean against CRW's polygon `SST_MAX` returns a finite, plausible number
+that is not a calibration bias. Every prior two-route check in this project happened to compare
+like with like, which is why the rule was never needed until now.
+
+And the resolution argument is now arithmetic rather than assertion: **one CRW cell is 26.8 km²,
+9.6× the 2.8 km² published Reserve, and the Reserve spans 3 of them**
+(`aqaba_chl.sources.crw.reserve_cell_census`, guarded by
+`tests/test_sources.py::test_one_crw_cell_dwarfs_the_gazetted_reserve`).
+
+#### 2.28d The sixteenth silent trap, and a new shape of API lie
+
+⚠ **Sixteenth trap — one file, two date conventions.** The CRW virtual station writes header dates
+`YYYY DD MM` and data rows `YYYY MM DD`. `1985 25 03` raises; `1985 08 04` in the same position
+would not, and would be silently wrong. The parser keys on the **full column count**, which no
+header line has.
+
+⚠ **Two GBIF traps, both silent, neither predictable from any prior variable.** A geometry query
+with `facet=` but no `facetMincount` returns an **empty facet list rather than an error** — a probe
+that trusted it would report "no taxa" over 222k records. And GBIF reads a **clockwise** WKT ring
+as *the globe minus the box*, answering with a count. Every prior spatial query in this project
+used bbox tuples, which have no winding at all.
+
+#### 2.28e What this changes about the dependency argument
+
+The brief's framing was that the project should stop being downstream of any one data supplier.
+After Day 1 that is measurable rather than aspirational: **six independent streams are reachable
+with no credential beyond a free CDS token**, and the one blocked source is blocked on a
+registration form rather than on a relationship.
+
+⚠ **It also sharpened what we uniquely hold.** WOD's zero CTD casts and PSMSL's absent Jordanian
+gauge are not merely gaps in other people's archives — they are the reason our own 509-cast CTD
+record and 42-year 100 m thermal record have no substitute. **The in-situ sensor team remains the
+only route to real-time and depth. Nothing found on Day 1 changes that, and nothing found on Day 1
+makes us dependent on it.**
 
 ---
 

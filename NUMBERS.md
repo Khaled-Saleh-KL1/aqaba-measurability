@@ -31,17 +31,81 @@ is why the scope must be stated rather than adjusted for.
 
 ## 1 · Chlorophyll — the short-range forecast
 
+⚠ **The estimand, added 2026-08-08 and load-bearing.** Every skill figure below is the **pooled**
+ratio `1 − ΣSSE / ΣSSE_clim` over all 24 years (estimand **B**), not the mean of 24 annual scores
+(estimand **A**). B is variance-weighted, so the loud years carry more of it. The two differ by
+0.020–0.030 at leads 1–3 and by under 0.005 beyond; **A is the typical year, B is the headline**.
+[RESULTS.md §2.27a](RESULTS.md) reports both at every lead. A skill number here without an estimand
+is a bug.
+
+⚠ **All figures are on the 24-year store**, so every command below needs
+`--zarr data/processed/goa_gridded_full.zarr`; `verification`'s default is the 10-year store.
+⚠ **`data/processed/verification_log_full.parquet` is PRE-shrinkage — never score from it.** It
+gives +0.119 at lead 1 and 0.000 at leads 4–7 (retired `cap = 3`). Regenerate from the zarr.
+
 | Figure | Value | Command |
 |---|---|---|
-| Record span | 2002-01-01 → 2025-12-31, 8,766 days | `python -m aqaba_chl.verification --report` |
+| Record span | 2002-01-01 → 2025-12-31, 8,766 days | `python -m aqaba_chl.verification --report --zarr data/processed/goa_gridded_full.zarr` |
 | Days observed | 2,713 (**31.0%**) | as above |
 | Median revisit gap | **2 d** (mean 3.16) | as above |
 | Anomaly memory, e-folding | **~5 d** (+0.755 @1d, +0.301 @7d, +0.241 @14d) | as above |
 | Climatology R² (log, LOYO) — **the skill baseline** | **0.628** | as above |
-| Skill vs climatology, lead 1 | **+0.270** (21/24 yr positive, CI [+0.175, +0.352]) | as above |
-| Skill, lead 7 | **+0.085** (19/24 yr, CI [+0.031, +0.125]) | as above |
+| Skill vs climatology, lead 1 (**estimand B**) | **+0.270** | as above |
+| Skill, lead 7 (**estimand B**) | **+0.085** | as above |
 | Interval calibration | 77.8% @ nominal 80%, 94.3% @ 95% | as above |
 | Day census | 31.9% observation / 64.8% persistence / **3.3% climatology-only** | as above |
+
+### 1a · Skill, both estimands, with intervals — every lead
+
+⚠ **The CIs below had no source command until 2026-08-08.** They were produced by an uncommitted
+run on 2026-08-06; `verification --report` prints no bootstrap. The values were right and are
+unchanged, but were never quotable under this file's rule. Every row now regenerates.
+
+| Figure | Value | Command |
+|---|---|---|
+| **Estimand B (reported), leads 1–7** | +0.270 / +0.210 / +0.152 / +0.104 / +0.088 / +0.086 / +0.085 | `python -m aqaba_chl.skill_estimand` |
+| **Estimand A (mean of 24 years), leads 1–7** | +0.250 / +0.187 / +0.122 / +0.100 / +0.091 / +0.085 / +0.083 | as above |
+| Year-blocked 95% CI, lead 1 | **[+0.177, +0.350]** (was published as [+0.175, +0.352]) | as above |
+| Year-blocked 95% CI, lead 2 | **[+0.116, +0.295]** — *new, no interval existed* | as above |
+| Year-blocked 95% CI, lead 3 | **[+0.057, +0.238]** | as above |
+| Year-blocked 95% CI, lead 4 | **[+0.036, +0.158]** — *new* | as above |
+| Year-blocked 95% CI, lead 5 | **[+0.028, +0.136]** | as above |
+| Year-blocked 95% CI, lead 6 | **[+0.031, +0.128]** — *new* | as above |
+| Year-blocked 95% CI, lead 7 | **[+0.034, +0.126]** | as above |
+| Years with positive skill, leads 1–7 | 21 / 21 / 19 / 21 / 20 / 19 / 19 of 24 — sign test **p ≤ 0.0066** at every lead | as above |
+| Bootstrap settings | **5,000 draws, seed 20260808**, resampling *years* and re-dividing inside each draw | as above |
+| Monte-Carlo error on any CI bound | **±0.002** (measured: leads 0 and 1 are the same rows on two streams) | as above |
+| ⚠ CI from resampling *annual scores* — **do not quote for a pooled headline** | lead 1 [+0.186, +0.311] — a third too narrow | as above |
+
+### 1b · Shrunk vs copied-forward, paired within year
+
+| Figure | Value | Command |
+|---|---|---|
+| Copied-forward skill, leads 1–7 | +0.053 / −0.110 / −0.252 / −0.398 / −0.356 / −0.318 / −0.270 | `python -m aqaba_chl.skill_estimand` |
+| **Paired delta (shrunk − copied), leads 1–7** | +0.217 / +0.320 / +0.404 / +0.502 / +0.444 / +0.404 / +0.355 | as above |
+| Delta 95% CI, lead 1 / lead 7 | **[+0.076, +0.375]** / **[+0.182, +0.608]** — excludes zero at every lead | as above |
+| Years shrinking beat copying | 22 / 22 / 20 / 22 / 22 / 19 / 19 of 24 — sign test **p ≤ 0.0066** | as above |
+| Pairing guarantee | same days, same source, same gap — **asserted, raises otherwise** | `skill_estimand.pair` |
+
+### 1c · The three shrinkages — three different fitting protocols, do not assume one from another
+
+| Shrinkage | Protocol | Spread / leakage | Command |
+|---|---|---|---|
+| **Persistence cap** (a discrete choice) | **nested LOYO** — chosen on the other years | **+0.084 nested vs +0.123 tuned on all years → 0.039 measured selection bias** | [RESULTS.md §2.1](RESULTS.md) |
+| **OLCI β** (a slope) | **per held-out year**, 9 folds | 0.266–0.324; ≥657 matched days/fold | `python -m aqaba_chl.olci` |
+| **Gap β** (a slope) — *the lead curve's* | **per held-out year, 24 folds, on the other 23** — protocol (ii) | **no leakage to report; the in-sample variant was never run** | `python -m aqaba_chl.skill_estimand` |
+| Gap β across folds, gap 1 d / 7 d / 14 d | per held-out year, 24 folds | **0.623–0.636** / **0.257–0.307** / **0.150–0.295** (means 0.631 / 0.289 / 0.236) | as above |
+| Effective β per lead, 1 / 4 / 7 | the gap-fits a lead actually mixes | 0.469 / 0.279 / 0.291; across-fold 0.441–0.498 / 0.239–0.300 / 0.243–0.307 | as above |
+| ⚠ β is indexed by **gap, not lead** | there is no per-lead coefficient in the codebase | a lead consumes a *mixture* of gap-fits, ages `L` to 14 d | — |
+
+### 1d · Leave-today-out at lead 1 — audited, not assumed
+
+| Figure | Value | Command |
+|---|---|---|
+| Lead-1 rows using a source dated **on or after** the target day | **0** of 2,687 persistence rows | `python -m aqaba_chl.skill_estimand` |
+| Minimum source-to-target gap | **1 day** (max 14) | as above |
+| **Lead 0 scored bit-identically to lead 1** | **True** — the sharp check, since lead 0 is where a leak would show | as above |
+| ⚠ Applies to the **MODIS-only** configuration | §2.4's OLCI runs deliberately allow a *second* sensor to read the target date, and are reported at lead 0 | — |
 
 ## 2 · Underwater light (Kd) — Variable A
 
@@ -278,6 +342,72 @@ coast at 5 m and is cited, not replaced.
 | Satellite−pier bias (time-of-day artefact, **not** cool skin) | **+2.161 K**, n = 134, seasonal −0.09→+3.46 K | as above |
 | Satellite−CTD bias | −0.187 K, CI **spans zero** — cool skin **unresolved** | `python -m aqaba_chl.thermal.gate_b34` |
 | Wind dependence of the offset | CTD +0.087 (p = 0.73); pier −0.060 (p = 0.49) — unresolved | `python -m aqaba_chl.thermal.gate_b4b` |
+
+---
+
+## 5b · Ingested sources — what other people measured, and what it covers here
+
+⚠ **Every figure in this section is `GULF` scope or coarser, and that is not a formatting detail.**
+None of these products resolves the Reserve: the finest is NOAA CRW at 5 km, whose single cell is
+**9.6× the whole gazetted property**. A row here can support a basin-scale statement and nothing
+smaller. Two boxes are reported throughout — `GOA_FULL` (lon 34.20–35.20, lat 27.90–29.55, four
+countries' waters) and `GOA_NORTH` (lon 34.60–35.05, lat 29.00–29.55, still two countries) — so
+**no figure below is a Jordanian number**.
+
+Full rows with licence, access route and caveats: [docs/source-inventory.md](docs/source-inventory.md).
+Gate 1 verdicts: [docs/gate1-new-variables.md](docs/gate1-new-variables.md).
+
+### 5b(i) · NOAA Coral Reef Watch — the second route to sea temperature
+
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| Virtual-station daily record | **15,193 days**, 1985-01-01 → 2026-08-06, **100.00% complete** | `GULF` | `python -m aqaba_chl.sources.crw` |
+| ⚠ Station polygon centre | **34.625 E, 28.600 N** — mid-gulf, **~92 km south of the Reserve** | `GULF` | as above |
+| ⚠ One CRW cell vs the Reserve | **26.8 km² = 9.6×** the published 2.8 km²; the Reserve spans **3 cells** | `RESERVE` | as above |
+
+⚠ **The series is a polygon MIN/MAX, not a mean** — there is no mean-SST column. Do not difference
+it against our Reserve mean and call the residual a bias; see [docs/decisions.md](docs/decisions.md), 2026-08-08.
+
+### 5b(ii) · Biodiversity occurrence — Variable J
+
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| OBIS records / species / taxa / datasets | **57,117 / 2,166 / 3,637 / 86**, 1758–2026 | `GULF` (GOA_FULL) | `python -m aqaba_chl.sources.obis` |
+| OBIS, northern basin | **42,040 records, 1,654 species** — 73.6% of the gulf-wide total | `GULF` (GOA_NORTH) | as above |
+| GBIF, same polygon | **222,136 records** | `GULF` (GOA_FULL) | `python -m aqaba_chl.sources.gbif` |
+| ⚠ …of which **birds** | **139,273 = 62.7%** — the box is mostly desert and a migration bottleneck | `GULF` | as above |
+
+⚠ **Occurrence is not abundance, and no row here supports a trend.** A rising count is a rising
+number of surveys. 2,166 species is a citable *inventory*; there is no time axis in these data.
+
+### 5b(iii) · Sea level — Variable I, which FAILED Gate 1
+
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| PSMSL gauges in the gulf | **3**, all Israeli | `GULF` | `python -m aqaba_chl.sources.psmsl` |
+| **Gauges on the Jordanian coast** | **0** — searched by coordinate, not by name | `GULF` | as above |
+| Longest single record | **10 yr** (1962–1971), against a 30 yr floor | `GULF` | as above |
+| Gap between the fragments | **38 yr** (1971–2010) | `GULF` | as above |
+
+⚠ Station 1022 is **metric-only, no RLR datum** — it must not be spliced to the 2010s gauges.
+⚠ Monthly means carry **no tidal signal**, so this cannot supply the tide-stage covariate.
+
+### 5b(iv) · World Ocean Database — historical casts
+
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| Casts in WMO square 1203 | **10,718** | square (20–30 N, 30–40 E) | `python -m aqaba_chl.sources.wod` |
+| Casts inside the gulf | **153** (GOA_FULL) · **42** (GOA_NORTH), 1896–2017 | `GULF` | as above |
+| **CTD casts in the gulf** | **0** — WOD cannot extend our 509-cast record | `GULF` | as above |
+| **Profiling-float (Argo) casts** | **0** of 1,036 in the square — measured, not assumed | `GULF` | as above |
+| Surface-trustworthy casts | **60** bottle (1896–1990); the other 93 are XBT/MBT probe drops | `GULF` | as above |
+
+### 5b(v) · ERA5 and the blocked row
+
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| ERA5 held | **49 files**, 6 variables, **2002–2018 with 2014 missing** | `GULF` | `python -m aqaba_chl.sources.era5` |
+| Global Fishing Watch | **BLOCKED** — HTTP 401, free token not held; coverage **unknown**, not zero | — | `python -m aqaba_chl.sources.gfw` |
 
 ---
 

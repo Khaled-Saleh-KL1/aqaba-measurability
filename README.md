@@ -77,6 +77,9 @@ improvised later.
 | [docs/plans/aqaba-chl-forecast.md](docs/plans/aqaba-chl-forecast.md) | The plan: topology, gates, risks, segmentation |
 | [docs/decisions.md](docs/decisions.md) | Non-goals and rejected approaches — **read before proposing an alternative** |
 | [docs/follow-up/](docs/follow-up/) | Round-two research briefs (the market/decision question) |
+| [docs/source-inventory.md](docs/source-inventory.md) | **Generated.** Every ingested stream: licence, access route, in-box span and count. `python -m aqaba_chl.sources.inventory --write` |
+| [docs/gate1-new-variables.md](docs/gate1-new-variables.md) | Gate 1 verdicts for the beyond-the-nine variables — **read before building any of them** |
+| [docs/rebuild-log.md](docs/rebuild-log.md) | What each new variable needed that nothing before it anticipated |
 
 Task files live in `docs/tasks/` and are **gitignored until assigned** — the lead hands yours over
 chat. Once it's yours, drop it in `docs/tasks/<YourName>/` and it becomes tracked, so the team can
