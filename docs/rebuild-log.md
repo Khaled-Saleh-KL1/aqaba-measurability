@@ -71,6 +71,48 @@ only evidence that the estimation is improving at all.
 
 ---
 
+## 2026-08-08 (later) — the five corrections, and one of them generalises
+
+Five findings from Day 1 were re-examined; three had used the wrong product or the wrong geometry
+rather than hitting a thin one. The components that took the time were not the fixes — they were
+the *checks that showed a fix was needed*.
+
+| Component | Why unforeseeable | Cost | Transfers? |
+| --- | --- | --- | --- |
+| **A "does the provider also publish a gridded product?" step** | Every prior source had exactly one delivery shape. CRW publishes a fixed-point convenience product *and* a grid, and the convenience one is what a search engine surfaces | 30 min | ✅ **Layer 1** — belongs in the source-inventory checklist |
+| **Per-era licence parsing** | No prior source had a licence that *changed inside the record*. CoralTemp's 1985-2002 portion is Met Office OSTIA, non-commercial, five-year limit; post-2002 is open | 40 min | ⚠ partial — the concept transfers; the parsing does not |
+| **A mask-resolution experiment as a first-class method** | Prior masks were used at one resolution, so "is this mask fine enough" never arose. Answering it needed the *same records* pushed through two masks | 1.5 h | ✅ **Layer 1** — the generalisation is below |
+| **OBIS `/checklist` habitat flags** | The occurrence endpoint has no habitat field; the marine cut lives on a different endpoint that returns per-taxon flags | 25 min | ❌ OBIS only |
+| **A registration-free tide model, and finding which one** | FES2014, FES2022 and TPXO9 all need an account. EOT20 is open on SEANOE — but the search cost more than the use | 45 min | ❌ one-time |
+| **`extrapolate=True` as a declared, flagged decision** | No prior product had *zero* valid cells at the target. pyTMD silently returns masked values, so the failure is a column of NaN rather than an error | 30 min | ✅ **Layer 1** — any point extraction from a coarse grid |
+| **Circular statistics for a spatial phase spread** | Gate F needed circular stats for tidal phase in *time*; this needed them for phase across *space*, and a linear max−min over -180/180 is meaningless | 20 min | ✅ **Layer 1** |
+| **Anomaly-distribution comparison instead of matched pairs** | Every prior cross-check had coincident observations. L8 and L9 are 8 days out of phase **by design** and never coincide, so the standard method has no sample at all | 1 h | ✅ **Layer 1** — any two sensors on a shared repeat cycle |
+| **Cluster bootstrap over casts rather than pairs** | Pseudo-replication was already a documented risk in *space* (ten stations, four pixels). Nobody had written down its form in *time* | 30 min | ✅ **Layer 1** |
+
+### The one that generalises beyond this basin
+
+**A water mask must be finer than the coastal length-scale of the records it clips.** Clipping
+biodiversity occurrences to a ~1.8 km water mask deleted **61% of records that a 20 m mask calls
+water**, and what it deleted was **reef fish** — the ecosystem the clip existed to isolate. The
+rule has a shape worth reusing:
+
+```text
+  mask resolution  >>  the width of the habitat band the records occupy   ->  the clip is a lie
+  and the "terrestrial fraction" it reports measures the MASK, not the data
+```
+
+Every narrow water body has this problem — fjords, straits, atoll lagoons, estuaries — and it is
+invisible unless you run two masks. **A single-mask clip cannot detect its own error.**
+
+### What it needed that WAS anticipated
+
+The two-routes rule fired three times and paid three times: OBIS vs GBIF found the bird
+contamination, taxonomic vs geometry found the mask problem, and Landsat vs CoralTemp gave the
+first positive cross-validation of the thermal record. The estimand guard added on 2026-08-08
+earned itself back within a day by refusing the day-vs-night comparison.
+
+---
+
 ## Template for the next entry
 
 ```markdown

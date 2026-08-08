@@ -361,12 +361,24 @@ Gate 1 verdicts: [docs/gate1-new-variables.md](docs/gate1-new-variables.md).
 
 | Figure | Value | scope | Command |
 |---|---|---|---|
-| Virtual-station daily record | **15,193 days**, 1985-01-01 → 2026-08-06, **100.00% complete** | `GULF` | `python -m aqaba_chl.sources.crw` |
-| ⚠ Station polygon centre | **34.625 E, 28.600 N** — mid-gulf, **~92 km south of the Reserve** | `GULF` | as above |
+| **Landsat − CoralTemp, ANOMALIES** — the cross-check | **−0.121 K**, CI **[−0.248, +0.006]**, n = 178, r = 0.668 — **agrees** | `RESERVE` cell | `python -m aqaba_chl.sources.crw` |
+| ⚠ …the same pair in absolute temperature | **REFUSED** — day-vs-night, different estimands | — | as above |
+| Gridded CoralTemp at the Reserve cell | one daily value, 1985-04-01 → present, **night-only** | `RESERVE` cell | as above |
+| Virtual-station daily record | **15,193 days**, 1985-01-01 → 2026-08-06, **100.00% complete** | `GULF` | as above |
+| ⚠ Virtual-station polygon centre | **34.625 E, 28.600 N** — mid-gulf, **~92 km south of the Reserve** | `GULF` | as above |
 | ⚠ One CRW cell vs the Reserve | **26.8 km² = 9.6×** the published 2.8 km²; the Reserve spans **3 cells** | `RESERVE` | as above |
 
-⚠ **The series is a polygon MIN/MAX, not a mean** — there is no mean-SST column. Do not difference
-it against our Reserve mean and call the residual a bias; see [docs/decisions.md](docs/decisions.md), 2026-08-08.
+⚠ **Use the GRIDDED product, not the virtual station.** The station is a fixed-point convenience
+product with a place name on a basin statistic, and it publishes polygon MIN/MAX with no mean. The
+grid gives a single daily value at the Reserve's own coordinates.
+
+⚠ **But the grid is NIGHT-ONLY and our Landsat is a ~08:11 UTC daytime overpass.** Compare
+anomalies, never absolute temperatures — the pier already showed a **+2.161 K** time-of-day
+artefact (§5). `qc.checks.two_routes` refuses the absolute comparison by design.
+
+⚠⚠ **LICENCE IS NOT UNIFORM ACROSS THE RECORD.** 1985–2002 is Met Office OSTIA — **academic
+research only, no commercial application**, 5-year limit, reproduction form. Post-2002 is open
+GHRSST/NOAA. **A commercial deliverable using CRW starts at 2002.**
 
 ### 5b(ii) · Biodiversity occurrence — Variable J
 
@@ -376,9 +388,20 @@ it against our Reserve mean and call the residual a bias; see [docs/decisions.md
 | OBIS, northern basin | **42,040 records, 1,654 species** — 73.6% of the gulf-wide total | `GULF` (GOA_NORTH) | as above |
 | GBIF, same polygon | **222,136 records** | `GULF` (GOA_FULL) | `python -m aqaba_chl.sources.gbif` |
 | ⚠ …of which **birds** | **139,273 = 62.7%** — the box is mostly desert and a migration bottleneck | `GULF` | as above |
+| **Marine species — the BRACKET** | **1,061 – 2,225** | `GULF` | `python -m aqaba_chl.sources.water` |
+| …upper: taxonomically marine (OBIS `is_marine`) | **2,225 of 2,237 species = 99.5%** | `GULF` | `python -m aqaba_chl.sources.obis` |
+| …lower: in water on a **20 m** mask, north stretch | **1,061 species** of 1,380 | north stretch | `python -m aqaba_chl.sources.water` |
+| ⚠ **DO NOT QUOTE** — coarse 1.8 km clip | ~~566 species~~ — outside the bracket, a mask artefact | — | as above |
+| Study box that is land | **76.4%** of 7,102 ETOPO cells | `GULF` | as above |
+| Records water at 20 m but land at 1.8 km | **24,443 of 40,003 = 61%**, costing **495 species** | north stretch | as above |
+| …what the coarse mask deletes | **Teleostei 22,145** — reef fish | north stretch | as above |
+| Terrestrial fraction, adequate (20 m) mask | **7.0%** — not the 67% a coarse mask reports | north stretch | as above |
 
 ⚠ **Occurrence is not abundance, and no row here supports a trend.** A rising count is a rising
-number of surveys. 2,166 species is a citable *inventory*; there is no time axis in these data.
+number of surveys. There is no time axis in these data.
+
+⚠⚠ **A water mask must be finer than the coastal length-scale of the records it clips.** A
+"terrestrial fraction" from a coarse mask measures the mask, not the data.
 
 ### 5b(iii) · Sea level — Variable I, which FAILED Gate 1
 
@@ -402,11 +425,44 @@ number of surveys. 2,166 species is a citable *inventory*; there is no time axis
 | **Profiling-float (Argo) casts** | **0** of 1,036 in the square — measured, not assumed | `GULF` | as above |
 | Surface-trustworthy casts | **60** bottle (1896–1990); the other 93 are XBT/MBT probe drops | `GULF` | as above |
 
-### 5b(v) · ERA5 and the blocked row
+### 5b(v) · Tide stage — the covariate PSMSL cannot supply
 
 | Figure | Value | scope | Command |
 |---|---|---|---|
-| ERA5 held | **49 files**, 6 variables, **2002–2018 with 2014 missing** | `GULF` | `python -m aqaba_chl.sources.era5` |
+| Overpass tide heights stamped | **3,372** — Landsat 491 · S2 1,502 · S1 1,379 | `RESERVE` (extrapolated) | `python -m aqaba_chl.sources.tides --write` |
+| Tide range across all acquisitions | **−0.48 to +0.55 m**, sd **0.21 m** | as above | as above |
+| ⚠ EOT20 wet cells at the Reserve | **ZERO** — `extrapolate=False` returns a mask at every timestep | `RESERVE` | as above |
+| Nearest wet cell | 29.375 N, 34.875 E — **11.1 km** away | `RESERVE` | as above |
+| M2 amplitude spread over the gulf head | **0.78 cm** — the extrapolation error budget | `GULF` | as above |
+| M2 phase circular sd | **0.47° = 1.0 min** | `GULF` | as above |
+
+⚠ Holds for M2/S2/N2/K1/K2. Minor constituents (2N2, J1, M4, S1) spread 30–150 min of phase.
+⚠ A **covariate, not a correction**. Landsat coverage is 2013– only (the thermal scene census).
+
+### 5b(vi) · Cross-sensor calibration — the QC layer's first application
+
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| **Landsat 8 − Landsat 9** | **+0.276 K**, CI **[+0.102, +0.449]**, 19/22 blocks positive | `GULF` | `python -m aqaba_chl.qc.cross_sensor` |
+| …against the per-pixel noise floor | **2.5×** the 0.112 K floor — **resolvable, must be corrected** | `GULF` | as above |
+| Within-era slope test | **the artefact signature** — a step with no within-era slope | `GULF` | as above |
+| ⚠ Naive ±8 d pairing would say | ~~+0.424 K~~, sd 0.989 — dominated by real change over the gap | — | as above |
+| L8/L9 same-day coincidences | **0** — 68 of 76 L9 days are exactly 8 d from the nearest L8 | — | as above |
+| ⚠ Processed thermal series | **2013-04-08 → 2026-07-24, L8/L9 only**, 491 scenes | `GULF` | as above |
+
+⚠⚠ **The "42-year record" is an ARCHIVE CENSUS, not a processed series.** Only the L8/L9 boundary
+can be tested today; L5/L7 and L7/L8 need scenes nobody has downloaded. That is **ingest work**,
+and it is Variable G's real prerequisite.
+
+### 5b(vii) · Matchup ladder, ERA5 and the blocked row
+
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| **Thermal matchups: pairs vs independent casts** | **18 pairs from 12 casts** | `GULF` | `python -m aqaba_chl.thermal.matchup_ladder` |
+| Bias CI, naive over pairs | [−0.846, +0.462] | `GULF` | as above |
+| ⚠ Bias CI, **cast-clustered** — the honest one | **[−0.957, +0.430]** — wider; both span zero | `GULF` | as above |
+| Ladder at ±1 d / ±2 d | **flat by construction** — the table is same-day only | — | as above |
+| ERA5 held | 49 files, 6 variables, 2002–2018; **2014 was a failed request, retried and downloading** | `GULF` | `python -m aqaba_chl.sources.era5` |
 | Global Fishing Watch | **BLOCKED** — HTTP 401, free token not held; coverage **unknown**, not zero | — | `python -m aqaba_chl.sources.gfw` |
 
 ---

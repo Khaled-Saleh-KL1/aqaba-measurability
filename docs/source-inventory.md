@@ -6,7 +6,7 @@
 > **Does not own:** what any of it *means* (that is a Gate 1 report) · our own measurements ([NUMBERS.md](../NUMBERS.md)) · the plan ([multi-source-foundation-brief.md](multi-source-foundation-brief.md))  
 > **Read when:** before adding a source, before quoting one, and before believing a count you did not print yourself
 
-**6 usable · 0 empty · 1 blocked · 0 errored** of 7 probed.
+**8 usable · 0 empty · 1 blocked · 0 errored** of 9 probed.
 
 ## Read this before reading the table
 
@@ -49,7 +49,9 @@ perform.
 | [NOAA Coral Reef Watch](#noaa-coral-reef-watch) | `ingest+add` | ✅ ok | 1985-01-01 → 2026-08-06 | 15,193 | 5 km (0.05 deg) grid, aggregated to one gulf-wide polygon; daily | US Government work — public domain; cite NOAA CRW |
 | [OBIS](#obis) | `ingest+add` | ✅ ok | 1758 → 2026 | 57,117 | point occurrences; positional precision varies by dataset and is often absent | CC-BY 4.0 (per-dataset; a few records are CC0 or CC-BY-NC — check before republishing) |
 | [GBIF](#gbif) | `ingest+add` | ✅ ok | 2007 → 2024 | 222,136 | point occurrences; coordinateUncertaintyInMeters present on a minority | per-record: CC0 / CC-BY / CC-BY-NC — mixed, so check before any redistribution |
+| [water geometry (ETOPO + S2 NDWI)](#water-geometry-etopo--s2-ndwi) | `originate` | ✅ ok | — | 1,673 | coarse 1.84 km (ETOPO) · fine 20 m (S2 NDWI, north only) | ETOPO: US Government work, public domain. S2 NDWI composite: ours. |
 | [PSMSL](#psmsl) | `ingest+add` | ✅ ok | 1962 → 2019 | 264 | monthly means (annual for RLR); point gauges | free for research and non-commercial use; cite PSMSL and the supplying authority |
+| [EOT20 ocean tide model](#eot20-ocean-tide-model) | `ingest+add` | ✅ ok | any instant → any instant | 17 | 0.125 deg (~13.9 km) — NO wet cell at the Reserve | CC-BY 4.0 — open, no registration; cite Hart-Davis et al. (2021), SEANOE |
 | [World Ocean Database](#world-ocean-database) | `ingest+add` | ✅ ok | 1896 → 2017 | 153 | point casts; vertical resolution varies by instrument type | US Government work — public domain; cite NCEI/WOD |
 | [Global Fishing Watch (AIS)](#global-fishing-watch-ais) | `ingest+add` | 🔒 blocked | — | — | 0.01-0.1 deg gridded activity, daily-to-monthly; per-vessel where licensed | CC BY-NC 4.0 for most API products — NON-COMMERCIAL; check before any paid deliverable |
 | [ERA5 (Copernicus CDS)](#era5-copernicus-cds) | `ingest+add` | ✅ ok | 2002 → 2018 | — | 0.25 deg (~28 km), hourly | Copernicus Licence — free reuse with attribution, including commercial |
@@ -139,6 +141,27 @@ perform.
 >
 > ⚠ The span shown is read off a truncated year facet ordered by record count, so it is a LOWER bound on the record's true extent, not the extent.
 
+### water geometry (ETOPO + S2 NDWI)
+
+- **Role** `originate` — ours: we measured it, and we own the error bar
+- **Status** ✅ ok
+- **URL** <https://www.ncei.noaa.gov/products/etopo-global-relief-model>
+- **Licence** ETOPO: US Government work, public domain. S2 NDWI composite: ours.
+- **Access** etopo_Aqaba.nc (held) + coastal_composites/s2_annual.nc (ours)
+- **Unlocks** a water-only query polygon, and the error budget for using a coarse one
+
+| Measured | Value |
+| --- | --- |
+| study box is land | 76.4% of 7,102 ETOPO cells |
+| water polygon vertices | 205 |
+| fine mask footprint | lon 34.90-35.14, lat 29.35-29.55 only — NOT gulf-wide |
+
+> ⚠ A lon/lat box around this gulf is 76% land. Any count taken over the box is a count over mostly desert.
+>
+> ⚠ The ETOPO polygon is OVER-INCLUSIVE by construction (per-band longitude hull), which is the safe direction — it cannot delete a real marine record.
+>
+> ⚠ But a ~1.8 km mask is still over-STRICT for clipping point records: it calls 61% of in-water reef-fish observations land. Use it to bound, never to count.
+
 ### PSMSL
 
 - **Role** `ingest+add` — ours to quality-control and fuse; the measurement is theirs
@@ -167,6 +190,31 @@ perform.
 > ⚠ Metric-only stations have no RLR datum and MUST NOT be spliced to the RLR ones to manufacture a longer series.
 >
 > ⚠ The fragments do not abut: 1971-2010 (38 yr hole).
+
+### EOT20 ocean tide model
+
+- **Role** `ingest+add` — ours to quality-control and fuse; the measurement is theirs
+- **Status** ✅ ok
+- **URL** <https://doi.org/10.17882/79489>
+- **Licence** CC-BY 4.0 — open, no registration; cite Hart-Davis et al. (2021), SEANOE
+- **Access** EOT20 constituents on disk at /Users/ezz/Documents/GitHub/Ocean_Hakathon_The_Core/data/raw/tides/EOT20/ocean_tides, evaluated with pyTMD
+- **Unlocks** tide stage at every Landsat / Sentinel-2 / Sentinel-1 acquisition — the composite-comparability covariate PSMSL cannot supply
+
+| Measured | Value |
+| --- | --- |
+| constituents | 2N2, J1, K1, K2, M2, M4, MF, MM, N2, O1, P1, Q1, S1, S2, SA, SSA, T2 |
+| nearest wet cell | 29.375 N, 34.875 E — 11.1 km from the Reserve |
+| M2 amplitude spread over the gulf head | 0.78 cm |
+| M2 phase circular sd | 0.47 deg = 1.0 min |
+| 48 h range at the Reserve (extrapolated) | 0.495 m |
+
+> ⚠ 13.9 km grid over a gulf 5-25 km wide: the head of the gulf is LAND in this model. Sampling is at the nearest wet cell, 11.1 km away.
+>
+> ⚠ The extrapolation is licensed by measured spatial uniformity — sub-centimetre amplitude and ~1 minute of phase across the gulf head — NOT by assumption. It does not license any claim about local water level or currents.
+>
+> ⚠ Ocean tide only; the load tide is a separate product and is not applied.
+>
+> ⚠ A covariate, not a correction. Nothing here adjusts a composite; it supplies the column that lets comparability be tested.
 
 ### World Ocean Database
 
@@ -231,10 +279,10 @@ perform.
 
 | Measured | Value |
 | --- | --- |
-| files held | 49 |
-| years held | 2002-2018 (16 yr) |
+| files held | 50 |
+| years held | 2002-2018 (17 yr) |
 | variables held | 10m_u_component_of_wind, 10m_v_component_of_wind, surface_latent_heat_flux, surface_net_solar_radiation, surface_net_thermal_radiation, surface_sensible_heat_flux |
-| gaps inside the held span | 2014 |
+| gaps inside the held span | none |
 | brief asks for | 1940-present; held span is a fraction of it |
 | extra: total_precipitation | SUPERSEDED — moved to CHIRPS at 0.05 deg; see ingest.chirps |
 | extra: surface_solar_radiation_downwards | not yet pulled (surface_net_solar_radiation is held) |
@@ -254,7 +302,9 @@ perform.
 python -m aqaba_chl.sources.crw
 python -m aqaba_chl.sources.obis
 python -m aqaba_chl.sources.gbif
+python -m aqaba_chl.sources.water
 python -m aqaba_chl.sources.psmsl
+python -m aqaba_chl.sources.tides
 python -m aqaba_chl.sources.wod
 python -m aqaba_chl.sources.gfw
 python -m aqaba_chl.sources.era5

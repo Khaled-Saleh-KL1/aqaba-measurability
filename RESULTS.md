@@ -2464,6 +2464,118 @@ makes us dependent on it.**
 
 ---
 
+### 2.29 Five corrections — three of Day 1's failures used the wrong product, not a thin one
+
+Day 1's report was re-examined. Three of its negative findings turned out to be artefacts of
+**product choice or geometry choice**, not properties of the data; two stand. The corrections are
+more valuable than the originals, because each one produced a rule.
+
+| # | Day 1 said | Corrected | Why it was wrong |
+|---|---|---|---|
+| 1 | CRW cannot be cross-checked like-for-like | **it can, and it AGREES** | measured the *virtual station*; NOAA also publishes a **grid** |
+| 2 | 2,166 species, GBIF is 63% birds | **a bracket, 1,061–2,225** | a coarse water mask deletes reef fish |
+| 3 | tide stage is unobtainable | **3,372 overpasses stamped** | a tide model needs no gauge |
+| 4 | ERA5 2014 is missing | **a failed request; retried, downloading** | one year mid-span is diagnostic |
+| 5 | — | **L8 runs +0.276 K warmer than L9** | the QC layer's first application |
+
+#### 2.29a CRW — the wrong product, and the correction found a licence problem
+
+The virtual station is a fixed-point convenience product centred **~92 km from the Reserve**,
+publishing polygon min/max with no mean. Both facts stand. The *conclusion* did not: the gridded
+5 km CoralTemp suite samples at the Reserve's own coordinates and gives **one daily value**.
+
+⚠ **A second, larger estimand mismatch replaces the first.** CoralTemp is a **night-only**
+analysis; our Landsat is a ~08:11 UTC daytime overpass, and the pier already showed a **+2.161 K**
+time-of-day artefact. `qc.checks.two_routes` is handed both estimand labels and **refuses** the
+absolute comparison. On anomalies against each product's own climatology:
+
+```text
+  Landsat − CoralTemp = −0.121 K   95% CI [−0.248, +0.006]   n = 178   r = 0.668   SPANS ZERO
+```
+
+**Two independent routes to Reserve sea temperature agree on departures.** First positive
+cross-validation of the thermal record.
+
+⚠⚠ **The licence is not uniform.** 1985–2002 is Met Office OSTIA — *academic research only, no
+commercial application*, five-year limit, reproduction form. Post-2002 is open GHRSST/NOAA. Our
+inventory row said "public domain", right for the recent record and **wrong for seventeen years**.
+
+#### 2.29b Biodiversity — and the rule that generalises past this basin
+
+Two routes, per the standing rule, and they disagree by a factor.
+
+**Taxonomic:** OBIS's own `is_marine` flags say **99.5% of species (2,225 of 2,237) are already
+marine.** The suspicion that the count was inflated by terrestrial records is **not supported**.
+
+**Geometry:** clipping to a ~1.8 km ETOPO water polygon cuts OBIS to 1,351 species. ⚠ That clip is
+wrong, and the decisive experiment — identical 40,003 records, two masks differing only in
+resolution — says so:
+
+```text
+  ETOPO  ~1.8 km   32.6% in water     566 species
+  S2       20 m    93.0% in water   1,061 species
+  → 24,443 records (61%) are water at 20 m and land at 1.8 km; 495 species lost
+  → what is deleted is Teleostei, 22,145 records: REEF FISH
+```
+
+⚠⚠ **A water mask must be finer than the coastal length-scale of the records it clips**, and a
+"terrestrial fraction" measures the *mask* until it is. With a 20 m mask the terrestrial fraction
+is **7.0%**, not 67%. **Variable J's output is a bracket, 1,061–2,225; the coarse 566 must not be
+quoted.** This applies to every narrow water body, and a single-mask clip cannot detect its own
+error.
+
+#### 2.29c Tide stage — satisfiable without any gauge
+
+EOT20 (CC-BY, SEANOE, **no registration**; FES2014/FES2022/TPXO9 all need accounts) now stamps
+**3,372 acquisitions** — Landsat 491, Sentinel-2 1,502, Sentinel-1 1,379 — range −0.48 to +0.55 m.
+
+⚠⚠ **EOT20 is 13.9 km and has NO WET CELL AT THE RESERVE**: with `extrapolate=False`, pyTMD
+returns a mask at **every timestep**. The reach to the nearest wet cell, 11.1 km, is licensed by
+measurement — M2 amplitude spreads **0.78 cm** and phase **0.47° = 1.0 min** across the gulf head,
+because the tide co-oscillates with the Red Sea. ⚠ That holds for M2/S2/N2/K1/K2 and not for the
+minor constituents. **The sea-level TREND verdict is unchanged and still fails on coverage** — two
+verdicts, two reasons.
+
+#### 2.29d The QC layer, proved on our own data before anyone else's
+
+`ioos_qc` for QARTOD plus six project checks (`aqaba_chl/qc/`). First application, per the
+sequencing argument that the cross-sensor problem *is* a QC problem:
+
+⚠ **L8 and L9 never image this site on the same day** — eight days out of phase by design, 68 of
+76 L9 days exactly 8 d from the nearest L8. Same-day pairs do not exist, and naive ±8 d pairing
+returns **+0.424 K, sd 0.989** — real sea-surface change, not a sensor bias. Comparing anomaly
+*distributions* instead:
+
+```text
+  unblocked         +0.327 K  [+0.081, +0.572]
+  month             +0.335 K  [+0.124, +0.556]
+  path/row          +0.323 K  [+0.261, +0.384]
+  month × path/row  +0.276 K  [+0.102, +0.449]   19/22 blocks positive   ← headline
+```
+
+**2.5× the 0.112 K noise floor**, and `checks.era_step` returns **the artefact signature** — a step
+with no within-era slope in either era, the fluorometer's signature on our own record. ⚠ **DHW is
+an accumulation, so 0.3 K integrates rather than averaging out.**
+
+⚠⚠ **And the prerequisite is bigger than the brief assumed. The "42-year record" is an ARCHIVE
+CENSUS, not a processed series** — on disk there is 2013–2026, L8/L9 only. L5/L7 and L7/L8 cannot
+be tested until those scenes are processed. **That is ingest work, and it is what Variable G is
+actually blocked on.**
+
+#### 2.29e The matchup ladder — registered, run, and it found something else
+
+Registered before running: report n/bias/RMSE/CI at ±0/±1/±2 d, keep ±0 unless degradation is
+below 0.112 K, and if a wider window narrows the CI, **test it by resampling casts, not pairs**.
+
+The ladder is **flat by construction** — every row in `thermal_matchups_qa.csv` is already
+same-day, so the file cannot answer the question and widening belongs upstream in `gate_b34`,
+where the matcher is a strict `merge(on="date")`. ⚠ **But at ±0 it found that the published n = 18
+is 12 independent casts**, and the cast-clustered CI **[−0.957, +0.430]** is wider than the naive
+**[−0.846, +0.462]**. Both span zero, so nothing reverses — the published interval is simply
+optimistic by pseudo-replication, the `NMP_STATIONS` trap appearing in time rather than space.
+
+---
+
 ---
 
 ## §3 · Still blocked, and what it blocks
