@@ -15,13 +15,13 @@ cost days by building first. A verdict of NOT RUN is not permission.
 
 | Var | Variable | Gate 1 | Mechanism |
 | --- | --- | --- | --- |
-| **G** | Marine heatwave metrics | **NOT RUN** | blocked on cross-sensor calibration, which is a prerequisite, not a step |
+| **G** | Marine heatwave metrics | ⚠ **PARTLY UNBLOCKED** | archive ingested (1,435 scenes, 1984–2026). TM↔ETM+ calibrates; **TIRS is unlinked by a 2012 gap** — see below |
 | **H** | Thermal refugia mapping | **NOT RUN** | boundary correction landed 2026-08-08; the gate itself is unstarted |
 | **I** | Sea level — **trend** | ❌ **FAIL** | no record long enough: 3 gauges, longest 10 yr, a 38-yr hole, no Jordanian gauge |
 | **I** | Sea level — **tide stage** | ✅ **PASS via EOT20**, corrected | PSMSL was the wrong *product*; a global tide model needs no gauge. 3,372 overpasses stamped |
 | **J** | Biodiversity baseline | ✅ **PASS as a bounded inventory**, ❌ FAIL as a trend | corrected: the count is a *bracket*, 1,061–2,225 marine species, not a point estimate |
 | **K** | Vessel traffic | 🔒 **BLOCKED** | free GFW token not held — coverage unknown, nobody has looked |
-| **L** | Air–sea flux climatology | ⚠ **PARTIAL** | ERA5 held for 2002–2018 with 2014 missing; the brief wants 1940– |
+| **L** | Air–sea flux climatology | ✅ **PASS for 2002–2018** | 2014 recovered — it was a failed request, not a gap. 55 files, no holes. The brief's 1940– span is a separate pull |
 | **M** | Larval connectivity | ✅ **PASS as context only** | NOAA publishes it; we cannot compute it and must not imply we did |
 | **N** | Coral cover and reef fish | ❌ **FAIL for Jordan** | the only series is Eilat; the Atlas is a snapshot, not a series |
 
@@ -226,24 +226,104 @@ free form.
 framing is **pressure and risk, never impact** — AIS records where vessels were, not what they
 damaged.
 
-## L — air–sea flux: PARTIAL, with a hole in the middle
+## L — air–sea flux: the hole was a failed request, and it is closed
 
-`python -m aqaba_chl.sources.era5`: 49 files, six variables, **2002–2018 with 2014 missing**. The
-brief asks for 1940–present plus 2 m temperature, dewpoint, downwelling solar and evaporation.
+**Corrected 2026-08-08.** The inventory reported "2002–2018 with 2014 missing" and treated it as
+a gap in the held data. Resubmitting the same six variables for 2014 through
+`aqaba_chl.ingest.era5.fetch_year` returned **6 of 6 files, zero failures, zero retries**.
 
-⚠ A year missing from the middle of a span is invisible in a "2002–2018" label. It is reported as
-its own row because that is the shape of failure an inventory exists to surface.
+```text
+  before   49 files, 2002-2018, gaps inside the held span: 2014
+  after    55 files, 2002-2018, gaps inside the held span: NONE
+```
+
+⚠ **The shape of the gap was diagnostic and should have prompted the retry before the row was
+written.** One year, mid-span, all six variables absent together is what a failed job looks like;
+a real gap in a reanalysis does not select a single year and every variable in it.
+
+⚠ Still outstanding: the brief asks for **1940–present** plus 2 m temperature, dewpoint,
+downwelling solar and evaporation. That is a separate queued pull, not a gate.
 
 ⚠ 0.25° is ~28 km over a gulf 5–25 km wide, so every marine cell is part land. Basin scale only.
 
-## G and H — NOT RUN, and G has a hard prerequisite
+## G — the archive is ingested, and the chain does not close
 
-**G (marine heatwaves) cannot start with a Gate 1 in the usual sense**, because the thing that
-would be gated — a 42-year MHW climatology — is invalid until the record it runs on is
-cross-calibrated. The 42 years span TM (120 m), ETM+ (60 m) and TIRS (100 m), and the overlaps
-that make calibration possible are known: L5/L7 from 1999, L7/L8 from 2013, L8/L9 from 2021.
+**The ingest ran** (`python -m aqaba_chl.thermal.archive`): **1,435 usable scenes, 1984-04-15 →
+2026-07-24**, every year present except 2012. TM 770, ETM+ 96, TIRS 569.
 
-**Do the calibration first. It is not a step inside G; it is the condition for G existing.**
+⚠⚠ **A bug in that ingest nearly produced a false finding, and it is recorded because the false
+version was very believable.** The first run returned 542 scenes with a ten-year hole in
+1989–1998, which reads exactly like an archive property. It was not: read failures were logged at
+DEBUG and returned as if they were rejections, and transient throttling of the Planetary Computer
+signing endpoint silently deleted ~1,700 scenes. A direct census found 465 scenes in 1989–1998,
+all present and processable. The module now separates *usable*, *rejected on criteria* and
+**never read**, retries, and prints the read-failure count.
+
+### The calibration, and where it stops
+
+```text
+  TM   ↔ ETM+   1999-08-07 → 2011-10-03   n = 272 vs 94
+                +0.149 K  95% CI [-0.577, +0.610]  SPANS ZERO  (18 of 21 blocks positive)
+  ETM+ ↔ TIRS   ✗  only 2 ETM+ scenes survive after 2003
+  TM   ↔ TIRS   ✗  TM ends 2011-10-03, TIRS starts 2013-03-21 — they never co-operate
+```
+
+**So TIRS is not linked to anything, and a record spanning 2011→2013 cannot be cross-calibrated
+from these data.** The within-era slope test finds no detectable step between TM and ETM+.
+
+⚠ **18 of 21 blocks positive against a CI that spans zero** is a tension worth stating: the sign
+test is suggestive, the block bootstrap is not, and the honest reading is *no offset established*
+rather than *no offset exists*.
+
+### Why the chain breaks, and it is a criterion, not the archive
+
+`python -m aqaba_chl.thermal.archive --distance-from land` isolates it. The registered 1 km
+land-distance buffer measures distance from **any pixel that is not clean water**, and Landsat 7's
+post-2003 SLC-off wedges are nodata — so **the wedges act like shoreline**. Measured on
+`LE07_L2SP_174040_20121216`:
+
+```text
+  distance from any non-clean-water pixel   max   771 m  →      0 usable pixels
+  distance from LAND only                   max 4,294 m  → 26,445 usable pixels (1,406 cells)
+```
+
+The buffer excludes the entire image. That is why post-2003 Landsat 7 is absent, why **2012 —
+the one year when only Landsat 7 was flying — has no usable scene at all**, and therefore why the
+TM and TIRS eras never meet. Re-running 2012 under the land rule alone recovers **25 scenes**.
+
+⚠ **This is a criterion change, not a bug fix, and it is not a no-op.** It is identical on any
+scene with zero nodata, but scenes whose footprint only clips the patch (path 174 row 039) carry
+edge nodata too, so it also moves figures in the existing 2013–2026 series. Both variants are
+therefore produced and neither is silently adopted; the published `pixel_noise` figures stand as
+computed under the registered rule.
+
+### Under the land rule the chain closes — and reveals a 0.8 K step
+
+`--distance-from land` recovers **1,909 scenes** against 1,435, and Landsat 7 goes from 96 to
+**583**, now spanning 1999–2023 and bridging the two eras:
+
+```text
+  TM   ↔ ETM+   1999-08-07 → 2011-10-03   n = 281 vs 262
+                -0.078 K  95% CI [-0.701, +0.309]   SPANS ZERO — no offset established
+  ETM+ ↔ TIRS   2013-03-21 → 2023-11-17   n = 287 vs 381
+                -0.811 K  95% CI [-1.081, -0.556]   EXCLUDES ZERO, 3 of 24 blocks positive
+```
+
+**−0.811 K is roughly 7× the 0.112 K per-pixel noise floor.** Degree Heating Weeks is an
+accumulation, so a step that size does not average out of an MHW climatology spanning the
+boundary — it integrates.
+
+⚠ **The obvious confound was tested and does not explain it.** Every ETM+ scene overlapping TIRS
+is SLC-off, so its usable pixels are inter-wedge strips rather than full coverage. Splitting ETM+
+on SLC status — *the same instrument*, so any difference is the gaps — gives **+0.110 K,
+95% CI [−0.065, +0.302], month-blocked, spanning zero**. The sampling artefact is bounded well
+below the offset it would have to explain.
+
+⚠⚠ **What this does NOT establish.** The −0.811 K is measured, not explained. It is consistent
+with a real ETM+/TIRS calibration difference — different band passes, different atmospheric
+paths — but this project has not verified that against an independent reference, and the
+within-era slope test declines to call it an artefact. **Treat it as a measured step requiring a
+correction before any cross-era product, not as a published sensor bias.**
 
 **H (thermal refugia)** is unstarted. Its denominator was corrected on 2026-08-08 — B1/B2/D1 were
 scoped against an 84.9 km² stretch box against a 2.713 km² gazetted marine band — so the gate can

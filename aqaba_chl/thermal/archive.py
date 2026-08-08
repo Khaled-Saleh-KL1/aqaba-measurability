@@ -61,10 +61,33 @@ instruments rather than chosen.
 costs usable days — per-pixel QA would catch the rest — and relaxing it is a separate, registered
 change, not a tuning knob.
 
-⚠ **ETM+ SLC-off.** Landsat 7 lost its scan-line corrector on 2003-05-31; scenes after that date
-carry wedge-shaped data gaps. The gaps are nodata and are already excluded by the clean-fraction
-rule, but they reduce the usable cell count and bias *which part* of the patch is sampled. The
-output carries ``slc_off`` so any L7 statistic can be split on it rather than discovering it later.
+⚠⚠ **ETM+ SLC-off, AND THE CRITERION IT BREAKS — measured 2026-08-08.** Landsat 7 lost its
+scan-line corrector on 2003-05-31 and scenes after that carry wedge-shaped nodata gaps. The
+registered 1 km land-distance buffer is implemented as *distance from any pixel that is not clean
+water*, and a nodata wedge is not clean water — **so the wedges act like shoreline**. Measured on
+``LE07_L2SP_174040_20121216``:
+
+```text
+  distance from any non-clean-water pixel   max  771 m   ->     0 usable pixels
+  distance from LAND only                   max 4294 m   -> 26,445 usable pixels (1,406 cells)
+```
+
+**The buffer excludes the entire image.** That is why post-2003 Landsat 7 is absent from the
+series, why 2012 has no usable scene at all, and therefore why TM (ending 2011-10) and TIRS
+(starting 2013-03) never overlap and **the 42-year record cannot be joined end to end**.
+
+:data:`DistanceFrom` makes the choice explicit. ``NON_WATER`` is the registered behaviour and the
+default; ``LAND`` treats nodata as *missing data* rather than as shoreline, which is what the
+buffer was for — land contaminates a thermal footprint, a data gap does not.
+
+⚠ **This is a criterion change, not a bug fix, and it is NOT a no-op.** Measured: identical on
+every scene with zero nodata, but scenes whose footprint only partly covers the patch (path 174
+row 039) also carry edge nodata, and there the two rules differ — 3,558 vs 7,514 good pixels on
+``LT05_L2SP_174039_19950820``. So it changes figures in the existing 2013-2026 series too.
+**Both are therefore produced and reported; neither is silently adopted.** The published
+``pixel_noise`` figures stand as computed under ``NON_WATER``.
+
+⚠ The output carries ``slc_off`` either way, so any L7 statistic can be split on it.
 """
 
 from __future__ import annotations
@@ -73,6 +96,7 @@ import argparse
 import logging
 import sys
 import warnings
+from enum import StrEnum
 
 import numpy as np
 import pandas as pd
@@ -103,6 +127,17 @@ GSD_FALLBACK = {"tm": 120.0, "etm+": 60.0, "tirs": 100.0, "oli": 100.0}
 
 #: The date Landsat 7's scan-line corrector failed. Everything after carries wedge gaps.
 SLC_OFF_DATE = pd.Timestamp("2003-05-31")
+
+
+class DistanceFrom(StrEnum):
+    """What the 1 km buffer measures distance FROM. See the module docstring."""
+
+    #: The registered behaviour: distance from any pixel that is not clean water. Degenerate on
+    #: any scene carrying nodata, because a data gap is treated as shoreline.
+    NON_WATER = "nonwater"
+    #: Distance from LAND only. Nodata is missing data, excluded from the sample but not treated
+    #: as a contaminating edge.
+    LAND = "land"
 
 
 def _st_asset(feat: dict) -> str:
@@ -161,7 +196,8 @@ MAX_ATTEMPTS = 3
 DEFAULT_WORKERS = 6
 
 
-def scene_stats(feat: dict) -> dict | None:
+def scene_stats(feat: dict,
+                distance_from: DistanceFrom = DistanceFrom.NON_WATER) -> dict | None:
     """One scene → both aggregations, with retries.
 
     Three outcomes, and keeping them apart is the whole point:
@@ -177,7 +213,7 @@ def scene_stats(feat: dict) -> dict | None:
     last: Exception | None = None
     for attempt in range(MAX_ATTEMPTS):
         try:
-            return _read_scene(feat, aoi)
+            return _read_scene(feat, aoi, distance_from)
         except Exception as exc:  # noqa: BLE001 — one scene must not stop the run
             last = exc
             if attempt < MAX_ATTEMPTS - 1:
@@ -191,7 +227,8 @@ def scene_stats(feat: dict) -> dict | None:
             "reason": type(last).__name__, "detail": str(last)[:140]}
 
 
-def _read_scene(feat: dict, aoi: tuple) -> dict | None:
+def _read_scene(feat: dict, aoi: tuple,
+                distance_from: DistanceFrom = DistanceFrom.NON_WATER) -> dict | None:
     """The read itself. Raises on transport failure so :func:`scene_stats` can retry it."""
     import numpy as np
     import rasterio
@@ -219,8 +256,15 @@ def _read_scene(feat: dict, aoi: tuple) -> dict | None:
     bad = np.zeros(qa.shape, bool)
     for b in QA_BITS_BAD:
         bad |= ((qa >> b) & 1) > 0
-    dist = ndimage.distance_transform_edt(water & ~bad) * res
-    good = water & ~bad & (dist >= MIN_DIST_FROM_LAND_M) & (st > 0)
+    gap = st == 0                       # nodata: SLC-off wedges and scene-edge clipping
+    if distance_from is DistanceFrom.LAND:
+        land = ~water & ~gap
+        dist = (ndimage.distance_transform_edt(~land) * res if land.any()
+                else np.full(st.shape, np.inf))
+        good = water & ~bad & ~gap & (dist >= MIN_DIST_FROM_LAND_M) & (st > 0)
+    else:
+        dist = ndimage.distance_transform_edt(water & ~bad) * res
+        good = water & ~bad & (dist >= MIN_DIST_FROM_LAND_M) & (st > 0)
     v = np.where(good, st * ST_SCALE + ST_OFFSET - 273.15, np.nan)
 
     native = _stats(_aggregate(v, res, gsd), "native")
@@ -235,6 +279,7 @@ def _read_scene(feat: dict, aoi: tuple) -> dict | None:
             "instrument": instr, "gsd_m": gsd, "gsd_from_metadata": from_meta,
             "cloud_cover": p.get("eo:cloud_cover"),
             "slc_off": bool(instr == "etm+" and date > SLC_OFF_DATE),
+            "distance_from": str(distance_from),
             **native, **common}
 
 
@@ -256,6 +301,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--end", default="2026-08-01")
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
+    ap.add_argument("--distance-from", choices=[d.value for d in DistanceFrom],
+                    default=DistanceFrom.NON_WATER.value,
+                    help="what the 1 km buffer measures FROM. 'nonwater' is the registered "
+                         "behaviour; 'land' treats nodata as missing rather than as shoreline")
     ap.add_argument("--append", action="store_true",
                     help="merge into an existing --out instead of replacing it")
     args = ap.parse_args(argv)
@@ -263,7 +312,8 @@ def main(argv: list[str] | None = None) -> int:
 
     aoi = (PATCH_LON[0], PATCH_LAT[0], PATCH_LON[1], PATCH_LAT[1])
     sc = scenes(args.start, args.end, aoi=aoi)
-    log.info("%d scenes over the registered patch, %s to %s", len(sc), args.start, args.end)
+    log.info("%d scenes over the registered patch, %s to %s | buffer measured from %s",
+             len(sc), args.start, args.end, args.distance_from)
     if sc.empty:
         return 2
     log.info("by platform: %s", sc.platform.value_counts().to_dict())
@@ -272,7 +322,9 @@ def main(argv: list[str] | None = None) -> int:
 
     rows, rejected, failed = [], 0, collections.Counter()
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        for i, got in enumerate(pool.map(scene_stats, list(sc["feat"])), 1):
+        from functools import partial
+        fn = partial(scene_stats, distance_from=DistanceFrom(args.distance_from))
+        for i, got in enumerate(pool.map(fn, list(sc["feat"])), 1):
             if got is None:
                 rejected += 1                    # read fine, failed the patch criteria
             elif got.get("_failed"):

@@ -132,3 +132,47 @@ def test_sensors_that_never_co_operate_are_reported_as_unlinked_not_silently_joi
     })
     d["year"] = d.date.dt.year
     assert cross_sensor.overlaps(d) == [], "non-overlapping sensors must yield no pair"
+
+
+# --------------------------------------------------------------------------------------
+# The archive ingest — the criterion that excluded an entire instrument era
+# --------------------------------------------------------------------------------------
+
+def test_a_data_gap_is_not_shoreline():
+    """SLC-off wedges made the 1 km buffer exclude whole images. Measured, not hypothesised.
+
+    Under the registered ``NON_WATER`` rule the buffer measures distance from any pixel that is
+    not clean water, so a nodata wedge acts like a coastline. On LE07 2012-12-16 that left max
+    distance 771 m against a 1,000 m threshold and therefore ZERO usable pixels; measuring from
+    land only gave 4,294 m and 26,445. This test reproduces the mechanism on a synthetic scene so
+    the two rules can never be silently merged.
+    """
+    import numpy as np
+    from scipy import ndimage
+
+    from aqaba_chl.thermal.archive import DistanceFrom
+
+    res = 30.0
+    water = np.ones((200, 200), bool)
+    water[:, :5] = False                      # a genuine coast on the left edge
+    gap = np.zeros_like(water)
+    gap[:, 60::20] = True                     # SLC-style wedges every 600 m
+    water[gap] = False                        # nodata reads as not-water, which is the trap
+
+    d_nonwater = ndimage.distance_transform_edt(water) * res
+    land = np.zeros_like(water)
+    land[:, :5] = True
+    d_land = ndimage.distance_transform_edt(~land) * res
+
+    assert d_nonwater.max() < 1000, "wedges every 600 m cap the non-water distance below 1 km"
+    assert d_land.max() > 1000, "distance from land alone is unaffected by the wedges"
+    assert DistanceFrom.NON_WATER != DistanceFrom.LAND
+
+
+def test_the_registered_rule_is_still_the_default():
+    """The alternative changes published figures on any scene with nodata, so it must be opt-in."""
+    import inspect
+
+    from aqaba_chl.thermal.archive import DistanceFrom, scene_stats
+    default = inspect.signature(scene_stats).parameters["distance_from"].default
+    assert default is DistanceFrom.NON_WATER
