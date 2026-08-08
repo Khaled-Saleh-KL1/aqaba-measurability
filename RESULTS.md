@@ -2456,9 +2456,11 @@ After Day 1 that is measurable rather than aspirational: **six independent strea
 with no credential beyond a free CDS token**, and the one blocked source is blocked on a
 registration form rather than on a relationship.
 
-⚠ **It also sharpened what we uniquely hold.** WOD's zero CTD casts and PSMSL's absent Jordanian
-gauge are not merely gaps in other people's archives — they are the reason our own 509-cast CTD
-record and 42-year 100 m thermal record have no substitute. **The in-situ sensor team remains the
+⚠ **It also sharpened what we uniquely hold — stated correctly.** WOD's zero CTD casts and
+PSMSL's absent Jordanian gauge are the reason our own 509-cast CTD record has no substitute. On
+the thermal side the honest sentence is **"42 years available in archive, 13 processed at 100 m"**
+— see §2.29d. Nobody else holds the archive at this resolution either, so the uniqueness claim
+survives; the *tense* was wrong. **The in-situ sensor team remains the
 only route to real-time and depth. Nothing found on Day 1 changes that, and nothing found on Day 1
 makes us dependent on it.**
 

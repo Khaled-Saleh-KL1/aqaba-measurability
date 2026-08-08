@@ -179,6 +179,17 @@ Ordered by expected value. Each gets Gates 1–4. Report pass or fail with the m
 
 We hold a 42-year daily thermal record at 100 m. Nobody else does.
 
+> ⚠⚠ **CORRECTED 2026-08-08 — this premise was wrong, and the brief is kept as written rather
+> than edited.** The 42 years are an **archive census** (Gate B2's count of scenes in the STAC
+> catalogue), not a processed series. What existed as temperatures on disk when this brief was
+> written was **2013-04-08 to 2026-07-24, Landsat 8 and 9 only**. The archive is real and nobody
+> else holds it at this resolution — but it had to be *processed* before G could start, and that
+> is bulk ingest, not a gate. See ``aqaba_chl/thermal/archive.py`` and RESULTS.md §2.29d.
+>
+> **The honest external sentence:** *the coastal chronology is 42 years; the thermal series is
+> 13 years processed with 42 years available in archive.* The coastal 42-year claim is unaffected
+> and stands.
+
 Implement the **Hobday et al. (2016)** hierarchical definition: events against a seasonally varying 90th-percentile climatology, characterised by duration, mean/max/cumulative intensity, onset and decline rate, frequency, and total MHW days. Open implementations exist (`marineHeatWaves` in Python, `heatwaveR` in R) — **use them rather than reimplementing**, and cross-check our output against theirs on the same input.
 
 Also compute Degree Heating Weeks from our own record and **cross-check against NOAA CRW's 5 km DHW** for the same dates. Two routes to the same quantity. Where they disagree, the reason is a finding.
