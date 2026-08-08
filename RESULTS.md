@@ -2472,7 +2472,7 @@ more valuable than the originals, because each one produced a rule.
 
 | # | Day 1 said | Corrected | Why it was wrong |
 |---|---|---|---|
-| 1 | CRW cannot be cross-checked like-for-like | **it can, and it AGREES** | measured the *virtual station*; NOAA also publishes a **grid** |
+| 1 | CRW cannot be cross-checked like-for-like | **it can, and it AGREES to 0.043 K** | measured the *virtual station*; NOAA also publishes a **grid** |
 | 2 | 2,166 species, GBIF is 63% birds | **a bracket, 1,061–2,225** | a coarse water mask deletes reef fish |
 | 3 | tide stage is unobtainable | **3,372 overpasses stamped** | a tide model needs no gauge |
 | 4 | ERA5 2014 is missing | **a failed request; retried, downloading** | one year mid-span is diagnostic |
@@ -2490,7 +2490,7 @@ time-of-day artefact. `qc.checks.two_routes` is handed both estimand labels and 
 absolute comparison. On anomalies against each product's own climatology:
 
 ```text
-  Landsat − CoralTemp = −0.121 K   95% CI [−0.248, +0.006]   n = 178   r = 0.668   SPANS ZERO
+  Landsat − CoralTemp = −0.043 K   95% CI [−0.130, +0.044]   n = 283   r = 0.721   SPANS ZERO
 ```
 
 **Two independent routes to Reserve sea temperature agree on departures.** First positive

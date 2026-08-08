@@ -192,14 +192,18 @@ and **refuses the absolute comparison outright**.
 Both products converted to anomalies against their **own** day-of-year climatology, then compared:
 
 ```text
-  n = 178 same-day pairs, 2013-04-08 → 2022-12-28 (cached span; the pull is still extending)
-  Landsat anomaly − CoralTemp anomaly = −0.121 K   95% CI [−0.248, +0.006]   SPANS ZERO
-  anomaly correlation r = 0.668
-  (raw absolute difference +0.136 K — reported, deliberately NOT interpreted)
+  n = 283 same-day pairs, 2013-04-08 → 2025-12-20
+  Landsat anomaly − CoralTemp anomaly = −0.043 K   95% CI [−0.130, +0.044]   SPANS ZERO
+  anomaly correlation r = 0.721
+  (raw absolute difference +0.138 K — reported, deliberately NOT interpreted)
+  ⚠ 2013-2025 cached in full; the 2026 chunk 404s for all four variables. ERDDAP returns
+    "Not Found" rather than clipping when the requested end date (2026-12-31) runs past the
+    dataset's coverage (2026-08-06) — so an over-long range fails outright instead of returning
+    what exists. Clamp the request to time_coverage_end.
 ```
 
 **Two independent routes to sea-surface temperature at the Reserve agree on departures to within
-0.12 K with a CI spanning zero.** That is a genuine positive cross-validation and it is the first
+0.05 K with a CI spanning zero.** That is a genuine positive cross-validation and it is the first
 one this project has for the thermal record.
 
 ⚠⚠ **AND THE LICENCE IS NOT WHAT THE INVENTORY SAID.** The 1985–2002 portion is Met Office OSTIA

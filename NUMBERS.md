@@ -361,7 +361,7 @@ Gate 1 verdicts: [docs/gate1-new-variables.md](docs/gate1-new-variables.md).
 
 | Figure | Value | scope | Command |
 |---|---|---|---|
-| **Landsat − CoralTemp, ANOMALIES** — the cross-check | **−0.121 K**, CI **[−0.248, +0.006]**, n = 178, r = 0.668 — **agrees** | `RESERVE` cell | `python -m aqaba_chl.sources.crw` |
+| **Landsat − CoralTemp, ANOMALIES** — the cross-check | **−0.043 K**, CI **[−0.130, +0.044]**, n = 283, r = 0.721 — **agrees** | `RESERVE` cell | `python -m aqaba_chl.sources.crw` |
 | ⚠ …the same pair in absolute temperature | **REFUSED** — day-vs-night, different estimands | — | as above |
 | Gridded CoralTemp at the Reserve cell | one daily value, 1985-04-01 → present, **night-only** | `RESERVE` cell | as above |
 | Virtual-station daily record | **15,193 days**, 1985-01-01 → 2026-08-06, **100.00% complete** | `GULF` | as above |
