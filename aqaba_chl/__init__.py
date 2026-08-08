@@ -19,6 +19,14 @@ Module map — each stub names the task that fills it:
     registry      append-only forecast archive                       E1
     app/          Streamlit dashboard                                E2
     run           the unattended operational loop                    E3
+    sources/      the multi-source inventory — every stream we
+                  ingest but did not measure (Gate 1 probes)         ✅ done
+
+⚠ The map above is the original A-E plan and does NOT list the per-variable gate packages
+(``thermal/``, ``benthic/``, ``coastal/``, ``light/``, ``flood/``, ``sar/``, ``scarcity/``,
+``turbidity/``), which arrived later and are indexed by variable in ``RESULTS.md`` rather than
+by task. ``sources/`` is listed here because it is a layer, not a variable: it sits beside
+``ingest/`` and answers *what exists* before any gate runs.
 """
 
 __version__ = "0.1.0"

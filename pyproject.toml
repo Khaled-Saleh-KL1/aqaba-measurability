@@ -29,6 +29,15 @@ ingest = [
     # ⚠ that file is a credential and never belongs in this repo.
     "cdsapi>=0.7",
 ]
+# The multi-source layer (aqaba_chl/sources/) — the Day-1 inventory probes.
+# Deliberately tiny: the whole point of that layer is that a coverage question costs an HTTP
+# call, so anything heavy belongs in the gate that consumes the source, not in the probe.
+#   requests  every probe; also a transitive dep of earthaccess, but relied on directly here
+#   wodpy     the community reader for WOD native ASCII, which is not a format to hand-roll
+sources = [
+    "requests>=2.31",
+    "wodpy>=1.6",
+]
 # Dev C (C1, C2, C3). xlrd reads the Sea-Bird CTD .xls casts — the legacy BIFF format,
 # which openpyxl cannot open. pyarrow is what writes and reads nmp_insitu.parquet, the
 # table C2 and C3 both consume.
