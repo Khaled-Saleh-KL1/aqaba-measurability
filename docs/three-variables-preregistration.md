@@ -1,0 +1,401 @@
+# Pre-registration — Variables C (oil / surface films), D (coastal construction), E (floods)
+
+> **Status:** registered · **Registered:** 2026-08-07, **before** any threshold-bearing statistic
+> was computed.
+> **Owns:** every threshold, window, polygon and kill condition used by the three gates below.
+> **Does not own:** the outcomes ([RESULTS.md](../RESULTS.md) §2.21+), the canonical figures
+> ([NUMBERS.md](../NUMBERS.md)), the reasoning ([decisions.md](decisions.md)).
+> **Source brief:** [three-new-variables-brief.md](three-new-variables-brief.md).
+
+**Why this file exists.** `decisions.md` requires that any threshold or parameter search is
+registered before it is run, and this project has twice had a result move after a threshold was
+chosen in sight of the answer. Three variables here need eight thresholds between them. All eight
+are below, with the reasoning that fixed each one, and **none may be changed after a number is
+seen** — a changed threshold is a new dated entry in this file, not an edit.
+
+**What had already happened when this was written, stated so it cannot be mistaken for a clean
+slate:**
+
+| Done before registration | Why it does not contaminate anything |
+|---|---|
+| Sentinel-1 catalogue census over Aqaba (1,319 distinct acquisitions, 2014–2026) | A count of acquisitions. No threshold in this file is informed by it, and the wind window below comes from published literature, not from our scene count |
+| Data-access probes (CDSE OData, Planetary Computer SAS signing, CDS `cdsapi`) | HTTP status checks |
+| ERA5 downloads started | Raw acquisition. No statistic computed |
+
+Nothing else had been run.
+
+---
+
+## 0. Orientation — the three tests in one table
+
+| | Variable C | Variable D | Variable E |
+|---|---|---|---|
+| **Question** | Can Sentinel-1 see oil and surface films here, and how often? | Is the Jordanian coast changing enough to be worth monitoring? | Is flood sediment really invisible to optical satellites here? |
+| **Sensor** | Sentinel-1 GRD / RTC, 10 m | Sentinel-2 10 m (2015–), Landsat 30 m (1984–) | Landsat + Sentinel-2 + ERA5 rainfall |
+| **Cheap kill-check** | **C1** wind window | **D1** is anything changing? | — (the whole variable is cheap) |
+| **Then** | **C2** false-positive floor → **C3** validation | **D2** retrospective detection | one test, one verdict |
+| **Ceiling if it passes** | Layer 1 capability statement; Layer 2 needs C3 | Layer 2 change chronology, 1984– | mechanism confirmed or refuted; **never a product** |
+| **Registered n** | 1,319 acquisitions before wind filtering | 42 annual composites | **20** events (§3.2) |
+
+⚠ **Variable E is not a product and no outcome makes it one.** It closes an open question about
+the Gate B clarity null. Brief §E3 forbids a flood forecast, and so does this registration.
+
+---
+
+## 1. Variable C — oil and surface films
+
+### 1.0 Scope, fixed before any output exists
+
+Every output of Variable C says **"oil and surface films"** and never "pollution". Sentinel-1
+detects surface roughness damping. Sewage, nutrients, solid waste and dissolved chemicals produce
+no such signature and are not in scope at any confidence level. This is registered because the
+temptation to widen the label appears *after* a detector works, not before.
+
+### 1.1 Gate C1 — the wind window
+
+The physics is two-sided. Below the lower bound the sea surface is too smooth for capillary-wave
+damping to produce contrast, so the whole scene is dark and a slick is indistinguishable from calm
+water. Above the upper bound wave breaking mixes oil into the water column and re-roughens the
+surface over it.
+
+| Registered parameter | Value | Source / reasoning |
+|---|---|---|
+| **Primary wind window** | **3.0 – 10.0 m/s** at 10 m | Brekke & Solberg (2005), *Oil spill detection by satellite remote sensing*, Remote Sensing of Environment **95**(1) 1–13, §3.1 — the range most consistently reported for reliable slick contrast |
+| Secondary window, permissive | 2.0 – 12.0 m/s | Reported alongside as a sensitivity band. **The verdict is taken from the primary window only** |
+| Secondary window, wide | 3.0 – 14.0 m/s | as above |
+| Wind source | ERA5 10 m u/v, 0.25°, hourly | `aqaba_chl.ingest.era5_aux.load_wind_speed` |
+| Wind statistic | **scalar** speed per cell, then box mean | `mean(|U|) ≥ |mean(U)|`; averaging vectors first understates speed when the field turns |
+| Time alignment | **linear interpolation to the acquisition instant** | Not a daily mean. A daily mean over a basin with an afternoon sea breeze answers a different question |
+| Scene set | distinct IW GRDH acquisitions, deduplicated by acquisition minute | CDSE lists `IW_GRDH_1S` and `IW_GRDH_1S-COG` for the same pass; counting both doubles the cadence |
+
+**Reported, all of it, whatever the answer:**
+
+1. fraction of acquisitions inside the primary window, **broken down by month**
+2. usable-scene count **per year**
+3. the same table for both secondary windows
+4. the by-month table for the *ascending* and *descending* passes separately — they sample
+   ~06:40 and ~18:40 local, which are different points on the sea-breeze cycle
+
+> ⚠ **The by-month breakdown is the load-bearing part, not the annual number.** Sentinel-2's
+> annual usable share looked survivable and hid a season with zero clear looks in August
+> (`decisions.md` 2026-08-07). A wind window that closes every summer is the same failure wearing
+> different clothes.
+
+**Kill condition, registered:** fewer than **20 usable scenes per year** — taken as the **median
+across complete calendar years** — means the detection cadence is too sparse to be a monitoring
+product. Reported as a Layer 1 finding either way.
+
+### 1.2 Gate C2 — the look-alike rate, and the false-positive floor
+
+Dark patches in SAR are produced by low-wind cells, wind shadows behind terrain, biogenic
+surfactant slicks, rain cells, ship wakes and current fronts. Aqaba sits between two mountain
+ranges that channel and shadow wind, so the first of those is expected to be acute here.
+
+| Registered parameter | Value | Reasoning |
+|---|---|---|
+| Product | Planetary Computer `sentinel-1-rtc`, **VV** γ⁰, 10 m | Terrain-corrected and radiometrically calibrated; anonymous SAS signing verified. VV because surface-roughness contrast is strongest in co-polarisation |
+| Water AOI | lon **34.94 – 35.06**, lat **29.34 – 29.56**, water pixels only | The Jordanian coastal water including the Reserve |
+| Land exclusion | pixels within **200 m** of land are dropped | Terrain shadow and layover put land-like returns into near-shore water |
+| Speckle reduction | **7 × 7 boxcar mean in linear power**, before dB conversion | IW GRDH is ~4.4-look; a per-pixel threshold on 4.4 looks flags speckle, not slicks |
+| **Dark-pixel threshold** | **≥ 3.0 dB below the scene's own water median** | Scene-relative, so it is immune to absolute calibration drift and to the wind level of the day — which is exactly what an absolute threshold would confound |
+| **Minimum feature area** | **0.1 km²** (1,000 pixels at 10 m) as one connected component | Below this, a "feature" is a speckle cluster |
+| Scene sample | **≥ 50 scenes**, drawn at random across all seasons and both passes, restricted to the Gate C1 primary wind window | Brief §C3 |
+| No-known-spill period | the whole sampled period, unless Gate C3 finds a confirmed dated event, in which case those dates are excluded from the floor | A floor computed over a period containing a real spill is not a floor |
+
+**Reported:** dark features per scene (mean, median, and the share of scenes with ≥ 1), plus that
+rate broken down by wind speed within the window — the low-wind end is where look-alikes are
+predicted to concentrate, and a floor that is flat in wind would be surprising and worth saying.
+
+**Kill condition, registered:** if dark features appear in **more than 50% of scenes** with no
+known cause, the detector cannot separate oil from wind, and the number reported is the floor
+rather than a capability.
+
+### 1.3 Gate C3 — validation, and the one thing that may not be done
+
+Search for port authority, PERSGA, or published records of confirmed spills in the Gulf of Aqaba
+**with dates**. If no confirmed dated event exists, Variable C stops at Layer 1 and says so.
+
+> ⚠ **Registered prohibition.** A dark feature that looks like oil may not be used to validate a
+> detector that found it. This is circular and would manufacture a validated product out of
+> nothing. If §1.2's floor is the only number Variable C produces, that is the result.
+
+### 1.4 What may be claimed if the gates pass
+
+| | |
+|---|---|
+| ✅ | Detection capability and its cadence, **with the false-positive floor stated in the same sentence** |
+| ✅ | What a slick of a given size would look like, given the measured floor |
+| ❌ | An operational oil-spill alert — needs C3 |
+| ❌ | "Pollution monitoring" — see §1.0 |
+
+---
+
+## 2. Variable D — coastal construction and dredging
+
+### 2.0 Why land should be easier, and why that is not assumed
+
+Every failure so far has been a water target: dark, low-contrast, glint-prone. Land is bright and
+high-contrast, glint is a water-surface phenomenon, and there is no clear-water floor. **That is a
+reason to expect success, not evidence of it** — Gate D1 exists because the brief's own lesson from
+the clarity null was *do not build a detector for a static scene*.
+
+### 2.1 The area, and the control that makes it measurable
+
+```text
+                  N
+   ┌──────────────────────────────┐  29.56  ← Israeli border
+   │        CONTROL STRIP         │
+   │   inland desert, no coastal  │        offset ≥ 3 km inland,
+   │   development                │        equal area
+   ├──────────────────────────────┤
+   │        COASTAL STRIP         │        shore ± 2 km,
+   │   port · resorts · Reserve   │        lon 34.94 – 35.06
+   └──────────────────────────────┘  29.34  ← Saudi border
+        27 km of Jordanian coast
+```
+
+**What to notice:** every statistic below is computed **twice** — once on the coastal strip and
+once on the inland control — and the control's value is the false-positive floor. This rules out
+the failure mode where sensor changes, atmospheric-correction changes, or the 1984→2026 platform
+succession produce a "change" signal that has nothing to do with construction.
+
+| Registered parameter | Value |
+|---|---|
+| Coastal strip | lon **34.94 – 35.06**, lat **29.34 – 29.56** |
+| Reserve buffer, reported separately | lon **34.95 – 35.03**, lat **29.38 – 29.48** (matches Gates B1/B2) |
+| Inland control strip | same latitude band, shifted **+0.06° east** (≈ 5.8 km inland), same area |
+| Sentinel-2 window | 2015 – 2026, 10 m |
+| Landsat window | 1984 – 2026, 30 m |
+| Cloud filter | scene `eo:cloud_cover` ≤ 20%, **plus** per-pixel QA masking | Scene cloud cover is not a cloud mask — that error cost 3.4× on the thermal RMSE |
+| Annual composite | per-pixel **median** of every qualifying scene in the calendar year |
+| Minimum scenes per annual composite | **4** — years below this are reported as gaps, never interpolated |
+
+⚠ **Sentinel-2 and Landsat results are reported separately and never pooled.** A 30 m and a 10 m
+shoreline are different measurements of the same coast, and a 30 m pixel straddling the waterline
+is 9× the mixed-pixel area. Pooling them would put a resolution change into the middle of a trend.
+
+### 2.2 Gate D1 — is anything actually changing?
+
+**Metric 1 — land/water conversion (shoreline and reclamation).**
+
+| Registered parameter | Value | Reasoning |
+|---|---|---|
+| Index | **NDWI** = (Green − NIR) / (Green + NIR) | McFeeters (1996). Green/NIR is the classic water discriminator and both bands exist on every platform from Landsat 5 TM to Sentinel-2 |
+| Water threshold | **NDWI > 0.0** | The index's own zero crossing, not a tuned value |
+| **Persistence requirement** | a pixel counts as converted only if the new class holds for **≥ 2 consecutive annual composites** | Kills tide, single-year cloud contamination and speckle. Land reclamation does not un-reclaim itself |
+| Reported | net land-area change in m², per year, coastal strip and control | |
+
+**Metric 2 — surface change on land (construction proxy).**
+
+| Registered parameter | Value | Reasoning |
+|---|---|---|
+| Index | **NDBI** = (SWIR1 − NIR) / (SWIR1 + NIR) | |
+| Baseline epoch | first **3** available annual composites of each platform's window | |
+| **Change criterion** | annual NDBI departs from the pixel's own baseline mean by **> 3 baseline standard deviations**, and holds for **≥ 2 consecutive years** | |
+| Reported | changed-pixel fraction per year, coastal strip **and control** | |
+
+> ⚠ **NDBI is not a built-up classifier in a desert and is not used as one.** Bare rock and sand
+> sit high on NDBI, which is why the registered criterion is a *departure from a pixel's own
+> baseline*, scored against a control strip of the same desert. The quantity reported is "this
+> surface changed", never "this surface is now built".
+
+**Kill condition, registered:** if the coastal strip's land/water change and changed-pixel fraction
+are both **within the inland control's own values**, the coast is static within measurement error
+and there is nothing to monitor.
+
+### 2.2a AMENDMENT, 2026-08-07 — the control strip as first registered was not a control
+
+**Registered before any change statistic was computed.** Filed as a new dated entry rather than an
+edit, per this file's own rule.
+
+**What was wrong.** §2.1 defined the control as the coastal strip "shifted +0.06° east". The
+coastal strip is lon 34.94–35.06, so the shifted strip is lon 35.00–35.06 — **half of it is the
+coastal strip itself.** A control that overlaps the treatment is not a control, and had this run as
+written the control's "false-positive floor" would have contained the very construction it was
+meant to exclude, biasing the verdict towards *no detectable change*.
+
+**Why this is not a threshold moved in sight of an answer:** the defect is geometric and visible
+without opening a single pixel. Nothing below is informed by any change statistic.
+
+**The corrected definitions.** Both strips are now defined by **distance from the baseline
+shoreline** rather than by a longitude offset, because the Jordanian coast runs diagonally
+(SSW–NNE) and no rectangle follows it.
+
+| Registered parameter | Value |
+|---|---|
+| AOI | lon **34.90 – 35.14**, lat **29.355 – 29.545** |
+| Baseline shoreline | the water mask of the first 3 annual composites of each platform's window, NDWI > 0.0 as already registered |
+| **Coastal strip** | land pixels **0 – 2 km** from the baseline shoreline |
+| **Inland control strip** | land pixels **5 – 8 km** from the baseline shoreline |
+| Both restricted to | pixels **east of the water in their own image row** — the eastern shore is Jordan; the western shore at these latitudes is Sinai and, at the head, Israel |
+| Latitude clip | 29.355 (Saudi border) – 29.545 (Israeli border), so no foreign coast enters either strip |
+
+⚠ **An inland control cannot be a control for metric 1.** There is no land/water boundary 5 km
+inland, so it returns zero by construction and would look like a perfect floor. Metric 1 gets its
+own floor instead, registered here:
+
+> **The flip-flop rate.** Count pixels that change class between consecutive annual composites and
+> then change *back*. A reclamation does not un-reclaim itself, so every flip-flop is noise — tide,
+> misregistration, or a cloud-contaminated composite. That rate, measured on the same pixels in the
+> same years, is metric 1's false-positive floor and needs no external strip.
+
+Reported alongside it, because the two failure modes look different in space: the **largest
+connected converted patch** and the **share of converted area in the largest three patches**.
+Construction is contiguous; tide and misregistration are a thin ribbon smeared along the whole
+shoreline.
+
+**Sampling and grid, registered here because they were not registered before:**
+
+| Registered parameter | Value | Reasoning |
+|---|---|---|
+| Scenes per annual composite | the **6 least-cloudy** qualifying scenes of that year, minimum **4** | A median over a desert with near-zero cloud gains almost nothing from the 7th scene, and 12 years × 2 tiles × 4 bands makes the difference between an afternoon and a week |
+| Analysis grid | **20 m** for Sentinel-2, **30 m** for Landsat | Sentinel-2's SWIR is natively 20 m, so 20 m is the finest grid on which NDBI is a measurement rather than an interpolation |
+| Tiles | Sentinel-2 **36RXT + 36RYT**, mosaicked per date | The AOI straddles the tile boundary; one tile alone truncates the control strip |
+
+### 2.3 Gate D2 — retrospective detection of known works
+
+Identify coastal construction or dredging projects on the Jordanian coast with dates from public
+sources. Then test whether the §2.2 pipeline flags them **without being told where to look** — the
+change map is produced first, the known-project locations are overlaid afterwards.
+
+**Kill condition, registered:** if a known major development is invisible in the change detection,
+the method does not work, whatever D1 said.
+
+⚠ Registered order: the project list is assembled **before** the change map is inspected, and
+committed to this file as an appendix when it exists. Reading a change map and then finding a
+project to match it is the same circularity §1.3 forbids for oil.
+
+---
+
+## 3. Variable E — the flood-event catalogue and the hyperpycnal test
+
+### 3.0 What is being tested
+
+Published work says desert flash floods entering the Gulf of Aqaba are sediment-laden enough to
+be **negatively buoyant**, so they plunge and travel along the bottom as hyperpycnal gravity flows
+rather than spreading at the surface. If that holds here, flood sediment is physically invisible to
+optical remote sensing, and the Gate B clarity null was never an instrument failure.
+
+**Right now that is a citation applied to our null. This test asks our own data.**
+
+### 3.1 The rainfall series
+
+| Registered parameter | Value |
+|---|---|
+| Source | ERA5 `total_precipitation`, CDS **daily-statistics** service, `daily_sum`, UTC |
+| Catchment box | N **30.00**, W **34.95**, S **29.45**, E **35.75** — Wadi Yutum from the Ras en Naqb escarpment to the mouth |
+| Statistic | **catchment-mean** daily total, mm/day |
+| Window | **1984 – 2026**, matching the Landsat archive |
+
+> ⚠ **ERA5's 0.25° cell is ~28 km and a desert convective cell is far smaller.** The catchment mean
+> therefore **understates peak intensity**, and it does so in one direction only: it can miss a
+> small storm, it cannot invent a large one. Registered here so the direction of the bias is fixed
+> before any total is seen.
+
+### 3.2 The event threshold — a rank criterion, and why
+
+The published Aqaba intensities are **point gauge** 24-hour totals: 34 mm (1953), 65 mm (1975),
+42.5 mm (1980). Applying those numbers directly to an ERA5 catchment mean would compare two
+different physical quantities and, given §3.1's one-directional bias, would very likely return an
+empty catalogue that looked like "no floods happened".
+
+| Registered criterion | Value | Reasoning |
+|---|---|---|
+| **Primary** | the **top 20** catchment-mean daily totals in 1984–2026, after declustering | Fixes *n* in advance at the brief's own published base rate — roughly one event every two years over 42 years ≈ 21. Immune to the ERA5 magnitude bias because it is a **rank**, not a level |
+| Declustering | **one event per 7-day window**; the window's maximum day is the event date | A multi-day storm is one flood, and counting its days separately would spend the catalogue on a single event |
+| **Secondary, reported alongside** | the **mm value** of every event, and how many clear an absolute **10 mm** catchment-mean | The rank criterion cannot tell you whether the events are physically flood-like. This can |
+
+> ⚠ **A rank threshold returns 20 events whether or not any of them is a flood.** That is its cost,
+> registered in advance and paid deliberately: the purpose of Variable E is a per-event optical
+> check, so the number of events *is* the power. The secondary column is what stops the catalogue
+> being mistaken for a flood frequency estimate. **The catalogue is not a flood climatology and may
+> not be quoted as one.**
+
+### 3.3 The optical-signature test
+
+| Registered parameter | Value |
+|---|---|
+| Mouth polygon | lon **34.98 – 35.02**, lat **29.50 – 29.54** — water off the Wadi Yutum outlet at the head of the Gulf |
+| Reference polygon | lon **34.94 – 34.98**, lat **29.40 – 29.44** — open water, same basin, ~11 km south |
+| Scenes | every Landsat and Sentinel-2 scene within **±10 days** of each event date, per-pixel QA masked |
+| Detection statistic | **within-scene spatial excess**: p95 − median of a turbidity-sensitive index over the mouth polygon, minus the same quantity over the reference polygon |
+| Index | Green-band surface reflectance (the band a sediment plume brightens most against clear water, and present on every platform 1984–2026) |
+| Baseline | the same statistic on every qualifying scene in a **±45-day seasonal window** around the event date, **excluding** ±10 days of any event |
+| **Signature criterion** | post-event value exceeds the **95th percentile** of that baseline distribution |
+
+**The detection statistic is the one Gate B had to arrive at the second time.** A polygon *median*
+dilutes a point-source plume over the whole polygon, which is the same class of error as unshrunk
+persistence; the within-scene spatial excess cancels glint offset, aerosol and static bottom
+reflectance because all three move the whole polygon together (`decisions.md` 2026-08-07).
+
+**Registered negative control:** the identical test on **20 randomly chosen non-event dates**,
+drawn from the same months as the events. Its hit rate is the false-positive rate, and no
+"signature" count is interpretable without it.
+
+### 3.3a AMENDMENT, 2026-08-07 — the baseline as first registered cannot estimate a 95th percentile
+
+**Registered before any scene was opened.** Filed as a new dated entry, per this file's own rule.
+
+**What was wrong.** §3.3 set the baseline as "every qualifying scene in a ±45-day seasonal window
+around the event date". Over one such window a single sensor delivers of order **10 scenes**, and a
+95th percentile of 10 values *is* the maximum. The registered criterion — "exceeds the 95th
+percentile of the baseline" — would then have meant "exceeds every baseline scene", a much harsher
+and undeclared test, and its strictness would have varied event by event with however many scenes
+that particular window happened to contain.
+
+**Why this is not a threshold moved in sight of an answer:** it is arithmetic about sample size,
+settled without opening a scene. The criterion itself (p95) is unchanged; only the sample it is
+computed from changes, and it changes in the direction that makes the declared criterion mean what
+it says.
+
+| Registered replacement | Value |
+|---|---|
+| Baseline pool | **120 scenes per sensor**, drawn **10 per calendar month** at random, from scenes ≥ 10 days away from every event date |
+| Comparison | an event scene is compared against the baseline scenes of **its own calendar month ± 1**, pooled across all years |
+| Sampling seed | **20260807**, fixed here so the draw is reproducible |
+| If a month yields fewer than 10 qualifying scenes | take all of them and report the shortfall; never substitute a neighbouring month silently |
+
+⚠ **Pooling across years is a deliberate trade and it costs something.** The baseline now contains
+interannual variability that a same-year window would have excluded, which makes it **wider** and
+the test **more conservative** — a signature has to clear more to count. That is the safe direction
+for a test whose headline outcome is a null.
+
+### 3.4 How the verdict may move — registered before any scene is opened
+
+| Outcome | Interpretation |
+|---|---|
+| No signature at any event, **and** the control's rate is comparable | **Hyperpycnal confirmed in our own data.** The mechanism is demonstrated, not merely cited |
+| Signature at large events only | A magnitude threshold exists — report it, with the mm value that separates them |
+| Signature at most events, **above the control rate** | The hyperpycnal explanation does not hold here, and the Gate B clarity null needs re-examining |
+| Signature rate ≈ control rate, both high | The **statistic** is not specific. Indicts the implementation, not the hypothesis — `decisions.md`'s standing rule |
+
+> ⚠ **Registered power warning.** Roughly 20 events over 42 years, of which only those since 2015
+> have 10 m coverage. **This test can confirm or refute a mechanism; it cannot support a predictive
+> claim at that n**, and no outcome below turns it into one. A null here is *underpowered until the
+> control rate says otherwise* — the Kd trend test was reported as a powered null on an optimistic
+> power estimate and only the registration's own §5 caught it.
+
+---
+
+## 4. Standing rules that apply to all three, restated at the point of temptation
+
+1. **Score against climatology, never raw R² or a correlation.** Gate A3's two samplings moved the
+   correlation from *p* = 0.17 to *p* = 0.004 while the skill got twice as bad ([RESULTS.md](../RESULTS.md) §0).
+2. **Block cross-validation by year, never randomly.**
+3. **Split any pooled statistic by year or era before believing it.**
+4. **A null indicts the implementation as well as the hypothesis.** Before honouring any kill
+   condition here, state what estimator produced the null.
+5. **A matchup count estimated from a different product is not a matchup count.** Count the product
+   being claimed.
+6. **A number is real only if a command prints it.**
+
+## 5. Definition of done
+
+- [ ] This file committed **before** any of the analyses exist
+- [ ] Gate C1 reported: wind-window fraction by month, usable scenes per year, verdict
+- [ ] Gate D1 reported: land/water and surface change, coastal strip **and** control, verdict
+- [ ] For survivors only: C2 false-positive floor, D2 retrospective detection, C3 validation hunt
+- [ ] Variable E: dated catalogue with mm values, optical verdict, **and the negative control rate**
+- [ ] For every failure, the mechanism named — same format as the clarity and light write-ups
+- [ ] `RESULTS.md` and `NUMBERS.md` updated with a source command per figure
+- [ ] The rebuild log: which components were needed here that no previous variable anticipated

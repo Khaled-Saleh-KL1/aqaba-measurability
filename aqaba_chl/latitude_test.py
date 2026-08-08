@@ -40,7 +40,6 @@ The transplant is designed to be able to destroy the finding. That is the point 
 from __future__ import annotations
 
 import glob
-import json
 import os
 
 import numpy as np
@@ -205,7 +204,7 @@ def coverage_profile(j: pd.DataFrame) -> dict:
             "warm_quarter": [int(m) for m in warm],
             "warm_quarter_obs_frac": round(float(frac[warm].sum()), 3) if warm else np.nan,
             "months_observed": int((by_m >= MIN_DAYS_MONTH).sum()),
-            "n_days": int(len(j))}
+            "n_days": len(j)}
 
 
 def common_window(j: pd.DataFrame, warm: list[int]) -> dict:

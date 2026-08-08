@@ -1,0 +1,1439 @@
+# RESULTS — every validated number, what produced it, and when
+
+> **Status:** current · **Opened:** 2026-08-06 · **Class:** append-only workspace
+> **Owns:** the canonical value of every number this project quotes, and the command that regenerates it.
+> **Does not own:** the plan ([docs/aqaba-forecast-system-brief.md](docs/aqaba-forecast-system-brief.md)), the narrative arc ([docs/findings-log.md](docs/findings-log.md)), rejected approaches ([docs/decisions.md](docs/decisions.md)).
+
+**Read this first, every session.** Context on this project has been lost three times. A number
+is only real here if this file names the command that prints it. If you cannot regenerate it,
+you may not quote it.
+
+## The one rule
+
+Every predictive claim is scored against **day-of-year climatology** as the reference forecast.
+Never against zero, never as raw R².
+
+```text
+skill = 1 - (MSE_model / MSE_climatology)
+
+skill >  0   better than quoting the seasonal average
+skill =  0   you have built a calendar
+skill <  0   worse than doing nothing
+```
+
+Four findings in this project have died to an unchecked baseline. Assume any impressive number
+is climatology until a script proves otherwise.
+
+---
+
+## Regenerate everything
+
+```bash
+python -m aqaba_chl.verification --report     # every §1 number below
+pytest tests/test_verification.py tests/test_olci.py   # 27 guards on the scoring itself
+```
+
+`aqaba_chl/verification.py` is the scoring substrate. Nothing in §1 is copied from a previous
+run or a docstring — it is grouped out of `data/processed/verification_log.parquet`, which is
+rebuilt from the zarr store each time.
+
+### How a scored row is made honest
+
+Three leakage guards, all of which hold at once. Each is enforced by a named test, so removing
+one fails the suite rather than quietly inflating the table.
+
+```text
+   observed record                          for the year being scored
+  ┌──────────────────┐                     ┌──────────────────────────┐
+  │ all OTHER years  │──── fit ───────────►│  harmonic climatology    │  guard 1: LOYO
+  │                  │──── fit ───────────►│  anomaly + gap spreads   │  (test_climatology_
+  └──────────────────┘                     └────────────┬─────────────┘   never_sees_the_year)
+                                                        │
+  ┌──────────────────┐                                  ▼
+  │ this year, days  │──── issue-time state ──►┌──────────────────┐
+  │ BEFORE target    │                         │    forecast      │  guard 3: only the past
+  └──────────────────┘                         │  + 80% / 95% int │  (test_forecast_uses_no_
+                                               └────────┬─────────┘   observation_after_issue)
+  ┌──────────────────┐                                  │
+  │ the target day   │──── withheld ────► then ─────────┴──► scored
+  │  (an observation)│      at issue          as truth          │      guard 2: leave-today-out
+  └──────────────────┘                                          ▼      (test_target_day_is_
+                                              skill vs the climatology   never_visible)
+                                              stored on the SAME row
+```
+
+```mermaid
+flowchart LR
+    OY["all OTHER years"] -->|fit| CLIM["harmonic climatology<br/>+ anomaly / gap spreads"]
+    TY["this year, days<br/>BEFORE target"] -->|issue-time state| FC["forecast<br/>+ 80% / 95% interval"]
+    CLIM --> FC
+    TD["the target day<br/>(an observation)"] -.->|withheld at issue| FC
+    TD -->|used as truth| SC["scored: skill vs the<br/>climatology on the same row"]
+    FC --> SC
+
+    classDef guard fill:#fff3cd,stroke:#856404,color:#000
+    class CLIM,FC,SC guard
+```
+
+**What the diagram rules out:** there is no arrow from the target day into the forecast, and none
+from the scored year into the climatology. Those two missing arrows are the whole difference
+between a skill score and a self-portrait.
+
+---
+
+## §0 · Why claims are scored against climatology, not reported as correlations
+
+**The clearest demonstration this project has produced**, and it is worth stating on its own
+rather than leaving buried in a gate result.
+
+Gate A3 tested satellite Kd(490) against in-situ Secchi two ways — a sparse clean pixel, and a
+denser box that mixes in land-adjacent pixels:
+
+| sampling | n | correlation | **skill vs climatology** |
+|---|---|---|---|
+| clean pixel | 12 | −0.420 (**p = 0.17**) | **−1.43** |
+| 3×3 box | 35 | −0.469 (**p = 0.004**) | **−2.98** |
+
+**The correlation gets better and more significant. The skill gets worse.**
+
+A correlation asks *"do these two move together?"* A skill score asks *"is this more useful than
+the seasonal average?"* Those are different questions and they can point in opposite directions —
+here, moving from p = 0.17 to p = 0.004 came with the product becoming **twice as bad** as saying
+nothing.
+
+Reported as a correlation, this looks like a finding. Reported as skill, it is a failure. **Only
+the second is what anyone would use the product for**, which is why this project's first standing
+rule is that every predictive claim is scored against day-of-year climatology, never against zero
+and never as a raw correlation or R².
+
+⚠ The same shape has now appeared four times here: a plausible statistic that a proper baseline,
+a year-block, or an era split does not support. See [decisions.md](docs/decisions.md) for the
+others.
+
+---
+
+## §1 · Verified numbers
+
+**Source:** `data/processed/goa_gridded_full.zarr` — MODIS-Aqua 4 km, GOA_NORTH box,
+**2002-01-01 → 2025-12-31**, 8,766 days, `MIN_PIXELS = 5`.
+**Regenerated:** 2026-08-06 · `python -m aqaba_chl.verification --zarr data/processed/goa_gridded_full.zarr --report`
+
+⚠ **These replace a 10-year (2016–2025) set generated earlier the same day.** Where a number
+moved, both are shown — the record more than doubled, and several quantities are genuinely
+different rather than better-estimated. The 10-year store `goa_gridded.zarr` is untouched on disk.
+
+### 1.1 Coverage and revisit — the instrument side
+
+| Quantity | 24-yr | 10-yr | |
+|---|---|---|---|
+| Days on the axis | 8,766 | 3,653 | |
+| Days observed | 2,713 | 1,141 | |
+| Usable-day share | **31.0%** | 31.2% | ✅ stable |
+| Median gap | **2 d** | 2 d | ✅ stable |
+| Mean gap | **3.16 d** | 3.20 d | ✅ stable |
+| Gaps ≥ 4 d | **30.7%** | 29.5% | ✅ stable |
+| Longest gap | 41 d | 41 d | |
+
+Coverage is flat across 24 years. The 2.7× over-prediction against the research literature
+([findings-log §3](docs/findings-log.md)) holds on the longer record.
+
+### 1.2 Anomaly memory — the ocean side
+
+Log-chlorophyll anomaly autocorrelation, observed pairs only.
+
+| Lag | 24-yr | n pairs | 10-yr | |
+|---|---|---|---|---|
+| 1 d | **+0.755** | 755 | +0.686 | |
+| 2 d | +0.500 | 1,230 | +0.518 | |
+| 3 d | **+0.490** | 590 | +0.549 | |
+| 5 d | +0.273 | 924 | +0.315 | |
+| 7 d | **+0.301** | 1,510 | +0.220 | ⚠ higher |
+| 14 d | **+0.241** | 1,154 | +0.122 | ⚠ **2× higher** |
+| 30 d | +0.139 | 1,118 | +0.168 | |
+| 45 d | +0.086 | 595 | −0.035 | ⚠ higher |
+| 90 d | +0.002 | 657 | — | zero at last |
+
+⚠ **The memory is longer than the 10-year record showed, and this matters.** At 14 days the
+anomaly still correlates +0.24 — twice the earlier estimate. Two candidate explanations were
+tested and both rejected:
+
+- **A trend inflating every lag?** No. The log-anomaly trend over 24 years is **−0.0024/yr**
+  (−5.6% total, r = −0.057). Detrending moves every autocorrelation by **< 0.005**.
+- **Contaminated pixels (§1.8) manufacturing it?** No — censoring them *raises* the long lags
+  (7 d: +0.301 → +0.372; 14 d: +0.241 → +0.327).
+
+**The e-folding time is ~5 days, not 2–3.** Everything downstream that said "2–3 days" was
+fitted to the short record. This is what made §2.5 possible.
+
+### 1.3 The central mechanism finding — still holds, with a softer edge
+
+The satellite revisits (median 2 d, mean 3.16 d) on roughly the timescale the signal forgets
+itself (e-folding ~5 d), and **30.7% of gaps exceed 4 days**. The mechanism claim — *the
+instrument samples on the same scale as the process* — survives. What does **not** survive is the
+stronger version, that nothing carries information past a few days: §2.5 shows usable skill out
+to 7 days once the estimator stops discarding it.
+
+### 1.4 How much is just the calendar — and the 0.125 mystery is SOLVED
+
+| Space | Validation | 24-yr | 10-yr |
+|---|---|---|---|
+| log chl | in-sample | **0.638** | 0.699 |
+| log chl | leave-one-year-out | **0.628** | 0.684 |
+| raw mg m⁻³ | in-sample | 0.116 | 0.340 |
+| raw mg m⁻³ | **leave-one-year-out** | **0.111** | 0.327 |
+
+✅ **[findings-log §2.2](docs/findings-log.md)'s figure of 0.125 for Aqaba is reproduced** —
+LOYO, raw units, long record: **0.111**. The earlier hypothesis in this file (that the whole-gulf
+vs northern-head box explained it) was **wrong**; the cause is **record length**. A day-of-year
+climatology explains a smaller share of variance the more years it must span, because interannual
+variability enters the denominator while the fitted seasonal cycle stays fixed.
+
+**Which number to quote:** `0.628` (log, LOYO) is the baseline every skill score in §1.5 divides
+by. `0.111` is the one comparable to `cross_region` and the findings log. Never quote the
+in-sample values as a baseline.
+
+### 1.5 Nowcast skill — scored, lead 1
+
+One row per scored day. A scored day is one whose observation was withheld at issue time and
+then used as truth, so **no row can be `observation`** — grading a measurement against itself
+is circular.
+
+| basis | n | skill vs clim | R² forecast | R² climatology |
+|---|---|---|---|---|
+| climatology | 337 | +0.000 (by construction) | 0.665 | 0.665 |
+| persistence | 804 | **+0.175** | 0.745 | 0.691 |
+| **all scored days** | **1,141** | **+0.123** | 0.723 | 0.684 |
+
+**The honest headline is +0.084, not +0.123.** See §2.1 — the cap was searched, and +0.123 is
+what you get when the search sees every year.
+
+### 1.6 Day census — what the product says on a calendar day
+
+⚠ **A different question from §1.5 and the two must never be mixed.** The census denominator is
+every calendar day including days nobody ever observed; the scoring denominator is days with a
+withheld answer. Both are correct; quoting one as the other is how two incompatible basis splits
+got into this project's notes.
+
+| basis | days | share |
+|---|---|---|
+| observation | 1,141 | **31.2%** |
+| persistence | 1,632 | **44.7%** |
+| climatology only | 880 | **24.1%** |
+| *(memo)* not observed at all | 2,512 | 68.8% |
+
+⚠ **The two splits in circulation are both wrong.** The brief §2 flags a disagreement between
+34.2/20.2/45.6 and 30.8/23.0/46.2 and asks for it to be resolved. **Neither is reproducible.**
+The correct census under the shipped configuration is **31.2 / 44.7 / 24.1**; under the old
+1-day cap it was **31.2 / 23.2 / 45.6**. The "45.6% blind" figure quoted throughout the brief and
+the old nowcast docstring was correct *for the 1-day cap* and is now **24.1%**. Use the numbers
+in this table and delete the others on sight.
+
+### 1.7 Interval calibration — brief rule 6
+
+Nominal vs empirical coverage, lead 1.
+
+| basis | n | nominal 80% | got | nominal 95% | got |
+|---|---|---|---|---|---|
+| climatology | 337 | 0.80 | 0.745 | 0.95 | 0.958 |
+| persistence | 804 | 0.80 | **0.790** | 0.95 | **0.940** |
+| all | 1,141 | 0.80 | **0.777** | 0.95 | **0.946** |
+
+Both intervals are calibrated within ~2.5 points. The persistence intervals are sized from the
+distribution of the *anomaly increment over the gap*, not from the anomaly's own spread — sizing
+them the second way reports a nominal 80% that contains ~97% of actuals, which is
+calibrated-looking arithmetic and useless in a contract.
+
+### 1.8 ⚠ Land-adjacent pixel contamination — present in BOTH stores
+
+Surfaced by `scripts/merge_backfill.py`'s validation gate, and it turned out **not** to be a
+backfill defect: it is in the production store too and always was.
+
+| store | pixels > 1.0 mg m⁻³ | max |
+|---|---|---|
+| `goa_gridded.zarr` (2016–2025) | 222 | **29.18** |
+| backfill 2002–2015 (7 of 14 years) | 393 | 19.68 |
+
+The basin p95 is 0.322 mg m⁻³ and the literature range is 0.1–0.6, so 29 mg m⁻³ is not a bloom.
+**Cause: no land mask.** The GOA_NORTH box is 0.45° × 0.55° around a gulf 5–25 km wide, so much
+of it is land, and the ingest applies no land-adjacency buffer. That buffer is task B1's job.
+
+**Measured effect — conclusions unaffected, numbers not exact:**
+
+| | as-is | pixels > 1.0 censored |
+|---|---|---|
+| observed days carrying one | 15 / 1,141 (**1.3%**) | — |
+| days shifted > 20% | 7 | — |
+| skill, lead 1 | +0.123 | +0.125 |
+| persistence skill | +0.175 | +0.179 |
+| anomaly autocorr @ 1 d | +0.686 | +0.623 |
+| climatology R² (log) | 0.699 | 0.734 |
+
+⚠ **Nothing here is censored in the pipeline, deliberately.** A 1.0 mg m⁻³ cut is an
+unregistered threshold, and brief §11 rule 3 forbids exactly that. The fix is a land mask chosen
+on geometry, not a cut chosen on values. Until B1 lands, treat the skill numbers as robust and
+the autocorrelation as good to ~±0.06.
+
+---
+
+---
+
+## §2 · What changed on 2026-08-06
+
+### 2.1 REVERSAL — the persistence cap was 1 day and 1 was wrong
+
+**Retired claim** (carried in `nowcast.py`): *"Never extend the persistence term past 1 day. It
+is measured as harmful at 3 days (skill −0.374)."*
+
+**Regenerated, lead 1, one row per scored day:**
+
+| gap | n | skill vs climatology |
+|---|---|---|
+| 1 d | 294 | **+0.326** |
+| 2 d | 398 | **+0.117** |
+| 3 d | 112 | **+0.124** |
+| 4 d | 57 | −0.255 |
+| 5 d | 122 | −0.011 |
+| 6 d | 31 | +0.279 *(n too small)* |
+| 7 d | 74 | −0.097 |
+
+Gap-3 persistence scores **+0.124 on 112 days**, not −0.374. The −0.374 figure is not reproducible
+by any definition in this codebase and is **retired**. Do not restore it without a script that
+prints it.
+
+**What replaced it.** `PERSISTENCE_MAX_AGE_D` = **3**, selected over the registered set
+{1,2,3,4,5,7} by nested leave-one-year-out — the cap is chosen on the other years, then scored on
+the held-out one. 8 of 10 years pick 3; the other two pick 2.
+
+| Measure | Value |
+|---|---|
+| Skill, cap = 1 (the old default) | +0.062 |
+| Skill, cap tuned on all years | +0.123 ← **inflated, do not quote** |
+| **Skill, nested selection** | **+0.084** ← the real number |
+| Selection bias thereby measured | **0.039** |
+| Days served by climatology alone | 45.6% → **24.1%** |
+
+**Permutation test**, search rebuilt inside all 2,000 shuffles (brief §7 / §11 rule 3):
+observed **+0.0838** against a null of **−0.214 ± 0.050**, null max −0.086 → **p = 0.0005**.
+
+⚠ **What that p-value does and does not say.** The null is "the last observation's anomaly says
+nothing about today's", and its distribution is centred well below zero because a random
+anomaly *adds* variance. So the test cleanly establishes that persistence carries information —
+it does **not** independently validate the choice of 3 over 2. That claim rests on the nested
+score alone, and 8-of-10 years agreeing is a small majority on 10 points.
+
+### 2.2 KILL, THEN UNKILL — the 4–7 day layer
+
+> ⚠ **This section reversed itself within one session. Read both halves.** The kill was correct
+> about what it measured and wrong about what it concluded, and the reversal is in §2.3.
+
+**The kill (morning).** Persistence allowed at every lead, leave-one-year-out, 10-year store:
++0.084 at lead 1, then −0.038, −0.154, −0.222, −0.269, −0.349, −0.426 at leads 2–7. Every horizon
+past the first measurably worse than the seasonal average, degrading monotonically. Brief §12's
+criterion — *"dies if skill ≤ 0 at those leads with the best available predictors"* — read as met.
+
+**The unkill (evening).** *"The best available predictors"* was doing unexamined work in that
+sentence. The predictor was fine; the **estimator** was wrong. See §2.3 — with the stale anomaly
+shrunk rather than copied, every lead 1–7 is positive and year-blocked:
+
+| lead | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| copied forward (the kill) | +0.053 | −0.110 | −0.252 | −0.398 | −0.356 | −0.318 | −0.270 |
+| **shrunk** (24-yr store) | **+0.270** | **+0.210** | **+0.152** | **+0.104** | **+0.088** | **+0.086** | **+0.085** |
+
+**Status: alive at +0.085 out to day 7**, 19 of 24 years positive, bootstrap CI [+0.031, +0.125].
+
+⚠ **What this does not license.** +0.085 is real, blocked, and *small* — an 8% error reduction
+against the seasonal average. It is not a weather forecast. Brief §5 A2's instruction stands:
+**do not promise 7 days in external material**; report the number.
+
+⚠ **The methodological lesson is larger than the result.** A kill criterion tests a *hypothesis
+plus an implementation*, and a null can indict either. Ours indicted the implementation and we
+recorded it against the hypothesis. Before honouring any future kill, ask what estimator produced
+the null and whether a better one exists.
+
+### 2.3 REVERSAL — the medium range was never dead, the estimator was throwing it away
+
+**This is the most important thing learned today, and it un-kills §2.2.**
+
+Persistence copies an old anomaly forward unchanged. That is only a sound estimator while the
+correlation is high. For a source correlated `r` with the truth:
+
+```text
+copy it forward unchanged     skill = 2r − 1     NEGATIVE whenever r < 0.5
+shrink it by r                skill = r²         non-negative for EVERY r
+```
+
+At a 7-day gap in this basin `r` = +0.30. Copying scores **−0.41**; shrinking scores **+0.10** on
+the identical days. **Copying is not the conservative option — it is actively harmful, and the
+harm grows with the age of the reading.** That is why the morning's measurement found leads 2–7
+were worse than climatology and concluded there was no information at those horizons. The
+information was there the whole time.
+
+**Measured both ways**, leave-one-year-out, one row per scored day, 24-year store:
+
+| lead | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| copied forward | +0.053 | −0.110 | −0.252 | −0.398 | −0.356 | −0.318 | −0.270 |
+| **shrunk** | **+0.270** | **+0.210** | **+0.152** | **+0.104** | **+0.088** | **+0.086** | **+0.085** |
+
+**Shrinkage slopes by gap** (β, fitted on training years only — the amount of an old anomaly
+worth believing):
+
+| gap | 1 d | 2 d | 3 d | 5 d | 7 d | 10 d | 14 d |
+|---|---|---|---|---|---|---|---|
+| β | 0.631 | 0.508 | 0.482 | 0.275 | 0.289 | 0.285 | 0.239 |
+
+**Year-blocked before being believed** — this time first, not after writing it up:
+
+| lead | pooled skill | years > 0 | bootstrap 95% CI | P(>0) |
+|---|---|---|---|---|
+| 1 | +0.270 | **21/24** | **[+0.175, +0.352]** | 1.000 |
+| 3 | +0.152 | 19/24 | [+0.052, +0.238] | 0.999 |
+| 5 | +0.088 | 20/24 | [+0.028, +0.135] | 0.996 |
+| 7 | +0.085 | **19/24** | **[+0.031, +0.125]** | 0.999 |
+
+**No interval includes zero.** Contrast §2.4, where the OLCI gain looked comparable and its CI
+crossed zero — the difference between a result and a hopeful number is this table, not the
+headline.
+
+**Consequences.**
+
+| | before | after |
+|---|---|---|
+| `PERSISTENCE_MAX_AGE_D` | 3 | **14** |
+| skill at lead 1 | +0.119 | **+0.270** |
+| skill at lead 7 | 0.000 (climatology by construction) | **+0.085** |
+| climatology-only days | 25.3% | **3.3%** |
+
+The cap could be raised because shrinkage changes what a cap is *for*. It was a safety device
+against a destructive estimator; with shrinkage a stale source decays gracefully toward
+climatology, so the cap is now just a coverage choice. Skill plateaus at 14 d.
+
+⚠ **What this does not license.** +0.085 at day 7 is an 8% error reduction against the seasonal
+average. It is real, blocked and **small**. Brief §5 A2 stands: **do not promise 7 days in
+external material.** And lead 1 on a day the satellite looked yesterday is still gap-filling, not
+foresight.
+
+⚠ **The methodological lesson is bigger than the result.** A kill criterion tests a *hypothesis
+plus an implementation*, and a null indicts either. Ours indicted the implementation and we
+recorded it against the hypothesis — in the brief, in a docstring, and in `decisions.md`, all
+within a few hours. Before honouring any future kill: **what estimator produced this null, and is
+there a better one?**
+
+The same idea, in the same direction, is what makes OLCI usable (§2.4) — shrink a noisy predictor
+by its measured slope; never rescale it to look like the target. Two independent places in one
+system where the naive operation is variance-preserving and the correct one is variance-reducing.
+
+### 2.4 WORKS — bias-corrected OLCI, the brief's largest available improvement
+
+Brief §5 A1 improvement 1. **It delivers coverage; the skill gain does not survive blocking —
+see the warning below before quoting anything from this section.**
+**Window: 2016-04-26 → 2024-12-31 (3,172 days)** —
+shorter at both ends than the MODIS store, so every number here is on that window and the
+MODIS-only column is recomputed on it for a like-for-like comparison.
+
+**The correction is a shrinkage, not a distribution match — and this is the part that is easy to
+get wrong.** Measured on 769 days both sensors saw:
+
+| Quantity | MODIS | OLCI |
+|---|---|---|
+| Days seen (this window) | 31.6% | **69.7%** |
+| Median chl, mg m⁻³ | 0.191 | 0.358 *(1.9×)* |
+| Seasonal log-amplitude | 0.542 | 0.372 *(damped 31%)* |
+| Anomaly autocorr @ 1 d | +0.686 | **+0.066** |
+| corr(MODIS anomaly, OLCI anomaly) | — | **+0.461** |
+| regression slope, MODIS anom ~ OLCI anom | — | **+0.297** |
+
+The last two lines are the finding. OLCI's departures **do** carry information (r = +0.46) but are
+**three times too large** for it. So:
+
+```text
+log_chl_corrected(t) = climatology_MODIS(t) + β · anomaly_OLCI(t),   β ≈ 0.30
+```
+
+⚠ **Do not quantile-map.** The obvious reading of "bias-correct onto the MODIS scale" is to force
+OLCI's distribution onto MODIS's — which preserves variance by construction, and OLCI's anomaly
+variance is mostly scene-level noise. That would transplant the noise onto the MODIS scale and
+make the product worse while looking better calibrated. Regression shrinks; quantile mapping does
+not. `aqaba_chl/olci.py` implements the former, and
+`tests/test_olci.py::test_corrected_series_has_smaller_anomaly_variance_than_raw_olci` is the
+guard against a future change quietly switching to the latter.
+
+**β is stable leave-one-year-out** — 0.266 to 0.324 across 9 years, r = 0.43–0.49, ≥657 matched
+training days each. Not a fitted artefact.
+
+**Scored against MODIS truth, lead 0, same 1,002 scored days:**
+
+| Configuration | basis | n | skill vs climatology |
+|---|---|---|---|
+| **A · MODIS only** | climatology | 296 | 0.000 |
+| | persistence | 706 | +0.129 |
+| | **all** | **1,002** | **+0.088** |
+| **B · MODIS + corrected OLCI** | climatology | **3** | 0.000 |
+| | olci | 718 | +0.104 |
+| | persistence | 281 | +0.260 |
+| | **all** | **1,002** | **+0.142** |
+
+Calibration holds: 79.4% empirical against nominal 80%, 94.2% against 95%.
+
+⚠⚠ **THE SKILL GAIN DOES NOT SURVIVE BLOCKING. Do not quote +0.142 as an improvement.**
+
+The pooled +0.088 → +0.142 is one number computed over nine years, and this project's own rules
+(§11 rule 2) require blocking by year. Blocked:
+
+| Test | Result |
+|---|---|
+| Years where OLCI helps | **6 of 9** — sign test p = **0.254** |
+| Worst years | 2018 **−0.339**, 2016 **−0.291** |
+| Best years | 2020 **+0.360**, 2019 **+0.293** |
+| Year-blocked bootstrap of the pooled delta, 5,000 draws | **+0.054, 95% CI [−0.077, +0.176]** |
+| P(delta > 0) | **0.798** |
+
+**The confidence interval crosses zero.** At n = 9 years the skill gain is not distinguishable
+from no gain. This is the same shape as the failure that killed the latitude headline
+([findings-log §2.5](docs/findings-log.md)) — an impressive pooled statistic that a year-blocked
+resample does not support — and it was caught here before it reached a pitch.
+
+**What OLCI does buy, and this part is not a statistical claim at all:**
+
+| | Claim type | Status |
+|---|---|---|
+| Climatology-only days 24.2% → **0.6%** | a **count**, not an estimate | ✅ solid |
+| Shrinkage β = 0.266–0.324 across 9 LOYO folds | ≥657 matched days per fold | ✅ stable |
+| corr(MODIS anom, OLCI anom) = +0.461, n = 769 | large sample | ✅ solid |
+| Intervals stay calibrated with OLCI in the mix | 79.4% / 94.2% | ✅ holds |
+| **Skill improves** | 9 annual blocks | ❌ **not established** |
+
+**So state it this way:** OLCI converts days on which the product could say nothing into days on
+which it can say something, with calibrated uncertainty and honest provenance. That was the
+brief's own stated binding constraint — *"the binding constraint is blind days, not model skill"*.
+Whether it also improves accuracy is **unresolved at n = 9 years and should be re-tested once the
+backfill extends the record**, which is the single cheapest way to settle it.
+
+**Calendar-day census, same window:**
+
+| | observation | persistence | **climatology only** |
+|---|---|---|---|
+| MODIS only | 31.6% | 44.2% | **24.2%** |
+| **+ corrected OLCI** | 77.1% | 22.3% | **0.6%** |
+
+⚠ **Two honesty constraints on how this is stated.**
+
+1. **A corrected-OLCI day is not a MODIS day.** Its anomaly is shrunk by β ≈ 0.30, so it carries
+   roughly a third of an anomaly. "77.1% observation" is true only in the sense of *some
+   current-state information*; those days score +0.104 against a MODIS day's +0.260. Report
+   coverage and information content together or not at all.
+2. **OLCI availability is correlated with MODIS availability, and the skill numbers are measured
+   on the favourable subset.** OLCI is available on **76.7%** of days MODIS saw but only **66.5%**
+   of days MODIS was blind — both sensors like a clear sky. Scored days are MODIS days by
+   necessity, so +0.142 is measured where OLCI is 10 points more available than it will be
+   operationally. **The true operational figure is somewhat below +0.142** and cannot be measured
+   without an independent truth source on MODIS-blind days — which is what the in-situ record is
+   for, and it is [blocked](#3--still-blocked-and-what-it-blocks).
+
+### 2.5 Built — the verification log (brief §5 A3)
+
+`aqaba_chl/verification.py`, backfilled over the whole historical record → 9,128 rows,
+1,141 scored target days, leads 0–7, at `data/processed/verification_log.parquet`. Schema is the
+brief's A3 spec plus `sq_error` / `sq_error_clim` stored per row.
+
+⚠ **Deviation from the A3 spec, deliberate:** the spec's per-forecast `skill_vs_clim` column is
+not stored. `1 − e²/e²_clim` on a single row explodes whenever an actual happens to land on the
+climatology, and averaging such rows lets one day dominate a table. The two squared errors are
+stored instead and skill is computed as `1 − Σe²/Σe²_clim` at aggregation time, which is the
+same quantity when pooled and finite when not.
+
+### 2.6 COMPONENT B STEP 1 — RUN, and it is NULL (plus a false positive we caught)
+
+**The 509-cast CTD record arrived** in a teammate's handed-over working copy
+(`data/Ocean_Hackathon/data/raw/Aqaba/nmp`, 58 `Station_*.xls`, 2004–2018, stations A/B/FF/OS
+matching the pre-registration's inventory exactly). Installed at `data/raw/Aqaba/nmp`. The
+pre-registered test ran **unmodified**: same 0.03 kg m⁻³ threshold, 10 m reference, Jan–Mar
+winter, Mar–May spring, registered sign POSITIVE.
+
+**Result, on calibrated bottle chlorophyll:**
+
+| Response | n | Spearman | p | 95% CI | LOYO skill vs climatology |
+|---|---|---|---|---|---|
+| integrated Chl_a 0–150 m | 15 | **+0.014** | 0.96 | [−0.50, +0.52] | **−0.211** |
+| peak Chl_a | 15 | +0.179 | 0.52 | [−0.37, +0.63] | −0.083 |
+
+Sign is as registered; magnitude is indistinguishable from zero; **leave-one-year-out skill is
+negative**, so an MLD-based seasonal forecast would be worse than quoting the seasonal average.
+
+> ⚠ **"Underpowered", not "absent" — and that was registered in advance.** At n = 15 only
+> |r| ≥ ~0.52 reaches p < 0.05. **A strong link is ruled out. A moderate one is not.**
+
+#### ⚠⚠ The part worth more than the result: a textbook false positive
+
+Run against **fluorescence** — the pre-registration's own primary response — the identical test
+gives **Spearman +0.718, p = 0.0026**. A clean confirmation of the registered hypothesis, in the
+registered direction, at p < 0.01. **It is an instrument artefact.**
+
+| | 2004–2008 | 2009–2018 | ratio |
+|---|---|---|---|
+| median integrated spring fluorescence | 1,753 | 23 | **75×** |
+| median bottle Chl_a (same years, µg/L) | ~0.18 | ~0.18 | **1×** |
+
+The Seapoint fluorometer was recalibrated between 2008 and 2009. Winter mixing also ran deeper in
+those early years, so **two unrelated step changes aligned** and manufactured significance.
+
+Three independent tells, any one sufficient:
+
+1. The five largest "blooms" on record are **exactly the five pre-2009 years**.
+2. **Nothing survives within either era** — +0.20 (p = 0.75) and −0.19 (p = 0.60) integrated;
+   +0.60 (p = 0.29) and +0.47 (p = 0.17) peak.
+3. Bottle Chl_a across the identical years has **no step**, because each sample is measured
+   against a standard rather than the instrument's own history.
+
+**A pre-registered sign does not protect against a confounded response variable.** Pre-registration
+fixes *what you will test*; it cannot notice that your instrument changed. Now a guard:
+`tests/test_mld.py::test_an_instrument_step_change_is_detectable_by_era_split`.
+
+**This is the third time in one day** that a plausible number failed a blocking or splitting check
+(OLCI §2.4, the persistence cap §2.1, this). The pattern is now explicit: **before believing any
+pooled statistic, split it by year or by era and see if it survives.**
+
+#### Predictor sanity — checked before accepting the null
+
+Median per-year deepest winter MLD **396 m** over 15 winters, against a documented typical
+280–320 m; a maximum over ~6 casts sitting above a typical value is consistent. Four years are
+**censored** (mixed past the bottom of the cast): 2007 ≥861 m, 2012 ≥860 m, 2008 ≥725 m,
+2016 ≥406 m. 2010's shallow 88 m was checked specifically and is real — three casts reaching
+721–726 m all read 24–88 m, both deep stations agreeing.
+
+#### Verdict
+
+**Brief §12's kill criterion is met** — ship Component A, say why. Stated precisely: **the link is
+unproven at n = 15, not disproven.**
+
+⚠ **One untested half of the chain, and it is cheap.** The hypothesis is MLD → *nutrient
+injection* → bloom. Only the endpoints were tested. `NO3(micromol/l)` sits in the same bottle
+files as the chlorophyll, so MLD → winter nitrate is one join away. If mixing does not deliver
+nutrients either, the null is **mechanistic** rather than statistical — a much stronger statement
+than an underpowered correlation. **Not run, not registered.** Register it before running it.
+
+### 2.7 Unblocked — Earthdata credentials
+
+`~/.netrc` authenticates; CMR returns 366 daily 4 km granules for 2004. Blocker #1 in brief §9 is
+closed. MERRA-2 dust via GES DISC is **not** re-verified — that needs its own check.
+
+### 2.8 P0 — the most-quoted number in the project, retired and replaced
+
+Closing-brief P0: *"re-score the −11.4% weekly forecast using a shrunk estimator."* Done.
+Regenerate: `python -m aqaba_chl.p0_weekly_rescore` · guards `tests/test_p0_rescore.py`
+
+#### Two problems found before any re-scoring
+
+⚠ **The number has no source.** `-11.4` appears in four markdown files and in **no Python file,
+no JSON output, and no commit in the history of any script.** Under this file's own opening rule —
+*a number is only real if it names the command that prints it* — it was never quotable.
+
+⚠ **Its attribution is wrong.** The brief recorded it as *"OOS skill −11.4% across 23 basins"*.
+The 23-basin artefact is `cross_region.json`, which contains **no skill field of any kind** — only
+correlations. **The 23-basin run never computed a skill score.** `reports/aqaba_analysis.md` and
+findings-log §2.1 both attribute the figure to Aqaba alone, which is the likelier provenance.
+
+#### The re-score
+
+Weekly, deseasonalised, leave-one-year-out, scored against a zero-anomaly climatology.
+Aqaba: 648 weeks over 15 years, r = −0.053 (p = 0.18).
+
+| estimator | Aqaba skill | analytic form |
+|---|---|---|
+| unshrunk — copy the anomaly across | **−1.161** | 2r − 1 |
+| **shrunk — slope fitted out-of-sample** | **−0.008** | r² |
+
+Across all 12 basins with a recorded within-year correlation:
+
+| | basins scoring below zero |
+|---|---|
+| unshrunk | **12 of 12** (−1.67 to −0.88) |
+| shrunk | **0 of 12** (0.000 to +0.113) |
+
+#### Verdict — closing-brief outcome 3, "near zero"
+
+**The conclusion survives; the sentence must change.** A weekly SST→chlorophyll product is still
+not supported — shrunk skill is −0.008, indistinguishable from zero. But *"worse than nothing"*
+was an artefact of the estimator, not a property of the ocean. **Say "no useful weekly skill".**
+
+The small remaining negative is honest and expected: β is fitted out-of-sample, and paying for
+that costs slightly more than it returns when there is nothing to find.
+
+⚠ **This is the same failure mode as §2.3, found in the project's headline claim.** There, an
+unshrunk estimator made a live 7-day signal look dead. Here it made an absent signal look
+actively harmful. Both directions of the same error, in the same codebase, on the same day.
+
+**Downstream corrections applied:** findings-log §2.1 (row retired + block), the brief §3 row,
+`reports/aqaba_analysis.md` consequence 1. No pitch document quoted the figure.
+
+---
+
+### 2.9 P3 — bloom onset date: registered, and now measured to be unmeasurable
+
+Closing-brief P3 asked which case applies, to be resolved by reading the registration rather than
+by preference.
+
+**It was registered.** `bloom_onset_date` sits in §2 of
+[the pre-registration](docs/scarcity/winter-mixing-bloom-preregistration.md), defined as *"first
+date chlorophyll exceeds the record's 70th percentile"*. So by the brief's own rule, run it — it
+is a different question from magnitude and timing is often the more predictable one.
+
+**But the registration also recorded why it could not be run, and left one escape hatch.** It
+showed onset was unmeasurable from the *bottle* record because the cruise calendar is monthly: a
+timing spread of 11 days is **shorter than the sampling interval**, so the "peak" lands on
+whichever day the March cruise sailed. It then said onset *"may be measurable from the 510 CTD
+casts; that is untested"*.
+
+**Now tested. It is not.** The CTD record has the same calendar:
+
+| | |
+|---|---|
+| Sampling interval, station A | **median 29 d**, mean 30.9 d |
+| Intervals shorter than 14 d | **2 of 176** |
+| Casts in the entire Feb–Apr bloom window | **2–3 per year**, every year |
+
+An onset date computed from this can only take one of three values per spring, and its
+year-to-year spread would measure the cruise schedule. **The escape hatch is closed by
+measurement, not by preference** — which is what P3 asked for.
+
+⚠ This does not say bloom onset is unpredictable. It says **this record cannot measure the
+response variable**, so the question is not answerable with the data in hand at any level of
+statistical effort. Answering it needs a higher-cadence observation of the bloom — which is what
+the satellite record is, at 31% of days, and is a different experiment.
+
+---
+
+### 2.10 P1 — the nutrient link HOLDS, and it relocates the Component B null
+
+Registered as `23d9dc1` at 23:43:57, **committed alone before the analysis existed**; results
+below. [Registration](docs/scarcity/mld-nitrate-preregistration.md) · `aqaba_chl.insitu.mld.run_p1`
+
+| Response | n | Spearman | p | 95% CI | LOYO skill |
+|---|---|---|---|---|---|
+| **NO₃ 0–100 m, Jan–Mar** | 15 | **+0.882** | **1.4 × 10⁻⁵** | **[+0.675, +0.960]** | **+0.610** |
+| NO₃ 0–50 m | 15 | +0.879 | 1.6 × 10⁻⁵ | [+0.666, +0.959] | +0.618 |
+
+**Registered sign POSITIVE — confirmed**, far above the 0.514 the power table required.
+
+#### Check 1 fired, then cleared — and the contrast is the point
+
+Winter nitrate is **5.6× higher** in 2004–2008 than 2009–2018. Identical shape to the fluorometer
+artefact of §2.6. It is **not** one:
+
+| | fluorescence (artefact) | nitrate (real) |
+|---|---|---|
+| within-era Spearman, early | +0.20 (p = 0.75) | **+0.600** |
+| within-era Spearman, late | −0.19 (p = 0.60) | **+0.782** |
+| early years vs late-era curve | offset | **on it — median ratio 1.17×** |
+
+Fit the late era alone, predict the early era: per-year ratios 1.07, 2.64, 0.56, 1.17, 2.22 —
+scattered about 1, not systematically above. **The predictor moved too**: median MLD 519 m early
+vs 286 m late (1.81×). A 1.8× change in mixing depth giving a 5.6× change in entrained nitrate is
+a nonlinear response across a sharp nutricline — expected physics, not a calibration break.
+
+**This is what a step change looks like when it is real**, and it is worth keeping beside §2.6 as
+the contrastive pair: same signature at the same boundary, opposite verdict, separated by two
+checks that cost minutes.
+
+#### Check 3 — the honest limit
+
+| | with censored winters | without (n = 11) |
+|---|---|---|
+| Spearman | +0.882 (p = 1.4e-5) | **+0.782** (p = 0.0045) |
+| Pearson | +0.820 (p = 0.0002) | +0.487 (**p = 0.128**) |
+| LOYO skill | **+0.610** | **+0.072** |
+
+**The rank relationship is robust; the predictive skill leans on the four deep winters.** Report
+both. Those winters' MLDs are *lower bounds* — the column mixed past the bottom of the cast — so
+including them understates rather than inflates the link.
+
+#### What it does to Component B
+
+```text
+   winter mixing ──(A)──► nutrient injection ──(B)──► spring bloom
+                  HOLDS                        ???     Step 1: NULL
+                  +0.88                                +0.014
+```
+
+**The null is located, not mechanistic.** The nutrient engine runs — mixing does deliver nitrate
+to the photic zone. Something *downstream* limits the spring bloom: light, grazing, or flushing
+through the Strait of Tiran. That is a research question with a direction, not a dead end, and it
+is a far stronger statement than "we found no correlation".
+
+⚠ **Precision.** We measured A (holds) and MLD→bloom (null). We did **not** directly measure B,
+nitrate→bloom. That B is weak *follows* from those two, but by inference. **Register B before
+running it** — the data is already parsed, which is exactly why it must be registered first.
+
+⚠ Component B's kill for *forecasting* stands unchanged: §2.6's criterion was about predicting
+the bloom, and nothing here predicts a bloom. What changed is the explanation, not the verdict.
+
+---
+
+### 2.11 P2 — the fluorometer audit: contained here, and a contribution outside
+
+Full write-up: **[docs/nmp-fluorometer-discontinuity.md](docs/nmp-fluorometer-discontinuity.md)**
+
+**The break is worse than §2.6 recorded.** It is not one 75× step in 2009. It is:
+
+| | |
+|---|---|
+| **Break 1** | ~77× level change, rolled out **station by station over 11 months** — A in Apr–Jun 2008, OS not until Feb–Mar **2009** |
+| **Stray casts** | Old-scale casts *after* the switch — FF 12.86 and OS 8.67 in Feb 2009 |
+| **Break 2** | A further **drift then step** through late 2011 into 2012 (~3×), plus **exact zeros** in Nov 2011 and 36× excursions at FF/OS in Sep 2012 |
+
+⚠ **A date-based correction cannot fix this** — no single cutoff classifies every cast correctly.
+Detection must be per cast, which is easy because the two populations differ by >10×.
+
+**The control that settles it** — same casts, same water:
+
+| Span | fluorescence | bottle Chl_a 0–150 m |
+|---|---|---|
+| 2004–2007 | 5.925 | 0.219 |
+| 2012–2018 | 0.077 | 0.294 |
+| ratio | **76.9× down** | **0.75× — slightly UP** |
+
+**They move in opposite directions.** The water did not change; the instrument did.
+
+#### Audit of our own code — impact is contained
+
+| Quantity | ratio 2004-07 ÷ 2012-18 | verdict |
+|---|---|---|
+| raw fluorescence | 76.9× | ⚠ unusable across the breaks |
+| DCM **depth** (`derived.profile_metrics`) | 1.04× | ✅ invariant |
+| DCM **prominence** (within-cast ratio) | 1.17× | ✅ invariant |
+
+**Nothing published from this project used raw fluorescence magnitude across the break** except
+the result caught in §2.6 before it shipped. `derived.py` was already written scale-free — its
+DCM metrics are a feature *position* and a within-cast *ratio*, both invariant to a gain change.
+findings-log §2.3's surface-vs-column result normalises each cast to its own maximum, which is
+the same protection.
+
+⚠ **Two quantities shift across the same boundary and are NOT artefacts.** MLD (1.51×) and
+stratification (0.62×) come from **temperature**, and the 2004–2008 winters genuinely mixed
+deeper (median 519 m vs 286 m) — independently corroborated by bottle nitrate at Spearman +0.88
+(§2.10). **Do not "correct" a real signal because it sits near a known break.** That error would
+have deleted the strongest result in Component B.
+
+#### The contribution outside this project
+
+The record is a public download used by others. The discontinuity is undocumented in the
+distributed files, easy to mistake for an ecological signal, and demonstrably capable of producing
+a significant result in a pre-registered direction. §9 of the write-up holds a **drafted, unsent**
+notification to the IUI — sending it is the owner's call, not an automated one.
+
+⚠ Stated with limits (§8 of the write-up): we are downstream users of a public download, we have
+not seen NMP calibration logs, and we do not know the cause. We report what the distributed files
+contain.
+
+---
+
+### 2.12 Gate A — Sentinel-2 over the reef band: fails the bar, and the bar is the finding
+
+Task: [variable-agnostic-scoping.md](docs/variable-agnostic-scoping.md) §3 Gate A.
+`python -m aqaba_chl.turbidity.gate_a` · 1,502 products, tile 36RXT, 2016-01-01 → 2026-08-04,
+CDSE catalogue queried **unauthenticated** — search needs no account, only download does.
+
+| | usable days | share | median gap |
+|---|---|---|---|
+| any scene | 587 | 15.2% | **5 d** |
+| cloud ≤ 40% | 510 | **13.2%** | 5 d |
+| cloud ≤ 10% | 425 | **11.0%** | 5 d |
+| **MODIS (the named bar)** | — | **31.0%** | 2 d |
+
+**FAIL as literally specified.** Per §9 of the scoping brief, that stops the exploration.
+
+#### The failure is orbital, not local
+
+| | |
+|---|---|
+| 2022+ day share (all satellites flying) | **19.6%** |
+| Ceiling at 5-day revisit | **20.0%** |
+| Sentinel-2 is delivering | **98% of its physical maximum here** |
+| Median scene cloud | **0.61%** — among the clearest skies anywhere |
+
+⚠⚠ **Sentinel-2 cannot exceed ~20% of days at this latitude, and the bar is 31%. No Sentinel-2
+product could pass this gate anywhere on Earth.** A gate every candidate fails by construction is
+not measuring the candidate — standing rule 5 applied to a gate rather than a model.
+
+**Left open deliberately.** Accepting the kill and re-specifying the bar are both legitimate;
+§4 of the scoping brief already argues plumes persist and this is measurement not forecasting.
+But **re-specifying a bar after seeing the number that failed it is precisely what the rules
+forbid doing quietly.** Needs a recorded human decision before Gate B.
+
+#### Two side findings
+
+**The archive holes are a catalogue artefact.** The four largest gaps — 275 d, 185 d, 100 d, 95 d
+— begin on 2017-06-30, 2020-03-31, 2019-06-30, 2021-03-31. **Every one starts on a quarter
+boundary**: an indexing pattern, not weather or orbit. So 15.2% understates availability and
+**19.6% (2022+) is the honest current rate**.
+
+**Gate C's first bullet passes** — checked out of sequence because it costs seconds and informs
+the decision above. NMP coastal cruises carry **`Sechi_depth(m)`: 1,223 measurements, 15 years,
+8 stations**, median 24 m. A validation route for water clarity exists and is substantial. No
+turbidity, beam-attenuation or TSS column exists anywhere in the record — Secchi is all of it.
+
+⚠ Sun-glint fraction is **not** reported: not in catalogue metadata, not assessable without
+imagery. Deferred to Gate B rather than estimated.
+
+---
+
+### 2.13 Gate B — the second variable, and the instrument returning a clean "no"
+
+[variable-agnostic-scoping.md](docs/variable-agnostic-scoping.md) §3, gates re-ordered by the
+2026-08-07 decision so B runs first (it produces the number A's re-specified bar needs).
+712 of 743 Sentinel-2 scenes read from AWS open data, unauthenticated.
+
+| bullet | verdict |
+|---|---|
+| ≥10 px across the reef band at 10 m | ✅ **34 px** — exactly the ~30 §4 predicted |
+| sun-glint fraction | ✅ measured: **67.3%** |
+| signal above sensor noise | ❌ **1.16–1.60× the noise floor** |
+| known event detectable | ❌ **no response to the largest flood in the record** |
+
+**Glint is the binding constraint and no cloud metric sees it:** usable days 15.2% → 13.2% after
+cloud → **4.8% after glint**. It removes 2.75× more scenes than cloud. Clean scenes sit at sun
+elevation 40.2° / NIR 0.012; glinted at 67.7° / 0.058 — glint is spectrally flat because it is a
+mirror reflection, while clear water falls steeply blue→NIR.
+
+**The summer is blind:** Oct–Mar 22.4 clear looks/yr, **Apr–Sep 1.9/yr, August zero in 9.6 years.**
+
+#### It took two estimators, and the second is what settled it
+
+The median-based index showed a 6.9× variance ratio — but a median over a 9 km band is the wrong
+estimator for a point-source plume, the same class of error as unshrunk persistence. Re-run with
+the within-scene spatial excess (p95 − median of the same pixels, which cancels every scene-wide
+term):
+
+| | reef | deep reference | ratio |
+|---|---|---|---|
+| spatial excess | 0.0653 | 0.0034 | **19.2×** |
+| **its temporal anomaly** | **0.0200** | **0.0125** | **1.60×** |
+
+**That gap is the finding.** Huge *spatial* structure, almost none of it *temporal* — static
+bathymetry, not plumes. The brightest 5% of the band is the same sand in every scene.
+
+#### ⚠ Gate A is unreachable, not failed
+
+Both indices report an "e-folding" of 2.8–3.6 d, but the autocorrelation is not a decay curve
+(red: −0.11, +0.03, +0.28, −0.36, +0.37 at 5/10/15/20/30 d). That number is interpolation between
+r=1 at lag 0 and r≈0 at the shortest lag a 5-day orbit can measure. It means **"no detectable
+autocorrelation at any measurable lag"**, not "the memory is 3 days".
+
+**With no signal there is no decorrelation time, so the re-specified bar has nothing to compare
+against.** Reporting Gate A as FAIL would blame the sensor for a limitation belonging to the
+phenomenon. **Unreachable is the honest word.**
+
+#### Gate D answered as a side effect — and §2's estimate was wrong in kind
+
+Every Layer 1 statistic transferred unmodified: anomaly construction, the decorrelation
+estimator, gap statistics, the era-split rule, the register-before-looking rule. **But the two
+components that decided the outcome — glint detection and nearshore masking — were on neither
+§2 list.** The statistical machinery is variable-agnostic; the retrieval layer is not, and its
+per-variable cost is not predictable from the previous variable. Budget for unknown-unknowns
+there, not just for known new work.
+
+---
+
+### 2.14 Day-1 gates of the light/temperature brief — both PASS
+
+[light-and-temperature-brief.md](docs/light-and-temperature-brief.md) §5 Day 1. Both gates are
+the cheap kill-checks that decide whether either variable is worth building, and **both survived**
+— the first time in this project that a Day-1 gate has passed for a new variable.
+
+#### Gate A1 — does Secchi vary? `python -m aqaba_chl.light.gate_a1`
+
+1,194 readings, 8 stations, 2004–2018.
+
+| | value | kill threshold |
+|---|---|---|
+| median | 24.0 m | |
+| **IQR** | **6.0 m = 25.0% of median** | < 15% → stop |
+| range | **4 – 42 m** | |
+| seasonal amplitude | **4.2 m**, clearest Oct, murkiest Mar | needs coherence |
+
+**PASS on both limbs.** Variance split: seasonal 10.9%, interannual 6.1%, **within-month residual
+32.5%** — most of it short-timescale, consistent with a hand-read disk. Expect noisy per-cast
+matchups even if the seasonal signal is real.
+
+- ⚠ **29 readings of exactly 0.0 m treated as missing.** A sentinel, not a measurement; counting
+  them would have inflated the spread and could have flipped the verdict.
+- ✅ **No era step, and reassuringly so:** medians 24.0 vs 25.0 m across 2011, with within-era
+  slopes **+0.287 and +0.239 m/yr**. Consistent slopes across a boundary are a real trend, not an
+  observer change (standing rule 6, satisfied in the positive direction). **The water is getting
+  clearer at ~0.25 m/yr.**
+- ⚠ **Clarity is NOT a chlorophyll proxy here** — the two monthly climatologies correlate at
+  **−0.125 (p = 0.70)**. In water this oligotrophic, phytoplankton contributes little to
+  attenuation. Good: Secchi carries independent information. Bad: **chlorophyll cannot validate
+  it**, and the clear-water-floor risk in §A6 is sharpened.
+
+#### Gate B1 — pure-water TIRS pixels in the Reserve? `python -m aqaba_chl.thermal.gate_b1`
+
+| | count |
+|---|---|
+| Reserve water area | 3.017 km² |
+| **100 m cells entirely water** | **249** |
+| cells with any land | 54 |
+
+**PASS.** The brief's "3–4 pixels wide" was right about width and understated the budget: the
+Reserve is ~3.5 pixels across but ~70 long.
+
+⚠⚠ **The trap this gate caught.** Landsat Collection 2 delivers TIRS **resampled onto the 30 m
+OLI grid**; the instrument resolves **100 m**. Same water, two grids:
+
+| grid | "pure water pixels" |
+|---|---|
+| instrument, 100 m | **249** |
+| delivered, 30 m | **3,223** — a **12.9× overcount** |
+
+Any uncertainty built on the delivered grid would be wrong by √12.9 ≈ 3.6×. **Report thermal
+statistics at 100 m; the 30 m grid is a resampling, not a measurement.** This is the ninth silent
+data trap in this project and the brief predicted there would be one.
+
+⚠ The Reserve boundary is a geometric approximation, not the gazetted polygon. Counts must not be
+quoted as the Reserve's own.
+
+**Blocker recorded:** Landsat C2 on AWS is Requester-Pays and refuses anonymous access.
+**Planetary Computer serves the same collection with anonymous SAS signing (verified)** — that is
+the route for Gates B2–B4, and no USGS account is needed.
+
+---
+
+### 2.15 Day 2–3 gates — A2 passes narrowly, B2 passes decisively
+
+#### Gate A2 — Kd/Secchi matchup feasibility: **PASS, at ONE location**
+
+`python -m aqaba_chl.light.gate_a2`
+
+**Dates: clean.** All 1,194 Secchi readings fall inside the MODIS era — no repeat of the CTD
+zero-overlap failure.
+
+**Coordinates: 7 of 8.** ⚠ **"Navy" excluded rather than guessed** (171 readings, 14.3%) — no
+defensible match in the methods table, and config warns a 2 km error picks a different pixel.
+
+**Pixel validity is what decides it.** Water fraction of the pixel at each station, geometric,
+from a 10 m mask:
+
+| station | MODIS 4 km | OLCI 300 m |
+|---|---|---|
+| OpenSea | **0.964** ✅ | 1.000 ✅ |
+| WaterControlStation | 0.839 | 1.000 ✅ |
+| PhosphateTerminal | 0.778 | 1.000 ✅ |
+| Taba / JapGardens / NorthBeach / FishFarms | 0.63 / 0.56 / 0.42 / **0.15** | 0.80 / 0.94 / 0.17 / **0.00** |
+
+**At MODIS 4 km exactly one station sits in a marine pixel.** Six of seven are 15–84% land — the
+constraint `config.NMP_STATIONS` already flagged: the network fits in 6.4 × 6.6 km.
+
+| matchup count | |
+|---|---|
+| all 7 stations, same day | **316** ← pseudo-replication, do not use |
+| **defensible (usable pixel only)** | **54, at ONE location** |
+
+⚠ **The OLCI fallback was tested and does not rescue it.** OLCI resolves the stations far better
+(3 of 7 pixels ≥95% water, all 7 in distinct pixels) but launched 2016 while Secchi ends 2018 —
+**9 unique matchup days.** The two sensors fail in opposite directions: MODIS has 15 years and one
+pixel; OLCI has three pixels and 2.7 years. **Gate A3 must be scored as n = 54 at a single
+station, blocked by year, with no spatial claim.**
+
+#### Gate B2 — thermal coverage: **PASS, and summer is its best season**
+
+`python -m aqaba_chl.thermal.gate_b2` · Planetary Computer, anonymous
+
+| | |
+|---|---|
+| scenes with thermal | **1,980 of 1,980** |
+| usable days (cloud ≤ 20%) | **959**, 9.5% of axis |
+| **median gap** | **8 d** — the L8/L9 phasing |
+| recent yield | **44–58 days/yr** (2023–25) |
+| median cloud | 0.25% — verified, not assumed |
+
+⚠ **No seasonal hole — and the inverse of optical:**
+
+| month | J | F | M | A | M | **J** | **J** | **A** | S | O | N | D |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| thermal usable share | .84 | .78 | .80 | .87 | .91 | **1.00** | **1.00** | **1.00** | .98 | .96 | .92 | .89 |
+| optical clear scenes (9.6 yr) | 42 | 28 | 21 | 4 | 2 | **4** | **6** | **0** | 2 | 24 | 49 | 51 |
+
+**June–August: thermal 100% usable, optical effectively blind.** Neither the brief nor this
+analysis predicted the complementarity. For a site whose thermal-stress risk is a summer
+phenomenon, the sensor that survives summer is the one that matters.
+
+**The archive is 42 years, not 27.** Landsat 4/5 push the thermal record to **1984-04-15** — 698
+pre-1999 scenes, all with thermal, 596 usable on 337 days, steady at 16–27 usable days/yr.
+
+⚠ **But it is a three-instrument baseline and must not be quoted as one resolution:** TM **120 m**,
+ETM+ **60 m**, TIRS **100 m**. Cross-sensor consistency is unverified — the same class of risk the
+fluorometer taught us to check before trusting a long record.
+
+---
+
+### 2.16 Gates B3/B4 — thermal validated at 1.4 K, and skin/bulk left unresolved on purpose
+
+`python -m aqaba_chl.thermal.gate_b34` · matchups at `data/processed/thermal_matchups_qa.csv`
+
+#### B3 — the two retrievals are one retrieval
+
+Built as specified: delivered C2 L2 Surface Temperature, and a recomputed single-channel
+radiative transfer from the product's own intermediates (`trad`, `urad`, `drad`, `atran`) with
+seawater emissivity substituted.
+
+| | bias | RMSE |
+|---|---|---|
+| as delivered | −0.187 K | 1.386 K |
+| recomputed, ε = 0.99 | −0.192 K | 1.389 K |
+
+**They differ by 0.003 K.** The product's own emissivity over this water is **0.9880 on every
+matchup** against the 0.99 substituted. The literature attribution of nearshore error to
+*emissivity assumptions over water* **does not transfer here** — C2 already uses a near-correct
+seawater value. A real second method would have to change the **atmospheric** correction.
+
+#### ⚠⚠ B4 — a 3.4× error in our own implementation, caught before reporting
+
+First pass: **RMSE 4.66 K**. The outliers decided it — on 2014-01-12, stations A, OS and FF read
+**−12.8, −12.6 and −10.1 K** simultaneously. Water does not cool 13 K at three locations in one
+day. That is a cold cloud top inside a scene whose *overall* cover was under the 20% filter.
+
+**Scene-level cloud cover is not a cloud mask.** Per-pixel `qa_pixel` was missing. The outliers
+were **not** dropped — the mask was fixed and everything re-run:
+
+| | n | bias | median | RMSE |
+|---|---|---|---|---|
+| scene cloud only | 23 | −1.732 K | −0.271 | **4.660 K** |
+| **per-pixel QA** | 18 | **−0.187 K** | +0.073 | **1.386 K** |
+
+**One date caused a 3.4× RMSE inflation.** The mask also rejects Landsat 7 SLC-off gap pixels the
+first pass was averaging across.
+
+| | value | 95% CI (bootstrap, n = 18) |
+|---|---|---|
+| RMSE | **1.386 K** | [0.777, 1.882] |
+| bias | −0.187 K | **[−0.863, +0.403]** |
+
+#### ⚠⚠ Skin versus bulk — reported as UNRESOLVED, never fitted away
+
+**No intercept is fitted anywhere in the module**, and a test asserts the absence of `polyfit`,
+`linregress`, `LinearRegression` and `curve_fit` in its source. An intercept would have absorbed
+the skin/bulk offset into a calibration constant and produced a better RMSE that had hidden a
+physical bias.
+
+| | |
+|---|---|
+| expected cool-skin offset | 0.1–0.5 K, satellite cooler |
+| measured bias | −0.187 K, **CI spans zero** |
+| scatter (sd) | 1.373 K |
+| **offset ÷ scatter** | **0.22×** |
+
+**The offset is roughly a fifth of the noise. It cannot be measured at n = 18.** Sign is right,
+magnitude plausible, and that is all that may be said. Resolving it needs more matchups *and* a
+wind record spanning them — wind here starts 2011, the CTD casts start 2004.
+
+#### The detection limit, and the kill condition is genuinely marginal
+
+| | value | vs limit |
+|---|---|---|
+| **detection limit (RMSE, 1σ)** | **1.386 K** | — |
+| typical within-Reserve spatial sd | 1.283 K | **0.93× — below** |
+| within-Reserve p5–p95 range | 2.837 K | **2.05× — above** |
+
+**Neither pass nor fail, and either number alone misrepresents it:**
+
+- **Typical reef-scale structure cannot be mapped** — the everyday spatial sd is at or under the
+  uncertainty, so a routine thermal map would show mostly noise.
+- **The strongest gradients are detectable** — above ~**1.4 K**, and the Reserve routinely spans
+  ~2.8 K between its coolest and warmest 5%.
+
+⚠⚠ **SUPERSEDED 2026-08-07 by §2.17 — this comparison was wrong.** The validation RMSE is not
+the noise floor for spatial structure. Measured per-pixel noise is **0.112 K**, so the ratio is
+**11.5×, not 0.93×, and mapping IS supported.** 1.386 K remains correct for *absolute accuracy
+against in-situ*, which is a different claim.
+
+⚠ n = 18, 2013–2018 only: the RT intermediates ship with Landsat 8/9. Pre-2013 can be validated
+against the delivered ST band but not with the two-method comparison.
+
+---
+
+### 2.17 Gates B3/B4 follow-up — the mapping verdict was wrong, and is overturned
+
+Four registered tasks. **Task 1 reverses §2.16's central conclusion.**
+
+#### Task 1 — per-pixel noise is 0.112 K, not 1.386 K
+
+Registered as `bcd5c32` at 19:03:37, **before** any patch variance was computed.
+`python -m aqaba_chl.thermal.pixel_noise` · 491 L8/L9 scenes, median 3,668 clean 100 m cells each.
+
+| comparison | noise floor | vs 1.283 K structure | verdict |
+|---|---|---|---|
+| ~~validation RMSE~~ | 1.386 K | 0.93 | ~~cannot map~~ **wrong quantity** |
+| **per-pixel noise** | **0.112 K** (IQR 0.079–0.167) | **11.5** | **CAN map** |
+
+**The validation RMSE was never the right noise floor for spatial structure.** It carries
+atmospheric-correction residual, skin/bulk offset, overpass-vs-cast time mismatch and geolocation
+error — all **common-mode within a scene**, all cancelling when one pixel is compared to its
+neighbour. Only per-pixel radiometric noise survives, and it is **12× smaller**.
+
+**Reef-scale thermal mapping is supported.** Brief §B6 items 1 and 2 are back in scope, not just
+item 3. **1.386 K remains correct for absolute accuracy against in-situ** — a different claim.
+
+⚠ **The noise floor is seasonal:** 0.076 K (DJF) vs 0.147 K (JJA), tracking sun elevation at
+Spearman **+0.531** (p < 0.0001). L8 and L9 agree to 0.016 K. Quote median + IQR, never one number.
+
+⚠ Registered in advance and still binding: 0.112 K is an **upper bound** — real sub-km structure
+sits inside it — so 11.5× is a **lower bound** on true signal-to-noise. Safe direction.
+
+#### Task 2 — a near-daily in-situ SST record exists
+
+**4,239 valid daily pier water temperatures, 2004–2018**, sampled 07:00–09:00 (15 zero sentinels
+and 1 sub-15 °C reading excluded). Two orders of magnitude more coincidences than the 18 CTD casts.
+
+#### Task 3 — the ladder
+
+| source | window | n | bias K | RMSE K | bias 95% CI | spans zero |
+|---|---|---|---|---|---|---|
+| CTD | ±0 | 18 | −0.187 | 1.385 | [−0.865, +0.388] | **yes** |
+| CTD | ±1 | 18 | −0.187 | 1.385 | [−0.872, +0.398] | yes |
+| CTD | ±2 | 18 | −0.187 | 1.385 | [−0.858, +0.399] | yes |
+| **PIER** | **±0** | **134** | **+2.161** | 2.669 | [+1.910, +2.429] | **no** |
+| PIER | ±1 | 163 | +2.181 | 2.759 | [+1.912, +2.435] | no |
+| PIER | ±2 | 167 | +2.239 | 2.811 | [+1.970, +2.501] | no |
+
+**±0 remains the headline, as registered** — widening degrades the pier bias and RMSE monotonically,
+so the degradation is *not* negligible. The CTD ladder is flat because those casts are monthly:
+±1 and ±2 add no pairs.
+
+⚠⚠ **The pier CI stops spanning zero — and that is NOT a resolution of the cool-skin question.**
+Registered in advance that this call had to be made explicitly. The pier bias is **+2.16 K, the
+satellite WARMER**, while cool-skin physics predicts the satellite **cooler by 0.1–0.5 K**. The
+sign is inverted, so it is a different phenomenon. Its seasonal cycle names it:
+
+| month | J | F | M | A | M | J | J | A | S | O | N | D |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pier bias (K) | −0.09 | 0.81 | 1.55 | 2.35 | 3.25 | **3.46** | 3.21 | 3.31 | 2.45 | 1.58 | 0.27 | 0.61 |
+
+Near zero in midwinter, peaking in June — the signature of **1–3 hours of morning solar heating
+between the 07:00–09:00 pier reading and the ~10:00 overpass, amplified by shallow nearshore
+water.** Not a skin effect, and not an artefact of correlated observations either: a real bias, of
+a different thing.
+
+#### Task 4 — wind, and the cool skin stays unresolved
+
+| sample | n | Spearman(wind, sat−in-situ) | slope | registered expectation |
+|---|---|---|---|---|
+| CTD | 18 | +0.087 (p = 0.73) | +0.411 K per m/s | **positive** ✓ sign, ✗ significance |
+| PIER | 134 | −0.060 (p = 0.49) | −0.006 K per m/s | ✗ both |
+
+**The offset remains UNRESOLVED**, exactly as before. The CTD sample has the right sign and no
+power; the pier sample has power but its bias is dominated by the diurnal effect above, so a wind
+signal cannot be separated from it. **No intercept was fitted anywhere** — the guard test holds.
+
+#### Task 5 — B3 relabelled, B3b left open
+
+What was run is now **B3a (emissivity)**: both arms shared the USGS single-channel algorithm and
+its atmospheric correction, so it tested an emissivity substitution, not two methods. **B3b
+(split-window)** — which corrects the atmosphere internally via differential water-vapour
+absorption between Bands 10 and 11 — remains **open and unrun**. Band 11's greater stray-light
+sensitivity means it may perform worse; that is a result either way.
+
+---
+
+### 2.18 Gate A3 — Kd fails; Variable A is Layer 1 only
+
+`python -m aqaba_chl.light.gate_a3` · Kd(490) 2004–2018 via `scripts/fetch_kd.py`
+
+**The matchup count was 12, not the 54 Gate A2 projected.** A2 counted days the *basin* had ≥5
+valid **chlorophyll** pixels; Kd at the single clean OpenSea pixel is far sparser — **306 valid
+days in 5,479** against 2,713 for basin chlorophyll. ⚠ **A matchup count estimated from a
+different product is not a matchup count.**
+
+| sampling | n | Kd range (m⁻¹) | Pearson | **skill vs climatology** |
+|---|---|---|---|---|
+| **single clean pixel** (headline) | **12** | 0.0232–0.0502 | −0.420 (p = 0.17) | **−1.43** |
+| 3×3 box (land-adjacent) | 35 | 0.0183–0.0872 | **−0.469 (p = 0.004)** | **−2.98** |
+
+**Both reported.** The box triples n and makes the correlation *significant* — and its skill is
+*worse*. **Detecting a relationship and building a calibrated product are different things.**
+
+The secondary route scores **−8.1** with a −12.4 m bias, as the registration warned: it requires
+Kd_min across visible wavelengths and we substituted Kd(490), so its failure is not evidence
+against the published model.
+
+#### §A6's clear-water floor, quantified — the mechanism
+
+Kd(490) spans **0.023–0.050 m⁻¹**; pure seawater is ~0.016–0.018. The entire observed range sits
+within ~3× the physical floor, against a conventional ±30–40% MODIS Kd uncertainty in clear water.
+**The retrieval uncertainty is comparable to the whole dynamic range.** Not an implementation
+detail — the registered §A6 risk arriving as written.
+
+#### Verdict
+
+**Variable A is Layer 1 only.** ⚠ But note what that does *not* say: Gate A1 showed clarity here
+genuinely varies (IQR 25% of median, coherent season, +0.25 m/yr trend). **The variation is real;
+the satellite cannot see it.** The Layer 1 statement for ASEZA is specific and useful — *underwater
+light varies meaningfully in this water, MODIS-class ocean colour cannot measure it here, and the
+in-situ Secchi programme is the instrument that can.*
+
+---
+
+### 2.19 Kd trend test — null, underpowered, and the trend stays uncorroborated
+
+Registered as `f0bdefb` at 19:55:18, **before any slope existed**.
+`python -m aqaba_chl.light.kd_trend` · [registration](docs/kd-trend-preregistration.md)
+
+⚠⚠ **NOT a re-run of Gate A3.** A3 asked whether Kd converts to a Secchi *depth* (absolute
+accuracy) and failed. This asked whether Kd is *changing*, which needs only that retrieval error
+be random rather than systematic. **Both statements hold simultaneously.**
+
+| sampling | n days | slope (m⁻¹/yr) | 95% CI (year-block) | P(<0) |
+|---|---|---|---|---|
+| **basin (primary)** | 1,751 | +1.07e−05 | [−3.44e−04, +3.32e−04] | 0.452 |
+| clean pixel | 306 | +1.74e−04 | [−2.90e−04, +4.73e−04] | 0.169 |
+
+**NULL — UNDERPOWERED**, and the registration's own §5 warning is why:
+
+| | registered | **measured** |
+|---|---|---|
+| residual sd of annual means | 0.00082 | **0.00401 — 4.9× larger** |
+| expected ÷ detectable | 2.09 (adequate) | **0.43 (underpowered)** |
+
+**Interannual variability is 5× the sampling-noise estimate.** The test that looked adequately
+powered on paper is not, and §5 registered in advance that this had to be recomputed from measured
+scatter before any null was interpreted.
+
+⚠ **Era check: both within-era slopes are negative (the registered direction) while the
+full-record slope is positive** — the signature of a step. But the step is **not significant
+(p = 0.43)**, and two outlier years (2007: 0.0388, 2012: 0.0411) sit ~25% above a 0.029–0.033
+baseline. **Described, not re-analysed** — dropping them after seeing them is the move the rules
+forbid.
+
+**Consequences:** Gate A3 unchanged (still failed, Variable A still Layer 1 only). The Secchi
+clearing trend is **not** undermined — a null from an underpowered test is not evidence of absence.
+**The +0.25 m/yr trend remains uncorroborated by an independent instrument**, which is the gap this
+test was run to close and it stays open. More MODIS years will not close it: the limit is
+interannual variability, not record length.
+
+### 2.20 B3b split-window — blocked on data access, not on method
+
+Band 11 TOA brightness temperature is a **Level-1** product. Neither free anonymous route serves
+it: Planetary Computer's `landsat-c2-l1` **ends 2013-01-07 with Landsat 1–5 only** (no TIRS), and
+AWS `usgs-landsat` is **Requester-Pays**. Collection 2 Level-2 ships no Band 11 asset — `lwir11`
+is the band-10 surface temperature.
+
+**A blocker, not a result.** It says nothing about whether split-window would beat single-channel
+here. Reopening needs a USGS or Earth Engine account — a registration, not a technical obstacle.
+**B3a's emissivity finding is unaffected.**
+
+---
+
+---
+
+## §3 · Still blocked, and what it blocks
+
+| Blocker | Blocks | Nature |
+|---|---|---|
+| ~~`data/raw/nmp/` absent~~ | ~~Component B Step 1~~ | ✅ **RESOLVED 2026-08-06** — arrived in a teammate's working copy; 509 casts installed at `data/raw/Aqaba/nmp`. Test **run**, result null: §2.6 |
+| CDS **licence not accepted** (credential itself works) | ERA5 pull → cumulative winter heat loss → the whole B1 physics chain | **One click, by a human, ~30 s** — see below |
+| MERRA-2 GES DISC authorisation unverified | Dust deposition, the real nutrient input to this gulf | Unknown until tried |
+
+### ERA5 — credential installed 2026-08-06, one manual step remains
+
+`~/.cdsapirc` is written (outside the repo — it is a credential and must never be committed) and
+`cdsapi>=0.7` is declared in `pyproject.toml [ingest]`. A live retrieve reaches the server and
+authenticates, then stops at:
+
+```text
+403 Forbidden — required licences not accepted
+https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=download#manage-licences
+```
+
+**A human must open that URL once and accept the licence**, per brief §9's "Free CDS account +
+accept dataset licence". Nothing else is blocking ERA5. Re-probe with:
+
+```bash
+python -c "
+import cdsapi; cdsapi.Client().retrieve('reanalysis-era5-single-levels',
+ {'product_type':'reanalysis','variable':['surface_latent_heat_flux'],'year':'2020',
+  'month':'01','day':'15','time':'12:00','area':[29.6,34.15,27.85,35.25],'format':'netcdf'},
+ '/tmp/era5_probe.nc')"
+```
+
+⚠ **The pre-registration for Component B Step 1 is written and unrun** — sign registered
+**POSITIVE**, n ≈ 14, and it is registered in advance that a null result at n = 14 means
+*underpowered*, not *no relationship* (a true r = 0.6 is detected 63% of the time). Do not run it
+and then decide what it meant.
+
+---
+
+## §4 · Run log
+
+Append a dated block per experiment. Never rewrite an existing one — if a number is superseded,
+add a new block and mark the old one.
+
+### 2026-08-06 · MODIS backfill to mission start — `[in progress]`
+
+`bash scripts/backfill_modis.sh 2002 2015` → one zarr per year under `data/interim/backfill/`,
+chlorophyll only, ~5 min/year. Per-year outputs so a failed year costs a year, not a run
+(findings-log §4 trap 9 cost an hour twice).
+
+**Why chlorophyll only:** SST is not a predictor here (brief §3 closes SST → chl at three
+independent scales) and its granules cannot be streamed, so including it means downloading ~12 MB
+global files for 5,000 days to keep 143 pixels from each.
+
+**Why it matters:** in-situ runs 2004–2018, gridded satellite currently starts 2016 → the overlap
+is **2 years**. Backfilling turns that into ~14 and is the critical path for ever validating the
+satellite against water.
+
+Days with ≥1 valid pixel, as years land: 2002 → 61 (partial year, mission starts July), 2003 → 128,
+2004 → 124, 2005 → 115, 2006 → 118.
+
+**Independent validation of the backfilled years** — the pipeline was told nothing about the
+seasonal cycle, so its reappearance in years never previously processed is a real check:
+
+| | p5 | median | p95 | peak month | trough month |
+|---|---|---|---|---|---|
+| 2016–2025 (known good) | 0.092 | 0.191 | 0.327 | 3 | 8 |
+| 2002–2007 (backfilled) | 0.105 | 0.184 | 0.319 | 4 | 8 |
+
+Correlation of the two monthly-median cycles: **+0.956**. Distributions agree to ~0.01 mg m⁻³ at
+every quantile. The one-month peak offset is within what 5.5 years of ~120 days each supports.
+
+Merge is gated by `scripts/merge_backfill.py` (dry run by default, refuses to write while whole
+years are missing — see [decisions.md](docs/decisions.md) for why that gate is deliberately
+strict).
+
+### 2026-08-06 · Verification log built and §2 numbers regenerated — `[complete]`
+
+Everything in §1 and §2 above. Every prior claim in brief §2 either confirmed or corrected;
+corrections are §2.1 (persistence cap), §2.2 (4–7 day kill), §1.6 (basis split) and §1.4 (the
+climatology R² that turns out to be four numbers).
+
+Code: `aqaba_chl/verification.py` (new), `aqaba_chl/nowcast.py` (cap 1 → 3, docstring numbers
+replaced with regenerated ones), `tests/test_verification.py` (16 guards).
+
+### 2026-08-06 · OLCI bias correction and dual-source nowcast — `[complete]`
+
+§2.3 above. Code: `aqaba_chl/olci.py` (new), `aqaba_chl/verification.py` `backfill(secondary=…)`,
+`aqaba_chl/nowcast.py` `nowcast(secondary=…)`, `tests/test_olci.py` (14 guards).
+
+Wired through to the product surface — `nowcast()` now returns `basis="olci"` on days MODIS
+missed and OLCI saw. Passing no `secondary` reproduces the previous behaviour exactly
+(`test_nowcast_without_secondary_is_unchanged` asserts object equality, not approximate).
+
+```python
+from aqaba_chl.nowcast import basin_series, nowcast
+from aqaba_chl.olci import olci_series, correct_to_modis
+
+m = basin_series()
+corrected, diag = correct_to_modis(m, olci_series())   # ~90 s, LOYO
+print(nowcast(m, secondary=corrected))                 # basis: observation | olci | persistence | climatology
+```
+
+### 2026-08-06 · Things deliberately NOT done
+
+- **SST was not pulled in the backfill.** Brief §3 closes SST → chlorophyll at three independent
+  scales and §13 forbids a fourth variant. Including it would have meant downloading ~12 MB global
+  granules for 5,000 days to keep 143 pixels from each, for a variable no model here may use.
+- **The 4–7 day probabilistic layer was not built.** It was scored first, as brief §5 A2 requires,
+  and it failed its own kill criterion (§2.2). Building it would have been work spent on a product
+  we have measured to be worse than a seasonal average.
+- **`cross_region`'s 0.125 was not chased to ground.** The hypothesis in §1.4 is testable with a
+  full-gulf pull and is not on the critical path; the risk is only that a stale number gets
+  quoted, and §1.4 now says which numbers may be quoted.

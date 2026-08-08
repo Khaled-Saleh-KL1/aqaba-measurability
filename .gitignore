@@ -11,6 +11,13 @@ data/**
 !data/**/
 !data/**/.gitkeep
 
+# ⚠ A teammate's full working copy, handed over on 2026-08-06 to transfer the NMP in-situ
+# record (data/raw/Aqaba/nmp, 401 MB, 58 CTD files). It is 8.2 GB and carries its own .git,
+# so without this line `git add -A` adds it as a GITLINK — a submodule pointing at a commit
+# that exists on nobody else's machine. The `data/**` rule above already hides its files;
+# this hides the directory entry itself.
+data/Ocean_Hackathon/
+
 # Model artifacts and run output
 models/**
 !models/.gitkeep
