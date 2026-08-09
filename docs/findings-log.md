@@ -164,8 +164,17 @@ These are not incidental. Each is a trap any team doing satellite work will hit.
 | 8 | Logger at INFO but **root handler at WARNING** | Records propagate up and get dropped — a multi-hour run went completely silent |
 | 9 | Nothing written until the end | **Lost an hour twice.** Fixed with a checkpoint after chlorophyll, before SST |
 | 10 | Product discovery, three surprises | Chlorophyll is under provider **`OB_CLOUD`**, not `OB_DAAC` · PACE chlorophyll is in **`PACE_OCI_L3M_BGC`**, there is no `_CHL` · **Sentinel-3 OLCI EFR (300 m) comes from NASA** — no separate Copernicus account needed |
+| 11 | **A headline computed from a record set nobody cached is unverifiable the moment the source grows** — and the tell is two counts of the same thing disagreeing in one table | `NUMBERS.md` §5b(ii) carried **40,003** records in the mask-resolution rows and **42,040** for the same box four rows above. Neither is wrong; they are two pulls, and only the newer one has a command. The Aug-8 record set behind `1,061 / 566 / 495` was never persisted — **only its statistics were** — so the figures cannot be re-derived, reviewed, or corrected, and the function that made them (`water.mask_resolution_experiment`) has no caller in the repo at all. Discovered only because F4 tried to draw them |
 
 **The meta-lesson:** the dangerous failures were the *silent* ones. Bugs 3, 4 and 8 produced no error at all — the only symptom was a counter advancing more slowly than it should. **Always instrument the thing that would look normal if it broke.**
+
+⚠ **Trap 11 is the same lesson pointed at ourselves, and it is a different failure mode from 1–10.**
+Those are ingest traps: something upstream lies and the count moves. This one has no upstream — the
+number was correct when computed and rotted in place, because **"produced out of band" and
+"unverified" are the same state once the input snapshot is gone.** A stale snapshot cannot announce
+itself; it can only be caught by a second count of the same quantity sitting close enough to
+contradict it. **Cache the record set a headline was computed from, not just the statistic** — the
+parquet is three megabytes and it is the entire difference between a number and a claim.
 
 ---
 

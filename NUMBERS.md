@@ -388,14 +388,34 @@ GHRSST/NOAA. **A commercial deliverable using CRW starts at 2002.**
 | OBIS, northern basin | **42,040 records, 1,654 species** — 73.6% of the gulf-wide total | `GULF` (GOA_NORTH) | as above |
 | GBIF, same polygon | **222,136 records** | `GULF` (GOA_FULL) | `python -m aqaba_chl.sources.gbif` |
 | ⚠ …of which **birds** | **139,273 = 62.7%** — the box is mostly desert and a migration bottleneck | `GULF` | as above |
-| **Marine species — the BRACKET** | **1,061 – 2,225** | `GULF` | `python -m aqaba_chl.sources.water` |
+| **Marine species — the BRACKET** | **1,061 – 2,225** | `GULF` | ⚠ **SNAPSHOT 2026-08-08 — not re-derivable, see below** |
 | …upper: taxonomically marine (OBIS `is_marine`) | **2,225 of 2,237 species = 99.5%** | `GULF` | `python -m aqaba_chl.sources.obis` |
-| …lower: in water on a **20 m** mask, north stretch | **1,061 species** of 1,380 | north stretch | `python -m aqaba_chl.sources.water` |
+| …lower: in water on a **20 m** mask, north stretch | **1,061 species** of 1,380 | north stretch | ⚠ **SNAPSHOT 2026-08-08 — see below** |
 | ⚠ **DO NOT QUOTE** — coarse 1.8 km clip | ~~566 species~~ — outside the bracket, a mask artefact | — | as above |
-| Study box that is land | **76.4%** of 7,102 ETOPO cells | `GULF` | as above |
-| Records water at 20 m but land at 1.8 km | **24,443 of 40,003 = 61%**, costing **495 species** | north stretch | as above |
+| Study box that is land | **76.4%** of 7,102 ETOPO cells | `GULF` | `python -m aqaba_chl.sources.water` |
+| Records water at 20 m but land at 1.8 km | **24,443 of 40,003 = 61%**, costing **495 species** | north stretch | ⚠ **SNAPSHOT 2026-08-08 — see below** |
 | …what the coarse mask deletes | **Teleostei 22,145** — reef fish | north stretch | as above |
 | Terrestrial fraction, adequate (20 m) mask | **7.0%** — not the 67% a coarse mask reports | north stretch | as above |
+
+<a id="snapshot-0808"></a>
+⚠⚠ **THE MASK-RESOLUTION ROWS ARE A 2026-08-08 SNAPSHOT AND NO COMMAND REPRODUCES THEM.** Read the
+`40,003` on this page beside the **`42,040`** four rows above it: the same records, the same box, two
+different pulls. That is **not** an arithmetic error to correct — it is the shape of a stale
+snapshot, and the newer number is the one a command prints today.
+
+`water.mask_resolution_experiment` needs `species` and `class` per record; `sources.obis.OCC_FIELDS`
+pulls neither, so **the function has no caller anywhere in this repo** and `sources.water` — the
+command these rows once cited — runs the coverage probe and never reaches the experiment. Widening
+`OCC_FIELDS` is confirmed safe (OBIS serves both fields; a re-pull returns 57,117, **delta 0**) but
+does **not** bring these values back: a `GOA_NORTH` pull today gives **42,040 records → 1,283 / 680 /
+603 / 22,465**, against the **40,003 → 1,061 / 566 / 495 / 22,145** recorded here. No filter explains
+the 2,037-record gap — the Aug-8 record set was never persisted, only its statistics were.
+
+**These rows stand as the record of what was measured, not as reproducible output.** Restating them
+moves the `566` in four places at once — `mvp-demo-brief.md` §3, `tests/test_claims.py`, F4's
+strike-through, and the bracket stamped on F7's image — so it is a lead's decision. Until it is
+taken, `F4` reports `BLOCKED` rather than rendering numbers that contradict this table.
+See [decisions.md](docs/decisions.md) 2026-08-09 and [figure-spec.md](docs/figure-spec.md) Tier 2.
 
 ⚠ **Occurrence is not abundance, and no row here supports a trend.** A rising count is a rising
 number of surveys. There is no time axis in these data.
