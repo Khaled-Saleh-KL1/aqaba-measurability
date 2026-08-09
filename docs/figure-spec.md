@@ -9,6 +9,37 @@
 
 ---
 
+## Before you start — two things that are NOT in the repo
+
+⚠ **`matplotlib` is not installed by `make install`.** It is declared in the `app` extra, so the
+first command is:
+
+```bash
+uv pip install -e ".[app]"        # matplotlib, pyarrow, streamlit
+```
+
+⚠⚠ **Every input below is gitignored.** `data/**` is excluded on purpose and that line is
+load-bearing — but it means a fresh clone has **none** of the artefacts these figures read. The
+figures are unblocked on a machine that has already run the ingests, and blocked anywhere else
+until it does.
+
+Rebuild order and honest cost, if starting from a clean checkout:
+
+| Input | Rebuild with | Cost |
+| --- | --- | --- |
+| `thermal_archive_series.csv` | `python -m aqaba_chl.thermal.archive` | ~10 min, network |
+| `thermal_archive_land.csv` | `... --distance-from land --out ...` | ~15 min, network |
+| `data/raw/sources/crw/gridded/` | year-chunked ERDDAP pull | **~2 h** — ~2 min per variable-year |
+| `overpass_tide.csv` | `python -m aqaba_chl.sources.tides --write` | needs the **2.3 GB** EOT20 download first |
+| `etopo_Aqaba.nc`, `s2_annual.nc` | earlier workstreams' ingests | already held; not re-derived here |
+
+**So the figure work is a same-machine task, or a multi-hour rebuild.** Plan accordingly — and
+⚠ do not let a figure silently render from a partial input: F3 in particular will look plausible
+with half the archive missing, which is exactly the failure that produced a false finding on
+2026-08-08.
+
+---
+
 ## The rule this file exists to enforce
 
 **A number is real only if a command prints it.** That rule has governed every value in this
