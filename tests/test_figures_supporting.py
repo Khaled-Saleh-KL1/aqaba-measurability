@@ -19,6 +19,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
+# render/registry load matplotlib via aqaba_chl/figures/_style.py; CI installs core+dev only (the
+# app extra is deliberately excluded — see .github/workflows/ci.yml), so skip this module there
+# rather than fail every render test. Local/dev runs with matplotlib installed run them all.
+pytest.importorskip("matplotlib")
+
 from aqaba_chl import figures
 
 SUPPORTING = ["f4_mask_resolution", "f5_reserve_resolution", "f6_tide_covariate",

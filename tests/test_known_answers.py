@@ -25,6 +25,11 @@ import importlib
 
 import pytest
 
+# The QARTOD known-answer cases (K01–K03, K08) run ioos_qc via aqaba_chl/qc/qartod.py; CI installs
+# core+dev only, so skip this suite where ioos_qc is absent — the same way the rest of the qc tests
+# skip. Local/dev runs with the qc extra installed exercise every case.
+pytest.importorskip("ioos_qc")
+
 from aqaba_chl.qc import known_answers as ka
 
 CASES = ka.CATALOGUE
