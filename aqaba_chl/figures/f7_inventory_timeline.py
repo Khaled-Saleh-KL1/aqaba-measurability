@@ -65,9 +65,20 @@ _LICENCE_ALIAS: dict[str, str] = {
 }
 
 
-def _year(stamp: str) -> float:
-    """A span endpoint as a fractional year. The inventory emits both ``YYYY`` and ``YYYY-MM-DD``."""
+def _year(stamp: str) -> float | None:
+    """A span endpoint as a fractional year, or ``None`` when the endpoint is not a date at all.
+
+    The inventory emits ``YYYY`` and ``YYYY-MM-DD`` — and one source does neither. ``sources.tides``
+    reports ``span=("any instant", "any instant")`` because a harmonic model has no observed period:
+    it predicts, it does not record. Returning ``None`` is what stops that row being coerced into a
+    year; the caller draws it as an unbounded band instead of a bar.
+
+    ⚠ Do not "fix" a non-date endpoint by dropping the row. A source we hold and can evaluate at any
+    instant is the opposite of a source we hold nothing from, and the two must not render alike.
+    """
     parts = stamp.split("-")
+    if not parts[0].isdigit():
+        return None
     y = int(parts[0])
     if len(parts) == 1:
         return float(y)
@@ -96,17 +107,35 @@ def load() -> dict:
     rows = []
     for r in records:
         f = findings.get(_LICENCE_ALIAS.get(r.name, r.name))
+        a, b = (_year(r.span[0]), _year(r.span[1])) if r.span else (None, None)
+        # A span that parsed to neither endpoint is a model, not a gap: it is unbounded in time.
+        timeless = bool(r.span) and (a is None or b is None)
         rows.append({
             "name": r.name,
             "status": str(r.status),
             "verdict": str(f.verdict) if f else "NOT_AUDITED",
-            "span": (_year(r.span[0]), _year(r.span[1])) if r.span else None,
+            "span": (a, b) if a is not None and b is not None else None,
+            "timeless": timeless,
             "n": r.n_records,
         })
-    # Longest span first, then the bar-less rows. A timeline sorted by name would put the shape of
-    # the coverage — which is the thing to see — in alphabetical order.
-    rows.sort(key=lambda x: (x["span"] is None, -(x["span"][1] - x["span"][0]) if x["span"] else 0))
+    # Longest span first, then the unbounded models, then the bar-less rows. A timeline sorted by
+    # name would put the shape of the coverage — which is the thing to see — in alphabetical order.
+    rows.sort(key=_sort_key)
     return {"rows": rows, "n_audited": len(findings)}
+
+
+def _count_label(n: int | None, unit: str) -> str:
+    """⚠ ``n_records`` is ``None`` for a source that cannot meaningfully be counted in records —
+    ERA5 is gridded hourly reanalysis, not a record set — and ``None`` is not zero. Formatting it
+    as a number raised ``TypeError``; formatting it as ``0`` would be worse, because a source we
+    hold would be drawn as a source we hold nothing from."""
+    return f"{n:,} {unit}" if n is not None else "count not reported"
+
+
+def _sort_key(r: dict) -> tuple[int, float]:
+    if r["span"]:
+        return (0, -(r["span"][1] - r["span"][0]))
+    return (1 if r.get("timeless") else 2, 0.0)
 
 
 def render(data=None):
@@ -136,10 +165,26 @@ def render(data=None):
             a, b = r["span"]
             ax.barh(y, max(b - a, (hi - lo) * 0.004), left=a, height=0.62, color=colour,
                     alpha=0.85, hatch=hatch, edgecolor="white", linewidth=0.6, zorder=2)
-            ax.text(b + pad, y, f"{r['n']:,} records", va="center", ha="left", fontsize=8,
-                    color="#333333", zorder=3)
+            ax.text(b + pad, y, _count_label(r["n"], "records"), va="center", ha="left",
+                    fontsize=8, color="#333333", zorder=3)
             ax.text(a - pad, y, f"{a:.0f}", va="center", ha="right", fontsize=7.5,
                     color="#666666", zorder=3)
+        elif r.get("timeless"):
+            # Unbounded in time, and held: a harmonic model evaluates at any instant. Drawn hollow
+            # and dashed so it cannot be misread as 42 years of observation — the band says the
+            # model spans the axis, the empty fill says nothing here was measured.
+            ax.barh(y, hi - lo, left=lo, height=0.62, facecolor="none", edgecolor=colour,
+                    linewidth=1.1, linestyle=(0, (5, 3)), zorder=2)
+            ax.text((lo + hi) / 2, y, "valid at any instant — modelled, never observed",
+                    va="center", ha="center", fontsize=7.5, color=colour, style="italic", zorder=3)
+            ax.text(hi + pad, y, _count_label(r["n"], "components"), va="center",
+                    ha="left", fontsize=8, color="#333333", zorder=3)
+        elif r["n"]:
+            # Held, counted, but with no time dimension at all — a static benthic map or a coastline
+            # geometry. ⚠ This is NOT the no-record case below: writing "no in-box record" over 763
+            # Allen Coral Atlas polygons would be the figure stating a falsehood about its own data.
+            ax.text(x_status, y, f"— {r['n']:,} records, no time dimension",
+                    va="center", ha="left", fontsize=8, color=colour, style="italic", zorder=3)
         else:
             # No in-box span. The status word goes where the bar would be, in the verdict colour,
             # so the licence is still readable for a source we hold nothing from.
@@ -148,7 +193,8 @@ def render(data=None):
 
     ax.set_yticks(range(len(rows)))
     ax.set_yticklabels([r["name"] for r in reversed(rows)], fontsize=8.5)
-    ax.set_xlim(lo - (hi - lo) * 0.17, hi + (hi - lo) * 0.13)
+    # Right headroom carries the count labels, which sit outside the bars in data coordinates.
+    ax.set_xlim(lo - (hi - lo) * 0.17, hi + (hi - lo) * 0.19)
     ax.set_ylim(-0.7, len(rows) - 0.3)
     ax.set_xlabel("in-box temporal span (year)")
     ax.spines[["top", "right", "left"]].set_visible(False)
@@ -172,13 +218,22 @@ def render(data=None):
             va="bottom", fontsize=8, color="#7a1f1f", weight="bold")
 
     n_bar = len(withbar)
-    counts = [r["n"] for r in withbar]
-    ratio = max(counts) / max(min(counts), 1)
-    orders = math.log10(ratio)
-    fig.suptitle(f"{len(rows)} sources · {n_bar} with an in-box record · counts span "
-                 f"{ratio:,.0f}× ({min(counts):,} → {max(counts):,}), "
-                 f"{orders:.1f} orders of magnitude · {d['n_audited']} licences audited",
-                 fontsize=11.5, weight="bold", y=0.985)
+    # Only the rows that actually reported a count may enter the spread. An uncounted source is
+    # excluded from the ratio and said so in the subtitle, rather than being folded in as a zero.
+    counts = [r["n"] for r in withbar if r["n"] is not None]
+    if counts:
+        ratio = max(counts) / max(min(counts), 1)
+        spread = (f"counts span {ratio:,.0f}× ({min(counts):,} → {max(counts):,}), "
+                  f"{math.log10(ratio):.1f} orders of magnitude")
+        if (uncounted := n_bar - len(counts)):
+            spread += f", {uncounted} not counted in records"
+    else:
+        spread = "no source reported a record count"
+    # Two lines: the one-line form ran off both edges once the uncounted clause was added, and a
+    # clipped title is a title that silently drops whichever fact sits at its end.
+    fig.suptitle(f"{len(rows)} sources · {n_bar} with an in-box record · "
+                 f"{d['n_audited']} licences audited\n{spread}",
+                 fontsize=10.5, weight="bold", y=0.995, va="top")
     return finish(fig, scope="GULF", caveat=_CAVEAT, command=_COMMAND)
 
 
