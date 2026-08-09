@@ -1,8 +1,9 @@
 # Gate 1 register — the beyond-the-nine variables
 
-> **Status:** partial — 3 of 7 answered; **I and J both CORRECTED 2026-08-08** after the first
-> pass used the wrong product and the wrong geometry  
-> **Last verified:** 2026-08-08, against `python -m aqaba_chl.sources.inventory`  
+> **Status:** **7 of 7 answered as of 2026-08-09** — G and H both ran, and both returned a
+> negative with a named mechanism. I and J were CORRECTED 2026-08-08 after the first pass used
+> the wrong product and the wrong geometry  
+> **Last verified:** 2026-08-09, against `python -m aqaba_chl.sources.inventory`  
 > **Owns:** the Gate 1 verdict for variables G–N, and the mechanism behind each  
 > **Does not own:** what each source *is* ([source-inventory.md](source-inventory.md)) · Gates 2–4 ·
 > the plan ([multi-source-foundation-brief.md](multi-source-foundation-brief.md) §5)  
@@ -15,8 +16,8 @@ cost days by building first. A verdict of NOT RUN is not permission.
 
 | Var | Variable | Gate 1 | Mechanism |
 | --- | --- | --- | --- |
-| **G** | Marine heatwave metrics | ⚠ **PARTLY UNBLOCKED** | archive ingested (1,435 scenes, 1984–2026). TM↔ETM+ calibrates; **TIRS is unlinked by a 2012 gap** — see below |
-| **H** | Thermal refugia mapping | **NOT RUN** | boundary correction landed 2026-08-08; the gate itself is unstarted |
+| **G** | Marine heatwave metrics | ❌ **FAIL from our record**, ✅ **PASS from CRW's** | Hobday's metrics are integrals over **consecutive days**; Landsat observes **7.3%** of them. CRW's daily grid carries the definition and cannot resolve the reef |
+| **H** | Thermal refugia mapping | ❌ **FAIL — CONFOUNDED** | a strong (0.620 K) and near-perfectly stable (r = 0.999) pattern that is **monotone in distance from a hot desert shore**, −0.578 K per 100 m. Measurement quality, not water |
 | **I** | Sea level — **trend** | ❌ **FAIL** | no record long enough: 3 gauges, longest 10 yr, a 38-yr hole, no Jordanian gauge |
 | **I** | Sea level — **tide stage** | ✅ **PASS via EOT20**, corrected | PSMSL was the wrong *product*; a global tide model needs no gauge. 3,372 overpasses stamped |
 | **J** | Biodiversity baseline | ✅ **PASS as a bounded inventory**, ❌ FAIL as a trend | corrected: the count is a *bracket*, 1,061–2,225 marine species, not a point estimate |
@@ -325,9 +326,135 @@ paths — but this project has not verified that against an independent referenc
 within-era slope test declines to call it an artefact. **Treat it as a measured step requiring a
 correction before any cross-era product, not as a published sensor bias.**
 
-**H (thermal refugia)** is unstarted. Its denominator was corrected on 2026-08-08 — B1/B2/D1 were
-scoped against an 84.9 km² stretch box against a 2.713 km² gazetted marine band — so the gate can
-now be written against the right region, which it could not before.
+### G's real verdict — RUN 2026-08-09, and the definition is what fails
+
+Registered in [marine-heatwave-preregistration.md](marine-heatwave-preregistration.md) before any
+event was detected. `python -m aqaba_chl.thermal.heatwaves --series data/processed/thermal_archive_land.csv`
+
+The 2013 boundary was the prerequisite and it is now handled: under the land rule the chain closes
+and ETM+ is corrected **+0.811 K onto the TIRS scale**. Then the *second* gate fails, and it fails
+on the definition rather than on the data:
+
+```text
+  Hobday et al. (2016) defines an event as >= 5 CONSECUTIVE days above a seasonally varying
+  90th percentile. Duration, onset rate, decline rate and cumulative intensity are all
+  integrals over a DAILY axis.
+
+  our record          1,133 observed days over 42.3 years  =  7.34% of calendar days
+                      median gap 8 d, mean 13.6 d, longest 80 d
+                      -> it cannot state that an event lasted twelve days. It saw two of them.
+```
+
+⚠ **Interpolating to daily would manufacture the very quantity being measured**, and the
+registration forbids it in advance. So the variable splits, and the split is the product:
+
+| Question | Record that can answer it | Why the other cannot |
+| --- | --- | --- |
+| **When** did events happen, and how long | CRW CoralTemp, daily, 1985– | ours is 7.3% of days |
+| **Where**, at reef scale, was it warmer | ours, 100 m | one CRW cell is ~10× the Reserve |
+
+**Hobday on the record that can carry it** — CRW's 5 km cell at the Reserve, 14,610 consecutive
+days, base 1986–2014:
+
+```text
+  events ................. 102        total MHW days ......... 2,176
+  longest ................ 203 d, from 2020-08-24
+  most intense ........... 3.69 K on 2024-08-28
+  by category ............ Moderate 65 · Strong 31 · Severe 5 · Extreme 1
+```
+
+**What our own record CAN say** is exceedance at the times it observed — and the number that
+matters here is not the exceedance itself:
+
+```text
+  harmonised (ETM+ and TM warmed +0.811 K onto TIRS) .... 403 of 1,086 scenes = 37.1%
+  uncorrected .......................................... 223 of 1,086 scenes = 20.5%
+                                                          ------------------------
+  the 16.6 pp gap IS the cross-sensor correction
+```
+
+⚠ **That 16.6 pp is the whole argument for §B5's warning, made concrete.** More than half the
+archive is TM and ETM+, so a 0.811 K correction to those eras nearly doubles the exceedance count.
+Anyone computing an MHW statistic across 2013 without it would publish a number that is wrong by
+that margin and looks entirely reasonable.
+
+⚠ **The exceedance fraction is NOT a heatwave frequency.** Landsat's cloud-free mid-morning
+overpasses are not a random sample of days, and no duration is measurable from them.
+
+⚠ **The DHW two-routes check tests our arithmetic, not our temperature.** Both routes start from
+CRW's own SST, and the residual (**−0.489 °C-weeks** [−0.519, −0.459], n = 9,490) is dominated by
+the MMM baseline — ours is computed over the cached span, CRW's over its 1985–1993 standard.
+
+⚠ **`marineHeatWaves` 0.28 does not run on NumPy 2.** Three textual fixes are applied at runtime
+in `heatwaves._detect()` — two one-element-array index expressions and `np.NaN` → `np.nan` — and
+none touches the algorithm. `tests/test_heatwaves_refugia.py` pins that with a synthetic
+single-excursion series.
+
+## H — thermal refugia: the pattern is real, stable, and confounded
+
+Registered in [thermal-refugia-preregistration.md](thermal-refugia-preregistration.md) **before
+any scene was read over the Reserve**, including §6, which named land adjacency as the confound
+that would most likely kill it. `python -m aqaba_chl.thermal.refugia --write`
+
+Its denominator was corrected on 2026-08-08 — B1/B2/D1 were scoped against an 84.9 km² stretch box
+against a 2.713 km² gazetted marine band — so this gate is the first thermal work written against
+the right region from its first line.
+
+### H1 — is there anything to map? Yes, barely
+
+```text
+  scenes 664 found, 637 usable, 27 read failures      at 120 m aggregation
+  gazetted polygon 2.577 km²   constructed band 2.290 km²
+
+  distance from the Jordanian shore    cells in band   mapped (>=30 scenes)   km²
+  >=   0 m ..........................        159               142           2.290
+  >= 240 m ..........................         78                78           1.123
+  median scenes per band cell .......        523
+```
+
+⚠ **Read failures are throttling, not archive gaps, and the difference is 75 scenes.** The first
+run used 6 workers and lost **102** of 664 scenes to the Planetary Computer's signing endpoint;
+re-run at 4 workers it lost **27**. The band area moved with it — 2.506 → 2.290 km² — because the
+water mask is built from the scenes themselves, so a thinner scene set produces a noisier mask
+(9 disconnected water bodies against 1). **Quote the 4-worker run.** The verdict is identical
+under both, which is the only reason the first run's numbers were ever safe to look at.
+
+⚠ **Distance is quantised to 120 m**, so the 0 m and 60 m rows are the same cells. A 350 m band
+admits at most three cells across. ⚠ **The registered 1 km land buffer used by
+`thermal.pixel_noise` cannot be applied here — it would delete the Reserve entirely.** That is why
+the census reports several distances rather than picking one after seeing the map.
+
+### H2 and H3 — a pattern that passes both, comfortably
+
+```text
+  scenes used ....................... 550 of 637  (87 rejected: <20 cells in band)
+  spatial sd of the mean anomaly .... 0.620 K   95% CI [0.581, 0.659]
+  range across mapped cells ......... -0.863 … +2.067 K
+  noise floor 0.112 / sqrt(550) ..... 0.0048 K      -> PASSES by two orders of magnitude
+  odd-year vs even-year map ......... r = 0.999 over 142 cells   -> reproduces
+```
+
+### ⚠⚠ And then the confound registered in §6 kills it
+
+```text
+  mean anomaly vs distance-from-land
+      Spearman rho = -0.705   p = 1.2e-22   -0.578 K per 100 m
+```
+
+**Cool far from shore, warm near it.** A 100 m TIRS footprint a hundred metres from a desert coast
+carries land radiance in its point-spread function, and Jordanian coastal land in summer is far
+hotter than the sea. This is a gradient in **measurement quality**, and the standing rule is
+explicit: *before believing a spatially clustered result, test whether the clusters coincide with
+where measurement quality is lowest.*
+
+⚠⚠ **This is the finding.** A 0.620 K pattern reproducing at r = 0.999 is exactly what a refugia
+map is supposed to look like, and it would have survived every check this project runs *except*
+the one that was written down before the run. Without the registration, the honest reading and the
+publishable reading are indistinguishable.
+
+**What would make H answerable:** a thermal instrument whose footprint fits inside a 350 m band —
+which Landsat does not have and no free satellite does. In-water temperature loggers would, which
+is a specific, honest thing to want from a sensor team.
 
 ## M and N — the two that are somebody else's
 

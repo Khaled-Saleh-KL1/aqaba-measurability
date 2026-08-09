@@ -2578,6 +2578,226 @@ optimistic by pseudo-replication, the `NMP_STATIONS` trap appearing in time rath
 
 ---
 
+### 2.30 The QC layer ships its product — and the first run found three faults in the layer itself
+
+`python -m aqaba_chl.qc.report --write` → [docs/qc/](docs/qc/), one page per stream.
+
+This is the foundation brief §6 deliverable, and until 2026-08-09 the module it names did not
+exist while `qc/__init__.py` advertised its command twice. **Fifteen streams are registered; nine
+have a series on this machine and six do not** — and the six each carry a page saying *which kind*
+of absent they are, because "no token", "no time axis", "never ingested by decision" and
+"genuinely zero" imply four different next actions.
+
+| | streams |
+|---|---|
+| with a series, clean | 2 |
+| with a series, carrying SUSPECT or FAIL values | **7** |
+| ⬛ no series — and the page says which kind | **6** |
+
+Each page carries four blocks and the flag table is only the first: what it is (role, licence
+verdict, span), the QARTOD counts **plus the tests deliberately not configured, with reasons**, the
+six project checks each either scored or marked NOT APPLICABLE with its reason, and the sentences
+the stream does not support.
+
+⚠ **A green page is not a good stream, and three of these prove it.** CRW's virtual station scores
+well and sits 92 km from the Reserve. EOT20 scores well and is a *model*, which cannot drift.
+Every value in the NMP fluorometer record is inside its gross range, and that record contains at
+least two undisclosed discontinuities. Blocks 2 and 3 exist to catch exactly those.
+
+#### 2.30a ⚠⚠ The layer had been "working" since it was written
+
+Pointing it at data for the first time produced four defects, all in our own code, none visible
+until there was a page printing counts onto a screen. This is the seventeenth through twentieth
+silent failure this project has recorded, and the first set to be found *by* the QC layer *in* the
+QC layer.
+
+```text
+  flat_line=(3, 5, 1e-6)  configured in OBSERVATIONS, ioos_qc wants SECONDS
+      count = int(3 / 691181) = 0  ->  a one-value window  ->  range 0 < tolerance
+      1,435 of 1,435 scenes FAIL, and the aggregate reads FAIL for the whole record
+      converted correctly: 1,435 GOOD, 0 flagged
+
+  rate_of_change=(0.05, 0.10) K/h  passed to ioos_qc as K/SECOND
+      an effective threshold of 180 K/hour. It could not fire on any ocean anywhere,
+      and the fail threshold was never forwarded at all
+
+  SEA_LEVEL's 6000-8000 mm gross range applied to PSMSL *metric* files
+      that band is a property of the RLR DATUM, not of the sea
+      275 of 275 values FAIL — a whole source condemned by a unit-of-datum error
+
+  era_step bootstrapping a difference of MEANS
+      "no detectable step" across the 77x fluorometer discontinuity WE documented
+```
+
+**The last one is the one to keep.** Era 2009-2011 of the NMP surface fluorescence has a median of
+0.32 and a standard deviation of **43.9** — a handful of values up to 482. A bootstrap on the
+difference of means over that tail returns a CI three orders of magnitude wide, spans zero, and
+reports the record as clean. `checks.era_step` now takes `statistic="mean"|"median"`, the report
+runs **both at every boundary**, and a disagreement between them is itself printed as a finding: a
+heavy tail that hides a step from the mean is a property of the record worth knowing about.
+
+> *A null indicts the implementation as well as the hypothesis.* The standing rule turned out to
+> apply to the instrument that enforces the standing rules.
+
+All four are pinned by `tests/test_qc.py`.
+
+#### 2.30b What the layer says about the streams, now that it runs
+
+| Stream | Finding |
+|---|---|
+| Landsat thermal archive | 4.60% of scenes flagged; **two** instrument boundaries carry a step, not one — the single-pair check reported only TM→ETM+ and missed ETM+→TIRS, which is the **−0.85 K** one |
+| Landsat − CoralTemp, two routes | **−0.070 K** [−0.152, +0.012], n = 313 — agrees, once **both** climatologies are fitted on the shared span |
+| ⚠ …the same pair, baselines fitted separately | **+0.861 K** over 313 days — an 0.9 K "product disagreement" that is **entirely the fitting window** |
+| CRW virtual station, `sst_at_90th_hs` | the reporting **pixel moves**, so a rate-of-change test on it flagged **1,417 of 15,193** values (9.3%) — that is the polygon's spatial spread read as temporal change |
+| CRW, multi-variate | **REFUSED** — HotSpot is SST minus a climatology. Corroborating one against the other tests subtraction |
+| ERA5 net solar | the shared flux config's 6 h flat-line run flagged **12,551 of 61,344** hourly values. That was **night** |
+| WOD | **15 of 153** in-box casts fail the surface gross range — XBT/MBT probe drops, whose shallowest reading is their least reliable |
+| NMP fluorescence | the documented break is recovered at **both** boundaries by the median-based test and at **neither** by the mean-based one |
+
+⚠ **The 0.9 K row is the one worth carrying into any future two-routes check.** Fitting the
+Landsat climatology on 1984–2026 and CoralTemp's on its cached 2013–2025 makes the two baselines
+different objects; over a warming basin the recent Landsat scenes sit above a 42-year mean while
+the CRW anomalies are centred on their own decade. The difference then measures **the gap between
+the baselines**, not the gap between the products — and it looked exactly like a finding.
+
+---
+
+### 2.31 Five Tier-2 sources — and one inferred number replaced by a measured one
+
+`python -m aqaba_chl.sources.inventory --write` — the inventory is now **14 rows**, 11 ok, 1 empty,
+2 blocked, 0 errored.
+
+#### 2.31a Argo — zero, measured against the archive that owns the answer
+
+The foundation brief §3.7 predicted no floats in the gulf and said to *verify rather than assume*.
+The project's evidence had been WOD's **PFL** cast count — a different product, of a different
+vintage, assembled by a different programme. It agreed. **It was not evidence**, by this project's
+own rule that a count estimated from a different product is not that count.
+
+| | |
+|---|---|
+| profiles in the global GDAC index | **3,370,703** |
+| **profiles inside GOA_FULL** | **0** |
+| profiles in the wider Red Sea | **1,844**, from **19 floats** — the control that says the filter works |
+
+⚠ **CORA itself is still unchecked** — it needs a Copernicus Marine account. It *ingests* Argo, so
+it cannot contradict this count; its own row is unmeasured and is marked so.
+
+#### 2.31b GLORYS, the Atlas, NMP and FAO
+
+- **GLORYS** — the "1/12°, too coarse" verdict is now a printed measurement: **0.0833° = 8.1 km**,
+  read out of the held file rather than off the catalogue page, giving **3.1 cells across a 25 km
+  gulf** with both edge cells part land. What is held is a mixed-layer-depth extract for the
+  basin comparison, not a surface field: **there is no GLORYS stream to quality-control.**
+- **Allen Coral Atlas** — 763 polygons in the held tile, no time axis, licence **UNVERIFIED**.
+  Seagrass is **2 polygons, 673 m²** in the tile. That remains *a finding about the Atlas*.
+- **NMP / IUI Eilat** — 509 casts, 2004–2018, re-measured here rather than quoted: surface
+  fluorescence medians **9.68 → 0.32 → 0.13** across the two documented breaks.
+- **FAO FishStatJ** — **not ingested, by decision**, and the row records the decision. A national
+  annual total has no position inside the box and no sub-annual time step, so there is no per-box
+  count to report and no stream to quality-control. It is `🔒 blocked` for a completely different
+  reason from GFW's missing token, and the shared mark must not be read as a shared next action.
+
+---
+
+### 2.32 Variables G and H — both registered, both run, both negative, and H is the interesting one
+
+Gate 1 is now answered for **7 of 7** of the foundation brief's new variables. G and H were the
+two the brief called "fully ours" and "highest value per hour". Both returned a negative with a
+named mechanism, and in both cases the mechanism is more useful than a positive would have been.
+
+#### 2.32a G — the definition fails before the data does
+
+The prerequisite is done: under the land rule the instrument chain closes and ETM+ is corrected
+**+0.811 K onto the TIRS scale**. Then Hobday itself is the obstacle.
+
+> Duration is "≥ 5 **consecutive** days above the threshold". Onset rate, decline rate and
+> cumulative intensity are all integrals over a daily axis. **Our record observes 7.34% of
+> calendar days** — 1,133 of them across 42.3 years, median gap 8 days, longest gap 80.
+
+It cannot state that an event lasted twelve days. It saw two of them. **Interpolating to daily
+would manufacture the quantity being measured**, and the registration forbade that in advance.
+
+So the variable splits, and the split is the product:
+
+```text
+  WHEN, and for how long        CRW CoralTemp daily 1985-     ours sees 7.3% of days
+  WHERE, at reef scale          ours at 100 m                 one CRW cell is ~10x the Reserve
+  ------------------------------------------------------------------------------------------
+  neither product does both. The honest deliverable is the PAIR, and that is Tier 2 exactly.
+```
+
+**Hobday on the record that can carry it** — 102 events, 2,176 MHW days, longest **203 days** from
+2020-08-24, most intense **3.69 K** on 2024-08-28, one **Extreme** event (2024-07-07 → 2024-10-02).
+
+**And the number that justifies §B5's warning**, from our own record's exceedance against CRW's
+day-of-year 90th percentile:
+
+| | scenes above the threshold |
+|---|---|
+| harmonised (ETM+ and TM warmed +0.811 K) | **403 of 1,086 = 37.1%** |
+| uncorrected | **223 of 1,086 = 20.5%** |
+| **difference** | **16.6 pp — this IS the cross-sensor correction** |
+
+More than half the archive is TM and ETM+, so correcting those eras nearly doubles the exceedance
+count. Anyone computing an MHW statistic across 2013 without it publishes a number wrong by that
+margin that looks entirely reasonable. ⚠ The exceedance fraction is **not** a heatwave frequency —
+Landsat's cloud-free mid-morning overpasses are not a random sample of days.
+
+⚠ **`marineHeatWaves` 0.28 does not run under NumPy 2** — two one-element-array index assignments
+and `np.NaN`. Three textual fixes are applied at runtime in `heatwaves._detect()`, none touching
+the algorithm, and a synthetic single-excursion series pins that they did not.
+
+#### 2.32b H — a textbook-looking refugia map that the registration killed
+
+`python -m aqaba_chl.thermal.refugia --write`, registered in full **before any scene was read over
+the Reserve** — including §6, which named the confound in advance.
+
+The pattern is everything a refugia map is supposed to be:
+
+```text
+  spatial sd of the mean anomaly ..... 0.620 K   95% CI [0.581, 0.659]   over 550 scenes
+  vs the per-pixel noise floor ....... 0.112 / sqrt(550) = 0.0048 K  -> passes by 100x
+  odd-year vs even-year map .......... r = 0.999 over 142 cells      -> reproduces
+```
+
+And then:
+
+```text
+  mean anomaly vs distance-from-land ... rho = -0.705, p = 1.2e-22, -0.578 K per 100 m
+                                         COOL far from shore, WARM near it
+```
+
+**A 100 m TIRS footprint a hundred metres from a desert coast carries land radiance in its
+point-spread function**, and Jordanian coastal land in summer is far hotter than the sea. This is
+a gradient in *measurement quality*, not in the water — and the standing rule says to test exactly
+that before believing a spatially clustered result.
+
+⚠⚠ **This is the finding, and it is a finding about method.** A 0.620 K pattern reproducing at
+r = 0.999 would survive every check this project runs **except** the one written down before the
+run. Without the pre-registration, the honest reading and the publishable reading are
+indistinguishable — and the publishable one is wrong.
+
+⚠ **The registered 1 km land buffer could not be used here**: the Reserve is 350 m wide, so it
+would delete the entire property. The census reports cell counts at four distances instead of
+choosing one after seeing the map.
+
+**What would make H answerable:** a thermal instrument whose footprint fits inside a 350 m band.
+No free satellite has one. In-water temperature loggers do — a specific, honest thing to want from
+a sensor team, and a much better argument than "we would like your data".
+
+#### 2.32c A process finding: read failures are throttling, and they move the answer
+
+The first H run used 6 workers and lost **102 of 664 scenes** to the Planetary Computer's signing
+endpoint; re-run at 4 workers it lost **27**. The band area moved with it — 2.506 → 2.290 km² —
+because the water mask is built from the scenes themselves, so a thinner scene set gives a noisier
+mask (9 disconnected water bodies against 1). **The verdict is identical under both**, which is the
+only reason the first run's numbers were ever safe to look at. This is the same lesson
+`thermal.archive` recorded in a different place: *usable / rejected-on-criteria / never-read* are
+three different outcomes and the third is not a property of the archive.
+
+---
+
 ---
 
 ## §3 · Still blocked, and what it blocks

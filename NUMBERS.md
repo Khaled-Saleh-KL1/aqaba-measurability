@@ -490,6 +490,126 @@ and it is Variable G's real prerequisite.
 | ERA5 held | **55 files**, 6 variables, **2002–2018 with NO gaps** — 2014 was a failed request, recovered 6/6 | `GULF` | `python -m aqaba_chl.sources.era5` |
 | Global Fishing Watch | **BLOCKED** — HTTP 401, free token not held; coverage **unknown**, not zero | — | `python -m aqaba_chl.sources.gfw` |
 
+### 5b(ix) · The Tier-2 sources — added 2026-08-09, five rows the inventory was missing
+
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| **Argo profiles inside the gulf** | **0**, of **3,370,703** in the global GDAC index | `GULF` (GOA_FULL) | `python -m aqaba_chl.sources.argo` |
+| …the control that says the filter works | **1,844 profiles from 19 floats** in the wider Red Sea | Red Sea | as above |
+| ⚠ the figure this **replaces** | WOD's PFL count. It agreed — and *a count from a different product is not that count* | — | `python -m aqaba_chl.sources.wod` |
+| **GLORYS grid spacing, measured from the held file** | **0.0833° = 8.1 km**, so **3.1 cells across a 25 km gulf** | `GULF` | `python -m aqaba_chl.sources.glorys` |
+| GLORYS held | 1993-01-01 → 2021-06-01, mixed-layer depth only, 24 basins | `GULF` | as above |
+| **Allen Coral Atlas, held tile** | **763 polygons** — 533 benthic, 230 geomorphic; **no time axis** | tile, both coasts | `python -m aqaba_chl.sources.aca` |
+| …Coral/Algae · Rock · Sand · Rubble | 1.805 · 0.408 · 0.028 · 0.002 km² | tile | as above |
+| ⚠ …**Seagrass** | **2 polygons, 673 m²** in the tile (**800 m²** over the Jordanian coast) — **a finding about the Atlas** | tile | as above · [docs/seagrass-mapping-gap.md](docs/seagrass-mapping-gap.md) |
+| **NMP / IUI Eilat CTD record held** | **509 casts**, 4 stations, 2004–2018, 212,076 depth-binned samples | Eilat | `python -m aqaba_chl.sources.nmp` |
+| ⚠ …fluorescence level change, **re-measured** | **median 9.68 → 0.32 → 0.13** across the two documented breaks | Eilat | as above |
+| FAO FishStatJ / GASTAT | **NOT INGESTED, by decision** — national annual tonnage has no in-box count | — | `python -m aqaba_chl.sources.fao` |
+| **Sources in the inventory** | **14** — 11 ok, 1 empty, 2 blocked, 0 errored | — | `python -m aqaba_chl.sources.inventory` |
+
+⚠ **`argo` reports EMPTY, and empty is a Gate 1 ANSWER.** The brief predicted zero floats and
+asked for it to be *measured*; it is now measured against the archive that owns the answer, and
+the Red Sea control rules out a broken filter. ⚠ **CORA itself remains unchecked** — it needs a
+Copernicus account. It ingests Argo, so it cannot contradict this count, but its own row is not
+evidenced.
+
+⚠ **`fao` and `gfw` are both `🔒 blocked` for completely different reasons.** GFW needs a token
+somebody has to register for; FAO needs nothing, and is absent because a national annual total has
+no position inside the box. Do not read the shared status mark as a shared next action.
+
+## 5c · The QC layer — one reliability page per stream
+
+The foundation brief §6 product: *"a one-page measurement-reliability report per stream. That
+artefact is the product."* Generated, never hand-written — [docs/qc/](docs/qc/).
+
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| **Streams registered** | **15** — 9 with a series on disk, 6 with none | — | `python -m aqaba_chl.qc.report` |
+| …carrying SUSPECT or FAIL values | **7 of 9** | — | as above |
+| QARTOD tests wired | **6 from `ioos_qc`** + **1 written here** (multi-variate, test 12) | — | `aqaba_chl/qc/qartod.py` |
+| Per-stream configurations | **13**, each with its thresholds and its deliberate omissions stated | — | as above |
+| Thermal archive, aggregate flags | **1,369 GOOD · 59 SUSPECT · 7 FAIL** of 1,435 scenes (4.60% flagged) | `GULF` | `python -m aqaba_chl.qc.report --stream thermal` |
+| Landsat − CoralTemp, **archive** series | **−0.070 K** [−0.152, +0.012], n = 313 — **agrees** | `RESERVE` cell | as above |
+| WOD surface temperatures failing gross range | **15 of 153** casts — XBT/MBT probe drops | `GULF` | `python -m aqaba_chl.qc.report --stream wod` |
+| PSMSL `-99999` sentinels in the raw files | **11**, station 1022 — dropped by the probe, **kept** by the QC loader on purpose | `GULF` | `python -m aqaba_chl.qc.report --stream psmsl` |
+
+### ⚠⚠ Three faults the layer found in ITSELF, on the first run that printed a flag count
+
+**The layer had been "working" since it was written.** None of these was visible until there was a
+page to print counts onto. All three are pinned by `tests/test_qc.py`.
+
+| Fault | What it did | Where it lives now |
+|---|---|---|
+| **flat-line thresholds in observations, `ioos_qc` wants seconds** | `int(3 / 691181) = 0` → a one-value window → **1,435 of 1,435 scenes FAIL**, and therefore an aggregate of FAIL for the whole record | `qartod.run` converts against the series' own median interval |
+| **rate-of-change configured per hour, passed as per second** | a threshold of **180 K/hour**. It could not fire on any ocean anywhere; the fail threshold was never passed through at all | `qartod.run` divides by 3600 and forwards both |
+| **an RLR gross range applied to metric datum files** | **275 of 275** PSMSL values FAIL — a whole source condemned by a unit-of-datum error | `qartod.sea_level_metric()`, built per station |
+| **`era_step` bootstrapping a difference of MEANS** | **"no detectable step"** across the **77×** fluorometer discontinuity this project documented itself — era 2009-2011 has a median of 0.32 and an sd of **43.9** | `checks.era_step(statistic=...)`; the report runs mean **and** median at every boundary |
+
+⚠ **The fourth row is the one to keep.** A null indicts the implementation as well as the
+hypothesis, and here the implementation was the QC layer denying a defect the project had already
+published a document about.
+
+## 5d · Variables G and H — both ran 2026-08-09, both returned a negative
+
+Registered before either ran: [docs/marine-heatwave-preregistration.md](docs/marine-heatwave-preregistration.md),
+[docs/thermal-refugia-preregistration.md](docs/thermal-refugia-preregistration.md).
+Verdicts and mechanisms: [docs/gate1-new-variables.md](docs/gate1-new-variables.md).
+
+### 5d(i) · G — marine heatwaves
+
+⚠ **Every row needs `--series data/processed/thermal_archive_land.csv`.** Under the registered
+`NON_WATER` buffer rule TIRS is unlinked and the module **exits 2 rather than accumulating**.
+
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| **Instrument chain, land rule** | **CLOSES** — ETM+ corrected **+0.811 K** onto the TIRS scale | `GULF` | `python -m aqaba_chl.thermal.heatwaves --series data/processed/thermal_archive_land.csv` |
+| …TM's own term | **not applied** — TM−ETM+ spans zero; TM inherits ETM+'s correction and carries that width unquantified | `GULF` | as above |
+| **Our record's daily coverage** | **1,133 observed days of 42.3 yr = 7.34%**; median gap 8 d, longest 80 d | `GULF` | as above |
+| **Gate G1b** | ❌ **FAIL** — Hobday's metrics are integrals over consecutive days | — | as above |
+| **Hobday on CRW's daily cell** | **102 events**, **2,176 MHW days**, base 1986–2014 over 14,610 days | `RESERVE` cell | as above |
+| …longest event | **203 d**, from 2020-08-24 | `RESERVE` cell | as above |
+| …most intense | **3.69 K** on 2024-08-28 | `RESERVE` cell | as above |
+| …by category | Moderate 65 · Strong 31 · Severe 5 · **Extreme 1** | `RESERVE` cell | as above |
+| **Exceedance, harmonised** | **403 of 1,086 scenes = 37.1%** above CRW's day-of-year 90th pct | `GULF` | as above |
+| **Exceedance, uncorrected** | **223 of 1,086 = 20.5%** | `GULF` | as above |
+| ⚠ **the gap between those two** | **16.6 pp — that IS the cross-sensor correction** | `GULF` | as above |
+| Our DHW − CRW's published DHW | **−0.489 °C-weeks** [−0.519, −0.459], n = 9,490 | `RESERVE` cell | as above |
+
+⚠ **The exceedance fraction is NOT a heatwave frequency**, and no duration is derivable from it —
+Landsat's cloud-free mid-morning overpasses are not a random sample of days.
+⚠ **The DHW row tests our arithmetic, not our temperature.** Both routes start from CRW's own SST;
+the residual is dominated by the MMM baseline, which is ours over the cached span against CRW's
+1985–1993 standard.
+⚠ **`marineHeatWaves` 0.28 does not run under NumPy 2.** Three textual fixes are applied at
+runtime in `heatwaves._detect()`; none touches the algorithm, and a synthetic single-excursion
+series pins that in `tests/test_heatwaves_refugia.py`.
+
+### 5d(ii) · H — thermal refugia. ⚠⚠ THE PATTERN IS REAL AND THE VERDICT IS STILL NEGATIVE
+
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| Scenes over the Reserve | **664 found, 637 usable, 27 read failures** (4 workers) | `RESERVE` | `python -m aqaba_chl.thermal.refugia --write` |
+| ⚠ …the same run at 6 workers | 562 usable, **102 read failures** — throttling, not archive gaps | — | as above |
+| Constructed band at 120 m | **2.290 km²**, **159 cells**, 142 of them mapped (≥30 scenes) | `RESERVE` | as above |
+| …median scenes per band cell | **523** | `RESERVE` | as above |
+| …cells ≥ 240 m from land | **78** (1.123 km²) | `RESERVE` | as above |
+| **Spatial sd of the mean anomaly** | **0.620 K**, 95% CI [0.581, 0.659], over 550 scenes | `RESERVE` | as above |
+| …range across mapped cells | **−0.863 … +2.067 K** | `RESERVE` | as above |
+| …against the noise floor | 0.112 K / √550 = **0.0048 K** — passes by two orders of magnitude | `RESERVE` | as above |
+| **Odd-year vs even-year map** | **r = 0.999** over 142 cells — reproduces | `RESERVE` | as above |
+| ⚠⚠ **Anomaly vs distance from land** | **rho = −0.705**, p = 1.2e-22, **−0.578 K per 100 m** | `RESERVE` | as above |
+| **Gate H verdict** | ❌ **CONFOUNDED WITH LAND ADJACENCY — not a refugia map** | `RESERVE` | as above |
+
+⚠⚠ **DO NOT QUOTE THE 0.620 K PATTERN AS THERMAL REFUGIA.** It is strong, it reproduces almost
+perfectly, and it is monotone in distance from a hot desert shore — a 100 m TIRS footprint a
+hundred metres from land carries land radiance in its point-spread function. The confound was
+named in §6 of the registration **before any scene was read**, which is the only reason the
+honest reading and the publishable reading are distinguishable at all.
+
+⚠ **The band area depends on the scene set**, because the water mask is built from the scenes:
+the 6-worker run gave 2.506 km² and 9 disconnected water bodies, the 4-worker run 2.290 km² and 1.
+Quote the 4-worker run. The verdict is identical under both.
+
 ---
 
 ## 6 · RETIRED — do not quote any of these
