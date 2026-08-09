@@ -1,6 +1,6 @@
 # Figure spec — every visual, the command that makes it, and the caveat that travels with it
 
-> **Status:** `[spec]` — **no figure below exists yet**; `aqaba_chl/figures.py` is unwritten
+> **Status:** **Tier 1 (F1–F3) BUILT** 2026-08-09 in `aqaba_chl/figures/` (`python -m aqaba_chl.figures --all`); Tier 2 (F4–F7) still `[spec]`
 > **Last verified:** 2026-08-08 against the data artefacts each figure reads
 > **Owns:** one row per visual — its claim, its input, its scope, and the caveat it must carry
 > **Does not own:** the narrative ([mvp-demo-brief.md](mvp-demo-brief.md)) · the canonical values
@@ -63,6 +63,20 @@ what gets screenshotted out of context.
 ---
 
 ## Tier 1 — the demo spine. Build these three first, in this order
+
+> ✅ **BUILT** 2026-08-09 — `aqaba_chl/figures/{_style,f1_cross_sensor,f2_two_routes,f3_archive}.py`,
+> registry + CLI in `figures/__init__.py`, guarded by `tests/test_figures.py`. Every value is
+> computed live and stamped with its command; three things differ from the rows below, because a
+> number is real only if a command prints it and these are what the commands now print:
+> - **F1** blocked offset is **+0.262 K, CI [+0.126, +0.406]** on the current archive (the +0.276 K
+>   below was an earlier run); the naive read is +0.34 K.
+> - **F2** is stamped `python -m aqaba_chl.figures --only f2_two_routes`, not `sources.crw`: that
+>   command runs the coverage probe and never reaches `cross_check_against_landsat`. That function
+>   was also fitting each climatology on its **own** span, which a CRW cache reaching to 1986 turned
+>   into a spurious −0.46 K "disagreement" — fixed to a **shared baseline** (`docs/decisions.md`
+>   2026-08-09), now **−0.045 K, CI [−0.132, +0.042], n = 283, r = 0.72 — agrees**.
+> - **F3** scopes its y-view to the physical SST range and states the **4 gross-range-fail scenes**
+>   left off-scale, rather than letting an ~80 °C bad scene compress the record.
 
 ### F1 · The QC layer catching a real bias — **the strongest figure the project has**
 

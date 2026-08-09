@@ -339,13 +339,24 @@ def cross_check_against_landsat() -> dict:
 
     from ..qc.checks import two_routes
 
-    crw = gridded_series("CRW_SST")
+    crw = gridded_series("CRW_SST").copy()
     if crw.empty:
         return {"status": "no gridded cache — run the year-chunk pull first"}
 
     ls = pd.read_csv(config.PROCESSED / "thermal_pixel_noise.csv", parse_dates=["date"])
     ls["day"] = ls.date.dt.normalize()
     ls = ls.groupby("day", as_index=False).mean_C.mean()
+
+    # ⚠⚠ SHARED BASELINE — fit both day-of-year climatologies on the SAME window, or the difference
+    # of anomalies measures the gap between two baselines, not between two products. A CRW cache
+    # reaching back to 1986 sits below a recent Landsat mean over a warming basin, so fitting each
+    # on its own span returned a spurious ~−0.46 K "disagreement"; restricted to the overlap it is
+    # ~−0.045 K, agreeing with the published −0.043 K. See docs/decisions.md 2026-08-09 — this is
+    # the failure mode that rule was written for, and it reappeared here on a fuller cache.
+    lo = max(crw.time.min(), ls.day.min())
+    hi = min(crw.time.max(), ls.day.max())
+    crw = crw[(crw.time >= lo) & (crw.time <= hi)].copy()
+    ls = ls[(ls.day >= lo) & (ls.day <= hi)].copy()
 
     def anom(t: pd.Series, y: pd.Series) -> pd.Series:
         w = 2 * np.pi * t.dt.dayofyear.to_numpy(float) / 365.25
@@ -370,5 +381,8 @@ def cross_check_against_landsat() -> dict:
     r = float(np.corrcoef(j.anom_ls, j.anom_crw)[0, 1])
     return {"status": "ok", "n_pairs": len(j),
             "span": (str(j.day.min().date()), str(j.day.max().date())),
+            "baseline_window": (str(lo.date()), str(hi.date())),
             "raw_mean_difference_K": float((j.mean_C - j.CRW_SST).mean()),
-            "absolute": absolute, "anomaly": anomalies, "anomaly_correlation": r}
+            "absolute": absolute, "anomaly": anomalies, "anomaly_correlation": r,
+            "landsat_anom": j.set_index("day").anom_ls,
+            "coraltemp_anom": j.set_index("day").anom_crw}
