@@ -439,11 +439,36 @@ number of surveys. There is no time axis in these data.
 ⚠ Holds for M2/S2/N2/K1/K2. Minor constituents (2N2, J1, M4, S1) spread 30–150 min of phase.
 ⚠ A **covariate, not a correction**. Landsat coverage is 2013– only (the thermal scene census).
 
-### 5b(vi) · Cross-sensor calibration — the QC layer's first application
+### 5b(vi) · The thermal archive — 42 years processed
+
+| Figure | Value | scope | Command |
+|---|---|---|---|
+| **Usable scenes, registered criteria** | **1,435**, 1984-04-15 → 2026-07-24 | `GULF` (patch) | `python -m aqaba_chl.thermal.archive` |
+| …by instrument | TM 770 · ETM+ 96 · TIRS 569 | as above | as above |
+| ⚠ Years with no usable scene | **2012 only** | as above | as above |
+| **Usable scenes, `--distance-from land`** | **1,909**; ETM+ 96 → **583**, spanning 1999–2023 | as above | `... --distance-from land` |
+| ⚠ 2012 under the land rule | **0 → 25 scenes** | as above | as above |
+| SLC-off scenes recovered | 486 of 583 ETM+ | as above | as above |
+| Instrument gsd, from asset metadata | TM **120 m** · ETM+ **60 m** · TIRS **100 m** (grid is 30 m for all) | — | as above |
+
+⚠ **The `_common` (120 m) columns are the only cross-sensor-comparable ones.** `_native` is each
+sensor's own footprint. ⚠ `NON_WATER` is the registered default; the land rule is **not a no-op**
+and moves figures on any scene with edge nodata.
+
+⚠ **1,909 / ETM+ 583 / TIRS 532 are slightly low** — 67 read failures in that run are unrecovered.
+
+### 5b(vii) · Cross-sensor calibration — the QC layer's first application
 
 | Figure | Value | scope | Command |
 |---|---|---|---|
 | **Landsat 8 − Landsat 9** | **+0.276 K**, CI **[+0.102, +0.449]**, 19/22 blocks positive | `GULF` | `python -m aqaba_chl.qc.cross_sensor` |
+| **ETM+ − TIRS** | **−0.811 K**, CI **[−1.081, −0.556]**, 3/24 blocks positive | `GULF` | `... --series data/processed/thermal_archive_land.csv` |
+| TM − ETM+ | −0.078 K, CI [−0.701, +0.309] — **spans zero** | `GULF` | as above |
+| ⚠ SLC-off sampling artefact — the bound | **+0.110 K**, CI [−0.065, +0.302] — spans zero | `GULF` | as above |
+
+⚠⚠ **−0.811 K is ~7× the 0.112 K noise floor and DHW accumulates.** Correct it before any
+cross-era product, or do not cross 2013. ⚠ It is **measured, not explained** — the within-era
+slope test declines to call it an artefact. Do not quote it as a published sensor bias.
 | …against the per-pixel noise floor | **2.5×** the 0.112 K floor — **resolvable, must be corrected** | `GULF` | as above |
 | Within-era slope test | **the artefact signature** — a step with no within-era slope | `GULF` | as above |
 | ⚠ Naive ±8 d pairing would say | ~~+0.424 K~~, sd 0.989 — dominated by real change over the gap | — | as above |
@@ -454,7 +479,7 @@ number of surveys. There is no time axis in these data.
 can be tested today; L5/L7 and L7/L8 need scenes nobody has downloaded. That is **ingest work**,
 and it is Variable G's real prerequisite.
 
-### 5b(vii) · Matchup ladder, ERA5 and the blocked row
+### 5b(viii) · Matchup ladder, ERA5 and the blocked row
 
 | Figure | Value | scope | Command |
 |---|---|---|---|
@@ -462,7 +487,7 @@ and it is Variable G's real prerequisite.
 | Bias CI, naive over pairs | [−0.846, +0.462] | `GULF` | as above |
 | ⚠ Bias CI, **cast-clustered** — the honest one | **[−0.957, +0.430]** — wider; both span zero | `GULF` | as above |
 | Ladder at ±1 d / ±2 d | **flat by construction** — the table is same-day only | — | as above |
-| ERA5 held | 49 files, 6 variables, 2002–2018; **2014 was a failed request, retried and downloading** | `GULF` | `python -m aqaba_chl.sources.era5` |
+| ERA5 held | **55 files**, 6 variables, **2002–2018 with NO gaps** — 2014 was a failed request, recovered 6/6 | `GULF` | `python -m aqaba_chl.sources.era5` |
 | Global Fishing Watch | **BLOCKED** — HTTP 401, free token not held; coverage **unknown**, not zero | — | `python -m aqaba_chl.sources.gfw` |
 
 ---
