@@ -29,11 +29,14 @@ API on 2026-08-08. A probe that trusted the empty list would report "no taxa" ov
 
 from __future__ import annotations
 
+import logging
 import sys
 
 from . import BOXES, Role, SourceRecord, Status, box_wkt
 from ._cli import errored, run
 from ._http import cache_dir, get_json
+
+log = logging.getLogger(__name__)
 
 NAME = "GBIF"
 URL = "https://www.gbif.org"
@@ -132,6 +135,18 @@ PAGE = 300
 OCC_FIELDS = ("key", "decimalLongitude", "decimalLatitude", "eventDate", "year",
               "scientificName", "basisOfRecord", "classKey")
 
+#: Attempts per page before a page is given up on. ⚠⚠ **The first version of this function had
+#: none, and it cost the whole pull.** 334 sequential requests ran for about three hours, one of
+#: them hit a read timeout, the exception propagated out of the loop, and **every page already
+#: fetched was discarded** — three hours of work thrown away by one transient socket. A long
+#: sequential download without per-request retry is not a download, it is a lottery.
+PAGE_ATTEMPTS = 4
+
+#: Pages between checkpoint writes. ⚠ The partial file is what makes a killed or timed-out run
+#: resumable instead of wasted, and it is the same *usable / rejected / never read* discipline the
+#: rest of this project applies to scenes — here applied to pages.
+CHECKPOINT_EVERY = 20
+
 
 def occurrences(box_name: str = "GOA_FULL", *, limit: int = MAX_OFFSET, refresh: bool = False,
                 fetch: bool = True):
@@ -161,16 +176,60 @@ def occurrences(box_name: str = "GOA_FULL", *, limit: int = MAX_OFFSET, refresh:
             f"no cached GBIF occurrences at {dest} — run "
             "python -c 'from aqaba_chl.sources import gbif; gbif.occurrences()'")
 
+    import time
+
     wkt = box_wkt(BOXES[box_name])
+    part = dest.with_suffix(".partial.parquet")
+
+    # Resume from a checkpoint if one is there. ⚠ Offsets are the resume key, not row counts:
+    # GBIF's ordering is stable within a query, so re-requesting from the last completed offset
+    # returns the same records — but a page that returned fewer rows than PAGE would desync a
+    # row-count-based resume.
     rows: list[dict] = []
-    for offset in range(0, min(limit, MAX_OFFSET), PAGE):
-        r = requests.get(API, params={"geometry": wkt, "limit": PAGE, "offset": offset},
-                         timeout=180, headers={"User-Agent": USER_AGENT})
-        r.raise_for_status()
-        j = r.json()
+    start = 0
+    if part.exists() and not refresh:
+        prev = pd.read_parquet(part)
+        rows = prev.to_dict("records")
+        start = int(prev.attrs.get("next_offset", len(prev)))
+        log.info("resuming the GBIF pull at offset %d with %d rows already held", start, len(rows))
+
+    failed: list[int] = []
+    for offset in range(start, min(limit, MAX_OFFSET), PAGE):
+        j = None
+        for attempt in range(PAGE_ATTEMPTS):
+            try:
+                r = requests.get(API, params={"geometry": wkt, "limit": PAGE, "offset": offset},
+                                 timeout=180, headers={"User-Agent": USER_AGENT})
+                r.raise_for_status()
+                j = r.json()
+                break
+            except Exception as exc:  # noqa: BLE001 — a transient socket is not a coverage answer
+                if attempt == PAGE_ATTEMPTS - 1:
+                    # ⚠⚠ NEVER let this abort the loop. One timed-out page is one page; raising
+                    # here is what discarded three hours of a completed pull on 2026-08-09.
+                    log.warning("offset %d gave up after %d attempts (%s) — page SKIPPED, "
+                                "not counted as absent", offset, PAGE_ATTEMPTS, type(exc).__name__)
+                    failed.append(offset)
+                else:
+                    time.sleep(2.0 * (attempt + 1))
+        if j is None:
+            continue
         rows += [{k: rec.get(k) for k in OCC_FIELDS} for rec in j.get("results", [])]
+        if offset and offset % (PAGE * CHECKPOINT_EVERY) == 0:
+            cp = pd.DataFrame(rows)
+            cp.attrs["next_offset"] = offset + PAGE
+            cp.to_parquet(part, index=False)
         if j.get("endOfRecords"):
             break
+
     d = pd.DataFrame(rows)
+    # ⚠ The skipped pages are recorded ON the artefact. A sample with holes in it is still a
+    # usable sample for coordinate and date faults — but "we fetched everything" and "we fetched
+    # everything except eleven pages" are different statements and only one of them is true.
+    d.attrs["pages_skipped"] = failed
     d.to_parquet(dest, index=False)
+    if failed:
+        log.warning("%d of %d pages were skipped after retries: offsets %s",
+                    len(failed), len(range(start, min(limit, MAX_OFFSET), PAGE)), failed[:10])
+    part.unlink(missing_ok=True)
     return d
