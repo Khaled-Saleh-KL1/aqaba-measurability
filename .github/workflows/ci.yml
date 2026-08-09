@@ -16,11 +16,13 @@ jobs:
           python-version: "3.11"
           cache: pip
 
-      # Core + dev extras only. The ingest/model/app extras are heavy and none of them
-      # are needed to prove the data contract holds — keep CI under a minute so people
-      # actually watch it.
+      # Core + dev + geo. The ingest/model/app extras are heavy and none of them are needed
+      # to prove the data contract holds — keep CI under a minute so people actually watch it.
+      # geo is the exception: pyproj is one fast wheel, and without it the Reserve CRS tests
+      # skip — which is the same as not having them, since a mislabelled CRS puts the polygon
+      # 3,000 km from Aqaba and that IS the data contract.
       - name: Install
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev,geo]"
 
       - name: Lint
         run: ruff check aqaba_chl tests

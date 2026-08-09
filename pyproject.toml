@@ -29,6 +29,14 @@ ingest = [
     # ⚠ that file is a credential and never belongs in this repo.
     "cdsapi>=0.7",
 ]
+# Reprojection, wherever a coordinate crosses a CRS boundary — benthic/, coastal/, sar/,
+# sources/water.py and qc/checks.py all reach for it. It was an undeclared import until
+# 2026-08-09: present in every dev's environment as a transitive of something else, absent
+# in CI, so the Reserve CRS tests failed there and nowhere else. One self-contained wheel,
+# no system PROJ needed — cheap enough that CI installs it and runs those tests for real.
+geo = [
+    "pyproj>=3.6",
+]
 # The multi-source layer (aqaba_chl/sources/) — the Day-1 inventory probes.
 # Deliberately tiny: the whole point of that layer is that a coverage question costs an HTTP
 # call, so anything heavy belongs in the gate that consumes the source, not in the probe.

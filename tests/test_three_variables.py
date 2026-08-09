@@ -22,6 +22,7 @@ import inspect
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from aqaba_chl import pc
 from aqaba_chl.coastal import composites as C
@@ -498,6 +499,11 @@ def test_a_split_wind_store_merges_and_reports_its_seam(tmp_path):
     import warnings
 
     import xarray as xr
+
+    # open_mfdataset chunks through dask, which ships with the `ingest` extra that CI does
+    # not install. This exercises the ingest path rather than the data contract, so it skips
+    # there rather than earning dask a place in the install.
+    pytest.importorskip("dask", reason="the multi-file merge needs the `ingest` extra")
 
     from aqaba_chl.ingest import era5_aux as A
 
