@@ -117,3 +117,60 @@ def probe(*, refresh: bool = False) -> SourceRecord:
 
 if __name__ == "__main__":
     sys.exit(run(probe, __doc__))
+
+
+# ---------------------------------------------------------------------------------------
+# Per-record access — a SAMPLE, and the cap is stated wherever the numbers are used
+# ---------------------------------------------------------------------------------------
+#: ⚠⚠ **GBIF's search API refuses an offset past 100,000** (the download API is the route to the
+#: whole set, and it queues a job and emails a link). The box holds 222,136 records, so anything
+#: this function returns is a SAMPLE of at most 45% of them and every figure derived from it has
+#: to say so. :mod:`aqaba_chl.qc.report` prints the cap next to the flag counts.
+MAX_OFFSET = 100_000
+PAGE = 300
+
+OCC_FIELDS = ("key", "decimalLongitude", "decimalLatitude", "eventDate", "year",
+              "scientificName", "basisOfRecord", "classKey")
+
+
+def occurrences(box_name: str = "GOA_FULL", *, limit: int = MAX_OFFSET, refresh: bool = False,
+                fetch: bool = True):
+    """A capped sample of in-box occurrences, cached to one parquet. Needs ``pyarrow``.
+
+    ``fetch=False`` reads the cache or raises — see :func:`aqaba_chl.sources.obis.occurrences`.
+
+    ⚠ **Ordered by GBIF's internal relevance, not randomly and not by date**, so this is a sample
+    in the sense of "the first N the API will hand over" and not in the statistical sense. It is
+    adequate for finding coordinate and date faults, which do not depend on the sampling frame,
+    and it is **not** adequate for any count, share or trend. The report uses it for the former
+    only.
+    """
+    import pandas as pd
+    import requests
+
+    from ._http import USER_AGENT
+
+    dest = cache_dir("gbif") / f"occurrences_{box_name}_{limit}.parquet"
+    if dest.exists() and not refresh:
+        return pd.read_parquet(dest)
+    if not fetch:
+        # ⚠ The QC layer's loaders never go to the wire — a reliability report has to be
+        # re-derivable from the bytes on disk, and one that quietly re-downloaded would
+        # describe a different record from the inventory row beside it.
+        raise FileNotFoundError(
+            f"no cached GBIF occurrences at {dest} — run "
+            "python -c 'from aqaba_chl.sources import gbif; gbif.occurrences()'")
+
+    wkt = box_wkt(BOXES[box_name])
+    rows: list[dict] = []
+    for offset in range(0, min(limit, MAX_OFFSET), PAGE):
+        r = requests.get(API, params={"geometry": wkt, "limit": PAGE, "offset": offset},
+                         timeout=180, headers={"User-Agent": USER_AGENT})
+        r.raise_for_status()
+        j = r.json()
+        rows += [{k: rec.get(k) for k in OCC_FIELDS} for rec in j.get("results", [])]
+        if j.get("endOfRecords"):
+            break
+    d = pd.DataFrame(rows)
+    d.to_parquet(dest, index=False)
+    return d

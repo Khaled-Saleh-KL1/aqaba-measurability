@@ -235,6 +235,34 @@ GRIDDED_ERDDAP = "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csv
 RESERVE_CELL_LAT, RESERVE_CELL_LON = 29.425, 34.975
 
 
+#: The gridded variables this project pulls, and what each is for.
+GRIDDED_VARS = ("CRW_SST", "CRW_SSTANOMALY", "CRW_DHW", "CRW_HOTSPOT")
+
+
+def fetch_gridded_year(var: str, year: int, *, refresh: bool = False):
+    """One variable-year of the 5 km grid at the Reserve cell, cached as CSV.
+
+    ⚠ **Pulled by YEAR because the PacIOOS ERDDAP takes ~1-2 minutes per variable-year even for a
+    single cell**, and a whole-record request times out rather than being slow. The chunking is a
+    property of the server, not a preference; see ``docs/rebuild-log.md``.
+
+    ⚠ The griddap subset syntax indexes by COORDINATE VALUE in parentheses, not by array index.
+    ``[(29.425)]`` is the cell containing that latitude; ``[29]`` would be the 30th row of the
+    global grid, somewhere in the Pacific, and it returns a perfectly valid series.
+    """
+    dest = GRIDDED_DIR / f"{var}_{year}.csv"
+    if dest.exists() and dest.stat().st_size > 0 and not refresh:
+        return dest
+    url = (f"{GRIDDED_ERDDAP}?{var}"
+           f"[({year}-01-01T12:00:00Z):1:({year}-12-31T12:00:00Z)]"
+           f"[({RESERVE_CELL_LAT}):1:({RESERVE_CELL_LAT})]"
+           f"[({RESERVE_CELL_LON}):1:({RESERVE_CELL_LON})]")
+    GRIDDED_DIR.mkdir(parents=True, exist_ok=True)
+    from ._http import download
+
+    return download(url, dest, refresh=refresh, timeout=600)
+
+
 def gridded_series(var: str = "CRW_SST"):
     """Whatever year-chunks of the gridded product are cached, concatenated. No network.
 

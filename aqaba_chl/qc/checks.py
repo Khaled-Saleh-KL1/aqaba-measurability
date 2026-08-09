@@ -19,7 +19,7 @@ from . import Flag
 # ---------------------------------------------------------------------------------------
 
 def era_step(t: pd.Series, y: pd.Series, era: pd.Series, *,
-             n_boot: int = 10_000, seed: int = 20260808) -> dict:
+             n_boot: int = 10_000, seed: int = 20260808, statistic: str = "mean") -> dict:
     """Is the jump between eras an artefact, or the continuation of a trend?
 
     ⚠⚠ **A step by itself is not evidence of an artefact.** Two eras of a warming record will
@@ -34,8 +34,25 @@ def era_step(t: pd.Series, y: pd.Series, era: pd.Series, *,
 
     ``era`` labels each observation. Returns the between-era difference with a bootstrap CI, the
     per-era slopes with CIs, and a verdict that names which of the two cases holds.
+
+    ⚠⚠ **``statistic="mean"`` MISSED THE FLUOROMETER BREAK, WHICH IS THE INCIDENT THIS FUNCTION
+    WAS WRITTEN FOR — measured 2026-08-09.** Surface fluorescence in the NMP record has a median
+    of 9.68 before the break and 0.32 after it, a 30x drop; the 2009-2011 era also carries values
+    up to 482 against a median of 0.32, giving it a **standard deviation of 43.9**. A bootstrap on
+    the difference of *means* over that tail returns a CI three orders of magnitude wide, spans
+    zero, and reports **"no detectable step"** on the exact record whose discontinuity this
+    project documented. The standing rule applies to our own code: *a null indicts the
+    implementation as well as the hypothesis.*
+
+    ``statistic="median"`` bootstraps the difference of medians instead and finds it. Neither is
+    the right default for every stream, so :mod:`aqaba_chl.qc.report` **runs both at every
+    boundary and prints both**, and their disagreement is itself reported — a heavy tail that
+    hides a step from the mean is a property of the record worth knowing about.
     """
     rng = np.random.default_rng(seed)
+    if statistic not in ("mean", "median"):
+        raise ValueError(f"statistic must be 'mean' or 'median', not {statistic!r}")
+    stat = np.mean if statistic == "mean" else np.median
     df = pd.DataFrame({"t": pd.to_numeric(t), "y": y, "era": era}).dropna()
     labels = list(pd.unique(df.era))
     if len(labels) < 2:
@@ -56,24 +73,25 @@ def era_step(t: pd.Series, y: pd.Series, era: pd.Series, *,
 
     a, b = labels[0], labels[1]
     ya, yb = df[df.era == a].y.to_numpy(float), df[df.era == b].y.to_numpy(float)
-    obs = float(ya.mean() - yb.mean())
-    boot = np.array([rng.choice(ya, len(ya), True).mean() - rng.choice(yb, len(yb), True).mean()
+    obs = float(stat(ya) - stat(yb))
+    boot = np.array([stat(rng.choice(ya, len(ya), True)) - stat(rng.choice(yb, len(yb), True))
                      for _ in range(n_boot)])
     lo, hi = (float(v) for v in np.percentile(boot, [2.5, 97.5]))
 
     step_real = lo * hi > 0
     any_slope = any(s and s["lo"] * s["hi"] > 0 for s in slopes.values() if s)
+    tag = f" ({statistic})"
     if not step_real:
-        flag, verdict = Flag.GOOD, f"no detectable step between {a} and {b}"
+        flag, verdict = Flag.GOOD, f"no detectable step{tag} between {a} and {b}"
     elif any_slope:
         flag = Flag.SUSPECT
-        verdict = (f"step {obs:+.3f} between {a} and {b}, but a within-era slope exists — "
+        verdict = (f"step{tag} {obs:+.3f} between {a} and {b}, but a within-era slope exists — "
                    "consistent with a trend, NOT established as an artefact")
     else:
         flag = Flag.FAIL
-        verdict = (f"step {obs:+.3f} between {a} and {b} with NO within-era slope in either "
+        verdict = (f"step{tag} {obs:+.3f} between {a} and {b} with NO within-era slope in either "
                    "— the artefact signature")
-    return {"flag": flag, "verdict": verdict, "step": obs, "ci": (lo, hi),
+    return {"flag": flag, "verdict": verdict, "step": obs, "ci": (lo, hi), "statistic": statistic,
             "slopes": slopes, "eras": (a, b)}
 
 

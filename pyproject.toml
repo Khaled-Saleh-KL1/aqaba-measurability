@@ -38,6 +38,20 @@ sources = [
     "requests>=2.31",
     "wodpy>=1.6",
 ]
+# The quality-control layer (aqaba_chl/qc/) and the variables built on it.
+#   ioos_qc          NOAA IOOS's QARTOD tests. We supply the per-stream thresholds and NOT the
+#                    tests — a hand-rolled spike test that disagrees with the reference by one
+#                    flag is worse than useless in a report meant to be trusted.
+#   marineHeatWaves  Eric Oliver's Hobday et al. (2016) implementation, the one the paper is
+#                    distributed with. ⚠ PyPI carries no release; it installs from git, and
+#                    ⚠⚠ 0.28 predates NumPy 2 and does not run on it — aqaba_chl.thermal.
+#                    heatwaves._detect() applies three textual fixes at runtime and explains
+#                    each. Delete that function if upstream ever ships a NumPy 2 release.
+qc = [
+    "ioos_qc>=2.3",
+    "scikit-learn>=1.4",            # a transitive requirement of ioos_qc's config layer
+    "marineHeatWaves @ git+https://github.com/ecjoliver/marineHeatWaves.git",
+]
 # Dev C (C1, C2, C3). xlrd reads the Sea-Bird CTD .xls casts — the legacy BIFF format,
 # which openpyxl cannot open. pyarrow is what writes and reads nmp_insitu.parquet, the
 # table C2 and C3 both consume.
