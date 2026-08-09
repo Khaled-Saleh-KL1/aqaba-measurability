@@ -61,6 +61,12 @@ dist/
 .vscode/
 .idea/
 
+
+# Playwright MCP session artifacts (page snapshots, console logs). Written into the repo
+# root by the browser tooling; never part of the project. Added by C1, which used a real
+# browser to establish that the NMP download host blocks automated clients.
+.playwright-mcp/
+
 # >>> planning-flow tasks handoff >>>
 # Task files stay local until assigned; per-person folders are tracked, so the
 # team sees who holds what without committing an unassigned backlog.
@@ -68,14 +74,9 @@ dist/
 # folder is re-included by name — git will not descend into a directory whose parent
 # pattern excluded it, and a negation under an excluded parent silently does nothing.
 docs/tasks/*
-!docs/tasks/Khaled/
-!docs/tasks/Yaman/
 !docs/tasks/Ezz/
-!docs/tasks/Mahmoud/
 !docs/tasks/Hamzeh/
+!docs/tasks/Khaled/
+!docs/tasks/Mahmoud/
+!docs/tasks/Yaman/
 # <<< planning-flow tasks handoff <<<
-
-# Playwright MCP session artifacts (page snapshots, console logs). Written into the repo
-# root by the browser tooling; never part of the project. Added by C1, which used a real
-# browser to establish that the NMP download host blocks automated clients.
-.playwright-mcp/

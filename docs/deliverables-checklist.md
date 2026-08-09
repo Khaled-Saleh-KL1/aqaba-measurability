@@ -17,10 +17,16 @@
 > **Two things a person could open today:** [`docs/qc/`](qc/README.md) (A-4, 15 stream pages +
 > index) and [`source-inventory.md`](source-inventory.md) (BUN-3, 14 rows). Nothing else.
 >
-> **Tier 0: one of six clear.** B-1 done. B-2 has **67 unrecovered read failures**
-> (`NUMBERS.md` §"1,909 / ETM+ 583 / TIRS 532"). B-3 has **2 UNVERIFIED** (PSMSL, Allen Coral
-> Atlas — and NMP/IUI, named below as a third, is **not in the audit's 10 sources at all**).
-> B-4/B-5 are owner actions, untouched. **B-6 did not exist and is being built now.**
+> **Tier 0: five of six clear.** B-1 done · **B-6 built** · **B-3 retired** (the project is going
+> forward as EU/UN-funded science, so commercial licensing gates nothing and the field is gone from
+> §0) · **B-4 and B-5 credentials held and verified 2026-08-09**. Only **B-2** remains: **67
+> unrecovered read failures** (`NUMBERS.md` §"1,909 / ETM+ 583 / TIRS 532").
+>
+> ⚠⚠ **A held credential is not a measured row, and the two must not be conflated.** B-4 and B-5
+> cleared the *blocker*; both probes still land on **unwritten code**. GFW reports `ERROR` with the
+> token present, and CORA has no code path at all. **Neither coverage number exists yet** — and
+> `UNKNOWN because nobody has written the query` is a different kind of absent from `UNKNOWN because
+> nobody has a login`, which is the distinction §0 bans collapsing.
 >
 > ⚠ **A-7 is the weakest item here and the box count hides it.** It has no discharge-specific code,
 > no brine or plume work, and no row in `NUMBERS.md`; its one number (0.112 K) is borrowed whole
@@ -38,13 +44,12 @@
 
 A capability is not a deliverable. A deliverable is an artefact with a name, a format, an audience, and a command that regenerates it.
 
-**Every artefact carries these five, on the artefact itself, not in a side note:**
+**Every artefact carries these four, on the artefact itself, not in a side note:**
 
 | Field | Why |
 |---|---|
 | **The command that produces it** | A number is real only if a command prints it. One headline in this project lived in four markdown files and no code |
 | **Scope** | Gazetted Reserve · stretch box · gulf · basin. These are different claims and have been blurred once already |
-| **Licence** | Six of ten sources cannot enter a paid deliverable unchanged. `UNVERIFIED` is a distinct status and must never look like a licence |
 | **Provenance tier** | `ORIGINATE` (we measured it) · `INGEST+ADD` (someone measured, we QC'd and fused) · `SERVE-AS-CONTEXT` (someone else's number, attributed) |
 | **Fitness verdict, separate from the flag verdict** | A clean flag table is a statement about values, not about fitness for a purpose. ERA5 flags CLEAN and every cell over this water is part land |
 
@@ -65,18 +70,30 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
   *Done when:* the read-failure count is zero or explained, and the count is printed by `main()`.
   *Cost:* ~1 h engineering.
 
-- [ ] **B-3 · Licence verification — three UNVERIFIED**
-  PSMSL, Allen Coral Atlas, NMP/IUI. None blocks research; all three block a paid deliverable.
-  *Done when:* each row reads a real licence or an explicit "no licence text published, treat as restricted".
-  *Owner action.*
+- [x] **B-3 · RETIRED 2026-08-09 — no longer a blocker**
+  This project is being taken forward as **scientific work under EU/UN funding**, so "can this
+  enter a *paid* deliverable" is no longer a question any artefact has to answer, and the three
+  UNVERIFIED rows stop gating anything. ⚠ **Attribution is a separate duty and it survives** —
+  CC-BY and citation requirements are conditions of *use*, not of sale, and they stay recorded in
+  [`source-inventory.md`](source-inventory.md), which is unchanged. Retired, not deleted: the
+  audit that produced the verdicts still runs (`python -m aqaba_chl.sources.licences`).
 
-- [ ] **B-4 · Global Fishing Watch token**
-  Free. Variable K is blocked on it and coverage is unknown, not zero.
-  *Owner action.*
+- [x] **B-4 · Global Fishing Watch token** — ✅ **HELD 2026-08-09, and verified against the live API.**
+  Stored in the gitignored `.env` as `GFW_API_TOKEN`. Proven authenticating, not just present:
+  the same endpoint returns **HTTP 401 without it and 422 with it**, and a real vessel query
+  returns **HTTP 200** — Jordanian-flagged tug `AQABA`, 1,873,212 AIS messages, 2012 → 2026.
+  ⚠ **The blocker is cleared; the work is not.** `sources/gfw.py`'s authenticated branch is
+  `[untested]` and unwritten — it calls `head_ok()` **without** the token, so its HTTP 401 was
+  never evidence about the token. The probe now reports `ERROR`, *"this probe's authenticated path
+  is unwritten"*. **Coverage is still UNKNOWN and must not be reported until the 4wings report call
+  exists.**
 
-- [ ] **B-5 · Copernicus Marine account**
-  CORA's row is unevidenced. It ingests Argo so it cannot contradict the zero, but nobody has checked.
-  *Owner action.*
+- [x] **B-5 · Copernicus Marine account** — ✅ **HELD 2026-08-09.**
+  `copernicusmarine login` written to `$HOME/.copernicusmarine/`; `--check-credentials-valid`
+  returns *valid*. ⚠ **CORA's row is still unevidenced**, because `sources/argo.py` has **no CORA
+  code path at all** — it measures the Argo GDAC index directly (no account needed) and reports
+  CORA's access state separately, which is why it still prints *"CORA was NOT checked"*. The
+  account makes the check possible; nothing performs it yet.
 
 - [x] **B-6 · Known-answer regression suite** — ✅ **BUILT 2026-08-09.**
   [`aqaba_chl/qc/known_answers.py`](../aqaba_chl/qc/known_answers.py) holds the catalogue as **21
@@ -104,7 +121,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ---
 
-## 2. TIER A — The core seven. Licence-clean, validated, sellable
+## 2. TIER A — The core seven. Validated, and defensible to a reviewer
 
 ### A-1 · Sea temperature, reef scale
 
@@ -115,7 +132,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 - [ ] **The distinction that must be explicit:** absolute accuracy is for comparing to a thermometer; spatial noise is for comparing pixel to pixel. Mapping rests on the second
 - [ ] **Audience:** ASEZA, desalination lenders, reef managers
 - [ ] **Preconditions:** B-1, B-2
-- [ ] **Done when:** one command regenerates the stack, the series and the report, and the report states scope, licence, tier and fitness
+- [ ] **Done when:** one command regenerates the stack, the series and the report, and the report states scope, tier and fitness
 
 ### A-2 · Degree Heating Weeks
 
@@ -124,9 +141,8 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 - [ ] **Contents:** DHW time series; the validation against NOAA's published product; the MMM baseline used and why
 - [ ] **Numbers:** agreement **−0.049 °C-weeks [−0.052, −0.047], n = 15,096** · the earlier −0.489 on the wrong base, kept as the worked example
 - [ ] **The story on the artefact:** the module predicted its own residual was the MMM baseline; the backfill made that testable and it was right
-- [ ] **⚠ Licence:** the pre-2002 portion is Met Office OSTIA, academic only. **Scope any commercial use to post-2002 and say so on the artefact**
 - [ ] **Audience:** anyone who currently trusts a DHW number
-- [ ] **Done when:** the validation number is printed by a command and the licence boundary is stated at the top, not the bottom
+- [ ] **Done when:** the validation number is printed by a command, and the MMM baseline it rests on is stated at the top, not the bottom
 
 ### A-3 · Cross-sensor harmonisation ← **the generalisable one**
 
@@ -144,7 +160,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 **Status 2026-08-09:** ✅ capability · 🟡 **artefact PART-BUILT — the furthest-along item here, and its precondition is now clear.** [`docs/qc/`](qc/README.md) holds 15 stream pages + an index, generated by `python -m aqaba_chl.qc.report --write`. **B-6 is DONE**, so the index now carries a *"Has the instrument itself been tested?"* section naming all four own-code defects and the 17-of-21 guarded count. **Still missing:** `reliability_summary.md`, and the per-stream **fitness verdict as its own field** — §3 of each page carries the distinction in prose, which is not the same as a verdict a reader can scan
 - [ ] **Artefact:** `docs/qc/` — 15 stream pages + `README.md` + `reliability_summary.md`
-- [ ] **Contents per stream:** flag table · **fitness verdict, separate** · span and value count · absence kind if no series · licence · tier · the command
+- [ ] **Contents per stream:** flag table · **fitness verdict, separate** · span and value count · absence kind if no series · tier · the command
 - [ ] **Numbers:** 15 streams, 9 with a series · 14 sources · **21 documented catches, 4 of them in this project's own QC layer**
 - [ ] **The four own-code defects, stated plainly:** `flat_line` in observations where seconds were wanted · `rate_of_change` per hour passed as per second (180 K/h, unfireable) · an RLR datum range applied to metric files · `era_step` on means returning "no step" across a 77× break this project documented itself
 - [ ] **The line that sells it:** *a null indicts the implementation as well as the hypothesis — and it turned out to apply to the instrument that enforces the standing rules*
@@ -202,7 +218,6 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 - [ ] **Numbers — spatial, ours:** 100 m, the only source at reef scale
 - [ ] **⚠ Why it splits, stated on the artefact:** Hobday's metrics are integrals over consecutive days; our record observes **7.34%** of calendar days. The definition is the obstacle, not the data
 - [ ] **The framing:** *neither product does both, and the honest deliverable is the pair*
-- [ ] **⚠ Licence:** the CRW half carries the OSTIA constraint pre-2002
 - [ ] **Preconditions:** A-3 (harmonisation) — the exceedance number depends on it
 - [ ] **Done when:** a reader can tell at a glance which number is ours and which is NOAA's
 
@@ -227,16 +242,14 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 - [ ] **Numbers:** **1,194 readings** analysed, 8 stations, 15 years · median 24.0 m · IQR 6.0 m = 25% of median · **clearing at +0.25 m/yr**, within-era slopes +0.287 and +0.239 — `python -m aqaba_chl.light.gate_a1`
 - [ ] **⚠ Quote the analysed count, not the raw one.** The NMP record holds **1,223** `Sechi_depth(m)` values; **29 are exactly 0.0 m sentinels and are excluded**, so every statistic above is over **1,194**. 1,223 − 29 = 1,194. Stating 1,223 beside a median computed on 1,194 is a record count doing duty as a sample size — the same class of error as quoting an occurrence count as a species count
 - [ ] **⚠ Two further caveats that must both appear:** the trend rests on a hand-read disk with **no independent corroboration** — satellite Kd cannot see it (error bar equals the whole signal) · consistent within-era slopes rule out a step artefact but **not a gradual observer drift**
-- [ ] **⚠ Licence:** NMP is UNVERIFIED. Blocks paid use
 - [ ] **The useful sentence for ASEZA:** *a satellite cannot measure clarity in this water; your Secchi programme can, and it is showing improvement*
-- [ ] **Preconditions:** B-3
 
 ### C-12 · Tide stage at overpass
 
 **Status 2026-08-09:** ✅ capability · 🟡 **artefact exists at the wrong address** — `data/processed/overpass_tide.csv`, 3,372 rows, produced by `sources.tides --write`. Move or copy it under `deliverables/tides/` and write the one-page note; this is the cheapest remaining item on the list
 - [ ] **Artefact:** `deliverables/tides/overpass_tide.csv`
 - [ ] **Contents:** predicted tide height and phase at every Landsat and Sentinel-2 overpass timestamp
-- [ ] **Numbers:** 3,372 overpasses stamped · EOT20 · **11.1 km extrapolation reach, licensed by measurement** — M2 spreads 0.78 cm and 1.0 min across the gulf head
+- [ ] **Numbers:** 3,372 overpasses stamped · EOT20 · **11.1 km extrapolation reach, justified by measurement** — M2 spreads 0.78 cm and 1.0 min across the gulf head
 - [ ] **What it is for:** a covariate. It tells the coastal and benthic work whether composites are comparable across tide state
 - [ ] **⚠ Must state:** EOT20 has no wet cell at the Reserve; the extrapolation is justified empirically, not assumed
 - [ ] **Not to be confused with:** the sea-level trend, which fails on coverage — 3 gauges, 0 Jordanian, longest 10 yr with a 38-yr hole
@@ -257,8 +270,6 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 - [ ] **⛔ The 566 figure must never be quoted anywhere.** It is what the **1.8 km ETOPO** clip returns, and the coarse clip deletes 22,145 reef-fish records — the ecosystem it was meant to isolate. ⚠ Do not let it re-enter as a bracket end: an earlier draft of this row credited 1,061 to the 1.8 km mask and 2,225 to the 20 m one, which would have built the artefact on the banned number under a different name
 - [ ] **⚠ Occurrence is not abundance.** No trend may be derived. Sampling effort dominates. State this on the artefact, not in a footnote
 - [ ] **⚠ The geometry finding as its own line:** a lon/lat box around a narrow gulf is mostly desert — 62.7% of GBIF records in the rectangle are birds. Generalises to every narrow water body
-- [ ] **⚠ Licence:** OBIS 42.8% of records are CC-BY-NC
-- [ ] **Preconditions:** B-3
 
 ---
 
@@ -292,9 +303,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
   Twenty-one catches across five external products and this project's own code, four times. Each with what it looked like, how it was caught, and the general rule extracted.
   *This is the credibility artefact. Nothing else you own does this job.*
 
-- [x] **BUN-3 · The source inventory** — ✅ **DONE** as [`docs/source-inventory.md`](source-inventory.md): 14 rows, `UNVERIFIED` kept distinct from open. Not under `deliverables/`, but it is a thing a person can open
-  14 rows. URL, access method, licence with UNVERIFIED distinct, span, record count for the box, tier, and what it unlocks.
-  *Preconditions: B-3.*
+- [x] **BUN-3 · The source inventory** — ✅ **DONE** as [`docs/source-inventory.md`](source-inventory.md): 14 rows — URL, access method, span, in-box record count, tier, and what each unlocks. Not under `deliverables/`, but it is a thing a person can open
 
 - [ ] **BUN-4 · The pre-registration archive**
   Every registration, timestamped, with its outcome. Four hypotheses killed, one kill reversed, two nulls that a post-hoc reading would have published as findings.
@@ -310,7 +319,6 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 - [ ] `NUMBERS.md` lists every quotable figure with its command **and its scope**
 - [ ] No figure appears anywhere without its scope
 - [ ] The known-answer regression suite runs green
-- [ ] The licence table has no UNVERIFIED rows, or each is explicitly marked restricted
 - [ ] `rebuild-log.md` records every component a new variable needed that nothing before it anticipated
 - [ ] The three banned figures do not appear: **566 species** · **any Reserve pixel count on the old box** · **"42-year thermal record"** without the processed/archive distinction
 
@@ -332,8 +340,8 @@ THIRD     C-10 · C-12 · C-13   cheap, already held, hours each
 FOURTH    D-15  the diagnostic — it summarises everything above
           BUN-1..4  the bundles
 
-OWNER     B-3 licences · B-4 GFW token · B-5 Copernicus account
+OWNER     B-4 GFW token · B-5 Copernicus account
           in parallel throughout
 ```
 
-**A-3 and A-4 first if anything has to be dropped.** They are licence-clean, need nothing from anyone, and one of them is the only thing here with an audience outside Jordan.
+**A-3 and A-4 first if anything has to be dropped.** They need nothing from anyone, and one of them is the only thing here with an audience outside Jordan.

@@ -1,6 +1,27 @@
 # Measurement reliability — Global Fishing Watch / AIS
 
+> ## ⚠⚠ STALE 2026-08-09 — the sentence below about the token is no longer true
+> **A token is now held and verified.** It authenticates: the same endpoint returns **HTTP 401
+> without it and 422 with it**, and a live query returns **200**. The blocker this page describes
+> is gone.
+>
+> **What replaced it is not better, it is different.** `sources/gfw.py` calls `head_ok()` **without**
+> the token — so the HTTP 401 this page reports was never evidence about a token at all — and its
+> authenticated branch is `[untested]` and unwritten. The probe now returns `ERROR`, not `BLOCKED`.
+> **Coverage of the box is still UNKNOWN and must not be quoted.**
+>
+> ⚠ **This page was deliberately NOT regenerated, and this banner is deliberately hand-placed on a
+> generated file.** Re-running the report today would replace `BLOCKED` with `ERROR` — and that is
+> a *worse* thing to publish, because `BLOCKED` names a missing credential a reader can go and get,
+> while `ERROR` names broken code and says nothing about why. **Write the 4wings report call first,
+> then regenerate** — which erases this banner, and is how it is meant to end.
+>
+> A page that is wrong for a good reason has to say so. A stale page that announces its staleness is
+> honest; one that does not is a silent failure of exactly the kind this whole report exists to catch.
+
 > **Status:** GENERATED — do not hand-edit; fix the loader or the config and re-run  
+> ⚠ **One exception is live on this file:** the STALE banner above is hand-placed and survives until
+> the next legitimate regeneration removes it. Do not add a second one — fix the loader instead.  
 > **Last verified:** 2026-08-09, by `python -m aqaba_chl.qc.report --write`  
 > **Owns:** whether this stream's values can be trusted, and which tests were not run  
 > **Does not own:** what the stream *is* ([../source-inventory.md](../source-inventory.md)) · what may be claimed from it ([../gate1-new-variables.md](../gate1-new-variables.md)) · our own results ([../../RESULTS.md](../../RESULTS.md))  
