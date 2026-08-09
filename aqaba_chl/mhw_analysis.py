@@ -45,7 +45,6 @@ import os
 
 import numpy as np
 import pandas as pd
-import xarray as xr
 from scipy import stats
 
 from aqaba_chl.cross_region import _anomaly, _daily, _stack
@@ -117,7 +116,6 @@ def load_daily_sst(region: str) -> tuple[pd.Series, dict]:
 # --------------------------------------------------------------------------------------
 
 def _circ_smooth(x: np.ndarray, win: int) -> np.ndarray:
-    n = len(x)
     half = win // 2
     xi = np.concatenate([x[-half:], x, x[:half]])
     kernel = np.ones(win) / win
@@ -238,7 +236,7 @@ def basin_mhw(region: str) -> dict:
         y = e["onset_year"]
         if y in ann.index:
             ann.loc[y] += e["duration_days"]
-    sl, icpt, r, p, se = stats.linregress(ann.index.values, ann.values)
+    sl, _, _, p, _ = stats.linregress(ann.index.values, ann.values)
     out["trend_days_per_decade"] = round(sl * 10, 3)
     out["trend_p"] = float(f"{p:.3g}")
     out["trend_n_years"] = len(ann)
@@ -248,7 +246,7 @@ def basin_mhw(region: str) -> dict:
         y = e["onset_year"]
         if y in ann_n.index:
             ann_n.loc[y] += 1
-    sl2, _, r2, p2, _ = stats.linregress(ann_n.index.values, ann_n.values)
+    sl2, _, _, p2, _ = stats.linregress(ann_n.index.values, ann_n.values)
     out["trend_events_per_decade"] = round(sl2 * 10, 3)
     out["trend_events_p"] = float(f"{p2:.3g}")
 
@@ -542,8 +540,6 @@ def run(regions: list[str] | None = None, seed: int = 0) -> dict:
     # FDR across the four group-split tests (tropical/high-lat/exhausting/hnlc are the
     # a-priori comparisons in item 3; the pooled all-basin test is the primary hypothesis
     # and is reported unadjusted, on its own).
-    group_labels = ["tropical_lt45", "high_latitude_ge45", "nutrient_exhausting",
-                     "iron_hnlc_not_exhausting"]
     group_results = [grp_tropical, grp_highlat, grp_exhausting, grp_hnlc]
     group_ps = [g.get("global_permutation_p") for g in group_results]
     if all(p is not None for p in group_ps):

@@ -248,7 +248,7 @@ def sampling_profile(j: pd.DataFrame) -> dict:
     med_month = per_ym.groupby("month").median().reindex(range(1, 13), fill_value=0)
     return {"per_year_counts": per_year.tolist(),
             "median_month_counts": {int(m): int(v) for m, v in med_month.items()},
-            "total": int(len(j))}
+            "total": len(j)}
 
 
 def rarefy(recipient: pd.DataFrame, profile: dict, mode: str = "count",

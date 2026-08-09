@@ -113,11 +113,18 @@ def is_resolved(name: str) -> bool:
 
 
 def box_source(name: str) -> str:
-    """Where this basin's geometry came from — provenance that must survive into the CSV."""
-    if name in REGIONS:
-        return "aqaba_chl.regions"
+    """Where this basin's geometry came from — provenance that must survive into the CSV.
+
+    ⚠ EXTERNAL is checked first, on purpose. The four polar-expansion basins were later copied
+    into ``regions.py`` (with identical geometry) so the 23-basin marine-heatwave analysis could
+    read every box from one registry — but their *provenance* is still Khaled's registry, not this
+    repo's. Checking REGIONS first would let that promotion silently rewrite where they came from,
+    which is exactly the drift this function exists to prevent.
+    """
     if name in EXTERNAL:
         return "khaled_registry_2026-08-05"
+    if name in REGIONS:
+        return "aqaba_chl.regions"
     raise KeyError(name)
 
 
