@@ -11,6 +11,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
+# The figures package imports matplotlib at load (aqaba_chl/figures/_style.py). CI installs
+# core+dev only — the app extra is deliberately excluded (see .github/workflows/ci.yml) — so skip
+# this whole module cleanly there rather than crash collection for the entire suite.
+pytest.importorskip("matplotlib")
+
 from aqaba_chl import figures
 from aqaba_chl.figures import _style
 

@@ -1,0 +1,4 @@
+pair,offset_K,ci_lo_K,ci_hi_K,n_blocks,share_positive,overlap_period,excludes_zero
+etm+ − tirs,-0.7986,-1.0503,-0.5578,24,3/24,2013-03-21→2023-11-17,True
+etm+ − tm,-0.0825,-0.7057,0.3021,24,15/24,1999-08-07→2011-10-03,False
+L8 − L9 (within TIRS),0.2392,0.1095,0.3795,23,18/23,2021-11-10 onward (L9 operational),True
