@@ -1,0 +1,446 @@
+{
+ "census": {
+  "satellite chl": 2951,
+  "SST": 14604,
+  "wind": 3287,
+  "MLD": 181,
+  "nitrate": 177,
+  "full chemistry": 177,
+  "chl health": 65
+ },
+ "limitation": {
+  "np_median": 5.07,
+  "pct_below_redfield": 83.61581920903954,
+  "verdict": "N-limited"
+ },
+ "drivers": {
+  "chl_sat_mean": {
+   "n_screened": 96,
+   "n_between_fdr": 0,
+   "n_within_fdr": 18,
+   "max_abs_within_r": 0.536474208448719,
+   "top": [
+    {
+     "param": "openwater_si_n_ratio",
+     "n_days": 48,
+     "n_years": 5,
+     "between_r": 0.9555,
+     "between_p": 0.0112,
+     "within_r": -0.187,
+     "within_p": 0.2032,
+     "between_fdr": 0.7291,
+     "within_fdr": 0.4877
+    },
+    {
+     "param": "openwater_ph",
+     "n_days": 47,
+     "n_years": 5,
+     "between_r": 0.8389,
+     "between_p": 0.0757,
+     "within_r": 0.257,
+     "within_p": 0.0812,
+     "between_fdr": 0.7291,
+     "within_fdr": 0.2756
+    },
+    {
+     "param": "insitu_kd",
+     "n_days": 47,
+     "n_years": 5,
+     "between_r": 0.8277,
+     "between_p": 0.0836,
+     "within_r": 0.3859,
+     "within_p": 0.0074,
+     "between_fdr": 0.7291,
+     "within_fdr": 0.0417
+    },
+    {
+     "param": "coastal_kd",
+     "n_days": 47,
+     "n_years": 5,
+     "between_r": 0.8277,
+     "between_p": 0.0836,
+     "within_r": 0.3859,
+     "within_p": 0.0074,
+     "between_fdr": 0.7291,
+     "within_fdr": 0.0417
+    },
+    {
+     "param": "coastal_salinity",
+     "n_days": 43,
+     "n_years": 5,
+     "between_r": 0.8245,
+     "between_p": 0.0859,
+     "within_r": 0.0838,
+     "within_p": 0.5932,
+     "between_fdr": 0.7291,
+     "within_fdr": 0.7909
+    },
+    {
+     "param": "insitu_euphotic_m",
+     "n_days": 47,
+     "n_years": 5,
+     "between_r": -0.7912,
+     "between_p": 0.1109,
+     "within_r": -0.273,
+     "within_p": 0.0633,
+     "between_fdr": 0.7291,
+     "within_fdr": 0.2432
+    },
+    {
+     "param": "coastal_euphotic_m",
+     "n_days": 47,
+     "n_years": 5,
+     "between_r": -0.7912,
+     "between_p": 0.1109,
+     "within_r": -0.273,
+     "within_p": 0.0633,
+     "between_fdr": 0.7291,
+     "within_fdr": 0.2432
+    },
+    {
+     "param": "ctd_dcm_prominence",
+     "n_days": 54,
+     "n_years": 6,
+     "between_r": -0.7117,
+     "between_p": 0.1127,
+     "within_r": -0.2412,
+     "within_p": 0.0789,
+     "between_fdr": 0.7291,
+     "within_fdr": 0.2756
+    },
+    {
+     "param": "wind_power_mean",
+     "n_days": 1698,
+     "n_years": 9,
+     "between_r": 0.6621,
+     "between_p": 0.0521,
+     "within_r": -0.0965,
+     "within_p": 0.0001,
+     "between_fdr": 0.7291,
+     "within_fdr": 0.0006
+    },
+    {
+     "param": "insitu_si_n_ratio",
+     "n_days": 98,
+     "n_years": 7,
+     "between_r": 0.6596,
+     "between_p": 0.107,
+     "within_r": -0.0778,
+     "within_p": 0.4461,
+     "between_fdr": 0.7291,
+     "within_fdr": 0.7428
+    },
+    {
+     "param": "wind_stress_mean",
+     "n_days": 1698,
+     "n_years": 9,
+     "between_r": 0.6303,
+     "between_p": 0.0688,
+     "within_r": -0.1079,
+     "within_p": 0.0,
+     "between_fdr": 0.7291,
+     "within_fdr": 0.0001
+    },
+    {
+     "param": "ctd_strat_10_200",
+     "n_days": 54,
+     "n_years": 6,
+     "between_r": 0.6208,
+     "between_p": 0.1885,
+     "within_r": 0.1854,
+     "within_p": 0.1795,
+     "between_fdr": 0.9136,
+     "within_fdr": 0.471
+    }
+   ]
+  },
+  "openwater_chlor_a": {
+   "n_screened": 75,
+   "n_between_fdr": 0,
+   "n_within_fdr": 6,
+   "max_abs_within_r": 0.37204380973281415,
+   "top": [
+    {
+     "param": "wind_speed_mean",
+     "n_days": 54,
+     "n_years": 5,
+     "between_r": -0.7393,
+     "between_p": 0.1533,
+     "within_r": 0.0489,
+     "within_p": 0.7256,
+     "between_fdr": 0.8847,
+     "within_fdr": 0.8894
+    },
+    {
+     "param": "wind_speed_max",
+     "n_days": 54,
+     "n_years": 5,
+     "between_r": -0.6713,
+     "between_p": 0.2147,
+     "within_r": 0.0092,
+     "within_p": 0.9474,
+     "between_fdr": 0.891,
+     "within_fdr": 0.9474
+    },
+    {
+     "param": "wind_u_mean",
+     "n_days": 54,
+     "n_years": 5,
+     "between_r": -0.6703,
+     "between_p": 0.2156,
+     "within_r": 0.2649,
+     "within_p": 0.0529,
+     "between_fdr": 0.891,
+     "within_fdr": 0.194
+    },
+    {
+     "param": "wind_stress_mean",
+     "n_days": 54,
+     "n_years": 5,
+     "between_r": -0.6636,
+     "between_p": 0.222,
+     "within_r": 0.0671,
+     "within_p": 0.6297,
+     "between_fdr": 0.891,
+     "within_fdr": 0.8285
+    },
+    {
+     "param": "wind_power_mean",
+     "n_days": 54,
+     "n_years": 5,
+     "between_r": -0.612,
+     "between_p": 0.2726,
+     "within_r": 0.0771,
+     "within_p": 0.5792,
+     "between_fdr": 0.891,
+     "within_fdr": 0.7758
+    },
+    {
+     "param": "openwater_nh4",
+     "n_days": 133,
+     "n_years": 13,
+     "between_r": 0.4791,
+     "between_p": 0.0976,
+     "within_r": 0.0879,
+     "within_p": 0.3146,
+     "between_fdr": 0.8847,
+     "within_fdr": 0.6561
+    },
+    {
+     "param": "insitu_nh4",
+     "n_days": 133,
+     "n_years": 13,
+     "between_r": 0.4786,
+     "between_p": 0.098,
+     "within_r": 0.0878,
+     "within_p": 0.3149,
+     "between_fdr": 0.8847,
+     "within_fdr": 0.6561
+    },
+    {
+     "param": "gulf_dhw_max",
+     "n_days": 177,
+     "n_years": 15,
+     "between_r": 0.4639,
+     "between_p": 0.0815,
+     "within_r": -0.0422,
+     "within_p": 0.5768,
+     "between_fdr": 0.8847,
+     "within_fdr": 0.7758
+    },
+    {
+     "param": "insitu_sioh4",
+     "n_days": 177,
+     "n_years": 15,
+     "between_r": -0.4447,
+     "between_p": 0.0967,
+     "within_r": -0.2388,
+     "within_p": 0.0014,
+     "between_fdr": 0.8847,
+     "within_fdr": 0.0175
+    },
+    {
+     "param": "openwater_si_n_ratio",
+     "n_days": 177,
+     "n_years": 15,
+     "between_r": -0.4443,
+     "between_p": 0.0971,
+     "within_r": -0.1038,
+     "within_p": 0.1693,
+     "between_fdr": 0.8847,
+     "within_fdr": 0.4944
+    },
+    {
+     "param": "openwater_sioh4",
+     "n_days": 177,
+     "n_years": 15,
+     "between_r": -0.4441,
+     "between_p": 0.0972,
+     "within_r": -0.2384,
+     "within_p": 0.0014,
+     "between_fdr": 0.8847,
+     "within_fdr": 0.0175
+    },
+    {
+     "param": "insitu_si_n_ratio",
+     "n_days": 177,
+     "n_years": 15,
+     "between_r": -0.4417,
+     "between_p": 0.0993,
+     "within_r": -0.1033,
+     "within_p": 0.1714,
+     "between_fdr": 0.8847,
+     "within_fdr": 0.4944
+    }
+   ]
+  }
+ },
+ "health": {
+  "n": 65,
+  "median": 0.7892307692307692,
+  "worst_month": 2,
+  "top": [
+   {
+    "param": "baa_max",
+    "n_days": 65,
+    "n_years": 5,
+    "between_r": 0.9383,
+    "between_p": 0.0182,
+    "within_r": 0.1834,
+    "within_p": 0.1436,
+    "between_fdr": 0.5474,
+    "within_fdr": 0.3871
+   },
+   {
+    "param": "gulf_baa_mean",
+    "n_days": 65,
+    "n_years": 5,
+    "between_r": 0.8868,
+    "between_p": 0.045,
+    "within_r": 0.2089,
+    "within_p": 0.0949,
+    "between_fdr": 0.5474,
+    "within_fdr": 0.3041
+   },
+   {
+    "param": "insitu_temp",
+    "n_days": 64,
+    "n_years": 5,
+    "between_r": -0.8703,
+    "between_p": 0.055,
+    "within_r": 0.2423,
+    "within_p": 0.0537,
+    "between_fdr": 0.5474,
+    "within_fdr": 0.2609
+   },
+   {
+    "param": "openwater_o2_sat",
+    "n_days": 58,
+    "n_years": 5,
+    "between_r": 0.8551,
+    "between_p": 0.0647,
+    "within_r": -0.2275,
+    "within_p": 0.0859,
+    "between_fdr": 0.5474,
+    "within_fdr": 0.3041
+   },
+   {
+    "param": "gulf_dhw_mean",
+    "n_days": 65,
+    "n_years": 5,
+    "between_r": 0.8526,
+    "between_p": 0.0664,
+    "within_r": 0.0473,
+    "within_p": 0.7083,
+    "between_fdr": 0.5474,
+    "within_fdr": 0.8415
+   },
+   {
+    "param": "dhw_max",
+    "n_days": 65,
+    "n_years": 5,
+    "between_r": 0.842,
+    "between_p": 0.0736,
+    "within_r": 0.0583,
+    "within_p": 0.6445,
+    "between_fdr": 0.5474,
+    "within_fdr": 0.8263
+   },
+   {
+    "param": "openwater_temp",
+    "n_days": 58,
+    "n_years": 5,
+    "between_r": -0.8389,
+    "between_p": 0.0757,
+    "within_r": 0.2269,
+    "within_p": 0.0867,
+    "between_fdr": 0.5474,
+    "within_fdr": 0.3041
+   },
+   {
+    "param": "pier_temp",
+    "n_days": 61,
+    "n_years": 5,
+    "between_r": -0.8255,
+    "between_p": 0.0852,
+    "within_r": 0.2394,
+    "within_p": 0.0631,
+    "between_fdr": 0.5474,
+    "within_fdr": 0.2609
+   },
+   {
+    "param": "dhw_mean",
+    "n_days": 65,
+    "n_years": 5,
+    "between_r": 0.8217,
+    "between_p": 0.0879,
+    "within_r": 0.0707,
+    "within_p": 0.5755,
+    "between_fdr": 0.5474,
+    "within_fdr": 0.7929
+   },
+   {
+    "param": "ctd_dcm_depth_m",
+    "n_days": 57,
+    "n_years": 5,
+    "between_r": 0.8077,
+    "between_p": 0.0982,
+    "within_r": 0.1615,
+    "within_p": 0.2299,
+    "between_fdr": 0.5474,
+    "within_fdr": 0.495
+   }
+  ]
+ },
+ "structure": {
+  "mld_median": 62.0,
+  "mld_max": 663.0,
+  "dcm_median": 81.25
+ },
+ "partition": {
+  "nutrients": {
+   "n_days": 177,
+   "n_years": 15,
+   "r2_between": 0.2752288759894249,
+   "r2_within": 0.07139049604709335
+  },
+  "physics": {
+   "n_days": 151,
+   "n_years": 15,
+   "r2_between": 0.35277328158360466,
+   "r2_within": 0.02217886273798164
+  },
+  "wind": {
+   "n_days": 54,
+   "n_years": 5,
+   "r2_between": NaN,
+   "r2_within": 0.01456114182965651
+  },
+  "chemistry": {
+   "n_days": 168,
+   "n_years": 15,
+   "r2_between": 0.4344810853470724,
+   "r2_within": 0.10379823990650638
+  }
+ }
+}

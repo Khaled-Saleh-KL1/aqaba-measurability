@@ -1,0 +1,2283 @@
+{
+ "meta": {
+  "task": "B - long-term trends, 23 basins",
+  "sst_source": "CRW_SST (Coral Reef Watch 5km blended daily/2-daily SST analysis)",
+  "sst_window": [
+   1986,
+   2025
+  ],
+  "sst_min_years_required": 25,
+  "sst_annual_gate": "annual mean requires >=300 real obs/year (daily-native basins, 12 of 23) or >=150 real obs/year (2-day-stride basins, 11 of 23); stride-2 basins linearly interpolated (limit=1 day) to a daily series before averaging",
+  "sst_interpolation_error_note_degC_rms": [
+   0.064,
+   0.096
+  ],
+  "sst_interpolation_error_note_signal_sd_degC": [
+   2.2,
+   2.6
+  ],
+  "sst_interpolation_error_note_source": "previously measured elsewhere in this project, applied here as documented, not recomputed",
+  "chl_primary_source": "ESA OC-CCI 8-day (occci_8d), 1997/1998-2026",
+  "chl_fallback_source": "VIIRS daily (viirs_sq), 2012-2026",
+  "chl_source_note": "OC-CCI 8-day files were present and passed the corruption/coverage gate for all 23 basins in this data snapshot, so all 23 basin chlorophyll trends use OC-CCI as primary; 0 basins fell back to VIIRS. This differs from the task brief's '~9 regions have it' -- the on-disk data has since been backfilled for all 23 basins. VIIRS trends are still computed and stored per basin for comparison, but are NOT the ones used in ranking/regression.",
+  "chl_min_years_required_occci": 8,
+  "chl_min_years_required_viirs": 5,
+  "chl_transform": "log10(basin-mean chlorophyll), floor-clipped at 1e-4 mg/m3, following the convention already used in aqaba_chl.cross_region",
+  "fdr_method": "Benjamini-Hochberg across the 23 basins' chlorophyll trend p-values (raw p from the source used per basin, all 23 = occci)",
+  "global_mean_sst_trend_range_degC_per_decade": [
+   0.11,
+   0.18
+  ],
+  "n_basins": 23,
+  "anchor_check_aqaba_sst_trend_degC_per_decade": 0.2764,
+  "anchor_expected_degC_per_decade": 0.276
+ },
+ "basins": {
+  "Aqaba": {
+   "country": "Jordan / Israel / Egypt / Saudi Arabia",
+   "lat_min": 27.85,
+   "lat_max": 29.6,
+   "sst_trend_degC_per_decade": 0.2764,
+   "sst_trend_ci95_lo": 0.1939,
+   "sst_trend_ci95_hi": 0.3588,
+   "sst_trend_p": 4.83e-08,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 1.0,
+   "sst_interpolated_to_daily": false,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.04484,
+   "chl_trend_ci95_lo": 0.00621,
+   "chl_trend_ci95_hi": 0.08347,
+   "chl_trend_p_raw": 0.0246,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.04484,
+   "chl_occci_p": 0.0246,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": 0.11302,
+   "chl_viirs_p": 0.00558,
+   "chl_viirs_n_years": 13,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.4285,
+   "seasonal_local_winter_trend": 0.1851,
+   "seasonal_summer_minus_winter": 0.2434,
+   "seasonal_fastest_warming_month": 8,
+   "seasonal_slowest_warming_month": 3,
+   "chl_trend_p_fdr": 0.0435,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1762,
+     "p": 0.0117
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1738,
+     "p": 0.00612
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1504,
+     "p": 0.024
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.162,
+     "p": 0.0333
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2262,
+     "p": 0.00251
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3548,
+     "p": 6.99e-05
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4486,
+     "p": 8.6e-08
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.482,
+     "p": 5.38e-08
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.446,
+     "p": 8.81e-07
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2312,
+     "p": 0.00227
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2747,
+     "p": 0.00432
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2053,
+     "p": 0.0116
+    }
+   }
+  },
+  "Egypt_RedSea": {
+   "country": "Egypt",
+   "lat_min": 25.0,
+   "lat_max": 28.0,
+   "sst_trend_degC_per_decade": 0.2741,
+   "sst_trend_ci95_lo": 0.1898,
+   "sst_trend_ci95_hi": 0.3585,
+   "sst_trend_p": 9.2e-08,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 1.0,
+   "sst_interpolated_to_daily": false,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.04703,
+   "chl_trend_ci95_lo": 0.01794,
+   "chl_trend_ci95_hi": 0.07612,
+   "chl_trend_p_raw": 0.0026,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.04703,
+   "chl_occci_p": 0.0026,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": 0.04054,
+   "chl_viirs_p": 0.224,
+   "chl_viirs_n_years": 11,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.4417,
+   "seasonal_local_winter_trend": 0.1734,
+   "seasonal_summer_minus_winter": 0.2683,
+   "seasonal_fastest_warming_month": 7,
+   "seasonal_slowest_warming_month": 4,
+   "chl_trend_p_fdr": 0.0075,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1508,
+     "p": 0.0419
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1731,
+     "p": 0.02
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1482,
+     "p": 0.06
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1461,
+     "p": 0.065
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2469,
+     "p": 0.00108
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4156,
+     "p": 3.17e-06
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4721,
+     "p": 7.46e-08
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4374,
+     "p": 1.7e-07
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4157,
+     "p": 1.49e-06
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2329,
+     "p": 0.00299
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2696,
+     "p": 0.009
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1964,
+     "p": 0.021
+    }
+   }
+  },
+  "Saudi_RedSea": {
+   "country": "Saudi Arabia",
+   "lat_min": 19.5,
+   "lat_max": 22.5,
+   "sst_trend_degC_per_decade": 0.2293,
+   "sst_trend_ci95_lo": 0.1586,
+   "sst_trend_ci95_hi": 0.2999,
+   "sst_trend_p": 9.39e-08,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 1.0,
+   "sst_interpolated_to_daily": false,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": -0.02931,
+   "chl_trend_ci95_lo": -0.06928,
+   "chl_trend_ci95_hi": 0.01066,
+   "chl_trend_p_raw": 0.144,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": -0.02931,
+   "chl_occci_p": 0.144,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": 0.10386,
+   "chl_viirs_p": 0.165,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.2139,
+   "seasonal_local_winter_trend": 0.2606,
+   "seasonal_summer_minus_winter": -0.0467,
+   "seasonal_fastest_warming_month": 1,
+   "seasonal_slowest_warming_month": 10,
+   "chl_trend_p_fdr": 0.1878,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2707,
+     "p": 0.000261
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2489,
+     "p": 0.00392
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2476,
+     "p": 0.00417
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1997,
+     "p": 0.0176
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2326,
+     "p": 0.00254
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2207,
+     "p": 0.00144
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1855,
+     "p": 0.00596
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2355,
+     "p": 5.55e-05
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2313,
+     "p": 0.000131
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1753,
+     "p": 0.00137
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2545,
+     "p": 2.84e-05
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2623,
+     "p": 0.000103
+    }
+   }
+  },
+  "Oman_ArabianSea": {
+   "country": "Oman",
+   "lat_min": 16.5,
+   "lat_max": 19.5,
+   "sst_trend_degC_per_decade": 0.1083,
+   "sst_trend_ci95_lo": 0.029,
+   "sst_trend_ci95_hi": 0.1876,
+   "sst_trend_p": 0.00872,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 1.0,
+   "sst_interpolated_to_daily": false,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": -0.02212,
+   "chl_trend_ci95_lo": -0.0465,
+   "chl_trend_ci95_hi": 0.00227,
+   "chl_trend_p_raw": 0.0736,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": -0.02212,
+   "chl_occci_p": 0.0736,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": -0.02667,
+   "chl_viirs_p": 0.549,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": -0.0377,
+   "seasonal_local_winter_trend": 0.0775,
+   "seasonal_summer_minus_winter": -0.1152,
+   "seasonal_fastest_warming_month": 9,
+   "seasonal_slowest_warming_month": 7,
+   "chl_trend_p_fdr": 0.1209,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0829,
+     "p": 0.118
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0471,
+     "p": 0.424
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1538,
+     "p": 0.0147
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1989,
+     "p": 0.000814
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1803,
+     "p": 0.00511
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": -0.0403,
+     "p": 0.71
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": -0.0652,
+     "p": 0.526
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": -0.0077,
+     "p": 0.933
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2541,
+     "p": 0.00578
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2266,
+     "p": 0.00095
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1575,
+     "p": 0.00419
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1025,
+     "p": 0.0458
+    }
+   }
+  },
+  "UAE_ArabianGulf": {
+   "country": "UAE / Qatar",
+   "lat_min": 24.0,
+   "lat_max": 26.5,
+   "sst_trend_degC_per_decade": 0.2165,
+   "sst_trend_ci95_lo": 0.1186,
+   "sst_trend_ci95_hi": 0.3144,
+   "sst_trend_p": 6.67e-05,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 1.0,
+   "sst_interpolated_to_daily": false,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": -0.01054,
+   "chl_trend_ci95_lo": -0.03822,
+   "chl_trend_ci95_hi": 0.01714,
+   "chl_trend_p_raw": 0.441,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": -0.01054,
+   "chl_occci_p": 0.441,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": -0.01153,
+   "chl_viirs_p": 0.792,
+   "chl_viirs_n_years": 11,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.2552,
+   "seasonal_local_winter_trend": 0.1569,
+   "seasonal_summer_minus_winter": 0.0983,
+   "seasonal_fastest_warming_month": 6,
+   "seasonal_slowest_warming_month": 8,
+   "chl_trend_p_fdr": 0.5072,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1336,
+     "p": 0.176
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1686,
+     "p": 0.0483
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2738,
+     "p": 0.00899
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3429,
+     "p": 9.79e-05
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2721,
+     "p": 0.0103
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3457,
+     "p": 0.00122
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3228,
+     "p": 0.000505
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0971,
+     "p": 0.232
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.163,
+     "p": 0.00634
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1756,
+     "p": 0.0149
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1572,
+     "p": 0.026
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1686,
+     "p": 0.0692
+    }
+   }
+  },
+  "Djibouti_GulfAden": {
+   "country": "Djibouti / Yemen",
+   "lat_min": 11.0,
+   "lat_max": 13.5,
+   "sst_trend_degC_per_decade": 0.1197,
+   "sst_trend_ci95_lo": 0.0562,
+   "sst_trend_ci95_hi": 0.1832,
+   "sst_trend_p": 0.000485,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 1.0,
+   "sst_interpolated_to_daily": false,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.00124,
+   "chl_trend_ci95_lo": -0.04793,
+   "chl_trend_ci95_hi": 0.05041,
+   "chl_trend_p_raw": 0.959,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.00124,
+   "chl_occci_p": 0.959,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": 0.04402,
+   "chl_viirs_p": 0.428,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.0697,
+   "seasonal_local_winter_trend": 0.1152,
+   "seasonal_summer_minus_winter": -0.0455,
+   "seasonal_fastest_warming_month": 10,
+   "seasonal_slowest_warming_month": 7,
+   "chl_trend_p_fdr": 0.959,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1284,
+     "p": 0.00715
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0659,
+     "p": 0.188
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0402,
+     "p": 0.438
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.122,
+     "p": 0.0204
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.103,
+     "p": 0.0228
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.105,
+     "p": 0.0861
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": -0.009,
+     "p": 0.895
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1132,
+     "p": 0.0848
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1439,
+     "p": 0.045
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2908,
+     "p": 4e-05
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1788,
+     "p": 0.00143
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1514,
+     "p": 0.00071
+    }
+   }
+  },
+  "Ireland_CelticSea": {
+   "country": "Ireland",
+   "lat_min": 50.5,
+   "lat_max": 53.5,
+   "sst_trend_degC_per_decade": 0.2008,
+   "sst_trend_ci95_lo": 0.1074,
+   "sst_trend_ci95_hi": 0.2941,
+   "sst_trend_p": 9.73e-05,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 1.0,
+   "sst_interpolated_to_daily": false,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.01446,
+   "chl_trend_ci95_lo": -0.00324,
+   "chl_trend_ci95_hi": 0.03215,
+   "chl_trend_p_raw": 0.105,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.01446,
+   "chl_occci_p": 0.105,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": 0.07581,
+   "chl_viirs_p": 0.204,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.2641,
+   "seasonal_local_winter_trend": 0.1085,
+   "seasonal_summer_minus_winter": 0.1556,
+   "seasonal_fastest_warming_month": 6,
+   "seasonal_slowest_warming_month": 1,
+   "chl_trend_p_fdr": 0.161,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0968,
+     "p": 0.0835
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1131,
+     "p": 0.0414
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1106,
+     "p": 0.0766
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2024,
+     "p": 0.0025
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2835,
+     "p": 0.00286
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3476,
+     "p": 0.00149
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2582,
+     "p": 0.019
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1865,
+     "p": 0.0949
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2148,
+     "p": 0.0406
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2436,
+     "p": 0.00463
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2472,
+     "p": 0.00267
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1155,
+     "p": 0.0434
+    }
+   }
+  },
+  "Scotland_Hebrides": {
+   "country": "Scotland (UK)",
+   "lat_min": 56.0,
+   "lat_max": 59.0,
+   "sst_trend_degC_per_decade": 0.2189,
+   "sst_trend_ci95_lo": 0.1388,
+   "sst_trend_ci95_hi": 0.2991,
+   "sst_trend_p": 2.49e-06,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 1.0,
+   "sst_interpolated_to_daily": false,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": -0.01076,
+   "chl_trend_ci95_lo": -0.02556,
+   "chl_trend_ci95_hi": 0.00403,
+   "chl_trend_p_raw": 0.147,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": -0.01076,
+   "chl_occci_p": 0.147,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": 0.08624,
+   "chl_viirs_p": 0.249,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.2652,
+   "seasonal_local_winter_trend": 0.1558,
+   "seasonal_summer_minus_winter": 0.1094,
+   "seasonal_fastest_warming_month": 7,
+   "seasonal_slowest_warming_month": 2,
+   "chl_trend_p_fdr": 0.1878,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1671,
+     "p": 0.0016
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1288,
+     "p": 0.036
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1367,
+     "p": 0.0211
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2102,
+     "p": 0.00123
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2713,
+     "p": 0.000185
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2812,
+     "p": 0.000531
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2928,
+     "p": 5.76e-05
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2217,
+     "p": 0.00174
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2633,
+     "p": 6.16e-05
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2367,
+     "p": 1.55e-05
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2511,
+     "p": 6.88e-05
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1716,
+     "p": 0.00377
+    }
+   }
+  },
+  "USA_California": {
+   "country": "USA (California)",
+   "lat_min": 34.0,
+   "lat_max": 38.0,
+   "sst_trend_degC_per_decade": 0.0845,
+   "sst_trend_ci95_lo": -0.0752,
+   "sst_trend_ci95_hi": 0.2443,
+   "sst_trend_p": 0.291,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 1.0,
+   "sst_interpolated_to_daily": false,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": -0.00669,
+   "chl_trend_ci95_lo": -0.0417,
+   "chl_trend_ci95_hi": 0.02832,
+   "chl_trend_p_raw": 0.698,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": -0.00669,
+   "chl_occci_p": 0.698,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": -0.00283,
+   "chl_viirs_p": 0.956,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.063,
+   "seasonal_local_winter_trend": 0.1276,
+   "seasonal_summer_minus_winter": -0.0646,
+   "seasonal_fastest_warming_month": 9,
+   "seasonal_slowest_warming_month": 5,
+   "chl_trend_p_fdr": 0.7297,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1533,
+     "p": 0.128
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0596,
+     "p": 0.587
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": -0.0246,
+     "p": 0.833
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": -0.063,
+     "p": 0.553
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": -0.0713,
+     "p": 0.558
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": -0.009,
+     "p": 0.932
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0375,
+     "p": 0.712
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1606,
+     "p": 0.11
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2555,
+     "p": 0.0263
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1826,
+     "p": 0.0884
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1627,
+     "p": 0.133
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.17,
+     "p": 0.139
+    }
+   }
+  },
+  "USA_GulfOfMaine": {
+   "country": "USA (Maine) / Canada",
+   "lat_min": 42.0,
+   "lat_max": 44.5,
+   "sst_trend_degC_per_decade": 0.5491,
+   "sst_trend_ci95_lo": 0.4154,
+   "sst_trend_ci95_hi": 0.6828,
+   "sst_trend_p": 4.44e-10,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 1.0,
+   "sst_interpolated_to_daily": false,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.02073,
+   "chl_trend_ci95_lo": -0.00514,
+   "chl_trend_ci95_hi": 0.04661,
+   "chl_trend_p_raw": 0.112,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.02073,
+   "chl_occci_p": 0.112,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": -0.04115,
+   "chl_viirs_p": 0.385,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.6317,
+   "seasonal_local_winter_trend": 0.4972,
+   "seasonal_summer_minus_winter": 0.1345,
+   "seasonal_fastest_warming_month": 10,
+   "seasonal_slowest_warming_month": 4,
+   "chl_trend_p_fdr": 0.161,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5457,
+     "p": 1.37e-06
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3992,
+     "p": 0.000165
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3948,
+     "p": 5.68e-05
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3479,
+     "p": 0.000597
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4088,
+     "p": 0.000435
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5469,
+     "p": 3.36e-05
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.6952,
+     "p": 8.82e-08
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.6531,
+     "p": 4.37e-08
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.7149,
+     "p": 4.88e-10
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.7512,
+     "p": 3.65e-11
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.6011,
+     "p": 1.97e-08
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5467,
+     "p": 2.24e-06
+    }
+   }
+  },
+  "Peru_Humboldt": {
+   "country": "Peru",
+   "lat_min": -16.0,
+   "lat_max": -12.0,
+   "sst_trend_degC_per_decade": 0.0278,
+   "sst_trend_ci95_lo": -0.1632,
+   "sst_trend_ci95_hi": 0.2188,
+   "sst_trend_p": 0.77,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 1.0,
+   "sst_interpolated_to_daily": false,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.01593,
+   "chl_trend_ci95_lo": -0.00994,
+   "chl_trend_ci95_hi": 0.0418,
+   "chl_trend_p_raw": 0.217,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.01593,
+   "chl_occci_p": 0.217,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": -0.00426,
+   "chl_viirs_p": 0.867,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "S",
+   "seasonal_local_summer_trend": 0.0156,
+   "seasonal_local_winter_trend": 0.0516,
+   "seasonal_summer_minus_winter": -0.036,
+   "seasonal_fastest_warming_month": 3,
+   "seasonal_slowest_warming_month": 10,
+   "chl_trend_p_fdr": 0.2627,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": -0.0137,
+     "p": 0.867
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0966,
+     "p": 0.297
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1544,
+     "p": 0.161
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0832,
+     "p": 0.572
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0381,
+     "p": 0.801
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0687,
+     "p": 0.655
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0737,
+     "p": 0.601
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0125,
+     "p": 0.925
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": -0.0721,
+     "p": 0.578
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": -0.0988,
+     "p": 0.416
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0216,
+     "p": 0.831
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": -0.0361,
+     "p": 0.693
+    }
+   }
+  },
+  "Norway_Lofoten": {
+   "country": "Norway",
+   "lat_min": 67.0,
+   "lat_max": 70.0,
+   "sst_trend_degC_per_decade": 0.3065,
+   "sst_trend_ci95_lo": 0.2236,
+   "sst_trend_ci95_hi": 0.3893,
+   "sst_trend_p": 5.39e-09,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 1.0,
+   "sst_interpolated_to_daily": false,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.0325,
+   "chl_trend_ci95_lo": 0.01608,
+   "chl_trend_ci95_hi": 0.04892,
+   "chl_trend_p_raw": 0.000377,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.0325,
+   "chl_occci_p": 0.000377,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": -0.0289,
+   "chl_viirs_p": 0.803,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.3659,
+   "seasonal_local_winter_trend": 0.288,
+   "seasonal_summer_minus_winter": 0.0779,
+   "seasonal_fastest_warming_month": 7,
+   "seasonal_slowest_warming_month": 4,
+   "chl_trend_p_fdr": 0.0034,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2686,
+     "p": 3.01e-05
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2552,
+     "p": 1.34e-05
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2052,
+     "p": 9.47e-05
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1741,
+     "p": 0.00168
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2405,
+     "p": 6.31e-05
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.309,
+     "p": 0.00448
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4441,
+     "p": 0.000913
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3446,
+     "p": 0.0107
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3276,
+     "p": 0.000406
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4004,
+     "p": 6.5e-08
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3827,
+     "p": 2.62e-07
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3401,
+     "p": 6.79e-08
+    }
+   }
+  },
+  "Baltic_Proper": {
+   "country": "Sweden / Finland / Estonia / Latvia",
+   "lat_min": 56.0,
+   "lat_max": 59.5,
+   "sst_trend_degC_per_decade": 0.4858,
+   "sst_trend_ci95_lo": 0.3377,
+   "sst_trend_ci95_hi": 0.634,
+   "sst_trend_p": 7.58e-08,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 2.0,
+   "sst_interpolated_to_daily": true,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.01964,
+   "chl_trend_ci95_lo": 0.00504,
+   "chl_trend_ci95_hi": 0.03424,
+   "chl_trend_p_raw": 0.0103,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.01964,
+   "chl_occci_p": 0.0103,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": -0.16202,
+   "chl_viirs_p": 0.131,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.6256,
+   "seasonal_local_winter_trend": 0.339,
+   "seasonal_summer_minus_winter": 0.2866,
+   "seasonal_fastest_warming_month": 6,
+   "seasonal_slowest_warming_month": 2,
+   "chl_trend_p_fdr": 0.0197,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3127,
+     "p": 0.0101
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.252,
+     "p": 0.0467
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2548,
+     "p": 0.0852
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3461,
+     "p": 0.00651
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5281,
+     "p": 0.00168
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.7806,
+     "p": 0.000554
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5859,
+     "p": 0.00833
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5104,
+     "p": 0.00862
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.7125,
+     "p": 4.43e-06
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5564,
+     "p": 2.07e-05
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5535,
+     "p": 1.42e-06
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4524,
+     "p": 7.25e-05
+    }
+   }
+  },
+  "NorthSea_Dogger": {
+   "country": "UK / Netherlands / Denmark / Germany",
+   "lat_min": 54.0,
+   "lat_max": 57.5,
+   "sst_trend_degC_per_decade": 0.3524,
+   "sst_trend_ci95_lo": 0.2236,
+   "sst_trend_ci95_hi": 0.4812,
+   "sst_trend_p": 2.45e-06,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 2.0,
+   "sst_interpolated_to_daily": true,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.02101,
+   "chl_trend_ci95_lo": 0.00851,
+   "chl_trend_ci95_hi": 0.03351,
+   "chl_trend_p_raw": 0.00186,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.02101,
+   "chl_occci_p": 0.00186,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": 0.01611,
+   "chl_viirs_p": 0.616,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.3864,
+   "seasonal_local_winter_trend": 0.2674,
+   "seasonal_summer_minus_winter": 0.119,
+   "seasonal_fastest_warming_month": 9,
+   "seasonal_slowest_warming_month": 2,
+   "chl_trend_p_fdr": 0.0071,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2506,
+     "p": 0.00397
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2306,
+     "p": 0.0372
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2393,
+     "p": 0.0504
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3238,
+     "p": 0.00565
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3476,
+     "p": 0.00783
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4784,
+     "p": 0.000617
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.355,
+     "p": 0.00994
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3257,
+     "p": 0.03
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5133,
+     "p": 8.52e-06
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4274,
+     "p": 6.65e-07
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.43,
+     "p": 5.97e-07
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.321,
+     "p": 9.61e-05
+    }
+   }
+  },
+  "Barents_Sea": {
+   "country": "Norway / Russia",
+   "lat_min": 72.0,
+   "lat_max": 76.0,
+   "sst_trend_degC_per_decade": 0.4495,
+   "sst_trend_ci95_lo": 0.3136,
+   "sst_trend_ci95_hi": 0.5853,
+   "sst_trend_p": 6.31e-08,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 2.0,
+   "sst_interpolated_to_daily": true,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.05572,
+   "chl_trend_ci95_lo": 0.02949,
+   "chl_trend_ci95_hi": 0.08195,
+   "chl_trend_p_raw": 0.00017,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.05572,
+   "chl_occci_p": 0.00017,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": -0.09121,
+   "chl_viirs_p": 0.22,
+   "chl_viirs_n_years": 11,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.409,
+   "seasonal_local_winter_trend": 0.5276,
+   "seasonal_summer_minus_winter": -0.1187,
+   "seasonal_fastest_warming_month": 12,
+   "seasonal_slowest_warming_month": 4,
+   "chl_trend_p_fdr": 0.0034,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5371,
+     "p": 5.05e-07
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4629,
+     "p": 3.38e-05
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3685,
+     "p": 9.17e-05
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2986,
+     "p": 0.00181
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3767,
+     "p": 0.000603
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4249,
+     "p": 0.00013
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3499,
+     "p": 0.00657
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4521,
+     "p": 0.00323
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4695,
+     "p": 0.000104
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5406,
+     "p": 5.67e-08
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5388,
+     "p": 7.92e-08
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5829,
+     "p": 4.89e-09
+    }
+   }
+  },
+  "Labrador_Sea": {
+   "country": "Canada / Greenland",
+   "lat_min": 55.0,
+   "lat_max": 59.0,
+   "sst_trend_degC_per_decade": 0.3457,
+   "sst_trend_ci95_lo": 0.243,
+   "sst_trend_ci95_hi": 0.4484,
+   "sst_trend_p": 4.38e-08,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 2.0,
+   "sst_interpolated_to_daily": true,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.04175,
+   "chl_trend_ci95_lo": 0.01398,
+   "chl_trend_ci95_hi": 0.06953,
+   "chl_trend_p_raw": 0.00467,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.04175,
+   "chl_occci_p": 0.00467,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": -0.09705,
+   "chl_viirs_p": 0.0991,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.4964,
+   "seasonal_local_winter_trend": 0.306,
+   "seasonal_summer_minus_winter": 0.1904,
+   "seasonal_fastest_warming_month": 7,
+   "seasonal_slowest_warming_month": 4,
+   "chl_trend_p_fdr": 0.0107,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2966,
+     "p": 6.08e-07
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3531,
+     "p": 7.11e-10
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2588,
+     "p": 2.95e-08
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1958,
+     "p": 2.11e-05
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2281,
+     "p": 0.000176
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3999,
+     "p": 2.67e-05
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5852,
+     "p": 5e-06
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5042,
+     "p": 1.48e-05
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4432,
+     "p": 0.000112
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3491,
+     "p": 0.000375
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2732,
+     "p": 0.00044
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2683,
+     "p": 5.92e-05
+    }
+   }
+  },
+  "Bering_Shelf": {
+   "country": "USA (Alaska) / Russia",
+   "lat_min": 56.0,
+   "lat_max": 60.0,
+   "sst_trend_degC_per_decade": 0.2438,
+   "sst_trend_ci95_lo": 0.0534,
+   "sst_trend_ci95_hi": 0.4341,
+   "sst_trend_p": 0.0134,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 2.0,
+   "sst_interpolated_to_daily": true,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.04287,
+   "chl_trend_ci95_lo": 0.02024,
+   "chl_trend_ci95_hi": 0.06551,
+   "chl_trend_p_raw": 0.000598,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.04287,
+   "chl_occci_p": 0.000598,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": -0.06357,
+   "chl_viirs_p": 0.152,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.3564,
+   "seasonal_local_winter_trend": 0.1643,
+   "seasonal_summer_minus_winter": 0.1921,
+   "seasonal_fastest_warming_month": 8,
+   "seasonal_slowest_warming_month": 1,
+   "chl_trend_p_fdr": 0.0034,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1368,
+     "p": 0.242
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.14,
+     "p": 0.24
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2463,
+     "p": 0.0282
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2233,
+     "p": 0.0653
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2015,
+     "p": 0.133
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3407,
+     "p": 0.0343
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3217,
+     "p": 0.0242
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4067,
+     "p": 0.00235
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3005,
+     "p": 0.0195
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2343,
+     "p": 0.0165
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1603,
+     "p": 0.115
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.216,
+     "p": 0.0291
+    }
+   }
+  },
+  "SouthernOcean_Atlantic": {
+   "country": "none (Antarctic Circumpolar Current)",
+   "lat_min": -58.0,
+   "lat_max": -54.0,
+   "sst_trend_degC_per_decade": 0.0772,
+   "sst_trend_ci95_lo": 0.0102,
+   "sst_trend_ci95_hi": 0.1443,
+   "sst_trend_p": 0.0251,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 2.0,
+   "sst_interpolated_to_daily": true,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.07276,
+   "chl_trend_ci95_lo": 0.03532,
+   "chl_trend_ci95_hi": 0.11021,
+   "chl_trend_p_raw": 0.000474,
+   "chl_trend_n_years": 28,
+   "chl_first_year": 1998,
+   "chl_last_year": 2025,
+   "chl_occci_trend_log10_per_decade": 0.07276,
+   "chl_occci_p": 0.000474,
+   "chl_occci_n_years": 28,
+   "chl_viirs_trend_log10_per_decade": -0.13062,
+   "chl_viirs_p": 0.0323,
+   "chl_viirs_n_years": 11,
+   "seasonal_hemisphere": "S",
+   "seasonal_local_summer_trend": 0.072,
+   "seasonal_local_winter_trend": 0.092,
+   "seasonal_summer_minus_winter": -0.02,
+   "seasonal_fastest_warming_month": 5,
+   "seasonal_slowest_warming_month": 9,
+   "chl_trend_p_fdr": 0.0034,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0683,
+     "p": 0.16
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0325,
+     "p": 0.503
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0275,
+     "p": 0.557
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1069,
+     "p": 0.0151
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1569,
+     "p": 0.000745
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1099,
+     "p": 0.0378
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0933,
+     "p": 0.0437
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0727,
+     "p": 0.0664
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0255,
+     "p": 0.403
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0579,
+     "p": 0.0503
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0539,
+     "p": 0.2
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1152,
+     "p": 0.00868
+    }
+   }
+  },
+  "GreatBarrierReef": {
+   "country": "Australia",
+   "lat_min": -20.0,
+   "lat_max": -16.0,
+   "sst_trend_degC_per_decade": 0.2376,
+   "sst_trend_ci95_lo": 0.1498,
+   "sst_trend_ci95_hi": 0.3254,
+   "sst_trend_p": 2.94e-06,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 2.0,
+   "sst_interpolated_to_daily": true,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.03413,
+   "chl_trend_ci95_lo": 0.01072,
+   "chl_trend_ci95_hi": 0.05755,
+   "chl_trend_p_raw": 0.00588,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.03413,
+   "chl_occci_p": 0.00588,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": 0.07446,
+   "chl_viirs_p": 0.124,
+   "chl_viirs_n_years": 11,
+   "seasonal_hemisphere": "S",
+   "seasonal_local_summer_trend": 0.2348,
+   "seasonal_local_winter_trend": 0.2428,
+   "seasonal_summer_minus_winter": -0.008,
+   "seasonal_fastest_warming_month": 3,
+   "seasonal_slowest_warming_month": 11,
+   "chl_trend_p_fdr": 0.0123,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2264,
+     "p": 0.000914
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2166,
+     "p": 0.00102
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3329,
+     "p": 1.36e-05
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3232,
+     "p": 1.53e-05
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2264,
+     "p": 0.00167
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2578,
+     "p": 0.000432
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2436,
+     "p": 0.000448
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2271,
+     "p": 0.00117
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2031,
+     "p": 0.00446
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1714,
+     "p": 0.0282
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1506,
+     "p": 0.0364
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2614,
+     "p": 0.000255
+    }
+   }
+  },
+  "SouthernOcean_Indian": {
+   "country": "none (Indian sector, ACC)",
+   "lat_min": -52.0,
+   "lat_max": -48.0,
+   "sst_trend_degC_per_decade": 0.1629,
+   "sst_trend_ci95_lo": 0.0937,
+   "sst_trend_ci95_hi": 0.2321,
+   "sst_trend_p": 2.74e-05,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 2.0,
+   "sst_interpolated_to_daily": true,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.01922,
+   "chl_trend_ci95_lo": 0.00734,
+   "chl_trend_ci95_hi": 0.03109,
+   "chl_trend_p_raw": 0.00262,
+   "chl_trend_n_years": 28,
+   "chl_first_year": 1998,
+   "chl_last_year": 2025,
+   "chl_occci_trend_log10_per_decade": 0.01922,
+   "chl_occci_p": 0.00262,
+   "chl_occci_n_years": 28,
+   "chl_viirs_trend_log10_per_decade": -0.09289,
+   "chl_viirs_p": 0.0621,
+   "chl_viirs_n_years": 10,
+   "seasonal_hemisphere": "S",
+   "seasonal_local_summer_trend": 0.1817,
+   "seasonal_local_winter_trend": 0.1376,
+   "seasonal_summer_minus_winter": 0.0441,
+   "seasonal_fastest_warming_month": 12,
+   "seasonal_slowest_warming_month": 6,
+   "chl_trend_p_fdr": 0.0075,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.192,
+     "p": 0.000299
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.135,
+     "p": 0.0295
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1763,
+     "p": 0.000698
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2094,
+     "p": 0.000164
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1509,
+     "p": 0.00228
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1134,
+     "p": 0.014
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1462,
+     "p": 0.000635
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1533,
+     "p": 0.00026
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1303,
+     "p": 0.00186
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1565,
+     "p": 0.000294
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1667,
+     "p": 0.00018
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2182,
+     "p": 2.78e-06
+    }
+   }
+  },
+  "SouthernOcean_Pacific": {
+   "country": "none (Pacific sector, ACC)",
+   "lat_min": -62.0,
+   "lat_max": -58.0,
+   "sst_trend_degC_per_decade": 0.0397,
+   "sst_trend_ci95_lo": -0.0565,
+   "sst_trend_ci95_hi": 0.1358,
+   "sst_trend_p": 0.409,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 2.0,
+   "sst_interpolated_to_daily": true,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.00733,
+   "chl_trend_ci95_lo": -0.01613,
+   "chl_trend_ci95_hi": 0.03078,
+   "chl_trend_p_raw": 0.526,
+   "chl_trend_n_years": 28,
+   "chl_first_year": 1998,
+   "chl_last_year": 2025,
+   "chl_occci_trend_log10_per_decade": 0.00733,
+   "chl_occci_p": 0.526,
+   "chl_occci_n_years": 28,
+   "chl_viirs_trend_log10_per_decade": -0.15139,
+   "chl_viirs_p": 0.064,
+   "chl_viirs_n_years": 11,
+   "seasonal_hemisphere": "S",
+   "seasonal_local_summer_trend": 0.0761,
+   "seasonal_local_winter_trend": 0.0387,
+   "seasonal_summer_minus_winter": 0.0374,
+   "seasonal_fastest_warming_month": 2,
+   "seasonal_slowest_warming_month": 4,
+   "chl_trend_p_fdr": 0.5761,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0528,
+     "p": 0.552
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0969,
+     "p": 0.32
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0141,
+     "p": 0.864
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": -0.0455,
+     "p": 0.526
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0066,
+     "p": 0.905
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0144,
+     "p": 0.752
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0468,
+     "p": 0.327
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.055,
+     "p": 0.288
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0423,
+     "p": 0.422
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0428,
+     "p": 0.43
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0703,
+     "p": 0.207
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0787,
+     "p": 0.296
+    }
+   }
+  },
+  "Okhotsk_Sea": {
+   "country": "Russia / Japan",
+   "lat_min": 50.0,
+   "lat_max": 55.0,
+   "sst_trend_degC_per_decade": 0.1585,
+   "sst_trend_ci95_lo": 0.0468,
+   "sst_trend_ci95_hi": 0.2702,
+   "sst_trend_p": 0.00663,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 2.0,
+   "sst_interpolated_to_daily": true,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.03196,
+   "chl_trend_ci95_lo": 0.01087,
+   "chl_trend_ci95_hi": 0.05305,
+   "chl_trend_p_raw": 0.00439,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.03196,
+   "chl_occci_p": 0.00439,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": -0.12363,
+   "chl_viirs_p": 0.0943,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.4225,
+   "seasonal_local_winter_trend": 0.0217,
+   "seasonal_summer_minus_winter": 0.4008,
+   "seasonal_fastest_warming_month": 7,
+   "seasonal_slowest_warming_month": 4,
+   "chl_trend_p_fdr": 0.0107,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": -0.0239,
+     "p": 0.698
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0411,
+     "p": 0.416
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0074,
+     "p": 0.88
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": -0.0698,
+     "p": 0.311
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0045,
+     "p": 0.948
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2393,
+     "p": 0.0254
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.5397,
+     "p": 0.000523
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.4884,
+     "p": 0.000124
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3001,
+     "p": 0.0175
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1144,
+     "p": 0.342
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2208,
+     "p": 0.0497
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.0479,
+     "p": 0.545
+    }
+   }
+  },
+  "GulfOfAlaska": {
+   "country": "USA (Alaska) / Canada",
+   "lat_min": 55.0,
+   "lat_max": 59.0,
+   "sst_trend_degC_per_decade": 0.1863,
+   "sst_trend_ci95_lo": 0.0354,
+   "sst_trend_ci95_hi": 0.3371,
+   "sst_trend_p": 0.0169,
+   "sst_trend_n_years": 40,
+   "sst_native_stride_days": 2.0,
+   "sst_interpolated_to_daily": true,
+   "chl_source": "occci_8d",
+   "chl_trend_log10_per_decade": 0.03186,
+   "chl_trend_ci95_lo": 0.01293,
+   "chl_trend_ci95_hi": 0.05079,
+   "chl_trend_p_raw": 0.00184,
+   "chl_trend_n_years": 29,
+   "chl_first_year": 1998,
+   "chl_last_year": 2026,
+   "chl_occci_trend_log10_per_decade": 0.03186,
+   "chl_occci_p": 0.00184,
+   "chl_occci_n_years": 29,
+   "chl_viirs_trend_log10_per_decade": -0.07028,
+   "chl_viirs_p": 0.12,
+   "chl_viirs_n_years": 12,
+   "seasonal_hemisphere": "N",
+   "seasonal_local_summer_trend": 0.2755,
+   "seasonal_local_winter_trend": 0.1314,
+   "seasonal_summer_minus_winter": 0.144,
+   "seasonal_fastest_warming_month": 8,
+   "seasonal_slowest_warming_month": 4,
+   "chl_trend_p_fdr": 0.0071,
+   "seasonal_monthly_sst_trend_degC_per_decade": {
+    "1": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1198,
+     "p": 0.152
+    },
+    "2": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1407,
+     "p": 0.0761
+    },
+    "3": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1155,
+     "p": 0.136
+    },
+    "4": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1124,
+     "p": 0.128
+    },
+    "5": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1266,
+     "p": 0.195
+    },
+    "6": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2071,
+     "p": 0.0868
+    },
+    "7": {
+     "n_years": 40,
+     "trend_degC_decade": 0.3043,
+     "p": 0.0213
+    },
+    "8": {
+     "n_years": 40,
+     "trend_degC_decade": 0.315,
+     "p": 0.0192
+    },
+    "9": {
+     "n_years": 40,
+     "trend_degC_decade": 0.314,
+     "p": 0.018
+    },
+    "10": {
+     "n_years": 40,
+     "trend_degC_decade": 0.2133,
+     "p": 0.0466
+    },
+    "11": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1419,
+     "p": 0.183
+    },
+    "12": {
+     "n_years": 40,
+     "trend_degC_decade": 0.1338,
+     "p": 0.17
+    }
+   }
+  }
+ },
+ "summary": {
+  "n_chl_basins": 23,
+  "n_raw_sig": 13,
+  "n_fdr_sig": 13,
+  "n_declining": 5,
+  "n_declining_sig_raw": 0,
+  "n_declining_sig_fdr": 0,
+  "n_viirs_fallback": 0,
+  "chl_vs_sst_slope": 0.048621624737800004,
+  "chl_vs_sst_intercept": 0.009363960849591775,
+  "chl_vs_sst_r": 0.26113647290919595,
+  "chl_vs_sst_r2": 0.06819225748345523,
+  "chl_vs_sst_p": 0.22876437955052953,
+  "chl_vs_sst_pearson_r": 0.26113647290919584,
+  "chl_vs_sst_pearson_p": 0.2287643795505299,
+  "chl_vs_sst_spearman_r": 0.3942687747035573,
+  "chl_vs_sst_spearman_p": 0.06265524525291535,
+  "chl_vs_sst_n": 23,
+  "global_mean_lo": 0.11,
+  "global_mean_hi": 0.18,
+  "n_faster_than_global": 15,
+  "n_slower_than_global": 5,
+  "n_within_global": 3,
+  "n_sst_basins": 23
+ },
+ "seasonal_decomposition_aggregate": {
+  "n_basins": 23,
+  "diffs_summer_minus_winter_degC_per_decade": [
+   0.2434,
+   0.2683,
+   -0.0467,
+   -0.1152,
+   0.0983,
+   -0.0455,
+   0.1556,
+   0.1094,
+   -0.0646,
+   0.1345,
+   -0.036,
+   0.0779,
+   0.2866,
+   0.119,
+   -0.1187,
+   0.1904,
+   0.1921,
+   -0.02,
+   -0.008,
+   0.0441,
+   0.0374,
+   0.4008,
+   0.144
+  ],
+  "mean_summer_minus_winter": 0.08900434782608695,
+  "median_summer_minus_winter": 0.0983,
+  "n_basins_summer_faster": 15,
+  "n_basins_winter_faster": 8,
+  "paired_ttest_t": 3.1239068125843468,
+  "paired_ttest_p": 0.004940841571432997,
+  "wilcoxon_stat": 52.0,
+  "wilcoxon_p": 0.0074520111083984375
+ }
+}

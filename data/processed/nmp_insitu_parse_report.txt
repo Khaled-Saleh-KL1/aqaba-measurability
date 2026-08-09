@@ -1,0 +1,44 @@
+# parse report for nmp_insitu.parquet
+
+files read      : 14
+source rows     : 11,162
+values emitted  : 78,286
+failures (counted, not dropped silently):
+  quarantined_pier_2010_calibration     279
+      e.g. Pier_SST_Chla_2004_2018.csv@2010-01-03: 16.052
+      e.g. Pier_SST_Chla_2004_2018.csv@2010-01-04: 10.949
+      e.g. Pier_SST_Chla_2004_2018.csv@2010-01-05: 8.682
+      e.g. Pier_SST_Chla_2004_2018.csv@2010-01-06: 6.428
+      e.g. Pier_SST_Chla_2004_2018.csv@2010-01-07: 9.662
+  station_not_located            176
+      e.g. Navy
+      e.g. Navy
+      e.g. Navy
+      e.g. Navy
+      e.g. Navy
+  quarantined_pier_2008_blank     110
+      e.g. Pier_SST_Chla_2004_2018.csv@2008-06-01: 0.264
+      e.g. Pier_SST_Chla_2004_2018.csv@2008-06-02: 0.107
+      e.g. Pier_SST_Chla_2004_2018.csv@2008-06-03: 0.06
+      e.g. Pier_SST_Chla_2004_2018.csv@2008-06-04: 0.086
+      e.g. Pier_SST_Chla_2004_2018.csv@2008-06-05: 0.059
+  time_sentinel_9999              17
+      e.g. 19/11/06 99:99
+      e.g. 19/11/06 99:99
+      e.g. 19/11/06 99:99
+      e.g. 14/05/07 99:99
+      e.g. 14/05/07 99:99
+  implausible_temp                16
+      e.g. Pier_SST_Chla_2004_2018.csv@2005-10-23: 0.0
+      e.g. Pier_SST_Chla_2004_2018.csv@2005-10-24: 0.0
+      e.g. Pier_SST_Chla_2004_2018.csv@2005-10-27: 0.0
+      e.g. Pier_SST_Chla_2004_2018.csv@2006-01-01: 0.0
+      e.g. Pier_SST_Chla_2004_2018.csv@2006-02-19: 0.0
+  implausible_chlor_a              4
+      e.g. Pier_SST_Chla_2004_2018.csv@2008-07-29: -0.005
+      e.g. Pier_SST_Chla_2004_2018.csv@2008-09-15: -0.041
+      e.g. Pier_SST_Chla_2004_2018.csv@2008-09-16: -0.019
+      e.g. Pier_SST_Chla_2004_2018.csv@2008-10-14: -0.024
+  implausible_pheo                 2
+      e.g. Open_Water_Cruise_A_2004_2018.csv@2005-08-08: -7.65004e-05
+      e.g. Coastal_Cruise_JapGardens_2004_2018.csv@2007-07-16: -0.001

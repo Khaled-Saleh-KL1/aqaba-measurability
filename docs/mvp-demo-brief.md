@@ -149,12 +149,17 @@ forecast is a fan or an interval and the median is dashed. A solid line reads as
 model does not have, and it is what a viewer remembers after everything upstream carefully
 measured its own limits.
 
-### D4 · The measurement-reliability page
+### D4 · The measurement-reliability page — ✅ DONE (unlike the rest of §4)
 
 Not a front-end task — it is [multi-source-foundation-brief.md](multi-source-foundation-brief.md)
 §B1, `aqaba_chl/qc/report.py`. Listed here because **it is the single most demo-worthy artefact
 the project can produce** and the brief calls it "the product". One page per stream, showing that
 we can say what is trustworthy about somebody else's data.
+
+**Shipped 2026-08-09** (§B1 CLOSED): `python -m aqaba_chl.qc.report --write` generates one page
+per stream into [`docs/qc/`](qc/README.md) — 15 streams, 9 with a series, the other 6 each stating
+*which kind* of absent they are. The `[planned]` on §4 above is the front-end (D1–D3); this row is
+not waiting on it.
 
 ---
 
