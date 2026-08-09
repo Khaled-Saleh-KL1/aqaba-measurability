@@ -205,6 +205,32 @@ def _score_scenes(sensor: str, scenes: pd.DataFrame, label: str) -> pd.DataFrame
     return pd.DataFrame(rows)
 
 
+def usable_tiles(sensor: str, scenes: pd.DataFrame, probe: int = 3) -> set:
+    """Which tiles / WRS rows actually deliver BOTH polygons, decided by measurement.
+
+    ⚠ **A scene's STAC ``bbox`` cannot answer this.** A Landsat bbox spans the whole product
+    including its fill margin, so a row-039 scene claims to contain the reference polygon and
+    delivers **9 valid water pixels** where a row-040 scene delivers **14,695**. The bbox test
+    dropped 1 scene of 2,290; this test drops the row.
+
+    It matters for more than speed. Unscorable scenes are drawn from the registered per-month
+    baseline quota (§3.3a) and then return NaN, thinning the very distribution the p95 is taken
+    from — a baseline that looks like 10 scenes a month and is not.
+
+    Up to ``probe`` scenes per tile are scored; a tile qualifies if **any** of them clears
+    :data:`MIN_PIXELS` in both polygons, so one cloudy probe cannot condemn a good tile.
+    """
+    good = set()
+    for tile, g in scenes.groupby("tile"):
+        for _, r in g.head(probe).iterrows():
+            st = scene_statistic(sensor, r["assets"], r.get("baseline"))
+            if st["n_mouth"] >= MIN_PIXELS and st["n_ref"] >= MIN_PIXELS:
+                good.add(tile)
+                break
+        log.info("  tile %-10s %s", tile, "usable" if tile in good else "does NOT cover both polygons")
+    return good
+
+
 def build_stats(ev: pd.DataFrame, ctrl: pd.DatetimeIndex, sensors=("landsat", "s2")) -> pd.DataFrame:
     """Score every event scene, control scene and baseline scene. The expensive step."""
     rng = np.random.default_rng(SEED)
@@ -217,7 +243,14 @@ def build_stats(ev: pd.DataFrame, ctrl: pd.DatetimeIndex, sensors=("landsat", "s
         if all_scenes.empty:
             log.warning("%s: no scenes", sensor)
             continue
-        log.info("%s: %d scenes in the archive over the mouth/reference boxes", sensor, len(all_scenes))
+        raw = len(all_scenes)
+        good = usable_tiles(sensor, all_scenes)
+        if not good:
+            log.warning("%s: no tile covers BOTH polygons", sensor)
+            continue
+        all_scenes = all_scenes[all_scenes["tile"].isin(good)].reset_index(drop=True)
+        log.info("%s: tiles %s cover both polygons — %d of %d scenes kept",
+                 sensor, sorted(good), len(all_scenes), raw)
 
         def near(dates, scenes=all_scenes, days=WINDOW_D):
             keep = np.zeros(len(scenes), dtype=bool)
@@ -307,6 +340,39 @@ def verdict(ev_tab: pd.DataFrame, ct_tab: pd.DataFrame) -> tuple[str, str]:
              "threshold may exist; read the per-event table"))
 
 
+def plausibility(ev_tab: pd.DataFrame, ev: pd.DataFrame) -> pd.Series:
+    """Two physical checks on whatever the registered verdict returned. **Not thresholds.**
+
+    ⚠ These are applied *after* the registered verdict and change it in no way. They are here
+    because a reader would apply them without being told to, and because a "signature" that fails
+    either one is not a plume whatever the hit rate says:
+
+    ``lag``        a flood plume cannot appear **before** its flood. A signature at negative lag
+                   is a false positive by physics, not by threshold.
+    ``magnitude``  a plume should scale with the flood that made it. §3.4 registered "signature at
+                   large events only" as the magnitude-threshold outcome; if the signatures sit at
+                   the *small* events instead, that outcome is not merely absent, it is inverted.
+    """
+    from scipy import stats
+
+    look = ev_tab[~ev_tab["no_look"]].merge(ev[["date", "precip_mm"]], on="date", how="left")
+    hits = look[look["signature"]]
+    by_ev = (look.groupby("date")
+                 .agg(precip_mm=("precip_mm", "first"), sig=("signature", "any")))
+    with_sig, without = by_ev[by_ev["sig"]], by_ev[~by_ev["sig"]]
+    out = {
+        "events_with_a_look": int(by_ev.shape[0]),
+        "signatures": len(hits),
+        "signatures_BEFORE_their_event": int((hits["lag_d"] < 0).sum()),
+        "median_mm_with_signature": float(with_sig["precip_mm"].median()) if len(with_sig) else np.nan,
+        "median_mm_without_signature": float(without["precip_mm"].median()) if len(without) else np.nan,
+    }
+    if len(with_sig) and len(without):
+        u = stats.mannwhitneyu(with_sig["precip_mm"], without["precip_mm"], alternative="greater")
+        out["p_signatures_at_LARGER_events"] = float(u.pvalue)
+    return pd.Series(out)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--events-only", action="store_true")
@@ -315,7 +381,9 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     pd.set_option("display.width", 180, "display.float_format", lambda v: f"{v:.4f}")
 
-    from ..ingest.era5_aux import load_precip
+    # Registered §3.1a: CHIRPS at 0.05 deg replaces ERA5 at 0.25 deg. The event criterion is a
+    # rank, so nothing about the selection depends on which source is behind it.
+    from ..ingest.chirps import load as load_precip
 
     precip = load_precip()
     ev = events(precip)
@@ -326,8 +394,8 @@ def main(argv: list[str] | None = None) -> int:
     print("VARIABLE E — flood-event catalogue and the hyperpycnal test")
     print("=" * 96)
     print("⚠ NOT a product, NOT a flood forecast. Registered docs/three-variables-preregistration.md §3")
-    print(f"ERA5 catchment-mean rainfall, {precip.index.min().date()} .. {precip.index.max().date()}, "
-          f"{len(precip):,} days")
+    print(f"CHIRPS v2.0 p05 catchment-mean rainfall (registered §3.1a), "
+          f"{precip.index.min().date()} .. {precip.index.max().date()}, {len(precip):,} days")
     print(f"  mean {precip.mean():.3f} mm/d   max {precip.max():.2f} mm/d   "
           f"days > 0.1 mm {(precip > 0.1).sum():,}   days > {ABS_MM:.0f} mm {(precip >= ABS_MM).sum():,}")
 
@@ -370,7 +438,15 @@ def main(argv: list[str] | None = None) -> int:
                                        hits=("signature", "sum")).to_string())
 
     tag, why = verdict(ev_tab, ct_tab)
-    print(f"\n{'=' * 96}\nVERDICT: {tag}\n  {why}\n{'=' * 96}")
+    print(f"\n{'=' * 96}\nREGISTERED VERDICT: {tag}\n  {why}\n{'=' * 96}")
+
+    pl = plausibility(ev_tab, ev)
+    print("\n--- physical checks on that verdict (applied AFTER it; they change nothing) ---")
+    print(pl.to_string())
+    print("\n  A plume cannot precede its flood, and a plume should scale with the flood that")
+    print("  made it. §3.4 registered 'signature at large events only' as the magnitude-threshold")
+    print("  outcome — a p near 1 above means the signatures sit at the SMALL events instead,")
+    print("  which does not weaken that outcome so much as invert it.")
     print(f"\n⚠ Registered power warning: {len(ev)} events over "
           f"{ev['year'].max() - ev['year'].min() + 1} years can confirm or refute a MECHANISM.")
     print("  It cannot support a predictive claim, and no outcome above turns it into one.")

@@ -3,8 +3,22 @@
 Probabilistic 1–4 week forecasts of chlorophyll-a **anomaly** for the northern Gulf of
 Aqaba, from satellite ocean colour.
 
-> **Status:** skeleton. The data contract and fixture are done (`A1`); everything else is
-> stubbed and assigned. **Last verified:** 2026-08-02.
+> ⚠⚠ **THE TITLE AND THE NEXT THREE SECTIONS DESCRIBE A SUPERSEDED TARGET. Read this box first.**
+> Round-two research returned **NO-GO on the chlorophyll forecast** and the plan carries a
+> PREMISE CHALLENGED banner. The project is now a **multi-source measurement and
+> quality-control layer** for the Gulf of Aqaba: 9 ingested sources, a 42-year Landsat thermal
+> archive, and a QC layer whose first run found a **+0.276 K bias between Landsat 8 and 9** in
+> our own flagship record.
+>
+> **Start at [docs/multi-source-foundation-brief.md](docs/multi-source-foundation-brief.md) §A** —
+> current status, canonical numbers and what remains. The chlorophyll sections below are kept
+> because the superseded premise stays on the record; they are not the current product.
+>
+> **Status:** Days 1–2 of the foundation brief executed; the QC layer is the largest thing left.
+> **Last verified:** 2026-08-08, `make lint && make test` (338 tests pass).
+>
+> ⚠ The three HTML dashboards and the PDF in `docs/` are **hand-made artefacts of the chlorophyll
+> era** and cannot be regenerated. See [docs/mvp-demo-brief.md](docs/mvp-demo-brief.md) §1.
 >
 > ⚠ **Everyone reads [CONTRIBUTING.md](CONTRIBUTING.md) before their first change — human or AI.**
 > It is the standard this work is reviewed against: docs track code in the *same* change, five
@@ -77,6 +91,12 @@ improvised later.
 | [docs/plans/aqaba-chl-forecast.md](docs/plans/aqaba-chl-forecast.md) | The plan: topology, gates, risks, segmentation |
 | [docs/decisions.md](docs/decisions.md) | Non-goals and rejected approaches — **read before proposing an alternative** |
 | [docs/follow-up/](docs/follow-up/) | Round-two research briefs (the market/decision question) |
+| [docs/source-inventory.md](docs/source-inventory.md) | **Generated.** Every ingested stream: licence, access route, in-box span and count. `python -m aqaba_chl.sources.inventory --write` |
+| [docs/gate1-new-variables.md](docs/gate1-new-variables.md) | Gate 1 verdicts for the beyond-the-nine variables — **read before building any of them** |
+| [docs/rebuild-log.md](docs/rebuild-log.md) | What each new variable needed that nothing before it anticipated |
+| [docs/multi-source-foundation-brief.md](docs/multi-source-foundation-brief.md) | **The live work order.** §A is the handoff status, §B is what remains — start there |
+| [docs/mvp-demo-brief.md](docs/mvp-demo-brief.md) | The demo narrative and **the claim ledger** — read before any slide or front-end line |
+| [docs/figure-spec.md](docs/figure-spec.md) | Every visual, its generating command, and the caveat it must carry |
 
 Task files live in `docs/tasks/` and are **gitignored until assigned** — the lead hands yours over
 chat. Once it's yours, drop it in `docs/tasks/<YourName>/` and it becomes tracked, so the team can

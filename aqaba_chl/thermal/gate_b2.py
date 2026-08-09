@@ -1,6 +1,18 @@
-"""Gate B2 — how often does Landsat thermal actually see the Aqaba Reserve?
+"""Gate B2 — how often does Landsat thermal actually see the Aqaba coast?
 
     python -m aqaba_chl.thermal.gate_b2
+
+⚠ **RELABELLED 2026-08-08, not recounted, and the distinction is the point.** This gate used to
+say "the Aqaba Reserve". It never measured the Reserve: it counts **scenes**, downloads no pixels,
+and has no area-scoped quantity anywhere in it. A Landsat scene is ~180 km across, so whether the
+target is the 84.9 km² stretch box, the 2.713 km² gazetted marine area or a single pixel makes
+**no difference whatever** to how many scenes contain it — the census is boundary-invariant by
+three orders of magnitude.
+
+So every number here stands unchanged, and the label was the only thing wrong with it. **A
+recount would have been theatre.** Where Gate B1 was genuinely overcounting area, this was
+mislabelling scope, and the two need opposite fixes — which is why they are worth distinguishing
+rather than sweeping together.
 
 Brief §B3. A catalogue census, no pixels downloaded. Three questions:
 
@@ -40,7 +52,9 @@ log = logging.getLogger(__name__)
 
 PC_STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
 
-#: The Reserve stretch, matching Gate B1.
+#: ⚠ **The stretch box, NOT the gazetted Reserve** — the search footprint handed to STAC.
+#: Identical to Gate B1's search AOI and to ``coastal.composites.RESERVE``. A scene
+#: either contains this box or it does not; nothing here is scoped to an area inside it.
 AOI = (34.95, 29.38, 35.03, 29.48)
 
 #: Landsat repeat cycle per platform, days. L8 and L9 are phased 8 days apart.
@@ -143,7 +157,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     print("=" * 78)
-    print("GATE B2 — Landsat thermal coverage over the Aqaba Reserve")
+    print("GATE B2 — Landsat thermal SCENE coverage over the Aqaba coast")
+    print("  ⚠ scene-level census over the stretch box; NOT scoped to the gazetted Reserve")
     print("=" * 78)
     print(f"{len(df)} scenes, {df['datetime'].min().date()} .. {df['datetime'].max().date()}")
     print(f"platforms: {dict(df['platform'].value_counts())}")

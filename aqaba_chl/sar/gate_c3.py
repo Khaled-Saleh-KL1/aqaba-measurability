@@ -115,10 +115,11 @@ def verdict(look_tab: pd.DataFrame, det: pd.DataFrame) -> tuple[str, str]:
         return ("LAYER 1", (f"{len(det)} confirmed events, all below the registered "
                             f"{gate_c2.MIN_FEATURE_KM2} km2 floor — the archive cannot validate "
                             "a detector against an event it cannot resolve"))
+    detail = ", ".join(f"{d}: {n} acq" for d, n in looked.items())
     return ("CASE STUDY, NOT VALIDATION",
-            (f"{len(looked)} of {len(det)} confirmed events have a Sentinel-1 look "
-             f"({dict(looked)} acquisitions); n is far too small for a detection rate, so this "
-             "supports a worked example and not an operational alert"))
+            (f"{len(looked)} of {len(det)} confirmed events have a Sentinel-1 look ({detail}); "
+             "n is far too small for a detection rate, so this supports a worked example and "
+             "not an operational alert"))
 
 
 def main(argv: list[str] | None = None) -> int:

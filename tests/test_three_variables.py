@@ -263,12 +263,56 @@ def test_known_works_are_committed_with_dates_and_sources_before_any_map_is_read
         assert 29.3 < w["lat"] < 29.6 and 34.9 < w["lon"] < 35.1
 
 
-def test_d2_reads_the_blind_change_map_and_does_not_re_derive_it_with_the_answers():
-    """The map must come from Gate D1's own criteria, with no site knowledge inside it."""
-    src = inspect.getsource(D2.change_map)
-    assert "KNOWN_WORKS" not in src and "lon" not in src
-    for name in ("NDWI_WATER", "NDBI_SIGMA", "PERSIST_YEARS", "BASELINE_YEARS"):
-        assert f"gate_d1.{name}" in src
+def test_marsa_zayed_start_is_the_cornerstone_year_with_2024_kept_as_a_sensitivity():
+    """A one-year error in a works date is the difference between a pre-window and a post-window."""
+    mz = D2.KNOWN_WORKS[D2.KNOWN_WORKS["name"] == "Marsa Zayed"].iloc[0]
+    assert mz["start_year"] == 2025
+    assert mz["start_year_alt"] == 2024
+    assert "foundation stone" in mz["source"]
+
+
+def test_spatial_null_feasibility_is_arithmetic_and_opens_no_change_map():
+    """Part 1 is a result, not a method: it must not depend on a threshold or on any imagery."""
+    src = inspect.getsource(D2.null_feasibility)
+    for banned in ("ndwi", "ndbi", "NDWI_WATER", "NDBI_SIGMA", "percentile"):
+        assert banned not in src
+    # L_coast > 2*k*r + 2*sum(R): with k=3, sum R=7.5, r=3 the requirement is 33 km.
+    assert 2 * 3 * 3.0 + 2 * 7.5 == 33.0
+
+
+def test_placebo_windows_are_the_same_length_as_the_treatment_windows():
+    """An unequal-length comparison is not a placebo — more composites means less noise."""
+    years = np.arange(1984, 2027)
+    pre, post, L = D2._windows(years, 2013, 2014, D2.WINDOW_L)
+    assert len(pre) == len(post) == L == 3
+    assert list(years[pre]) == [2010, 2011, 2012]
+    assert list(years[post]) == [2015, 2016, 2017]
+    for a, b in D2._placebo_pairs(years, 2013, L):
+        assert len(a) == len(b) == L
+        assert years[b[-1]] < 2013, "a placebo window must lie entirely before the works"
+
+
+def test_a_short_post_period_shrinks_the_PRE_window_too():
+    """Marsa Zayed has 2 post composites; the pre window must shrink to match, not stay at 3."""
+    years = np.arange(1984, 2027)
+    pre, post, L = D2._windows(years, 2025, 2026, D2.WINDOW_L)
+    assert L == 2 and len(pre) == len(post) == 2
+    assert list(years[pre]) == [2023, 2024]
+    assert list(years[post]) == [2025, 2026]
+
+
+def test_detection_uses_the_placebo_MAXIMUM_not_a_percentile():
+    """With 8-13 placebo pairs a 95th percentile IS the maximum; §3.3a paid for that once."""
+    src = inspect.getsource(D2.before_after)
+    assert "plac.max()" in src
+    assert "percentile" not in src
+
+
+def test_the_control_is_the_same_pixels_earlier_and_never_a_neighbouring_stretch():
+    """This is what makes Part 2 impossible to contaminate — no other coastline enters it."""
+    src = inspect.getsource(D2.before_after)
+    for banned in ("null_centres", "spatial_null", "rng", "choice"):
+        assert banned not in src
 
 
 # --------------------------------------------------------------------------------------
@@ -389,3 +433,92 @@ def test_scene_cloud_cover_is_never_used_as_the_pixel_mask():
     src = inspect.getsource(C._scene_indices)
     assert "pc.valid_mask" in src
     assert "eo:cloud_cover" not in src
+
+
+def test_an_incomplete_rainfall_record_is_refused_because_the_criterion_is_a_rank(tmp_path):
+    """A year never downloaded is indistinguishable from a year with no rain, and dropping it
+    silently promotes ten other days into the top 20. Same guard as merge_backfill's."""
+    from aqaba_chl.ingest import chirps
+
+    idx = pd.date_range("1984-01-01", "1985-12-31", freq="D")
+    p = tmp_path / "s.csv"
+    pd.Series(0.0, index=idx, name="precip_mm").to_csv(p)
+
+    chirps.load(p, start=1984, end=1985)          # complete for its declared window: fine
+    try:
+        chirps.load(p, start=1984, end=1990)      # 5 years missing: must refuse
+    except ValueError as exc:
+        assert "INCOMPLETE" in str(exc) and "RANK" in str(exc)
+    else:
+        raise AssertionError("load() accepted a record with five missing years")
+
+
+# --------------------------------------------------------------------------------------
+# The detection gap — what would actually see a 700 m2 spill
+# --------------------------------------------------------------------------------------
+
+def test_detection_criterion_is_johnsons_and_not_one_invented_here():
+    """A published criterion cannot be tuned to the answer; a chosen one can."""
+    from aqaba_chl.sar import detection_gap as G
+    assert (G.PX_DETECT, G.PX_RECOGNISE, G.PX_IDENTIFY) == (4.0, 16.0, 26.0)
+    assert "Johnson" in G.__doc__
+
+
+def test_sentinel1_gsd_is_the_RESOLUTION_not_the_pixel_spacing():
+    """Quoting 10 m spacing for a ~20 m resolution overstates what it resolves by 2x — the same
+    class of error as counting TIRS pixels on the delivered 30 m grid."""
+    from aqaba_chl.sar import detection_gap as G
+    s1 = G.SENSORS[G.SENSORS["name"].str.startswith("Sentinel-1")].iloc[0]
+    assert s1["gsd_m"] == 20.0
+    assert "NOT resolution" in s1["binds"]
+
+
+def test_no_free_sensor_reaches_the_confirmed_spill():
+    from aqaba_chl.sar import detection_gap as G
+    cap = G.capability(G.SPILL_M2)
+    assert not cap[cap["access"] == "free"]["detects"].any()
+    s2 = cap[cap["name"] == "Sentinel-2 MSI"].iloc[0]
+    assert 2.0 < s2["px_across"] < 3.0, "S2 is the closest free option and is still short"
+    assert G.verdict(cap)[0].startswith("NOT REACHABLE")
+
+
+def test_every_cost_line_carries_a_confidence_label():
+    """A guessed price presented as a figure is exactly what this project exists to prevent."""
+    from aqaba_chl.sar import detection_gap as G
+    headers = [ln for ln in G.COST_LINES if ln.startswith("OPTION")]
+    assert len(headers) >= 5
+    for ln in headers:
+        assert any(tag in ln for tag in ("[listed", "[quote", "[regulatory")), ln
+
+
+def test_a_split_wind_store_merges_and_reports_its_seam(tmp_path):
+    """CDS delivers whatever blocks it manages, so u may arrive full-range while v arrives in two
+    halves. The merge must work, and any step with one component but not the other must be
+    reported rather than becoming a silent NaN nobody counted."""
+    import warnings
+
+    import xarray as xr
+
+    from aqaba_chl.ingest import era5_aux as A
+
+    def mk(name, var, y0, y1, val):
+        t = pd.date_range(f"{y0}-01-01 03:00", f"{y1}-12-31 16:00", freq="6h")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            xr.Dataset({var: (("valid_time", "latitude", "longitude"),
+                              np.full((len(t), 2, 2), val, dtype="float32"))},
+                       coords={"valid_time": t, "latitude": [29.5, 29.25],
+                               "longitude": [34.9, 35.1]}).to_netcdf(tmp_path / name)
+
+    mk("era5_s1wind_2014_2026_10m_u_component_of_wind.nc", "u10", 2014, 2026, 3.0)
+    mk("era5_s1wind_2014_2019_10m_v_component_of_wind.nc", "v10", 2014, 2019, 4.0)
+    mk("era5_s1wind_2020_2026_10m_v_component_of_wind.nc", "v10", 2020, 2026, 4.0)
+
+    s = A.load_wind_speed(tmp_path)
+    assert s.index.min().year == 2014 and s.index.max().year == 2026
+    assert s.index.is_monotonic_increasing and not s.index.duplicated().any()
+    resolved = s.dropna()
+    assert np.allclose(resolved.values, 5.0), "sqrt(3^2 + 4^2) on every resolved step"
+    # the seam is counted, not hidden
+    assert s.attrs["seam_steps"] == int(s.isna().sum())
+    assert s.attrs["n_files"] == 3

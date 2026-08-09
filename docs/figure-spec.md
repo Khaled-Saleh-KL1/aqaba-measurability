@@ -1,0 +1,190 @@
+# Figure spec — every visual, the command that makes it, and the caveat that travels with it
+
+> **Status:** `[spec]` — **no figure below exists yet**; `aqaba_chl/figures.py` is unwritten
+> **Last verified:** 2026-08-08 against the data artefacts each figure reads
+> **Owns:** one row per visual — its claim, its input, its scope, and the caveat it must carry
+> **Does not own:** the narrative ([mvp-demo-brief.md](mvp-demo-brief.md)) · the canonical values
+> ([../NUMBERS.md](../NUMBERS.md)) · what may not be claimed (mvp-demo-brief.md §3)
+> **Read when:** before drawing anything, and before putting any figure in front of a person
+
+---
+
+## Before you start — two things that are NOT in the repo
+
+⚠ **`matplotlib` is not installed by `make install`.** It is declared in the `app` extra, so the
+first command is:
+
+```bash
+uv pip install -e ".[app]"        # matplotlib, pyarrow, streamlit
+```
+
+⚠⚠ **Every input below is gitignored.** `data/**` is excluded on purpose and that line is
+load-bearing — but it means a fresh clone has **none** of the artefacts these figures read. The
+figures are unblocked on a machine that has already run the ingests, and blocked anywhere else
+until it does.
+
+Rebuild order and honest cost, if starting from a clean checkout:
+
+| Input | Rebuild with | Cost |
+| --- | --- | --- |
+| `thermal_archive_series.csv` | `python -m aqaba_chl.thermal.archive` | ~10 min, network |
+| `thermal_archive_land.csv` | `... --distance-from land --out ...` | ~15 min, network |
+| `data/raw/sources/crw/gridded/` | year-chunked ERDDAP pull | **~2 h** — ~2 min per variable-year |
+| `overpass_tide.csv` | `python -m aqaba_chl.sources.tides --write` | needs the **2.3 GB** EOT20 download first |
+| `etopo_Aqaba.nc`, `s2_annual.nc` | earlier workstreams' ingests | already held; not re-derived here |
+
+**So the figure work is a same-machine task, or a multi-hour rebuild.** Plan accordingly — and
+⚠ do not let a figure silently render from a partial input: F3 in particular will look plausible
+with half the archive missing, which is exactly the failure that produced a false finding on
+2026-08-08.
+
+---
+
+## The rule this file exists to enforce
+
+**A number is real only if a command prints it.** That rule has governed every value in this
+project and has never been applied to its pictures — `docs/dashboard.html` and its siblings were
+hand-made and cannot be regenerated from anything.
+
+⚠ **Extended here: a figure with no generating command is not a deliverable.** A hand-drawn chart
+is a claim with the provenance stripped off, and it outlives the number it was drawn from.
+
+Three things every figure must carry, in the figure itself and not in surrounding prose:
+
+```text
+  1  the SCOPE TAG        RESERVE · CORRIDOR · BOX · GULF — the convention in NUMBERS.md §0
+  2  the CAVEAT           the sentence without which the picture misleads
+  3  the SOURCE COMMAND   in the caption, so a reader can regenerate it
+```
+
+⚠ **A caveat in the slide notes is not carried.** It has to be on the image, because the image is
+what gets screenshotted out of context.
+
+---
+
+## Tier 1 — the demo spine. Build these three first, in this order
+
+### F1 · The QC layer catching a real bias — **the strongest figure the project has**
+
+| | |
+| --- | --- |
+| **Claim** | Landsat 8 runs +0.276 K warmer than Landsat 9, and the naive method would have said +0.424 K of pure seasonal drift |
+| **Shows** | Two panels. Left: naive nearest-neighbour pairing, ±8 d, showing the scatter (sd 0.989 K). Right: the month × path/row blocked anomaly estimate with its CI. |
+| **Input** | `data/processed/thermal_archive_series.csv` |
+| **Command** | `python -m aqaba_chl.qc.cross_sensor` |
+| **Scope** | `GULF` |
+| **Caveat on the image** | "L8 and L9 never image this site on the same day — 8 days out of phase by design" |
+
+⚠ The left panel is the point. **Showing the wrong method beside the right one is what makes this
+a demonstration of judgement rather than a chart of a number.**
+
+### F2 · Two independent routes to sea temperature, agreeing
+
+| | |
+| --- | --- |
+| **Claim** | Our 100 m record and NOAA's 5 km record agree on anomalies to −0.043 K, CI [−0.130, +0.044], n = 283, r = 0.721 |
+| **Shows** | Scatter of Landsat anomaly vs CoralTemp anomaly with a 1:1 line, plus the residual histogram and CI |
+| **Input** | `data/raw/sources/crw/gridded/` + `thermal_archive_series.csv` |
+| **Command** | `python -m aqaba_chl.sources.crw` |
+| **Scope** | `RESERVE` cell |
+| **Caveat on the image** | "**ANOMALIES, not temperatures** — CoralTemp is night-only, our overpass is 08:11 UTC" |
+
+⚠⚠ **Never plot the absolute temperatures against each other.** `qc.checks.two_routes` refuses
+that comparison in code and the figure must refuse it too. Day versus night is not a bias.
+
+### F3 · The 42-year thermal record, honestly drawn
+
+| | |
+| --- | --- |
+| **Claim** | 1,435 scenes, 1984-04-15 → 2026-07-24, every year but 2012 |
+| **Shows** | Scene mean temperature vs time, **coloured by instrument** (TM / ETM+ / TIRS), with the 2012 gap left visibly empty and the instrument boundaries marked |
+| **Input** | `data/processed/thermal_archive_series.csv` |
+| **Command** | `python -m aqaba_chl.thermal.archive` |
+| **Scope** | `GULF` (the registered open-water patch) |
+| **Caveat on the image** | "13 years at 100 m processed from a 42-year archive; instruments differ by up to 0.8 K and are **not** joined here" |
+
+⚠⚠ **Do not draw a trend line through this.** Crossing the 2013 boundary means crossing an
+uncorrected −0.811 K step, and a fitted slope across it would be an artefact with a p-value.
+⚠ Leave 2012 empty rather than interpolating; the gap is a finding.
+
+---
+
+## Tier 2 — supporting, build after the spine
+
+### F4 · Why a lon/lat box is the wrong geometry
+
+| | |
+| --- | --- |
+| **Claim** | 61% of in-water records are called land by a 1.8 km mask; 495 species lost; what it deletes is reef fish |
+| **Shows** | Two maps side by side, same OBIS points, coloured water/land under the 1.8 km and 20 m masks |
+| **Command** | `python -m aqaba_chl.sources.water` |
+| **Scope** | north stretch (the fine mask's footprint only) |
+| **Caveat** | "the fine mask covers the northern stretch only — **not** the whole gulf" |
+
+⚠ Label the species counts **1,061 (20 m)** and **566 (1.8 km)** with the 566 struck through or
+explicitly marked *do not quote*. See mvp-demo-brief.md §3.
+
+### F5 · The Reserve, at the resolution of each product
+
+| | |
+| --- | --- |
+| **Claim** | One CRW cell is 26.8 km², 9.6× the 2.8 km² gazetted Reserve, which spans 3 cells |
+| **Shows** | The gazetted polygon with CRW 5 km, ERA5 0.25°, EOT20 0.125° and our 100 m grids overlaid |
+| **Input** | `aqaba_chl/benthic/reserve.py` geometry |
+| **Command** | `python -m aqaba_chl.benthic.reserve` |
+| **Scope** | `RESERVE` |
+| **Caveat** | "only the 100 m grid resolves the property" |
+
+**This figure does more work than any paragraph** — it makes "basin scale, not reserve scale"
+self-evident and pre-empts the question about why we don't just use NOAA's product.
+
+### F6 · Tide stage at every overpass
+
+| | |
+| --- | --- |
+| **Claim** | 3,372 acquisitions stamped, −0.48 to +0.55 m |
+| **Shows** | Tide height distribution per sensor, and the covariate against acquisition time |
+| **Command** | `python -m aqaba_chl.sources.tides --write` |
+| **Scope** | `RESERVE` (extrapolated 11.1 km) |
+| **Caveat** | "**modelled and extrapolated** — EOT20 has no wet cell at the Reserve" |
+
+### F7 · The source inventory as a picture
+
+| | |
+| --- | --- |
+| **Claim** | 9 sources, 8 reachable, 1 blocked; spans and in-box counts differing by four orders of magnitude |
+| **Shows** | A timeline bar per source with its span, annotated with the in-box count and the licence verdict colour |
+| **Command** | `python -m aqaba_chl.sources.inventory` + `python -m aqaba_chl.sources.licences` |
+| **Caveat** | "counts are IN-BOX; GOA_FULL spans four countries' waters" |
+
+⚠ Colour by **licence verdict**, not by status — it turns the commercial constraint into
+something a viewer sees rather than reads.
+
+---
+
+## Tier 3 — blocked, and the block is the honest content
+
+| Figure | Blocked on | Say this instead of drawing an empty panel |
+| --- | --- | --- |
+| Marine heatwave climatology | the −0.811 K correction, then Variable G | "the prerequisite is a 0.8 K step we measured and have not yet corrected" |
+| Thermal refugia map | Variable H, unstarted but unblocked | — build it; this is the cheapest real visual left |
+| Vessel traffic density | a free GFW token | "blocked on a registration, not on data" |
+| Sea-level trend | **nothing — Gate 1 failed** | "no Jordanian gauge exists; longest record 10 years, 38-year hole" |
+| Jordanian coral cover | **nothing — forbidden** | "the only series is Eilat, and it is context" |
+
+⚠⚠ **A failed gate gets a sentence, never a chart.** An empty or near-empty panel reads as a
+missing feature; a stated negative with a number reads as rigour — and this project's negatives
+are among its best work.
+
+---
+
+## House style for every figure
+
+- **Dual output**: `.png` for slides and `.svg` for anything that will be zoomed.
+- **Colour-blind safe**, and never red/green for pass/fail — use shape or position too.
+- **Instruments always get the same colour** across F1, F3 and any later figure: TM, ETM+, TIRS.
+  A reader who learns the mapping once should not relearn it.
+- **Intervals, never bare points**, wherever a CI exists. And per
+  `aqaba_chl/app/__init__.py`: **never a single forecast line** — fans and intervals, median
+  dashed.
+- **Caption carries the command.** Always.

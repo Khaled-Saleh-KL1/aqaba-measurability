@@ -265,6 +265,184 @@ the method does not work, whatever D1 said.
 committed to this file as an appendix when it exists. Reading a change map and then finding a
 project to match it is the same circularity §1.3 forbids for oil.
 
+### 2.3a AMENDMENT, 2026-08-07 — §2.3 had no detection criterion, and the obvious reading passes by construction
+
+**Declared plainly: the naive version was run first and it returned PASS.** This amendment is
+written *after* seeing that, which is the situation this file exists to make dangerous. What
+follows is therefore stated in full, including why the replacement is not a threshold chosen to
+produce a particular answer.
+
+**What happened.** §2.3 said "test whether the pipeline detects them without being told where to
+look" and never defined *detects*. The obvious reading — any converted pixel inside the site's
+search radius — gave:
+
+| site | works | converted area found | first year flagged |
+|---|---|---|---|
+| Aqaba New Port | 2013–2014 | 0.385 km² | **1987** |
+| Container Terminal | 2013–2015 | 0.105 km² | **1987** |
+| Marsa Zayed | 2024–2026 | 0.181 km² | **1987** |
+
+**A 2024 project cannot be detected in 1987.** The criterion is passed by a multi-kilometre box
+placed anywhere on a shoreline that wobbles by a pixel — it measures the box size, not the works.
+A test that nothing can fail is not a test; this is standing rule 5 applied to Gate D2, exactly as
+it was applied to Gate A's kill condition on 2026-08-07.
+
+**The replacement, registered here.** Detection now has to clear a **spatial null** and a **timing
+window**, and a site must clear both:
+
+| Registered parameter | Value |
+|---|---|
+| Spatial null | **200 random boxes** of the same radius, centred on baseline-shoreline pixels inside the AOI, excluding any box whose centre lies within a known-works radius |
+| Detection, spatial | the site's converted area exceeds the **95th percentile** of that null |
+| Detection, timing | the year in which the site's converted area **first** exceeds the null p95 falls in **[works_start − 2, works_end + 3]** |
+| Verdict | a site counts as detected only if **both** hold |
+| Seed | **20260807**, as elsewhere in this file |
+
+**Why this is not answer-shopping.** The replacement was not chosen from a menu of thresholds
+after seeing which one gave PASS. It is the standard this project already applies everywhere else —
+score a signal against a floor measured on the same data, and check the timing — and it is *harder*
+than the criterion it replaces in both dimensions. It can turn a PASS into a FAIL and cannot turn a
+FAIL into a PASS.
+
+⚠ **Registered limitation of the spatial null.** Jordan's coast is 27 km long and the boxes are
+2–3 km in radius, so 200 draws overlap heavily and are not independent. The null therefore answers
+"is this site more changed than a typical stretch of *this* coast?" — which is the right question,
+and a stricter one than a null drawn from undeveloped coastline would be, because this whole
+coastline is developed.
+
+### 2.3b AMENDMENT, 2026-08-07 — §2.3a's null excludes by centre and is therefore contaminated; the result becomes a bracket
+
+**Written after §2.3a returned FAIL on both sensors, and before the second bound below was
+computed.** Standing rule 4 — *a null indicts the implementation as well as the hypothesis, so
+before honouring a kill, ask what estimator produced it* — is what prompted the check.
+
+**The defect, measured.** §2.3a excludes a null box when its **centre** lies inside a known-works
+radius. A box centred just outside that radius still *overlaps* the works almost entirely. Measured
+on the shoreline pixels of each sensor:
+
+| | Landsat 30 m | Sentinel-2 20 m |
+|---|---|---|
+| candidate centres removed by the registered centre rule | 8–13% per site | 6–30% per site |
+| candidate boxes that actually **overlap** some known-works site | **59.9%** | **81.0%** |
+
+So the majority of the null contains the treatment. Its p95 is raised by the works themselves, and
+a site is being asked to out-change a distribution that is largely made of it. That biases the
+verdict **towards FAIL**.
+
+**Why the obvious fix is not neutral either.** Excluding by overlap leaves only 40% (Landsat) /
+19% (Sentinel-2) of shoreline positions, and those survivors are precisely the *least* developed
+stretches. That null is too low, and biases the verdict **towards PASS**.
+
+**Registered replacement: report the bracket, not a point.**
+
+| Registered parameter | Value |
+|---|---|
+| Lower-bias bound | null with **centre** exclusion (as §2.3a) — contaminated, biased to FAIL |
+| Upper-bias bound | null with **overlap** exclusion, centre distance > (box radius + works radius) — biased to PASS |
+| Verdict, DETECTED | the site clears **both** bounds, and clears the timing window |
+| Verdict, NOT DETECTED | the site clears **neither** bound |
+| Verdict, **BRACKETED** | the site clears the overlap-excluded null but not the centre-excluded one — **the coast is too short for a spatial null to settle it, and that is the finding** |
+
+⚠ **A bracketed outcome is not a soft pass and may not be reported as one.** It says the test cannot
+decide, for a reason about the geometry of Jordan's coastline rather than about the method or the
+works. Gate D2's kill condition is not satisfied and not refuted in that case, and Variable D's
+attribution claim stops there.
+
+### 2.3c AMENDMENT, 2026-08-08 — the spatial null is *unavailable*, not merely awkward; Gate D2 becomes before-after at the site
+
+Two parts. The first is a **result** and is not a threshold at all. The second replaces the design.
+
+#### Part 1 — a Layer 1 finding: spatial controls do not exist on a coastline this short
+
+§2.3b measured that 59.9% (Landsat) / 81.0% (Sentinel-2) of candidate null boxes overlap the works
+they exist to exclude. That is not bad luck, it is arithmetic, and the arithmetic generalises.
+
+A null box of radius *r* avoids a works site of radius *R<sub>i</sub>* only if its centre lies more
+than *r + R<sub>i</sub>* away, so each site removes a stretch **2(r + R<sub>i</sub>)** of usable
+coastline. A **single** disjoint null draw therefore requires
+
+```text
+    L_coast  >  2·k·r + 2·Σ R_i          k = number of works sites
+```
+
+and a null *distribution* requires several times that.
+
+| quantity | Jordanian coast |
+|---|---|
+| eastern shoreline path length, measured | **29.2 km** (Landsat 30 m) / 32.8 km (Sentinel-2 20 m) |
+| works sites *k* | 3 |
+| Σ R<sub>i</sub> | 7.5 km |
+| box radius *r* (matched to the largest site) | 3.0 km |
+| **length required for one disjoint draw** | **33.0 km** |
+
+**33 km required against 29 km available.** A disjoint null does not exist for a single draw, never
+mind a distribution — the test was unavailable before any statistic was computed.
+
+> **Report this as a Layer 1 result in its own right.** *Spatial controls are unavailable for
+> coastal change detection in a country whose coastline is not long relative to its
+> developments*, and the inequality above is the test any such state can apply to itself before
+> spending anything. Jordan (27 km of coast), Bosnia-Herzegovina (~20 km), Slovenia (~47 km),
+> Togo, Benin, DR Congo and Monaco are all in this class. **It is not a fact about Aqaba.**
+
+#### Part 2 — the replacement: each site against its own history
+
+**The control becomes the same pixels at an earlier time**, so the contamination problem disappears
+by construction and 42 years of Landsat supplies decades of clean "before" for any recent project.
+
+| Registered parameter | Value |
+|---|---|
+| Site footprint | registered lon/lat ± `radius_km`, intersected with Gate D1's `shore_zone` (metric 1) or `coastal` strip (metric 2) |
+| **Window length L** | **3** annual composites — reduced per site *only* where the post-period is shorter, and the pre and placebo windows are **always matched to the same L** |
+| **Pre window** | the L composites immediately **before** `works_start` |
+| **Post window** | the first L composites at or after `works_end + 1` (`works_start` for an ongoing project) |
+| **Placebo pairs** | every adjacent non-overlapping (L, L) window pair lying entirely inside `[record start, works_start − 1]` |
+| **Metric 1** | fraction of site shore-zone pixels whose **majority water class** differs between the two windows |
+| **Metric 2** | fraction of site land pixels whose window-B mean NDBI departs from window-A mean by **> 3 × window-A sd** — the same 3σ Gate D1 registered |
+| **DETECTION** | the treatment change **exceeds the maximum placebo change at that same site**, on either metric |
+| Reported alongside | treatment ÷ max(placebo), treatment ÷ median(placebo), and the number of placebo pairs |
+
+**Why the maximum and not a percentile.** With 8–13 placebo pairs a 95th percentile *is* the
+maximum. §3.3a already paid for pretending otherwise once in this file. "Exceeds every quiet-period
+change this site has ever shown" is the same bar, honestly named.
+
+**Registered works dates, from public sources:**
+
+| site | `works_start` | `works_end` | source |
+|---|---|---|---|
+| Aqaba New Port | **2013** | **2014** | BAM International / MAG; completed June 2014; 800,000 m³ dredged and reclaimed (BAM press release; Dredging Today 2014-06-03) |
+| Aqaba Container Terminal berth expansion | **2011** | **2013** | quay 540 → 1,000 m (+460 m), $140 m, BAM/MAG; 200 m milestone 2013-03-11; completed end 2013 (CGR Group; Oxford Business Group Jordan 2015) |
+| Marsa Zayed | **2025** | ongoing | first-phase **foundation stone laid 2025** by King Abdullah II (Royal Hashemite Court; Jordan Times). ⚠ Al Maabar describes the project as *under implementation since 2024*, so **2024 is registered as a sensitivity date** and both are reported |
+
+⚠ **Registered in advance, not discovered:** Marsa Zayed's post-period is **2 composites (2025,
+2026)** and 2026 is partial, so L = 2 for that site on both sensors. It is underpowered by
+construction, and saying so now is the difference between a limitation and an excuse.
+
+⚠ **Sentinel-2 can only test Marsa Zayed.** Its record starts 2015, after the other two projects
+finished, so it has no pre-period for them. Reported as *not applicable*, never as *not detected*.
+
+**Registered before running — how the verdict may move:**
+
+| outcome | reading |
+|---|---|
+| all sites detected | the method attributes change to named projects; Variable D can carry a per-project chronology |
+| some detected | report which, and let the undetected ones bound what the method can attribute |
+| none detected | §2.3's kill condition is met **on a design that cannot be contaminated** — a much stronger negative than §2.3b's bracket, and §D4's chronology stays coast-wide |
+
+#### Why moving this bar is legitimate, stated so the distinction survives
+
+This is the third specification Gate D2 has had, and the reason each move was allowed is the same
+one that justified re-specifying Gate A's bar on 2026-08-07:
+
+| move | what was wrong with the old bar | legitimate? |
+|---|---|---|
+| §2.3 → §2.3a | "any converted pixel in the box" dated **Marsa Zayed, a 2024–25 project, to 1987** | ✅ **a validity failure** — the bar returned an impossible answer, so it was not measuring what it claimed |
+| §2.3a → §2.3b | the null excluded by centre and so **contained the treatment** in 60–81% of draws | ✅ a validity failure — the control was not a control |
+| §2.3b → §2.3c | a disjoint null **cannot exist** on 29 km of coast (Part 1) | ✅ a validity failure — the test was unavailable, provably, before any statistic |
+
+**A bar that is demonstrably broken can be moved. A bar that merely gave a result we disliked
+cannot.** Every move above is of the first kind and each is recorded with the specific defect that
+condemned it. If a future move cannot name a defect of that sort, it is not permitted.
+
 ---
 
 ## 3. Variable E — the flood-event catalogue and the hyperpycnal test
@@ -291,6 +469,44 @@ optical remote sensing, and the Gate B clarity null was never an instrument fail
 > therefore **understates peak intensity**, and it does so in one direction only: it can miss a
 > small storm, it cannot invent a large one. Registered here so the direction of the bias is fixed
 > before any total is seen.
+
+### 3.1a AMENDMENT, 2026-08-07 — the rainfall source moves to CHIRPS, at 0.05°
+
+**Registered before any event was selected.** Filed as a new dated entry, per this file's own rule.
+
+**The operational reason.** CDS's `derived-era5-single-levels-daily-statistics` service accepts
+**one year per request** over this box — probed at 10, 5, 3, 2 and 1 years, and only 1 year was
+accepted. The 1984–2026 record is therefore 43 separately queued server-side requests, which is not
+a viable path.
+
+**The scientific reason, which matters more.** §3.1 registered ERA5's 0.25° cell as a known
+one-directional bias: ~28 km against a far smaller convective cell, so the catchment mean
+understates peaks. **CHIRPS v2.0 is 0.05° — about 5.5 km — so it relieves the exact limitation
+§3.1 declared**, and it starts in 1981, covering the whole Landsat window.
+
+| Registered parameter | Value |
+|---|---|
+| Source | **CHIRPS v2.0 global daily, p05 (0.05°)**, `data.chc.ucsb.edu`, annual netCDF read by HTTP range request over the catchment window |
+| Catchment box | **unchanged** — N 30.00, W 34.95, S 29.45, E 35.75 |
+| Statistic | **unchanged** — catchment-mean daily total, mm/day |
+| Window | **unchanged** — 1984–2026 |
+| Missing-data sentinel | values `< 0` are CHIRPS's `-9999` fill and are excluded, never averaged |
+| ERA5 | **abandoned on access grounds, not on method.** Nothing here says ERA5 would have given a different catalogue |
+
+⚠ **Nothing in §3.2 changes.** The event criterion is a **rank** — the top 20 declustered days —
+so it does not depend on the units, the magnitude, or the resolution of the source. The descriptive
+10 mm bar and the 7-day declustering window are also unchanged.
+
+⚠ **Declared for the record: one number was seen before this amendment was written.** The
+feasibility read of the 2018 file printed that year's maximum catchment-mean daily total,
+**8.44 mm**, and the annual mean, 0.31 mm/day. Neither can tune anything — the selection criterion
+is a rank fixed in `069c863`, and the 10 mm bar was fixed in the same commit. It is recorded here
+because "I only glanced at it" is exactly the sentence this file exists to make unnecessary.
+
+⚠ **CHIRPS is a gauge-satellite blend and the Jordanian desert is gauge-sparse**, so over this
+catchment it leans on thermal-infrared cold-cloud duration. That is a different error structure from
+ERA5's, not obviously a smaller one — it is better *resolved*, which is the specific thing §3.1
+needed. Do not read the switch as a claim of higher accuracy.
 
 ### 3.2 The event threshold — a rank criterion, and why
 

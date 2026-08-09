@@ -30,6 +30,11 @@ Year-blocked: **21 of 24 years positive, bootstrap 95% CI [+0.175, +0.352]**, wh
 include zero. Earlier versions of this module reported +0.062 and then +0.123 on a 10-year record
 with an unshrunk estimator; both are superseded.
 
+⚠ **+0.270 is the POOLED estimand** — squared errors summed over all 24 years and divided once,
+which is variance-weighted. The mean of the 24 annual scores is **+0.250**, and that is the number
+to quote for *a typical year*. Both at every lead: ``python -m aqaba_chl.skill_estimand``, and
+``RESULTS.md`` §2.27a.
+
 An earlier version of this module reported "R2 = 0.684" as the product's skill; that number is
 the climatology's own R2 and says nothing about what the nowcast adds. Do not quote it as skill.
 
@@ -88,7 +93,14 @@ per scored day, 24 years::
     SHRUNK          +0.270  +0.210  +0.152  +0.104  +0.088  +0.086  +0.085
 
 Year-blocked so this is not a repeat of the same mistake: at lead 7, **19 of 24 years positive,
-bootstrap 95% CI [+0.031, +0.125]**, excluding zero. Leads 1, 3 and 5 likewise.
+bootstrap 95% CI [+0.031, +0.125]**, excluding zero. **Every lead 1-7 now has an interval and none
+includes zero** — leads 2, 4 and 6 were added 2026-08-08 (``RESULTS.md`` §2.27b).
+
+⚠ **The slope is refitted for every held-out year, on the other 23** — protocol (ii), not one fit
+on all 24. Across the folds it is stable: 0.623-0.636 at a 1-day gap, 0.257-0.307 at 7 days. It is
+indexed by **gap, not by lead**; a lead applies whichever slope matches the age of the reading
+actually in hand. Paired against copying on the identical days, shrinking wins by **+0.217 at lead
+1 and +0.355 at lead 7**, 19-22 of 24 years each, every CI excluding zero.
 
 ⚠ Two things this does NOT license. **Lead 1 on a day the satellite looked yesterday is still
 gap-filling, not foresight** — describe it accurately. And the skill at leads 4-7 is **+0.09**,
