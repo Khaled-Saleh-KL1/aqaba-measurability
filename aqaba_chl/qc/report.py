@@ -569,6 +569,41 @@ def render_index(reps: list[StreamReport], *, when: dt.datetime) -> str:
     add("clean table.")
     add("")
 
+    # ⚠ The layer's own verdict on itself, on the artefact rather than in a commit message. A
+    # reliability report that never states whether its instrument has been tested is asking to be
+    # believed on exactly the grounds it refuses everyone else.
+    from .known_answers import summary as _ka_summary
+
+    ka = _ka_summary()
+    add("## Has the instrument itself been tested?")
+    add("")
+    add(f"**Yes — {ka['cases']} known-answer cases, run by `python -m pytest "
+        "tests/test_known_answers.py`.**")
+    add(f"Every documented failure this project has met is replayed against the live checkers, and "
+        f"**{ka['own_code_defects']} of the {ka['cases']} are defects found in this QC layer "
+        "itself** — the flat-line")
+    add("units, the rate-of-change units, an RLR datum range on metric files, and `era_step` on "
+        "means")
+    add("across a heavy tail. Each case asserts **both** that the planted defect is caught and "
+        "that")
+    add("clean values are not, because a checker that flags everything and one that flags nothing")
+    add("score identically on a one-sided test.")
+    add("")
+    add(f"⚠ **{ka['guarding_repo_code']} of {ka['cases']} cases reach repo code; "
+        f"{ka['invariants_only']} encode an invariant whose enforcement point did not**")
+    add("**survive as a callable.** Those four are executable documentation and will not catch a "
+        "regression")
+    add("in code they cannot reach. A green suite is not 21 guarded call sites, and the count is "
+        "published")
+    add("here rather than left to be assumed.")
+    add("")
+    add("⚠ The suite carries its own negative control: each case reintroduces the *specific* "
+        "historical")
+    add("defect and asserts the case then fails. A regression suite nobody has watched go red is a")
+    add("regression suite nobody has tested — which is how four defects lived here in the first "
+        "place.")
+    add("")
+
     add("## The streams")
     add("")
     add("| Stream | Role | Headline | Span | Values | Licence |")

@@ -205,6 +205,34 @@ def test_f7_draws_a_row_for_every_source_including_the_ones_with_no_in_box_recor
     _close(fig)
 
 
+def test_f7_survives_a_span_that_is_not_a_date_and_draws_it_as_unbounded():
+    """``sources.tides`` reports ``span=("any instant", "any instant")`` unconditionally — a harmonic
+    model predicts, it does not record. Parsing that as a year raised ``ValueError`` and took the
+    whole ``--all`` run down with it on 2026-08-09, because the CLI only catches ``InputMissing``.
+
+    The row must survive AND stay distinguishable: an unbounded model is not 42 years of
+    observation, and it is not a source we hold nothing from either."""
+    from aqaba_chl.figures import f7_inventory_timeline as f7
+
+    assert f7._year("any instant") is None, "a non-date endpoint must not be coerced into a year"
+    assert f7._year("1984") == 1984.0
+    assert f7._year("1984-04-15") == pytest.approx(1984 + 105 / 366)
+
+    d = _f7_data()
+    d["rows"].append({"name": "EOT20 ocean tide model", "status": "ok",
+                      "verdict": "VERIFIED_OPEN", "span": None, "timeless": True, "n": 17})
+    fig = f7.render(d)
+    text = _text_of(fig)
+    assert "modelled, never observed" in text, "the unbounded band must say why it has no span"
+    assert "17 components" in text, "a model's count is components, never records"
+    # It keeps its row, and it is NOT filed under the no-record sources.
+    labels = [t.get_text() for t in fig.axes[0].get_yticklabels()]
+    assert "EOT20 ocean tide model" in labels
+    assert "EOT20 ocean tide model" not in [
+        t.get_text() for t in fig.axes[0].texts if "no in-box record" in t.get_text()]
+    _close(fig)
+
+
 def test_f5_is_scoped_to_the_reserve_and_carries_the_resolution_caveat():
     from aqaba_chl.figures import f5_reserve_resolution
 

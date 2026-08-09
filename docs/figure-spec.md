@@ -1,7 +1,7 @@
 # Figure spec — every visual, the command that makes it, and the caveat that travels with it
 
-> **Status:** **Tier 1 (F1–F3) and Tier 2 (F4–F7) BUILT** 2026-08-09 in `aqaba_chl/figures/` (`python -m aqaba_chl.figures --all`) — 5 render on a machine holding the inputs, **F4 and F6 report BLOCKED** until theirs arrive
-> **Last verified:** 2026-08-08 against the data artefacts each figure reads
+> **Status:** **Tier 1 (F1–F3) and Tier 2 (F4–F7) BUILT** 2026-08-09 in `aqaba_chl/figures/` (`python -m aqaba_chl.figures --all`) — **6 of 7 render** on a machine holding the inputs; **only F4 reports BLOCKED**, on a decision rather than a download (see Tier 2 below)
+> **Last verified:** 2026-08-09 — all seven rendered or blocked cleanly, `--all` exit 0
 > **Owns:** one row per visual — its claim, its input, its scope, and the caveat it must carry
 > **Does not own:** the narrative ([mvp-demo-brief.md](mvp-demo-brief.md)) · the canonical values
 > ([../NUMBERS.md](../NUMBERS.md)) · what may not be claimed (mvp-demo-brief.md §3)
@@ -131,8 +131,20 @@ uncorrected −0.811 K step, and a fitted slope across it would be an artefact w
 > `figures/_style.py` are **untouched** by this change — F4–F7 register by existing, which is what
 > the discovery mechanism is for.
 >
-> **F5 and F7 render. F4 and F6 report `BLOCKED`** — they are written, registered and unit-tested
-> against injected data, and will render the moment their inputs land. What each is waiting on:
+> **F5, F6 and F7 render. Only F4 reports `BLOCKED`.** F6 renders wherever the EOT20 download has
+> landed — it had not on the authoring machine, which is why this row once said otherwise.
+>
+> ⚠ **F7 crashed `--all` outright until 2026-08-09.** `sources.tides` reports
+> `span=("any instant", "any instant")` unconditionally — a harmonic model predicts, it does not
+> record — and F7 parsed both endpoints as years, raising `ValueError`. The CLI only catches
+> `InputMissing`, so one row's span took the whole run down and F7 never wrote a file. Fixed by
+> drawing an unparseable span as an **unbounded dashed band** rather than a bar, plus two sibling
+> faults of the same shape: `n_records=None` (ERA5 is gridded, not a record set) formatted as a
+> number, and sources with a count but no time dimension (Allen Coral Atlas 763, water geometry
+> 1,673) captioned *"no in-box record"* — a statement the figure knew to be false.
+> Guarded by `test_f7_survives_a_span_that_is_not_a_date_and_draws_it_as_unbounded`.
+>
+> What F4 is waiting on:
 > - **F4** needs `data/raw/bathymetry/etopo_Aqaba.nc` **and**
 >   `data/processed/coastal_composites/s2_annual.nc` — and a **third thing that is not a file**.
 >   `sources.obis.OCC_FIELDS` deliberately does not pull `species` or `class`, so the cached OBIS
@@ -141,8 +153,27 @@ uncorrected −0.811 K step, and a fitted slope across it would be an artefact w
 >   never reaches the experiment. **So the 1,061 / 566 / 495 / 24,443 figures in `NUMBERS.md` were
 >   produced out of band and no command currently prints them.** Widening `OCC_FIELDS` is
 >   `sources/obis.py`'s owner's call, not this figure's.
-> - **F6** needs `data/processed/overpass_tide.csv`, which needs the **2.3 GB** EOT20 download
->   first. Nothing else.
+>
+>   ⚠⚠ **2026-08-09 — the block is worse than a missing field, and it is now measured.** Widening
+>   `OCC_FIELDS` was probed end to end against the live API without touching the repo cache. OBIS
+>   serves `species` and `class` cleanly, and a re-pull returns **57,117 records, delta 0** — so the
+>   field widening itself is free and safe. **But the documented numbers still do not come back.**
+>   A true `GOA_NORTH` pull today yields **42,040 records, not the documented 40,003**, and with it:
+>
+>   | quantity | `NUMBERS.md` | reproduced 2026-08-09 |
+>   | --- | --- | --- |
+>   | records in the experiment | 40,003 | **42,040** |
+>   | species, 20 m fine mask | 1,061 | **1,283** |
+>   | ⚠ species, 1.8 km coarse mask | ~~566~~ | **680** |
+>   | species lost to coarseness | 495 | **603** |
+>   | Teleostei deleted by the coarse mask | 22,145 | **22,465** |
+>
+>   The out-of-band run used a record set 2,037 smaller than the one OBIS returns now, and nothing
+>   in the repo records which. **So F4 cannot be unblocked without restating the `566`** — and that
+>   number is load-bearing far outside this figure: `mvp-demo-brief.md` §3 names it, `tests/
+>   test_claims.py` enforces it, F4 strikes it through, and the `1,061–2,225` bracket built on it is
+>   stamped on F7's image. Restating it is a lead's decision, not a figure's, so F4 stays `BLOCKED`
+>   and honest rather than rendering numbers that contradict the ledger.
 >
 > Four deviations from the rows below, each because the row could not be followed as written:
 > - **F4's scope is `GULF`, not "north stretch".** That string is not in the `NUMBERS.md` §0
