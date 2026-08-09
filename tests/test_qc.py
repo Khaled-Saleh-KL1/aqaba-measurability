@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import datetime as dt
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -176,3 +178,140 @@ def test_the_registered_rule_is_still_the_default():
     from aqaba_chl.thermal.archive import DistanceFrom, scene_stats
     default = inspect.signature(scene_stats).parameters["distance_from"].default
     assert default is DistanceFrom.NON_WATER
+
+
+# --------------------------------------------------------------------------------------
+# The three faults the layer found in ITSELF, the first time it was pointed at data
+# --------------------------------------------------------------------------------------
+# Each of these produced a confident, plausible, wrong page. They are pinned here because all
+# three were invisible until a report existed to print a flag count, and a regression in any of
+# them would be invisible again.
+
+def test_flat_line_thresholds_are_observations_and_are_converted_to_seconds():
+    """ioos_qc takes SECONDS. Configured in observations, the test flagged 100% of every stream.
+
+    On the thermal archive: ``flat_line=(3, 5, 1e-6)`` passed straight through gave
+    ``count = int(3 / 691181) = 0``, a one-value window, a range of 0 below the tolerance, and
+    1,435 of 1,435 scenes FAIL — which made the aggregate FAIL for the whole record.
+    """
+    pytest.importorskip("ioos_qc")
+    from ioos_qc import qartod as q
+
+    from aqaba_chl.qc import qartod
+    idx = pd.date_range("2020-01-01", periods=60, freq="8D")   # a Landsat-like cadence
+    s = pd.Series(np.linspace(24.0, 26.0, 60), index=idx)
+
+    raw = q.flat_line_test(inp=s.to_numpy(), tinp=idx.to_numpy(),
+                           suspect_threshold=3, fail_threshold=5, tolerance=1e-6)
+    assert (raw == int(Flag.FAIL)).all(), "the un-converted call is the bug, and it flags all"
+
+    f = qartod.run(s, qartod.THERMAL)
+    assert (f["flat_line"] == int(Flag.GOOD)).all(), "converted, a monotone ramp is not flat"
+
+
+def test_rate_of_change_is_configured_per_hour_and_the_fail_threshold_is_passed_through():
+    """The config says per hour; ioos_qc wants per second. 3600x, and it could never fire."""
+    pytest.importorskip("ioos_qc")
+    from aqaba_chl.qc import qartod
+
+    idx = pd.date_range("2020-01-01", periods=8, freq="D")
+    # +3 K in one day = 0.125 K/h, over SST_ANALYSIS's 0.10 K/h fail threshold.
+    s = pd.Series([25.0, 25.1, 25.2, 28.2, 25.3, 25.2, 25.1, 25.0], index=idx)
+    f = qartod.run(s, qartod.SST_ANALYSIS)
+    assert f["rate_of_change"].max() == int(Flag.FAIL), \
+        "a 3 K/day jump must FAIL; if this passes, the per-hour conversion was dropped"
+
+
+def test_a_non_positive_median_interval_skips_the_test_instead_of_raising():
+    """Ten stations on one day gives a median interval of 0; an unsorted axis gives a negative.
+
+    ioos_qc divides its thresholds by that interval, so both produce a negative window length and
+    a ValueError several frames from the cause. The test must be SKIPPED WITH A REASON, which is
+    a different outcome from "ran and was clean".
+    """
+    pytest.importorskip("ioos_qc")
+    from aqaba_chl.qc import qartod
+
+    idx = pd.DatetimeIndex(["2020-01-01"] * 10)
+    f = qartod.run(pd.Series(np.arange(10.0) + 25.0, index=idx), qartod.CAST_TEMPERATURE)
+    assert "flat_line" not in f.columns, "a test that cannot run must not produce a column"
+    assert "flat_line" in f.attrs["skipped"], "and the reason must be recorded for the page"
+
+
+def test_the_psmsl_gross_range_is_built_from_the_stations_own_datum():
+    """An RLR band applied to metric files condemned 275 of 275 values on the first run.
+
+    RLR sits near 7000 mm by construction of the datum; a metric file is in whatever datum the
+    national authority uses. The band has to come from the station, not from the product.
+    """
+    from aqaba_chl.qc import qartod
+
+    metric = pd.Series([120.0, 130.0, 125.0, -99999.0, 128.0])
+    cfg = qartod.sea_level_metric(metric)
+    lo, hi, slo, shi = cfg.gross_range
+    assert lo < 125 < hi and slo < 125 < shi, "the station's own values must sit inside the band"
+    assert not (lo <= -99999 <= hi), "the -99999 marker must still fall outside it"
+    # And the RLR config must NOT be defensible here — that is the whole point of the split.
+    assert not (qartod.SEA_LEVEL.gross_range[0] <= 125 <= qartod.SEA_LEVEL.gross_range[1])
+
+
+def test_era_step_finds_a_step_the_mean_hides_behind_a_heavy_tail():
+    """The fluorometer case. A 30x median drop, invisible to a bootstrap on the difference of means.
+
+    Measured on the held NMP record: era 2009-2011 has a median of 0.32 and a standard deviation
+    of 43.9. The mean-based test reported "no detectable step" across the discontinuity this
+    project documented itself, which is the null indicting the implementation.
+    """
+    rng = np.random.default_rng(9)
+    t = pd.Series(np.arange(400.0))
+    a = rng.normal(10.0, 0.5, 200)
+    b = rng.normal(0.3, 0.1, 200)
+    b[::20] = rng.uniform(200, 480, len(b[::20]))          # the heavy tail
+    y = pd.Series(np.r_[a, b])
+    era = pd.Series(["early"] * 200 + ["late"] * 200)
+
+    by_mean = checks.era_step(t, y, era, n_boot=800, statistic="mean")
+    by_median = checks.era_step(t, y, era, n_boot=800, statistic="median")
+    assert by_mean["flag"] is Flag.GOOD, "the mean-based test is fooled by the tail"
+    assert by_median["flag"] is not Flag.GOOD, "the median-based test must find it"
+    assert by_median["step"] > 5, "and must recover roughly the true level change"
+
+
+# --------------------------------------------------------------------------------------
+# The report — the outcomes it must never merge
+# --------------------------------------------------------------------------------------
+
+def test_multi_variate_refuses_a_companion_derived_from_the_primary():
+    """CRW's HotSpot is SST minus a climatology. Corroborating one against the other tests
+    subtraction, and returns a beautifully clean result that means nothing."""
+    from aqaba_chl.qc import qartod
+
+    s = pd.Series([25.0, 26.0, 27.0], index=pd.date_range("2020-01-01", periods=3))
+    r = qartod.multi_variate(s, s, primary_roc=0.5, companion_roc=0.5,
+                             companion_derived_from_primary="HotSpot = SST - MMM")
+    assert r["applicable"] is False and "REFUSED" in r["verdict"]
+
+
+def test_the_worst_flag_is_a_severity_order_not_a_numeric_max():
+    """MISSING is 9 and FAIL is 4. A numeric max makes eight NaNs outrank twenty-six failures."""
+    from aqaba_chl.qc.report import StreamReport
+    from aqaba_chl.qc.streams import STREAMS
+
+    rep = StreamReport(stream=STREAMS["thermal_landsat"], held=True)
+    rep.flags["v"] = pd.DataFrame({"aggregate": [int(Flag.GOOD), int(Flag.FAIL),
+                                                 int(Flag.MISSING)]})
+    assert rep.worst is Flag.FAIL
+
+
+def test_a_stream_with_no_series_is_never_rendered_as_a_clean_page():
+    """Five registered streams cannot produce a series. Each must say which kind of absent."""
+    from aqaba_chl.qc import report
+    from aqaba_chl.qc.streams import STREAMS
+
+    for key in ("gfw", "fao_fishstat", "allen_coral_atlas", "cora_argo", "glorys"):
+        rep = report.analyse(STREAMS[key])
+        assert not rep.held, f"{key} must not load a series"
+        assert len(rep.reason) > 60, f"{key} must explain WHICH kind of absent it is"
+        page = report.render_page(rep, when=dt.datetime(2026, 8, 9, tzinfo=dt.UTC))
+        assert "NO SERIES" in page and "Nothing below this line ran" in page
+        assert "## 1 · QARTOD" not in page, "no flag table on an absent stream"

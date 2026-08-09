@@ -4,8 +4,10 @@
 **Scope:** Gulf of Aqaba, Jordanian coast, Aqaba Marine Reserve as priority area.
 **Purpose:** stop being a satellite project. Become a multi-source measurement layer where satellite is one input among a dozen.
 
-> **Status:** Days 1–2 executed 2026-08-08; **Day 3 (the QC layer) is the largest thing left**
-> **Last verified:** 2026-08-08, against `python -m aqaba_chl.sources.inventory`
+> **Status:** Days 1–3 executed. **§8's definition of done is 6 of 7 complete**; what remains is
+> owner action and one deliberate deferral — see §B
+> **Last verified:** 2026-08-09, against `python -m aqaba_chl.sources.inventory` and
+> `python -m aqaba_chl.qc.report`
 > **Owns:** the work order, and — in §A/§B below — what is done and what remains
 > **Does not own:** the Gate 1 verdicts ([gate1-new-variables.md](gate1-new-variables.md)) ·
 > what each source is ([source-inventory.md](source-inventory.md)) · the demo
@@ -23,19 +25,29 @@ the only current-state sections. Where they disagree with the body, §A wins.
 ### What exists now, with the command that prints it
 
 ```text
-  aqaba_chl/sources/     9 probes + inventory + licence audit   python -m aqaba_chl.sources.inventory
-  aqaba_chl/qc/          6 project checks + QARTOD wrapper      python -m aqaba_chl.qc.cross_sensor
+  aqaba_chl/sources/    14 probes + inventory + licence audit   python -m aqaba_chl.sources.inventory
+  aqaba_chl/qc/          6 project checks + 7 QARTOD tests      python -m aqaba_chl.qc.report --write
+                         + a 15-stream registry + the report
   aqaba_chl/thermal/     the 42-year archive ingest             python -m aqaba_chl.thermal.archive
+                         Variable G, marine heatwaves          python -m aqaba_chl.thermal.heatwaves
+                         Variable H, thermal refugia           python -m aqaba_chl.thermal.refugia
+  docs/qc/              GENERATED — one reliability page per stream, 15 of them
   docs/source-inventory.md    GENERATED — never hand-edit
-  docs/gate1-new-variables.md Gate 1 verdicts, G–N
+  docs/gate1-new-variables.md Gate 1 verdicts, G–N — now 7 of 7 answered
   docs/rebuild-log.md         what each variable needed that nothing before it anticipated
+  docs/marine-heatwave-preregistration.md   · docs/thermal-refugia-preregistration.md
 ```
 
 ### The numbers a new session must not re-derive
 
 | Fact | Value | Command |
 | --- | --- | --- |
-| Sources probed | **9** — 8 ok, 1 blocked (GFW) | `sources.inventory` |
+| Sources probed | **14** — 11 ok, 1 empty, 2 blocked | `sources.inventory` |
+| Streams quality-controlled | **15** — 9 with a series, 6 with a stated kind of absence | `qc.report` |
+| **Argo profiles in the gulf** | **0** of 3,370,703 globally; 1,844 in the wider Red Sea | `sources.argo` |
+| **G — Hobday on CRW's daily cell** | **102 events**, 2,176 MHW days, longest 203 d | `thermal.heatwaves` |
+| **G — the correction's footprint** | exceedance **37.1% corrected vs 20.5% not — 16.6 pp** | `thermal.heatwaves` |
+| **H — the refugia pattern** | 0.620 K sd, r = 0.999 stable, and **CONFOUNDED** at −0.578 K/100 m | `thermal.refugia` |
 | OBIS in-box | 57,117 records, 2,166 species | `sources.obis` |
 | **Marine species — a BRACKET** | **1,061 – 2,225** | `sources.water` |
 | GBIF in-box | 222,136, **62.7% birds** | `sources.gbif` |
@@ -49,7 +61,7 @@ the only current-state sections. Where they disagree with the body, §A wins.
 | **ETM+ − TIRS** | **−0.811 K** [−1.081, −0.556] | `qc.cross_sensor` |
 | TM − ETM+ | −0.078 K [−0.701, +0.309] — spans zero | `qc.cross_sensor` |
 
-### The four traps found while doing it — do not re-trip them
+### The traps found while doing it — do not re-trip them
 
 1. **A named "regional virtual station" is not a guarantee of location.** NOAA's "Gulf of Aqaba"
    station is ~92 km from the Reserve. Verify a named product's coordinates against your AOI.
@@ -59,71 +71,115 @@ the only current-state sections. Where they disagree with the body, §A wins.
    like shoreline** and excluded whole Landsat 7 images. `DistanceFrom.LAND` is the alternative;
    `NON_WATER` remains the default because the change is not a no-op.
 4. **Silent read-failure handling produced a believable false finding, twice.** Always separate
-   *usable* / *rejected on criteria* / *never read*.
+   *usable* / *rejected on criteria* / *never read*. Measured again on Variable H: **102 read
+   failures at 6 workers, 27 at 4.** The band area moved 2.506 → 2.290 km² with them.
+5. **A library's units are not your config's units.** `ioos_qc` takes flat-line thresholds in
+   *seconds* and rate-of-change in *units per second*; ours were written in observations and per
+   hour. The flat-line test flagged **100% of every stream** and nobody noticed until a page
+   printed the counts. See ⚠⚠ below.
+6. **A bootstrap on a difference of MEANS cannot see a step under a heavy tail.** `era_step`
+   reported *"no detectable step"* across the **77×** fluorometer discontinuity this project
+   documented itself. The median-based test finds it. Both now run, at every boundary.
+7. **A gross range is a property of a DATUM, not of the sea.** PSMSL's RLR band applied to metric
+   files failed **275 of 275** values. The band has to come from the station.
+8. **Fit both climatologies on the same window, or the baselines are what you are comparing.**
+   Landsat-vs-CoralTemp anomalies gave **+0.861 K** with separate fitting windows and **−0.070 K**
+   with a shared one. The first looked exactly like a finding.
+9. **A strong, stable spatial pattern can be a gradient in measurement quality.** Variable H's
+   refugia map reproduces at r = 0.999 and is monotone in distance from a hot shore. Only the
+   pre-registered confound test separates it from a publishable result.
+
+⚠⚠ **Traps 5–7 are all in OUR OWN QC layer**, found on the first run that pointed it at data. The
+layer had been "working" since it was written. A tool that has only ever been pointed outward is a
+tool nobody has tested — and that sentence was already in `qc/__init__.py` before it came true.
 
 ---
 
 ## §B · WHAT REMAINS — in the order to do it
 
-⚠ **The §8 definition of done is 4 of 7 complete.** Items are listed here in build order, with
-the acceptance test that closes each.
+⚠ **The §8 definition of done is 6 of 7 complete.** B1–B5 are closed; B6 is partly owner action
+and B7 is a deliberate deferral with a stated reason. **The items below are the whole of what is
+left**, and none of them is engineering work that a new session is blocked on.
 
-### B1 · `aqaba_chl/qc/report.py` — the missing deliverable, and a live defect
+### ✅ B1 · `aqaba_chl/qc/report.py` — CLOSED 2026-08-09
 
-`qc/__init__.py` advertises `python -m aqaba_chl.qc.report --stream crw` **twice and the module
-does not exist.** That is a doc promising a command, which this repo treats as a bug. It is also
-§8's "reliability report per stream" and §6's stated product — *"Output: a one-page
-measurement-reliability report per stream. That artefact is the product."*
+`python -m aqaba_chl.qc.report --write` → **[qc/](qc/)**, one page per stream, 15 of them.
+Each page carries four blocks: what the stream is (role, licence verdict, span), the QARTOD flag
+counts **plus the tests deliberately not configured with reasons**, the six project checks each
+scored or marked NOT APPLICABLE **with its reason**, and the sentences the stream does not support.
 
-**Done when:** one page per stream in the inventory, each carrying the QARTOD flag counts, the
-project-check verdicts, the licence verdict, and the span/count — generated, never hand-written.
+⚠ **Six streams have no series and each says which kind of absent it is** — no token (GFW), no
+time axis (Atlas), never ingested by decision (FAO), genuinely zero (Argo), held in the wrong
+shape (GLORYS). Four different next actions; never one "no data" row.
 
-### B2 · Wire QARTOD to every stream, and finish §6's list
+### ✅ B2 · QARTOD on every stream — CLOSED 2026-08-09
 
-`qc/qartod.py` runs against **nothing**. It has configs for two streams (`THERMAL`, `SEA_LEVEL`)
-against nine-plus, and §6 asks for six tests of which **climatological** and **multi-variate** are
-unimplemented. ⚠ `checks.drift()` is `[untested]` and stays that way until in-water data exists.
+Thirteen per-stream configurations, six `ioos_qc` tests plus **multi-variate (manual test 12),
+which `ioos_qc` does not ship and is therefore ours and labelled as ours everywhere**. The
+climatological test is wired with a self-fitted day-of-year envelope whose limits are printed
+beside the counts. ⚠ `checks.drift()` remains `[untested]` until in-water data exists — unchanged
+and correct.
 
-**Done when:** every inventory source has a config and a flag table in its B1 page.
+⚠⚠ **Pointing it at data found four faults in the layer itself.** See §A traps 5–7 and
+`RESULTS.md` §2.30a. That is the single most valuable output of this item.
 
-### B3 · Variable H — thermal refugia. Cheap, fully ours, and now unblocked
+### ✅ B3 · Variable H — RUN 2026-08-09, and it FAILS as CONFOUNDED
 
-Not started. It was waiting on the gazetted-boundary correction, **which has landed**. It needs
-the 0.112 K per-pixel noise floor (measured) and the archive (ingested). Highest value per hour
-of anything left.
+Registered in [thermal-refugia-preregistration.md](thermal-refugia-preregistration.md) before any
+scene was read. The pattern is 0.620 K, reproduces at **r = 0.999**, and is **monotone in distance
+from a hot desert shore** (−0.578 K per 100 m, p = 1.2e-22). Measurement quality, not water.
 
-### B4 · Five sources in §3–§4 with no inventory row
+⚠⚠ **Do not "fix" this by picking a distance threshold.** The registration reports the census at
+four distances precisely so that nobody chooses one after seeing the map. What would make H
+answerable is an instrument whose footprint fits inside a 350 m band — no free satellite has one.
 
-| Source | Why it matters | Note |
+### ✅ B4 · The five missing rows — CLOSED 2026-08-09
+
+| Source | Verdict |
+| --- | --- |
+| **CORA / Argo** | **0 profiles in the gulf**, measured against the GDAC index, with the Red Sea's 1,844 as the control. The WOD PFL figure agreed and *was never evidence* |
+| **GLORYS** | 8.1 km measured **from the held file** — 3.1 cells across the gulf. No stream to QC |
+| **NMP / IUI Eilat** | 509 casts held; the break re-measured from our own copy (medians 9.68 → 0.32 → 0.13). Era-split check now runs on its QC page |
+| **Allen Coral Atlas** | 763 polygons, no time axis, licence still **UNVERIFIED** |
+| **FAO FishStatJ** | **not ingested, by decision** — and the row records the decision |
+
+### ✅ B5 · Variable G — RUN 2026-08-09. The definition fails before the data does
+
+The −0.811 K correction is applied and `chain()` **refuses at runtime** to accumulate across an
+open boundary rather than caveating one. Then Hobday's own definition is the obstacle: its metrics
+are integrals over consecutive days and our record observes **7.34%** of them.
+
+**The product is the pair** — CRW says *when* (102 events, 2,176 MHW days, longest 203 d), ours
+says *where* at reef scale, and neither does both. ⚠ The correction's footprint is **16.6 pp** of
+exceedance; that is the concrete form of this section's original warning.
+
+### ⚠ B6 · What is left, and who it belongs to
+
+| Item | State | Owner |
 | --- | --- | --- |
-| **CORA / Argo** (§3.7) | the brief says *report the actual float count, which may well be zero* | currently **inferred** from WOD's PFL count, not measured — close that |
-| **GLORYS** (§3.8) | held on disk, boundary/context only | row only |
-| **NMP / IUI Eilat** (§4.1) | longest ecological series for this water | ⚠ **era-split check is mandatory** before any variable uses it |
-| **Allen Coral Atlas** (§4.2) | held; licence **UNVERIFIED** | check before any republication |
-| **FAO FishStatJ / GASTAT** (§4.3) | regional context only | row only |
+| Read failures in the archive | **⚠ STILL OPEN.** `thermal.archive --append` has not been re-run; H's rerun showed the failures are **throttling** (102 → 27 at 4 workers), so lower `--workers` before re-running | engineering, ~1 h |
+| NUMBERS / RESULTS rows | ✅ **DONE** — NUMBERS §5b(ix), §5c, §5d; RESULTS §2.30–§2.32 | — |
+| **ERA5 1940–present** + 2 m temp, dewpoint, downwelling solar, evaporation | not pulled. Precipitation stays superseded by CHIRPS | CDS queue |
+| **Variable K** | 🔒 blocked on a free GFW token | **owner action** |
+| **Variable M** | PASS-as-context, still never ingested or served | engineering, small |
+| **CORA itself** | unchecked — needs a Copernicus account. It ingests Argo so it cannot contradict the zero, but its own row is unevidenced | **owner action** |
+| **Licences: PSMSL, Atlas, NMP** | three UNVERIFIED rows. None blocks research; **all three block a paid deliverable** | **owner action** |
 
-### B5 · Variable G — the marine-heatwave product itself
+### ⏸ B7 · Gates 2–4 — deferred, and the reason is not "no time"
 
-The prerequisite is done; the variable is not started. Implement **Hobday et al. (2016)** via
-`marineHeatWaves`/`heatwaveR` rather than re-deriving, compute DHW from our own record, and
-cross-check against CRW's DHW.
+The survivors were to be J as a bracket, I's tide covariate, and G. After B5 and B3:
 
-⚠⚠ **Correct the −0.811 K ETM+/TIRS step first, or do not cross the 2013 boundary at all.** DHW is
-an accumulation; a 0.8 K step integrates rather than averaging out.
+- **G does not reach Gate 2 from our record.** Gate 2 asks *can we see it* — the G1b cadence gate
+  already answered no for the event metrics, and CRW's side needs no Gate 2 because it is
+  somebody else's calibrated product served as context.
+- **H does not reach Gate 2 either**, and for a stronger reason: its Gate 1 pattern is confounded.
+- **J and I's covariate are both already at their honest ceiling.** J is an inventory with a
+  stated bracket and is forbidden from becoming a trend; I's tide stage is a covariate, not a
+  product, and Gate 4 has nothing to score it against.
 
-### B6 · Housekeeping that blocks quoting
-
-- **Recover 67 read failures** in the land-rule run (`--append`) — 1,909 / ETM+ 583 / TIRS 532 are
-  all slightly low until then.
-- **NUMBERS.md / RESULTS.md rows** for the archive and the 0.8 K step. Currently absent.
-- **ERA5 1940–present** plus 2 m temperature, dewpoint, downwelling solar, evaporation.
-  Precipitation is superseded by CHIRPS.
-- **Variable K** — blocked on a free GFW token. Owner action, not an engineering task.
-- **Variable M** — marked PASS-as-context but never actually ingested or served.
-
-### B7 · Gates 2–4 for what survived
-
-Only after the above. Survivors are J (as a bracket), I's tide covariate, and G once B5 lands.
+⚠ **So Gates 2–4 are not "pending" — they are mostly inapplicable, and saying "pending" would
+imply work that would produce something.** The one place they genuinely apply is **Variable M**
+(serve CRW's larval connectivity) and any variable the sensor team's data unlocks.
 
 ---
 

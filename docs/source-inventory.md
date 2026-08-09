@@ -1,12 +1,12 @@
 # Source inventory — every stream this project ingests but did not measure
 
 > **Status:** generated — do not hand-edit; fix the probe and re-run  
-> **Last verified:** 2026-08-08, by `python -m aqaba_chl.sources.inventory --write`  
+> **Last verified:** 2026-08-09, by `python -m aqaba_chl.sources.inventory --write`  
 > **Owns:** what each source *is* — licence, access route, in-box span and count  
 > **Does not own:** what any of it *means* (that is a Gate 1 report) · our own measurements ([NUMBERS.md](../NUMBERS.md)) · the plan ([multi-source-foundation-brief.md](multi-source-foundation-brief.md))  
 > **Read when:** before adding a source, before quoting one, and before believing a count you did not print yourself
 
-**8 usable · 0 empty · 1 blocked · 0 errored** of 9 probed.
+**11 usable · 1 empty · 2 blocked · 0 errored** of 14 probed.
 
 ## Read this before reading the table
 
@@ -46,15 +46,20 @@ perform.
 
 | Source | Role | Status | In-box span | In-box records | Resolution | Licence |
 | --- | --- | --- | --- | --- | --- | --- |
-| [NOAA Coral Reef Watch](#noaa-coral-reef-watch) | `ingest+add` | ✅ ok | 1985-01-01 → 2026-08-06 | 15,193 | 5 km (0.05 deg) grid, aggregated to one gulf-wide polygon; daily | US Government work — public domain; cite NOAA CRW |
-| [OBIS](#obis) | `ingest+add` | ✅ ok | 1758 → 2026 | 57,117 | point occurrences; positional precision varies by dataset and is often absent | CC-BY 4.0 (per-dataset; a few records are CC0 or CC-BY-NC — check before republishing) |
-| [GBIF](#gbif) | `ingest+add` | ✅ ok | 2007 → 2024 | 222,136 | point occurrences; coordinateUncertaintyInMeters present on a minority | per-record: CC0 / CC-BY / CC-BY-NC — mixed, so check before any redistribution |
+| [NOAA Coral Reef Watch](#noaa-coral-reef-watch) | `ingest+add` | ✅ ok | 1985-01-01 → 2026-08-06 | 15,193 | 5 km (0.05 deg) grid, aggregated to one gulf-wide polygon; daily | MIXED — ⚠ 1985-2002 is Met Office OSTIA, ACADEMIC RESEARCH ONLY, 5-yr limit; 2002- is GHRSST/NOAA, free and open. A paid product starts at 2002-06-01 |
+| [OBIS](#obis) | `ingest+add` | ✅ ok | 1758 → 2026 | 57,117 | point occurrences; positional precision varies by dataset and is often absent | MIXED per dataset — ⚠ 42.8% of in-box records (23 of 86 datasets) are CC-BY-NC. Measured 2026-08-08, NOT 'a few'. Filter on licence before any redistribution |
+| [GBIF](#gbif) | `ingest+add` | ✅ ok | 2007 → 2024 | 222,136 | point occurrences; coordinateUncertaintyInMeters present on a minority | MIXED per record — measured over the box: CC-BY 74.8%, ⚠ CC-BY-NC 18.7%, CC0 6.5%. Filter on licence; the box count is not redistributable as one object |
 | [water geometry (ETOPO + S2 NDWI)](#water-geometry-etopo--s2-ndwi) | `originate` | ✅ ok | — | 1,673 | coarse 1.84 km (ETOPO) · fine 20 m (S2 NDWI, north only) | ETOPO: US Government work, public domain. S2 NDWI composite: ours. |
-| [PSMSL](#psmsl) | `ingest+add` | ✅ ok | 1962 → 2019 | 264 | monthly means (annual for RLR); point gauges | free for research and non-commercial use; cite PSMSL and the supplying authority |
+| [PSMSL](#psmsl) | `ingest+add` | ✅ ok | 1962 → 2019 | 264 | monthly means (annual for RLR); point gauges | ⚠ UNVERIFIED — no licence text was found anywhere on psmsl.org (2026-08-08). Read the actual terms before any deliverable rests on this source |
 | [EOT20 ocean tide model](#eot20-ocean-tide-model) | `ingest+add` | ✅ ok | any instant → any instant | 17 | 0.125 deg (~13.9 km) — NO wet cell at the Reserve | CC-BY 4.0 — open, no registration; cite Hart-Davis et al. (2021), SEANOE |
 | [World Ocean Database](#world-ocean-database) | `ingest+add` | ✅ ok | 1896 → 2017 | 153 | point casts; vertical resolution varies by instrument type | US Government work — public domain; cite NCEI/WOD |
 | [Global Fishing Watch (AIS)](#global-fishing-watch-ais) | `ingest+add` | 🔒 blocked | — | — | 0.01-0.1 deg gridded activity, daily-to-monthly; per-vessel where licensed | CC BY-NC 4.0 for most API products — NON-COMMERCIAL; check before any paid deliverable |
 | [ERA5 (Copernicus CDS)](#era5-copernicus-cds) | `ingest+add` | ✅ ok | 2002 → 2018 | — | 0.25 deg (~28 km), hourly | Copernicus Licence — free reuse with attribution, including commercial |
+| [Argo (GDAC) / Copernicus CORA](#argo-gdac--copernicus-cora) | `ingest+add` | ⬛ empty | — | 0 | point profiles, ~10-day cycle, ~2000 m; nominal 3° float spacing globally | Argo data are free and unrestricted — Argo Programme / Argo data management, CC-BY. Cite the Argo Program and the GDAC snapshot date |
+| [GLORYS / Mercator reanalysis](#glorys--mercator-reanalysis) | `ingest+add` | ✅ ok | 1993-01-01 → 2021-06-01 | 100,548 | 0.0833° = ~8 km — measured from the held file | Copernicus Marine Service — free reuse with attribution, including commercial |
+| [Israel NMP / IUI Eilat](#israel-nmp--iui-eilat) | `serve-as-context` | ✅ ok | 2004-01-01 → 2018-12-31 | 509 | point CTD casts at 10 stations inside 6.4 x 6.6 km; ~monthly | ❓ UNVERIFIED — openly published and openly downloaded; no terms were located. Cite as OPEN REGIONAL SCIENTIFIC DATA and imply no relationship with its operators |
+| [Allen Coral Atlas](#allen-coral-atlas) | `serve-as-context` | ✅ ok | — | 763 | 5 m benthic and geomorphic classes; a single epoch, not a time series | ❓ UNVERIFIED — held from an earlier gate and never licence-checked. CHECK BEFORE ANY REPUBLICATION, including inside a figure |
+| [FAO FishStatJ / Saudi GASTAT](#fao-fishstatj--saudi-gastat) | `serve-as-context` | 🔒 blocked | — | — | national, annual | CC BY-NC-SA 3.0 IGO for FAO statistical databases — ⚠ NON-COMMERCIAL |
 
 ## Per source
 
@@ -63,9 +68,9 @@ perform.
 - **Role** `ingest+add` — ours to quality-control and fuse; the measurement is theirs
 - **Status** ✅ ok
 - **URL** <https://coralreefwatch.noaa.gov/product/vs/gauges/gulf_of_aqaba.php>
-- **Licence** US Government work — public domain; cite NOAA CRW
+- **Licence** MIXED — ⚠ 1985-2002 is Met Office OSTIA, ACADEMIC RESEARCH ONLY, 5-yr limit; 2002- is GHRSST/NOAA, free and open. A paid product starts at 2002-06-01
 - **Access** GET coralreefwatch.noaa.gov/product/vs/data/gulf_of_aqaba.txt — no account
-- **Unlocks** an independent basin-scale thermal record, 1985- · DHW and bleaching alerts without building them · a second route to check our 42-year Landsat record against
+- **Unlocks** an independent basin-scale thermal record, 1985- · DHW and bleaching alerts without building them · a second route to check our own Landsat thermal record against
 
 | Measured | Value |
 | --- | --- |
@@ -90,7 +95,7 @@ perform.
 - **Role** `ingest+add` — ours to quality-control and fuse; the measurement is theirs
 - **Status** ✅ ok
 - **URL** <https://obis.org>
-- **Licence** CC-BY 4.0 (per-dataset; a few records are CC0 or CC-BY-NC — check before republishing)
+- **Licence** MIXED per dataset — ⚠ 42.8% of in-box records (23 of 86 datasets) are CC-BY-NC. Measured 2026-08-08, NOT 'a few'. Filter on licence before any redistribution
 - **Access** GET api.obis.org/v3/statistics?geometry=<WKT polygon>  — no account
 - **Unlocks** species inventory · invasive watchlist · a biodiversity baseline for WH reporting
 
@@ -117,7 +122,7 @@ perform.
 - **Role** `ingest+add` — ours to quality-control and fuse; the measurement is theirs
 - **Status** ✅ ok
 - **URL** <https://www.gbif.org>
-- **Licence** per-record: CC0 / CC-BY / CC-BY-NC — mixed, so check before any redistribution
+- **Licence** MIXED per record — measured over the box: CC-BY 74.8%, ⚠ CC-BY-NC 18.7%, CC0 6.5%. Filter on licence; the box count is not redistributable as one object
 - **Access** GET api.gbif.org/v1/occurrence/search?geometry=<WKT>&limit=0  — no account
 - **Unlocks** the effort-and-contamination check on OBIS; terrestrial context for the coastal work
 
@@ -167,7 +172,7 @@ perform.
 - **Role** `ingest+add` — ours to quality-control and fuse; the measurement is theirs
 - **Status** ✅ ok
 - **URL** <https://psmsl.org/data/obtaining/>
-- **Licence** free for research and non-commercial use; cite PSMSL and the supplying authority
+- **Licence** ⚠ UNVERIFIED — no licence text was found anywhere on psmsl.org (2026-08-08). Read the actual terms before any deliverable rests on this source
 - **Access** GET psmsl.org/.../filelist.txt then per-station .metdata / .rlrdata — no account
 - **Unlocks** sea-level trend, IF a record long enough exists — see the gate verdict below
 
@@ -279,7 +284,7 @@ perform.
 
 | Measured | Value |
 | --- | --- |
-| files held | 50 |
+| files held | 55 |
 | years held | 2002-2018 (17 yr) |
 | variables held | 10m_u_component_of_wind, 10m_v_component_of_wind, surface_latent_heat_flux, surface_net_solar_radiation, surface_net_thermal_radiation, surface_sensible_heat_flux |
 | gaps inside the held span | none |
@@ -296,6 +301,152 @@ perform.
 >
 > ⚠ This probe submits no job. The held span is 2002-2018, not the 1940-present the brief asks for; extending it is a queued CDS pull, not an inventory action.
 
+### Argo (GDAC) / Copernicus CORA
+
+- **Role** `ingest+add` — ours to quality-control and fuse; the measurement is theirs
+- **Status** ⬛ empty
+- **URL** <https://argo.ucsd.edu>
+- **Licence** Argo data are free and unrestricted — Argo Programme / Argo data management, CC-BY. Cite the Argo Program and the GDAC snapshot date
+- **Access** GET data-argo.ifremer.fr/ar_index_global_prof.txt.gz — no account
+- **Unlocks** regional Red Sea T/S context, IF any float has ever profiled in the box
+
+| Measured | Value |
+| --- | --- |
+| profiles in the index | 3,370,703 |
+| profiles in GOA_FULL | 0 |
+| profiles in GOA_NORTH | 0 |
+| distinct floats in GOA_FULL | 0 |
+| profiles in the whole Red Sea | 1,844 (19 floats) — the control that says the filter works |
+| CORA | Copernicus Marine in-situ (CORA) needs a free account and the copernicusmarine client. It is a REANALYSIS THAT INGESTS ARGO, so on the question of whether floats profile in this gulf it cannot disagree with the GDAC index measured here. |
+
+> ⚠ ZERO Argo profiles have ever been submitted from inside this gulf, against 1,844 in the wider Red Sea. The brief's §3.7 prediction is confirmed with a number, from the archive that owns it. A 25 km-wide basin does not retain drifting profilers.
+>
+> ⚠ MEASURED FROM THE ARGO GDAC, not inferred from WOD's PFL count. Those are different products of different vintages, and the standing rule is that a count estimated from a different product is not that count. The WOD figure agreed; it was not evidence.
+>
+> ⚠ The index lists every profile ever submitted, including ones later flagged, so this is an UPPER bound on usable profiles.
+>
+> ⚠ CORA was NOT checked: it needs a Copernicus Marine account. It ingests Argo, so it cannot contradict this count — but its own coverage row remains unmeasured.
+
+### GLORYS / Mercator reanalysis
+
+- **Role** `ingest+add` — ours to quality-control and fuse; the measurement is theirs
+- **Status** ✅ ok
+- **URL** <https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description>
+- **Licence** Copernicus Marine Service — free reuse with attribution, including commercial
+- **Access** copernicusmarine client (free account); held as a NetCDF extract on disk
+- **Unlocks** boundary and regional context for the gulf's physics. NOT a local product
+
+| Measured | Value |
+| --- | --- |
+| held for this basin | glorys_mld_Aqaba.nc |
+| held for other basins | 22 further extracts (the 12-basin comparison) |
+| variables | mlotst |
+| grid spacing (measured) | 0.0833° lat x 0.0833° lon = 9.2 x 8.1 km at 28.8 N |
+| cells across a 25 km gulf | 3.1 |
+| cells over the box | 21 x 14 |
+| values held | 100,548 |
+
+> ⚠ 3.1 CELLS ACROSS THE GULF, and both edge cells are part land. This is boundary and context only. Presenting it as a local product is forbidden by the foundation brief §9 and the measurement above is why.
+>
+> ⚠ What is held is a MIXED-LAYER-DEPTH extract pulled for the multi-basin comparison, not a surface field for this gulf. There is no GLORYS stream to quality-control.
+>
+> ⚠ The grid spacing above is measured from the file. It is NOT read off the product description, because a catalogue page is not a measurement.
+
+### Israel NMP / IUI Eilat
+
+- **Role** `serve-as-context` — theirs, attributed, at their resolution — never restated as our result
+- **Status** ✅ ok
+- **URL** <https://iui-eilat.huji.ac.il/Research/NMPMeteoData.aspx>
+- **Licence** ❓ UNVERIFIED — openly published and openly downloaded; no terms were located. Cite as OPEN REGIONAL SCIENTIFIC DATA and imply no relationship with its operators
+- **Access** open download of Station_*.xls from iui-eilat.huji.ac.il; held as a parquet
+- **Unlocks** the longest continuous ecological record for this water · an independent SST cross-check · coral and fish context we cannot originate
+
+| Measured | Value |
+| --- | --- |
+| binned samples held | 212,076 |
+| distinct casts | 509 |
+| stations | 4 — A, B, FF, OS |
+| years | 2004-2018 |
+| variables | temperature, salinity, fluorescence (binned by depth) |
+| max depth bin | 863 m |
+| portal reachable | False (HTTP 404) |
+| median fluorescence 2004-2007 | 6.255 raw units, n=58,858 |
+| median fluorescence 2009-2011 | 0.238 raw units, n=38,923 |
+| median fluorescence 2012- | 0.076 raw units, n=104,308 |
+| level change across the breaks | 82.1x — re-measured here, not quoted |
+| exact zeros in fluorescence | 1,773 |
+
+> ⚠ EILAT, NOT JORDAN. Coral and fish series from this programme are CONTEXT, explicitly labelled. No statement about Jordanian coral cover or fish abundance may be sourced here — foundation brief §9.
+>
+> ⚠ AT LEAST TWO UNDISCLOSED DISCONTINUITIES in the fluorescence channel, one rolling out station by station over eleven months. THE ERA-SPLIT CHECK IS MANDATORY before any variable uses this record. See docs/nmp-fluorometer-discontinuity.md.
+>
+> ⚠ Exact zeros are recorded as measurements in this record. They are inside every plausible range and pass every gross-range test.
+>
+> ⚠ Ten stations inside 6.4 x 6.6 km, nine of them coastal by their own descriptions. Treating them as independent matchups is pseudo-replication.
+>
+> ⚠ The licence is UNVERIFIED. Open publication is not a licence, and no terms were located.
+
+### Allen Coral Atlas
+
+- **Role** `serve-as-context` — theirs, attributed, at their resolution — never restated as our result
+- **Status** ✅ ok
+- **URL** <https://allencoralatlas.org>
+- **Licence** ❓ UNVERIFIED — held from an earlier gate and never licence-checked. CHECK BEFORE ANY REPUBLICATION, including inside a figure
+- **Access** allencoralatlas.org anonymous GeoServer, held as GeoJSON in data/raw/aca/
+- **Unlocks** a shallow-reef habitat baseline at 5 m · the seagrass coverage finding · geomorphic zonation for the benthic work
+
+| Measured | Value |
+| --- | --- |
+| benthic polygons | 533 in benthic_data_verbose_34.9_29.355_35.14_29.545.geojson |
+|   benthic: Coral/Algae | 189 polygons, 1.8046 km² |
+|   benthic: Rock | 295 polygons, 0.4081 km² |
+|   benthic: Sand | 25 polygons, 0.0279 km² |
+|   benthic: Rubble | 22 polygons, 0.0022 km² |
+|   benthic: Seagrass | 2 polygons, 0.0007 km² |
+| geomorphic polygons | 230 in geomorphic_data_verbose_34.9_29.355_35.14_29.545.geojson |
+|   geomorphic: Outer Reef Flat | 83 polygons, 1.4008 km² |
+|   geomorphic: Reef Slope | 59 polygons, 0.6381 km² |
+|   geomorphic: Reef Crest | 50 polygons, 0.0797 km² |
+|   geomorphic: Deep Lagoon | 8 polygons, 0.0196 km² |
+|   geomorphic: Terrestrial Reef Flat | 7 polygons, 0.0168 km² |
+|   geomorphic: Shallow Lagoon | 17 polygons, 0.0103 km² |
+|   geomorphic: Inner Reef Flat | 2 polygons, 0.0031 km² |
+|   geomorphic: Sheltered Reef Slope | 4 polygons, 0.0022 km² |
+| tile bounds | 34.90-35.14 E, 29.355-29.545 N — BOTH coasts, Jordanian and Israeli |
+
+> ⚠ SEAGRASS IS 2 POLYGONS, 673 m² IN THE HELD TILE (800 m² over the Jordanian coast alone). THIS IS A FINDING ABOUT THE ATLAS, NOT A MEASUREMENT OF JORDAN'S SEAGRASS — see docs/seagrass-mapping-gap.md, which gives three independent reasons to read it as under-representation.
+>
+> ⚠ LICENCE UNVERIFIED. Nobody has read the Atlas's terms. In a table that looks like a licence; it is not one. Check before republishing any polygon.
+>
+> ⚠ A SNAPSHOT, NOT A SERIES. No time axis, so no trend, no change detection and nothing for the QC layer's value tests to screen.
+>
+> ⚠ The tile spans both coasts. Any Jordanian figure needs a per-polygon spatial cut that this probe does not perform.
+
+### FAO FishStatJ / Saudi GASTAT
+
+- **Role** `serve-as-context` — theirs, attributed, at their resolution — never restated as our result
+- **Status** 🔒 blocked
+- **URL** <https://www.fao.org/fishery/en/statistics/software/fishstatj>
+- **Licence** CC BY-NC-SA 3.0 IGO for FAO statistical databases — ⚠ NON-COMMERCIAL
+- **Access** FishStatJ desktop application or the FAO data collections download — not an API
+- **Unlocks** regional fisheries and aquaculture context. NOT a measurement of anything in the box
+
+| Measured | Value |
+| --- | --- |
+| FAO FishStatJ | reachable (HTTP 200) |
+| FAO FishStat data collections | reachable (HTTP 200) |
+| Saudi GASTAT | reachable (HTTP 200) |
+| product shape | annual NATIONAL tonnage by species group — no position, no sub-annual time step |
+| in-box record count | NOT DEFINED for this product, and deliberately not invented |
+| Jordan's marine coast | 27 km, dominated by a port |
+| decision | NOT INGESTED. Regional context only; re-open it only if a variable needs national tonnage as a covariate |
+
+> ⚠ NOT INGESTED, BY DECISION, and this row records the decision. A national annual total has no position inside the study box and no sub-annual time step — there is no per-box count to report and no stream to quality-control.
+>
+> ⚠ FAO statistical databases are CC BY-NC-SA 3.0 IGO — NON-COMMERCIAL. Settle that before any figure derived from them enters a paid deliverable.
+>
+> ⚠ Jordan's marine fishery is negligible against a 27 km coast dominated by a port. Regional context only, and a Jordanian tonnage figure is not a Reserve figure.
+
 ## How to reproduce every number above
 
 ```bash
@@ -308,6 +459,11 @@ python -m aqaba_chl.sources.tides
 python -m aqaba_chl.sources.wod
 python -m aqaba_chl.sources.gfw
 python -m aqaba_chl.sources.era5
+python -m aqaba_chl.sources.argo
+python -m aqaba_chl.sources.glorys
+python -m aqaba_chl.sources.nmp
+python -m aqaba_chl.sources.aca
+python -m aqaba_chl.sources.fao
 python -m aqaba_chl.sources.inventory --write   # all of them, then this document
 ```
 

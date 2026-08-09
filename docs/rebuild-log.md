@@ -113,6 +113,44 @@ earned itself back within a day by refusing the day-vs-night comparison.
 
 ---
 
+## 2026-08-09 — the QC report layer, and Variables G and H
+
+The largest entry so far, and the shape of it is the finding: **most of what this needed was
+needed by the QC layer itself, not by the variables.** Two variables took an afternoon each once
+the layer worked. The layer took a day, and four of its components exist because pointing it at
+real data broke it.
+
+| Component | Why unforeseeable | Cost | Transfers? |
+| --- | --- | --- | --- |
+| **A stream registry distinct from the source inventory** | Every prior list was one row per *provider*. QC needs one row per *series*, and the two differ in both directions — CRW is one source and two streams, our thermal record is a stream with no source, GFW is a source with no stream | 2 h | ✅ **Layer 1** |
+| **Unit conversion between our config and `ioos_qc`'s API** | Nothing before had a *third-party* threshold API. `ioos_qc` takes seconds and units-per-second; a config written in observations and per-hour is silently accepted and flags 100% of everything | 1 h | ✅ **Layer 1** — and the lesson generalises to every library threshold |
+| **A "configured but could not run" outcome, distinct from "not configured"** | Prior checks either ran or were absent. A cast record samples ten stations on one day, giving a median interval of zero, so a test can be asked for and still be undefined | 40 min | ✅ **Layer 1** |
+| **A per-station, data-derived gross range** | Every prior threshold was a property of the *quantity*. PSMSL metric values are in whatever datum a national authority chose, so the band is a property of the **station** | 45 min | ✅ **Layer 1** — any product with a local datum |
+| **A robust (median) variant of the era-step test** | The fluorometer break was found by eye, not by this function, so nobody had asked whether a bootstrap on means could see it. It cannot, when one era has an sd of 43.9 | 1 h | ✅ **Layer 1** — the most transferable thing here |
+| **A shared-window rule for two-routes climatologies** | Every prior two-route check compared products over the same span by accident. Fitting two climatologies on different windows makes the *baselines* the thing being differenced — 0.9 K of pure artefact | 45 min | ✅ **Layer 1** — promote to `checks.two_routes` when a second case appears |
+| **A derived-companion guard for the multi-variate test** | QARTOD test 12 assumes an *independent* companion. CRW publishes SST, anomaly, HotSpot and DHW, and three of those are arithmetic on the first — corroboration would test subtraction | 30 min | ✅ **Layer 1** — same shape as the estimand guard |
+| **Implementing QARTOD test 12 at all** | The brief said "use `ioos_qc` rather than writing our own". `ioos_qc` 2.3 ships six of the seven | 1 h | ✅ **Layer 1** |
+| **A NumPy 2 shim for `marineHeatWaves`** | The brief said use the reference implementation. Nothing said the reference implementation is from 2016 and does not run on the NumPy this project is on — two array-to-scalar assignments and `np.NaN` | 1 h | ❌ one-time, and deletable when upstream ships |
+| **A writable-copy rule for third-party in-place code** | Our own code never mutates its input, so a read-only pandas-backed array had never surfaced. `detect` pads and interpolates in place | 15 min | ⚠ partial — the habit transfers |
+| **A fixed destination grid + reproject, for stacking scenes** | Every prior thermal statistic was *per scene* — a mean, an sd — so alignment never mattered. A per-**pixel** map across 637 scenes from two path/rows needs one grid, or the mean is a blur that looks fine | 1.5 h | ✅ **Layer 1** — any per-pixel multi-scene product |
+| **A cast-label parser for two undocumented formats** | The NMP record uses `Mon_DD_YY` early and `DD_MON_YY` late. Parsing one silently kept 735 of 6,000+ samples and reported a span ending ten years early | 30 min | ❌ NMP only — but "count what would not parse" is Layer 1 |
+| **Naming the confound BEFORE the run, in the registration** | Prior pre-registrations named thresholds and kill conditions. None had to name *a specific physical mechanism that would produce a beautiful false positive* — because no prior variable was measured at a scale where the instrument's own footprint touches the thing it is not measuring | 45 min | ✅ **Layer 1** — the highest-value 45 minutes in this table |
+
+### What this entry says about the pricing split
+
+**Twelve of the fourteen rows transfer.** That is the highest Layer 1 share of any entry in this
+log, and it is not luck: the QC layer *is* Layer 1 by construction, so building it converts
+would-be Layer 2 work into reusable rules. The two that do not transfer are both **third-party
+format archaeology** — a 2016 library's NumPy assumptions, and one Israeli monitoring programme's
+spreadsheet labels — which is exactly where the log has predicted non-transferable cost every time.
+
+⚠ **The cheapest row is the one that decided a variable.** Naming land adjacency as Variable H's
+likely confound cost 45 minutes and is the only reason a 0.620 K pattern reproducing at r = 0.999
+was reported as confounded rather than as a discovery. **A pre-registration that only names
+thresholds is half a pre-registration.**
+
+---
+
 ## Template for the next entry
 
 ```markdown

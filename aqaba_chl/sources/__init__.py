@@ -92,6 +92,11 @@ def in_box(lat: float, lon: float, box: dict[str, float]) -> bool:
 #: Probe module name -> one-line purpose. The inventory runs them in this order, which is the
 #: foundation brief's Day-1 order: no-account sources first, credential-gated ones last, so a
 #: run without any credentials still produces most of the table.
+#:
+#: ⚠ **The last five are Tier 2** (brief §3.7-§4.3). They were added after Day 1 and three of them
+#: report on data already held rather than fetching anything, because a source this project has on
+#: disk and has never written a row for is worse than one it has never touched: the holding gets
+#: used, and nothing states its licence or its resolution limit.
 PROBES: dict[str, str] = {
     "crw": "NOAA Coral Reef Watch — SST, DHW, bleaching alerts, 5 km, 1985-",
     "obis": "OBIS — marine biodiversity occurrence",
@@ -102,6 +107,11 @@ PROBES: dict[str, str] = {
     "wod": "World Ocean Database — historical hydrographic casts",
     "gfw": "Global Fishing Watch / AIS — vessel activity",
     "era5": "ERA5 — atmospheric reanalysis, 0.25 deg, 1940-",
+    "argo": "Argo GDAC / Copernicus CORA — the float count, MEASURED rather than inferred",
+    "glorys": "GLORYS / Mercator — held, and measured to be too coarse for the interior",
+    "nmp": "Israel NMP / IUI Eilat — the longest ecological record, with two binding constraints",
+    "aca": "Allen Coral Atlas — held, licence UNVERIFIED, and the seagrass gap",
+    "fao": "FAO FishStatJ / GASTAT — a recorded decision NOT to ingest",
 }
 
 

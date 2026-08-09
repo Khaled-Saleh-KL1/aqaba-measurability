@@ -1,7 +1,24 @@
 """The quality-control layer — every stream, ours included, before it means anything.
 
     python -m aqaba_chl.qc.cross_sensor        # the first application: Landsat 8 vs 9
-    python -m aqaba_chl.qc.report --stream crw # a measurement-reliability page per stream
+    python -m aqaba_chl.qc.report --write      # a measurement-reliability page per stream
+    python -m aqaba_chl.qc.report --stream crw # ... or one of them
+
+THE PRODUCT IS ``docs/qc/``, ONE PAGE PER STREAM
+-------------------------------------------------
+:mod:`aqaba_chl.qc.report` is the foundation brief's §6 deliverable — *"a one-page
+measurement-reliability report per stream. That artefact is the product."* It runs both families
+of check below against every stream in :mod:`aqaba_chl.qc.streams` and writes
+``docs/qc/<stream>.md``. Fifteen streams are registered; nine have a series on disk and the other
+six each carry a page saying **which kind** of absent they are.
+
+⚠ **Pointing this layer at data for the first time found three faults in the layer itself**, all
+in the same week it was written and none of them visible until a page existed to print a flag
+count. They are documented where they live rather than in a changelog: the
+seconds-versus-observations conversion in :mod:`~aqaba_chl.qc.qartod`, the RLR-versus-metric datum
+in :func:`~aqaba_chl.qc.qartod.sea_level_metric`, and the mean-versus-median statistic in
+:func:`~aqaba_chl.qc.checks.era_step`. The last one reported *"no detectable step"* across the
+77x fluorometer discontinuity this project documented itself.
 
 WHY THIS RUNS ON OUR OWN DATA FIRST
 -----------------------------------

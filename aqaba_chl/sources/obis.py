@@ -114,3 +114,70 @@ def probe(*, refresh: bool = False) -> SourceRecord:
 
 if __name__ == "__main__":
     sys.exit(run(probe, __doc__))
+
+
+# ---------------------------------------------------------------------------------------
+# Per-record access — what the reliability report needs and the probe deliberately does not
+# ---------------------------------------------------------------------------------------
+#: Fields pulled per record. ⚠ Kept to the minimum the QC layer can act on: a position, a date and
+#: a name. The full record is ~40 fields and 57,117 of them is a download nobody needs in order to
+#: answer "are any of these on land or dated in the future".
+OCC_FIELDS = ("id", "decimalLongitude", "decimalLatitude", "eventDate", "date_year",
+              "scientificName", "basisOfRecord")
+
+#: Records per page. OBIS caps ``size`` at 10,000 and pages by ``after=<last id>`` rather than by
+#: offset, which is why this is a loop and not a single call with a large limit.
+PAGE = 10_000
+
+
+def occurrences(box_name: str = "GOA_FULL", *, refresh: bool = False, fetch: bool = True):
+    """Every in-box occurrence, as a DataFrame, cached to one parquet. Needs ``pyarrow``.
+
+    ``fetch=False`` reads the cache or raises. :mod:`aqaba_chl.qc.streams` passes it, because a
+    reliability report that silently downloaded would describe a different record from the
+    inventory row beside it.
+
+    ⚠ **This is not what the Gate 1 probe does and must not replace it.** :func:`probe` answers
+    "does this source cover the box" from a single ``/statistics`` call, which is the cheap
+    question the foundation brief gates Day 1 on. This pulls the records themselves, because
+    :mod:`aqaba_chl.qc.report` cannot run a position test on an aggregate — and it is a few
+    megabytes and a dozen round trips, which is exactly the cost a Gate 1 probe must not carry.
+    """
+    import pandas as pd
+
+    dest = cache_dir("obis") / f"occurrences_{box_name}.parquet"
+    if dest.exists() and not refresh:
+        return pd.read_parquet(dest)
+    if not fetch:
+        # ⚠ The QC layer's loaders never go to the wire — a reliability report has to be
+        # re-derivable from the bytes on disk, and one that quietly re-downloaded would
+        # describe a different record from the inventory row beside it.
+        raise FileNotFoundError(
+            f"no cached OBIS occurrences at {dest} — run "
+            "python -c 'from aqaba_chl.sources import obis; obis.occurrences()'")
+
+    import requests
+
+    from ._http import USER_AGENT
+
+    wkt = box_wkt(BOXES[box_name])
+    rows, after = [], None
+    while True:
+        params = {"geometry": wkt, "size": PAGE, "fields": ",".join(OCC_FIELDS)}
+        if after:
+            params["after"] = after
+        r = requests.get(f"{API}/occurrence", params=params, timeout=180,
+                         headers={"User-Agent": USER_AGENT})
+        r.raise_for_status()
+        page = r.json().get("results") or []
+        if not page:
+            break
+        rows += page
+        after = page[-1]["id"]
+        if len(page) < PAGE:
+            break
+    d = pd.DataFrame(rows)
+    # ⚠ Written even when empty, so a later run cannot mistake "we never pulled" for "there is
+    # nothing here" — the EMPTY-versus-ERROR distinction the whole inventory rests on.
+    d.to_parquet(dest, index=False)
+    return d
