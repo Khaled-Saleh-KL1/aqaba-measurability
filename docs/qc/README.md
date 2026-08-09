@@ -17,7 +17,7 @@ clean table.
 | --- | --- | --- | --- | ---: | --- |
 | [Landsat thermal archive (ours)](thermal_landsat.md) | `originate` | ❌ FAILING VALUES PRESENT | 1984-04-15 → 2026-07-24 | 1,435 | OURS — the scenes are USGS public domain; the series is this |
 | [NOAA CRW — Gulf of Aqaba virtual station](crw_virtual_station.md) | `ingest+add` | ⚠️ SUSPECT VALUES PRESENT | 1985-01-01 → 2026-08-06 | 91,158 | ⚠️ VERIFIED_MIXED — 1985-2002 is Met Office OSTIA, academic  |
-| [NOAA CRW — CoralTemp 5 km grid at the Reserve cell](crw_gridded.md) | `ingest+add` | ⚠️ SUSPECT VALUES PRESENT | 1986-01-01 → 2025-12-31 | 39,059 | ⚠️ VERIFIED_MIXED — as the virtual station: OSTIA before 200 |
+| [NOAA CRW — CoralTemp 5 km grid at the Reserve cell](crw_gridded.md) | `ingest+add` | ⚠️ SUSPECT VALUES PRESENT | 1985-04-01 → 2026-08-06 | 60,384 | ⚠️ VERIFIED_MIXED — as the virtual station: OSTIA before 200 |
 | [PSMSL tide gauges](psmsl.md) | `ingest+add` | ❌ FAILING VALUES PRESENT | 1962-01-16 → 2019-12-17 | 275 | ❓ UNVERIFIED — no licence text was found anywhere on psmsl.o |
 | [EOT20 tide stage at overpass](eot20_tides.md) | `ingest+add` | ⚠️ SUSPECT VALUES PRESENT | 2013-04-08 → 2026-08-06 | 2,458 | ✅ VERIFIED_OPEN — CC-BY 4.0 (SEANOE), commercial use permitt |
 | [ERA5 surface fluxes](era5.md) | `ingest+add` | ✅ CLEAN | 2002-01-01 → 2014-12-31 | 236,616 | ✅ VERIFIED_OPEN — Copernicus Licence, commercial use permitt |

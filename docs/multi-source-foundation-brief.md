@@ -45,8 +45,8 @@ the only current-state sections. Where they disagree with the body, §A wins.
 | Sources probed | **14** — 11 ok, 1 empty, 2 blocked | `sources.inventory` |
 | Streams quality-controlled | **15** — 9 with a series, 6 with a stated kind of absence | `qc.report` |
 | **Argo profiles in the gulf** | **0** of 3,370,703 globally; 1,844 in the wider Red Sea | `sources.argo` |
-| **G — Hobday on CRW's daily cell** | **102 events**, 2,176 MHW days, longest 203 d | `thermal.heatwaves` |
-| **G — the correction's footprint** | exceedance **37.1% corrected vs 20.5% not — 16.6 pp** | `thermal.heatwaves` |
+| **G — Hobday on CRW's daily cell** | **104 events**, 2,296 MHW days, longest 203 d | `thermal.heatwaves` |
+| **G — the correction's footprint** | exceedance **37.8% corrected vs 21.1% not — 16.7 pp** | `thermal.heatwaves` |
 | **H — the refugia pattern** | 0.620 K sd, r = 0.999 stable, and **CONFOUNDED** at −0.578 K/100 m | `thermal.refugia` |
 | OBIS in-box | 57,117 records, 2,166 species | `sources.obis` |
 | **Marine species — a BRACKET** | **1,061 – 2,225** | `sources.water` |
@@ -85,7 +85,11 @@ the only current-state sections. Where they disagree with the body, §A wins.
 8. **Fit both climatologies on the same window, or the baselines are what you are comparing.**
    Landsat-vs-CoralTemp anomalies gave **+0.861 K** with separate fitting windows and **−0.070 K**
    with a shared one. The first looked exactly like a finding.
-9. **A strong, stable spatial pattern can be a gradient in measurement quality.** Variable H's
+9. **A partial year at a record's edge is a 404, not a clipped response.** CoralTemp starts
+   1985-04-01; a whole-calendar-year request for 1985 returns *404 Not Found* rather than the nine
+   months that exist, and the failure looks identical to a variable the server does not carry. It
+   cost **eight variable-years** before the window was clamped to the dataset's declared coverage.
+10. **A strong, stable spatial pattern can be a gradient in measurement quality.** Variable H's
    refugia map reproduces at r = 0.999 and is monotone in distance from a hot shore. Only the
    pre-registered confound test separates it from a publishable result.
 
@@ -149,8 +153,8 @@ The −0.811 K correction is applied and `chain()` **refuses at runtime** to acc
 open boundary rather than caveating one. Then Hobday's own definition is the obstacle: its metrics
 are integrals over consecutive days and our record observes **7.34%** of them.
 
-**The product is the pair** — CRW says *when* (102 events, 2,176 MHW days, longest 203 d), ours
-says *where* at reef scale, and neither does both. ⚠ The correction's footprint is **16.6 pp** of
+**The product is the pair** — CRW says *when* (104 events, 2,296 MHW days, longest 203 d), ours
+says *where* at reef scale, and neither does both. ⚠ The correction's footprint is **16.7 pp** of
 exceedance; that is the concrete form of this section's original warning.
 
 ### ⚠ B6 · What is left, and who it belongs to

@@ -250,12 +250,18 @@ def _load_crw_gridded() -> StreamData:
 
     return StreamData(
         variables=variables, era=era, era_var="CRW_SST",
-        era_what="the CoralTemp blend seams — only the 2016 NESDIS reprocessed → NRT boundary "
-                 "falls inside the cached span",
+        era_what=("the CoralTemp blend seams. ⚠ BOTH are now testable: the 1985-2012 backfill "
+                  "brought the 2002 OSTIA → NESDIS boundary inside the cached span, and it is "
+                  "the one that matters commercially — everything before it is non-commercial "
+                  "Met Office OSTIA"),
         facts={"variables cached": ", ".join(variables),
                "span": f"{min(a for a, _ in spans).date()} → {max(b for _, b in spans).date()}",
                "cell": "34.95-35.00 E — its EASTERN HALF IS INLAND JORDAN, and CoralTemp still "
-                       "publishes a blended value there"},
+                       "publishes a blended value there",
+               "⚠ partial years, recovered": "1985 starts 1985-04-01 and 2026 ends at the "
+                                             "product's last day. ERDDAP 404s a whole-year "
+                                             "request that straddles either edge; the window is "
+                                             "clamped to the dataset's declared coverage"},
         caveats=[
             ("CoralTemp is a NIGHT-ONLY analysis and our Landsat record is a ~08:11 UTC daytime "
              "overpass. Their absolute difference measures the diurnal cycle, not a bias."),

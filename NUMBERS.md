@@ -363,7 +363,7 @@ Gate 1 verdicts: [docs/gate1-new-variables.md](docs/gate1-new-variables.md).
 |---|---|---|---|
 | **Landsat − CoralTemp, ANOMALIES** — the cross-check | **−0.043 K**, CI **[−0.130, +0.044]**, n = 283, r = 0.721 — **agrees** | `RESERVE` cell | `python -m aqaba_chl.sources.crw` |
 | ⚠ …the same pair in absolute temperature | **REFUSED** — day-vs-night, different estimands | — | as above |
-| Gridded CoralTemp at the Reserve cell | one daily value, 1985-04-01 → present, **night-only** | `RESERVE` cell | as above |
+| Gridded CoralTemp at the Reserve cell | one daily value, **1985-04-01 → 2026-08-06 cached in full**, night-only | `RESERVE` cell | as above |
 | Virtual-station daily record | **15,193 days**, 1985-01-01 → 2026-08-06, **100.00% complete** | `GULF` | as above |
 | ⚠ Virtual-station polygon centre | **34.625 E, 28.600 N** — mid-gulf, **~92 km south of the Reserve** | `GULF` | as above |
 | ⚠ One CRW cell vs the Reserve | **26.8 km² = 9.6×** the published 2.8 km²; the Reserve spans **3 cells** | `RESERVE` | as above |
@@ -566,20 +566,23 @@ Verdicts and mechanisms: [docs/gate1-new-variables.md](docs/gate1-new-variables.
 | …TM's own term | **not applied** — TM−ETM+ spans zero; TM inherits ETM+'s correction and carries that width unquantified | `GULF` | as above |
 | **Our record's daily coverage** | **1,133 observed days of 42.3 yr = 7.34%**; median gap 8 d, longest 80 d | `GULF` | as above |
 | **Gate G1b** | ❌ **FAIL** — Hobday's metrics are integrals over consecutive days | — | as above |
-| **Hobday on CRW's daily cell** | **102 events**, **2,176 MHW days**, base 1986–2014 over 14,610 days | `RESERVE` cell | as above |
+| **Hobday on CRW's daily cell** | **104 events**, **2,296 MHW days**, base **1985–2014** (the 30-yr standard) over 15,103 days | `RESERVE` cell | as above |
 | …longest event | **203 d**, from 2020-08-24 | `RESERVE` cell | as above |
-| …most intense | **3.69 K** on 2024-08-28 | `RESERVE` cell | as above |
-| …by category | Moderate 65 · Strong 31 · Severe 5 · **Extreme 1** | `RESERVE` cell | as above |
-| **Exceedance, harmonised** | **403 of 1,086 scenes = 37.1%** above CRW's day-of-year 90th pct | `GULF` | as above |
-| **Exceedance, uncorrected** | **223 of 1,086 = 20.5%** | `GULF` | as above |
-| ⚠ **the gap between those two** | **16.6 pp — that IS the cross-sensor correction** | `GULF` | as above |
-| Our DHW − CRW's published DHW | **−0.489 °C-weeks** [−0.519, −0.459], n = 9,490 | `RESERVE` cell | as above |
+| …most intense | **3.70 K** on 2024-08-28 | `RESERVE` cell | as above |
+| …by category | Moderate 65 · Strong 32 · Severe 6 · **Extreme 1** | `RESERVE` cell | as above |
+| **Exceedance, harmonised** | **423 of 1,119 scenes = 37.8%** above CRW's day-of-year 90th pct | `GULF` | as above |
+| **Exceedance, uncorrected** | **236 of 1,119 = 21.1%** | `GULF` | as above |
+| ⚠ **the gap between those two** | **16.7 pp — that IS the cross-sensor correction** | `GULF` | as above |
+| Our DHW − CRW's published DHW, **CRW's 1985–1993 MMM base** | **−0.049 °C-weeks** [−0.052, −0.047], n = 15,096 | `RESERVE` cell | as above |
+| ⚠ …the same check on a **2013+ MMM base** | ~~−0.489~~ — **10× larger, and it was the baseline**, exactly as the caveat predicted | — | as above |
 
 ⚠ **The exceedance fraction is NOT a heatwave frequency**, and no duration is derivable from it —
 Landsat's cloud-free mid-morning overpasses are not a random sample of days.
-⚠ **The DHW row tests our arithmetic, not our temperature.** Both routes start from CRW's own SST;
-the residual is dominated by the MMM baseline, which is ours over the cached span against CRW's
-1985–1993 standard.
+⚠ **The DHW row tests our arithmetic, not our temperature.** Both routes start from CRW's own SST.
+⚠⚠ **And the baseline term is now measured rather than asserted:** on a 2013+ MMM base the residual
+was −0.489 °C-weeks; on CRW's own 1985–1993 base, reachable only after the backfill, it is
+**−0.049** — a tenfold collapse that confirms the caveat's prediction that the residual *was* the
+baseline. Our DHW arithmetic agrees with CRW's to within 0.05 °C-weeks.
 ⚠ **`marineHeatWaves` 0.28 does not run under NumPy 2.** Three textual fixes are applied at
 runtime in `heatwaves._detect()`; none touches the algorithm, and a synthetic single-excursion
 series pins that in `tests/test_heatwaves_refugia.py`.

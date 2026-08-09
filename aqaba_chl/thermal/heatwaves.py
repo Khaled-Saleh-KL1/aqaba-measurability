@@ -89,6 +89,15 @@ CLIM_BASE = (1985, 2014)
 DHW_WINDOW_DAYS = 84
 DHW_HOTSPOT_FLOOR_K = 1.0
 
+#: ⚠⚠ **CRW's OWN maximum-monthly-mean base period, and using anything else makes the two-routes
+#: check meaningless.** DHW is HotSpot accumulated, HotSpot is SST minus the MMM, and the MMM is a
+#: *climatology* — so two DHW series computed from the same SST but different MMM baselines differ
+#: by the baseline, not by the arithmetic. Before the 1985-2012 backfill the cache started in 2013
+#: and the MMM had to be taken from that decade; the residual was then **-0.489 C-weeks** and the
+#: module said so. On CRW's own base it is a different and smaller number, and the difference
+#: between those two residuals is the baseline term made visible.
+MMM_BASE = (1985, 1993)
+
 
 @dataclass(slots=True)
 class Chain:
@@ -339,16 +348,21 @@ def dhw_two_routes() -> dict:
     if theirs.empty:
         return {"status": "no cached CRW_DHW"}
     s = crw_daily()
-    mmm = maximum_monthly_mean(s.dropna(), (2013, s.index.max().year))
+    # ⚠ Clamp to what the record actually holds rather than assuming it reaches CRW's base.
+    lo = max(MMM_BASE[0], int(s.index.min().year))
+    hi = min(MMM_BASE[1], int(s.index.max().year))
+    mmm = maximum_monthly_mean(s.dropna(), (lo, hi))
     ours = dhw_from_daily(s, mmm)
     b = pd.Series(theirs.CRW_DHW.to_numpy(float), index=pd.DatetimeIndex(theirs.time))
     r = two_routes(ours, b, name_a="our DHW from CRW SST", name_b="CRW published DHW",
                    statistic_a="degree heating weeks", statistic_b="degree heating weeks")
+    r["MMM base used"] = f"{lo}-{hi} (CRW's standard is {MMM_BASE[0]}-{MMM_BASE[1]})"
+    r["MMM value"] = f"{float(mmm.iloc[0]):.3f} °C"
     r["⚠ what this does and does not test"] = (
         "BOTH ROUTES START FROM CRW'S OWN SST, so this validates our DHW ARITHMETIC against "
-        "theirs and nothing else. It is not an independent check of the temperature. The MMM "
-        "baseline is also ours, computed over the cached span rather than CRW's 1985-1993 "
-        "standard, which the cache cannot reach — any residual is that baseline first.")
+        "theirs and nothing else — it is NOT an independent check of the temperature. Any "
+        f"residual is the MMM baseline first: ours is computed over {lo}-{hi} from the cached "
+        "grid, and CRW's operational MMM is a re-centred product of its own.")
     return r
 
 
@@ -448,8 +462,10 @@ def main(argv: list[str] | None = None) -> int:
         print("\n  HOBDAY ON THE RECORD THAT CAN CARRY IT — CRW CoralTemp, the Reserve cell")
         print(f"      series            {res['n_days']:,} consecutive days, "
               f"{res['n_filled']:,} missing and filled with NaN")
+        clipped = tuple(res["base"]) != CLIM_BASE
         print(f"      climatology base  {res['base'][0]}-{res['base'][1]}  "
-              f"(⚠ the cached grid cannot reach the {CLIM_BASE[0]}-{CLIM_BASE[1]} standard)")
+              + (f"(⚠ CLIPPED — the cached grid cannot reach the {CLIM_BASE[0]}-"
+                 f"{CLIM_BASE[1]} standard)" if clipped else "(the registered 30-year standard)"))
         print(f"      events            {len(ev):,}")
         if len(ev):
             print(f"      total MHW days    {int(ev.duration_d.sum()):,}")

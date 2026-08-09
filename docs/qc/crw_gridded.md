@@ -14,8 +14,8 @@
 | **What it is** | daily SST, SST anomaly, HotSpot and DHW for the single 0.05° cell containing the Reserve |
 | **Licence** | ⚠️ VERIFIED_MIXED — as the virtual station: OSTIA before 2002-06-01 |
 | **Provenance** | `python -m aqaba_chl.sources.crw  (year-chunk ERDDAP pulls)` |
-| **Span** | 1986-01-01 → 2025-12-31 |
-| **Values screened** | 39,059 across 4 variable(s) |
+| **Span** | 1985-04-01 → 2026-08-06 |
+| **Values screened** | 60,384 across 4 variable(s) |
 | **Inventory row** | [`crw`](../source-inventory.md) |
 
 ## What is actually held
@@ -23,8 +23,9 @@
 | Measured | Value |
 | --- | --- |
 | variables cached | CRW_SST, CRW_SSTANOMALY, CRW_DHW, CRW_HOTSPOT |
-| span | 1986-01-01 → 2025-12-31 |
+| span | 1985-04-01 → 2026-08-06 |
 | cell | 34.95-35.00 E — its EASTERN HALF IS INLAND JORDAN, and CoralTemp still publishes a blended value there |
+| ⚠ partial years, recovered | 1985 starts 1985-04-01 and 2026 ends at the product's last day. ERDDAP 404s a whole-year request that straddles either edge; the window is clamped to the dataset's declared coverage |
 
 ## 1 · QARTOD — the community tests, per value
 
@@ -36,14 +37,14 @@ page worth arguing with.
 
 | Test | ✅ GOOD | · NOT_EVALUATED | ⚠️ SUSPECT | ❌ FAIL | ␀ MISSING | 
 | --- | ---: | ---: | ---: | ---: | ---: |
-| gross_range | 14,604 | · | · | · | · |
-| spike | 14,601 | 2 | 1 | · | · |
-| rate_of_change | 14,601 | · | 3 | · | · |
-| flat_line | 14,604 | · | · | · | · |
-| climatology | 14,537 | · | 67 | · | · |
-| **aggregate** | 14,535 | · | 69 | · | · |
+| gross_range | 15,096 | · | · | · | · |
+| spike | 15,093 | 2 | 1 | · | · |
+| rate_of_change | 15,093 | · | 3 | · | · |
+| flat_line | 15,096 | · | · | · | · |
+| climatology | 15,026 | · | 70 | · | · |
+| **aggregate** | 15,024 | · | 72 | · | · |
 
-69 of 14,604 values (0.47%) carry a SUSPECT or worse aggregate flag.
+72 of 15,096 values (0.48%) carry a SUSPECT or worse aggregate flag.
 
 | Test | Configured | Reason |
 | --- | --- | --- |
@@ -67,12 +68,12 @@ page worth arguing with.
 
 | Test | ✅ GOOD | · NOT_EVALUATED | ⚠️ SUSPECT | ❌ FAIL | ␀ MISSING | 
 | --- | ---: | ---: | ---: | ---: | ---: |
-| gross_range | 4,742 | · | 1 | · | · |
-| spike | 4,740 | 2 | 1 | · | · |
-| flat_line | 4,743 | · | · | · | · |
-| **aggregate** | 4,741 | · | 2 | · | · |
+| gross_range | 15,095 | · | 1 | · | · |
+| spike | 15,093 | 2 | 1 | · | · |
+| flat_line | 15,096 | · | · | · | · |
+| **aggregate** | 15,094 | · | 2 | · | · |
 
-2 of 4,743 values (0.04%) carry a SUSPECT or worse aggregate flag.
+2 of 15,096 values (0.01%) carry a SUSPECT or worse aggregate flag.
 
 | Test | Configured | Reason |
 | --- | --- | --- |
@@ -87,11 +88,11 @@ page worth arguing with.
 
 | Test | ✅ GOOD | · NOT_EVALUATED | ⚠️ SUSPECT | ❌ FAIL | ␀ MISSING | 
 | --- | ---: | ---: | ---: | ---: | ---: |
-| gross_range | 14,564 | · | 40 | · | · |
-| rate_of_change | 14,602 | · | 2 | · | · |
-| **aggregate** | 14,562 | · | 42 | · | · |
+| gross_range | 15,056 | · | 40 | · | · |
+| rate_of_change | 15,094 | · | 2 | · | · |
+| **aggregate** | 15,054 | · | 42 | · | · |
 
-42 of 14,604 values (0.29%) carry a SUSPECT or worse aggregate flag.
+42 of 15,096 values (0.28%) carry a SUSPECT or worse aggregate flag.
 
 | Test | Configured | Reason |
 | --- | --- | --- |
@@ -106,11 +107,11 @@ page worth arguing with.
 
 | Test | ✅ GOOD | · NOT_EVALUATED | ⚠️ SUSPECT | ❌ FAIL | ␀ MISSING | 
 | --- | ---: | ---: | ---: | ---: | ---: |
-| gross_range | 5,034 | · | 74 | · | · |
-| spike | 5,105 | 2 | 1 | · | · |
-| **aggregate** | 5,034 | · | 74 | · | · |
+| gross_range | 13,822 | · | 1,274 | · | · |
+| spike | 15,093 | 2 | 1 | · | · |
+| **aggregate** | 13,822 | · | 1,274 | · | · |
 
-74 of 5,108 values (1.45%) carry a SUSPECT or worse aggregate flag.
+1,274 of 15,096 values (8.44%) carry a SUSPECT or worse aggregate flag.
 
 | Test | Configured | Reason |
 | --- | --- | --- |
@@ -135,9 +136,9 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 | Check | Outcome | Verdict |
 | --- | --- | --- |
-| [`era_step`](#era-step) | ⚠️ SUSPECT | 2 boundary/ies × 2 statistics — OSTIA reanalysis (Met Office) → NESDIS reprocessed: step (median) -0.480 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ NESDIS reprocessed → NESDIS operational NRT: step (median) -0.330 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact |
+| [`era_step`](#era-step) | ⚠️ SUSPECT | 2 boundary/ies × 2 statistics — OSTIA reanalysis (Met Office) → NESDIS reprocessed: step (median) -0.410 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ NESDIS reprocessed → NESDIS operational NRT: step (median) -0.230 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact |
 | [`two_routes`](#two-routes) | n/a | no independent second route to this quantity exists — see the stream's caveats |
-| [`sentinel`](#sentinel) | ⚠️ SUSPECT | CRW_SST: no sentinel values found · CRW_SSTANOMALY: sentinel values present: 20 exact zeros · CRW_DHW: no sentinel values found · CRW_HOTSPOT: no sentinel values found |
+| [`sentinel`](#sentinel) | ⚠️ SUSPECT | CRW_SST: no sentinel values found · CRW_SSTANOMALY: sentinel values present: 103 exact zeros · CRW_DHW: no sentinel values found · CRW_HOTSPOT: no sentinel values found |
 | [`grid_vs_instrument`](#grid-vs-instrument) | ✅ GOOD | grid is no finer than the instrument — counts are honest |
 | [`declared_crs`](#declared-crs) | n/a | ERDDAP serves plain lon/lat; no projection is declared or assumed |
 | [`drift`](#drift) | n/a | as the virtual station — reprocessed, not deployed |
@@ -146,15 +147,15 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 *Why this check exists:* NMP fluorometer: two undisclosed breaks, one rolling out station by station over eleven months. A step alone is not an artefact; a step with no within-era slope is.
 
-**⚠️ SUSPECT** — 2 boundary/ies × 2 statistics — OSTIA reanalysis (Met Office) → NESDIS reprocessed: step (median) -0.480 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ NESDIS reprocessed → NESDIS operational NRT: step (median) -0.330 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact
+**⚠️ SUSPECT** — 2 boundary/ies × 2 statistics — OSTIA reanalysis (Met Office) → NESDIS reprocessed: step (median) -0.410 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ NESDIS reprocessed → NESDIS operational NRT: step (median) -0.230 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact
 
-- **eras** — the CoralTemp blend seams — only the 2016 NESDIS reprocessed → NRT boundary falls inside the cached span
+- **eras** — the CoralTemp blend seams. ⚠ BOTH are now testable: the 1985-2012 backfill brought the 2002 OSTIA → NESDIS boundary inside the cached span, and it is the one that matters commercially — everything before it is non-commercial Met Office OSTIA
 - **variable** — CRW_SST
 - **scored on** — raw values
-- **OSTIA reanalysis (Met Office) → NESDIS reprocessed [mean]** — ⚠️ step (mean) -0.413 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.4947, -0.329]
-- **OSTIA reanalysis (Met Office) → NESDIS reprocessed [median]** — ⚠️ step (median) -0.480 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.65, -0.31]
-- **NESDIS reprocessed → NESDIS operational NRT [mean]** — ⚠️ step (mean) -0.342 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.4394, -0.2442]
-- **NESDIS reprocessed → NESDIS operational NRT [median]** — ⚠️ step (median) -0.330 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.475, -0.16]
+- **OSTIA reanalysis (Met Office) → NESDIS reprocessed [mean]** — ⚠️ step (mean) -0.377 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.4584, -0.294]
+- **OSTIA reanalysis (Met Office) → NESDIS reprocessed [median]** — ⚠️ step (median) -0.410 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.57, -0.24]
+- **NESDIS reprocessed → NESDIS operational NRT [mean]** — ⚠️ step (mean) -0.295 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.3898, -0.1992]
+- **NESDIS reprocessed → NESDIS operational NRT [median]** — ⚠️ step (median) -0.230 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.41, -0.05]
 
 #### two_routes
 
@@ -166,12 +167,12 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 *Why this check exists:* 29 Secchi zeros, all-zero OPeNDAP arrays, exact zeros in the fluorometer record, and PSMSL's -99999 — all syntactically perfect measurements.
 
-**⚠️ SUSPECT** — CRW_SST: no sentinel values found · CRW_SSTANOMALY: sentinel values present: 20 exact zeros · CRW_DHW: no sentinel values found · CRW_HOTSPOT: no sentinel values found
+**⚠️ SUSPECT** — CRW_SST: no sentinel values found · CRW_SSTANOMALY: sentinel values present: 103 exact zeros · CRW_DHW: no sentinel values found · CRW_HOTSPOT: no sentinel values found
 
 - **CRW_SST** — no sentinel values found; longest identical run 4
-- **CRW_SSTANOMALY** — sentinel values present: 20 exact zeros; longest identical run 3
-- **CRW_DHW** — no sentinel values found; longest identical run 4601  (zero is a real reading here, so zeros are not counted)
-- **CRW_HOTSPOT** — no sentinel values found; longest identical run 3  (zero is a real reading here, so zeros are not counted)
+- **CRW_SSTANOMALY** — sentinel values present: 103 exact zeros; longest identical run 4
+- **CRW_DHW** — no sentinel values found; longest identical run 4876  (zero is a real reading here, so zeros are not counted)
+- **CRW_HOTSPOT** — no sentinel values found; longest identical run 4  (zero is a real reading here, so zeros are not counted)
 
 #### grid_vs_instrument
 

@@ -49,7 +49,7 @@ import sys
 from .. import config
 from . import Role, SourceRecord, Status
 from ._cli import errored, run
-from ._http import cache_dir, download
+from ._http import cache_dir, download, get_json
 
 log = logging.getLogger(__name__)
 
@@ -239,6 +239,24 @@ RESERVE_CELL_LAT, RESERVE_CELL_LON = 29.425, 34.975
 GRIDDED_VARS = ("CRW_SST", "CRW_SSTANOMALY", "CRW_DHW", "CRW_HOTSPOT")
 
 
+def gridded_coverage(*, refresh: bool = False) -> tuple[str, str]:
+    """The dataset's own ``time_coverage_start`` / ``_end``, as ``YYYY-MM-DD``. Read, not assumed.
+
+    ⚠ The product runs **1985-04-01 to yesterday**, so the first and last calendar years are
+    PARTIAL — and ERDDAP answers a request that starts before its record with a **404**, not with
+    the overlap. See :func:`fetch_gridded_year`.
+    """
+    j = get_json("https://pae-paha.pacioos.hawaii.edu/erddap/info/dhw_5km/index.json",
+                 cache_dir("crw") / "dhw_5km_info.json", refresh=refresh)
+    want = {"time_coverage_start": None, "time_coverage_end": None}
+    for r in j["table"]["rows"]:
+        if r[1] == "NC_GLOBAL" and r[2] in want:
+            want[r[2]] = str(r[4])[:10]
+    if not all(want.values()):
+        raise KeyError("dhw_5km info carries no time_coverage_start/_end")
+    return want["time_coverage_start"], want["time_coverage_end"]
+
+
 def fetch_gridded_year(var: str, year: int, *, refresh: bool = False):
     """One variable-year of the 5 km grid at the Reserve cell, cached as CSV.
 
@@ -249,12 +267,32 @@ def fetch_gridded_year(var: str, year: int, *, refresh: bool = False):
     ⚠ The griddap subset syntax indexes by COORDINATE VALUE in parentheses, not by array index.
     ``[(29.425)]`` is the cell containing that latitude; ``[29]`` would be the 30th row of the
     global grid, somewhere in the Pacific, and it returns a perfectly valid series.
+
+    ⚠⚠ **THE FIRST AND LAST YEARS ARE PARTIAL, AND ERDDAP 404s RATHER THAN CLIPPING.** CoralTemp
+    begins **1985-04-01** and ends yesterday, so a request for ``1985-01-01`` to ``1985-12-31``
+    returns *404 Not Found* — not the nine months that exist. Measured 2026-08-09: a 42-year
+    backfill loop lost **1985 and 2026 for all four variables** to exactly that, and the failure
+    looks identical to a variable the server does not carry.
+
+    The window is therefore **clamped to the dataset's own declared coverage**, read from its
+    metadata by :func:`gridded_coverage` rather than hard-coded — a start date typed into this
+    file would be a claim about somebody else's archive that nothing would recheck.
     """
     dest = GRIDDED_DIR / f"{var}_{year}.csv"
     if dest.exists() and dest.stat().st_size > 0 and not refresh:
         return dest
+
+    lo, hi = f"{year}-01-01", f"{year}-12-31"
+    try:
+        cov_lo, cov_hi = gridded_coverage()
+        lo, hi = max(lo, cov_lo), min(hi, cov_hi)
+    except Exception as exc:  # noqa: BLE001 — an unreachable info endpoint must not stop the pull
+        log.warning("coverage clamp unavailable (%s); requesting the whole calendar year", exc)
+    if lo > hi:
+        raise ValueError(f"{year} lies entirely outside the dataset's coverage")
+
     url = (f"{GRIDDED_ERDDAP}?{var}"
-           f"[({year}-01-01T12:00:00Z):1:({year}-12-31T12:00:00Z)]"
+           f"[({lo}T12:00:00Z):1:({hi}T12:00:00Z)]"
            f"[({RESERVE_CELL_LAT}):1:({RESERVE_CELL_LAT})]"
            f"[({RESERVE_CELL_LON}):1:({RESERVE_CELL_LON})]")
     GRIDDED_DIR.mkdir(parents=True, exist_ok=True)

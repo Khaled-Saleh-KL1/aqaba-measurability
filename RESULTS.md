@@ -2727,26 +2727,56 @@ So the variable splits, and the split is the product:
   neither product does both. The honest deliverable is the PAIR, and that is Tier 2 exactly.
 ```
 
-**Hobday on the record that can carry it** — 102 events, 2,176 MHW days, longest **203 days** from
-2020-08-24, most intense **3.69 K** on 2024-08-28, one **Extreme** event (2024-07-07 → 2024-10-02).
+**Hobday on the record that can carry it** — 104 events, 2,296 MHW days, longest **203 days** from
+2020-08-24, most intense **3.70 K** on 2024-08-28, one **Extreme** event (2024-07-07 → 2024-10-02),
+over 15,103 consecutive days on the **1985–2014** standard base.
 
 **And the number that justifies §B5's warning**, from our own record's exceedance against CRW's
 day-of-year 90th percentile:
 
 | | scenes above the threshold |
 |---|---|
-| harmonised (ETM+ and TM warmed +0.811 K) | **403 of 1,086 = 37.1%** |
-| uncorrected | **223 of 1,086 = 20.5%** |
-| **difference** | **16.6 pp — this IS the cross-sensor correction** |
+| harmonised (ETM+ and TM warmed +0.811 K) | **423 of 1,119 = 37.8%** |
+| uncorrected | **236 of 1,119 = 21.1%** |
+| **difference** | **16.7 pp — this IS the cross-sensor correction** |
 
 More than half the archive is TM and ETM+, so correcting those eras nearly doubles the exceedance
 count. Anyone computing an MHW statistic across 2013 without it publishes a number wrong by that
 margin that looks entirely reasonable. ⚠ The exceedance fraction is **not** a heatwave frequency —
 Landsat's cloud-free mid-morning overpasses are not a random sample of days.
 
+**And a caveat that turned into a measurement.** The DHW two-routes check reported a residual of
+**−0.489 °C-weeks**, and the module said in its own output that the residual was probably the MMM
+baseline — ours over the cached 2013+ span against CRW's 1985–1993 standard, which the cache could
+not then reach. After the backfill it can. On CRW's own base the residual is **−0.049 °C-weeks**
+[−0.052, −0.047] over n = 15,096 — **a tenfold collapse, exactly where the caveat pointed.** Our
+DHW arithmetic agrees with CRW's to within 0.05 °C-weeks, and the earlier number was a baseline
+difference wearing the shape of a disagreement.
+
 ⚠ **`marineHeatWaves` 0.28 does not run under NumPy 2** — two one-element-array index assignments
 and `np.NaN`. Three textual fixes are applied at runtime in `heatwaves._detect()`, none touching
 the algorithm, and a synthetic single-excursion series pins that they did not.
+
+#### 2.32d The CRW backfill, and a 404 that looks exactly like a missing variable
+
+Extending the cached grid from 13 years to the full **1985-04-01 → 2026-08-06** was what made the
+30-year climatology base and CRW's own MMM base reachable. It also cost eight variable-years to a
+trap worth recording:
+
+> **CoralTemp starts 1985-04-01 and ends yesterday, so the first and last calendar years are
+> partial — and ERDDAP answers a whole-year request that straddles either edge with a 404, not
+> with the overlap.** A 42-year backfill loop therefore lost 1985 and 2026 for all four variables,
+> and the failure is indistinguishable from a variable the server does not carry.
+
+`crw.fetch_gridded_year` now clamps its window to the dataset's **own declared coverage**, read
+from its metadata rather than typed into our source — a start date hard-coded here would be a
+claim about somebody else's archive that nothing would ever recheck. All eight years recovered,
+492 extra days per variable.
+
+⚠ **The backfill also made the 2002 OSTIA → NESDIS blend seam testable for the first time**, and
+it is the one that matters commercially, since everything before it is non-commercial Met Office
+OSTIA. Both seams show a step of 0.3–0.4 K *with* a within-era slope, so both are SUSPECT rather
+than artefact — consistent with a warming basin, and not established as a blend fault.
 
 #### 2.32b H — a textbook-looking refugia map that the registration killed
 

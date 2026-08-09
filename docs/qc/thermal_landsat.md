@@ -67,13 +67,13 @@ page worth arguing with.
 ⚠ **`ioos_qc` does not ship this test.** The implementation is ours, written to the
 QARTOD manual's description, and it is labelled as ours everywhere it appears.
 
-**205 excursions in sea_surface_temperature over 801 shared timestamps; 136 corroborated by CoralTemp 5 km SST, 69 unexplained — the unexplained ones are what a human should look at**
+**213 excursions in sea_surface_temperature over 834 shared timestamps; 142 corroborated by CoralTemp 5 km SST, 71 unexplained — the unexplained ones are what a human should look at**
 
 | Flag | Values |
 | --- | ---: |
-| GOOD | 731 |
+| GOOD | 762 |
 | NOT_EVALUATED | 1 |
-| SUSPECT | 69 |
+| SUSPECT | 71 |
 
 ## 2 · The project checks — the ones no library ships
 
@@ -83,7 +83,7 @@ says why; **`NOT APPLICABLE` is not a pass.**
 | Check | Outcome | Verdict |
 | --- | --- | --- |
 | [`era_step`](#era-step) | ⚠️ SUSPECT | 2 boundary/ies × 2 statistics — tm → etm+: step (median) -0.970 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ etm+ → tirs: step (median) -0.684 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact |
-| [`two_routes`](#two-routes) | ✅ GOOD | Landsat 120 m anomaly (1986-01-01→2025-12-31 baseline) − CoralTemp 5 km anomaly (same baseline window) = -0.0534 [-0.2144, +0.1075], n=801  — agrees |
+| [`two_routes`](#two-routes) | ✅ GOOD | Landsat 120 m anomaly (1985-04-01→2026-07-24 baseline) − CoralTemp 5 km anomaly (same baseline window) = -0.0546 [-0.2098, +0.1005], n=834  — agrees |
 | [`sentinel`](#sentinel) | ✅ GOOD | sea_surface_temperature: no sentinel values found |
 | [`grid_vs_instrument`](#grid-vs-instrument) | ❌ FAIL | grid 30 m is finer than the 100 m instrument — a pixel count on this grid overstates by 11.1x |
 | [`declared_crs`](#declared-crs) | n/a | verified elsewhere — the reserve polygon's CRS is checked in aqaba_chl.benthic.reserve, and the scenes carry a UTM CRS read from the file rather than declared in a document |
@@ -107,12 +107,12 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 *Why this check exists:* Kd matchups projected at 54 from a proxy product, actually 12 on the real one.
 
-**✅ GOOD** — Landsat 120 m anomaly (1986-01-01→2025-12-31 baseline) − CoralTemp 5 km anomaly (same baseline window) = -0.0534 [-0.2144, +0.1075], n=801  — agrees
+**✅ GOOD** — Landsat 120 m anomaly (1985-04-01→2026-07-24 baseline) − CoralTemp 5 km anomaly (same baseline window) = -0.0546 [-0.2098, +0.1005], n=834  — agrees
 
-- **n** — 801
-- **bias** — -0.053448846509416115
-- **ci** — (-0.21440212519197008, 0.10750443217313785)
-- **rmse** — 2.3232915230581863
+- **n** — 834
+- **bias** — -0.05464493793636395
+- **ci** — (-0.20977989559106391, 0.10049001971833603)
+- **rmse** — 2.285074252744319
 
 #### sentinel
 

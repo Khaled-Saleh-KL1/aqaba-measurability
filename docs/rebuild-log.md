@@ -1,7 +1,7 @@
 # Rebuild log — what each new source or variable needed that nothing before it anticipated
 
 > **Status:** live, append-only — newest at the bottom, never edit an entry  
-> **Last verified:** 2026-08-08, against `python -m aqaba_chl.sources.inventory`  
+> **Last verified:** 2026-08-09, against `python -m aqaba_chl.sources.inventory`  
 > **Owns:** the per-variable *unanticipated* component list, and what each one cost  
 > **Does not own:** why an approach was abandoned ([decisions.md](decisions.md)) · what a source
 > *is* ([source-inventory.md](source-inventory.md)) · results ([../RESULTS.md](../RESULTS.md))  
@@ -134,11 +134,12 @@ real data broke it.
 | **A writable-copy rule for third-party in-place code** | Our own code never mutates its input, so a read-only pandas-backed array had never surfaced. `detect` pads and interpolates in place | 15 min | ⚠ partial — the habit transfers |
 | **A fixed destination grid + reproject, for stacking scenes** | Every prior thermal statistic was *per scene* — a mean, an sd — so alignment never mattered. A per-**pixel** map across 637 scenes from two path/rows needs one grid, or the mean is a blur that looks fine | 1.5 h | ✅ **Layer 1** — any per-pixel multi-scene product |
 | **A cast-label parser for two undocumented formats** | The NMP record uses `Mon_DD_YY` early and `DD_MON_YY` late. Parsing one silently kept 735 of 6,000+ samples and reported a span ending ten years early | 30 min | ❌ NMP only — but "count what would not parse" is Layer 1 |
+| **A coverage clamp on a chunked archive pull** | Every prior chunked download had whole units. CoralTemp starts 1985-04-01 and ends yesterday, and ERDDAP answers a whole-year request straddling either edge with a **404** rather than the overlap — indistinguishable from a variable it does not carry. Eight variable-years lost before the window was clamped to the dataset's own declared coverage | 40 min | ✅ **Layer 1** — any chunked pull from an archive with a start date |
 | **Naming the confound BEFORE the run, in the registration** | Prior pre-registrations named thresholds and kill conditions. None had to name *a specific physical mechanism that would produce a beautiful false positive* — because no prior variable was measured at a scale where the instrument's own footprint touches the thing it is not measuring | 45 min | ✅ **Layer 1** — the highest-value 45 minutes in this table |
 
 ### What this entry says about the pricing split
 
-**Twelve of the fourteen rows transfer.** That is the highest Layer 1 share of any entry in this
+**Thirteen of the fifteen rows transfer.** That is the highest Layer 1 share of any entry in this
 log, and it is not luck: the QC layer *is* Layer 1 by construction, so building it converts
 would-be Layer 2 work into reusable rules. The two that do not transfer are both **third-party
 format archaeology** — a 2016 library's NumPy assumptions, and one Israeli monitoring programme's

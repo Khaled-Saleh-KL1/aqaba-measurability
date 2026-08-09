@@ -353,27 +353,27 @@ registration forbids it in advance. So the variable splits, and the split is the
 | **When** did events happen, and how long | CRW CoralTemp, daily, 1985– | ours is 7.3% of days |
 | **Where**, at reef scale, was it warmer | ours, 100 m | one CRW cell is ~10× the Reserve |
 
-**Hobday on the record that can carry it** — CRW's 5 km cell at the Reserve, 14,610 consecutive
-days, base 1986–2014:
+**Hobday on the record that can carry it** — CRW's 5 km cell at the Reserve, **15,103 consecutive
+days, base 1985–2014** (the 30-year standard, reachable only after the 1985–2012 backfill):
 
 ```text
-  events ................. 102        total MHW days ......... 2,176
+  events ................. 104        total MHW days ......... 2,296
   longest ................ 203 d, from 2020-08-24
-  most intense ........... 3.69 K on 2024-08-28
-  by category ............ Moderate 65 · Strong 31 · Severe 5 · Extreme 1
+  most intense ........... 3.70 K on 2024-08-28
+  by category ............ Moderate 65 · Strong 32 · Severe 6 · Extreme 1
 ```
 
 **What our own record CAN say** is exceedance at the times it observed — and the number that
 matters here is not the exceedance itself:
 
 ```text
-  harmonised (ETM+ and TM warmed +0.811 K onto TIRS) .... 403 of 1,086 scenes = 37.1%
-  uncorrected .......................................... 223 of 1,086 scenes = 20.5%
+  harmonised (ETM+ and TM warmed +0.811 K onto TIRS) .... 423 of 1,119 scenes = 37.8%
+  uncorrected .......................................... 236 of 1,119 scenes = 21.1%
                                                           ------------------------
-  the 16.6 pp gap IS the cross-sensor correction
+  the 16.7 pp gap IS the cross-sensor correction
 ```
 
-⚠ **That 16.6 pp is the whole argument for §B5's warning, made concrete.** More than half the
+⚠ **That 16.7 pp is the whole argument for §B5's warning, made concrete.** More than half the
 archive is TM and ETM+, so a 0.811 K correction to those eras nearly doubles the exceedance count.
 Anyone computing an MHW statistic across 2013 without it would publish a number that is wrong by
 that margin and looks entirely reasonable.
@@ -381,9 +381,11 @@ that margin and looks entirely reasonable.
 ⚠ **The exceedance fraction is NOT a heatwave frequency.** Landsat's cloud-free mid-morning
 overpasses are not a random sample of days, and no duration is measurable from them.
 
-⚠ **The DHW two-routes check tests our arithmetic, not our temperature.** Both routes start from
-CRW's own SST, and the residual (**−0.489 °C-weeks** [−0.519, −0.459], n = 9,490) is dominated by
-the MMM baseline — ours is computed over the cached span, CRW's over its 1985–1993 standard.
+⚠ **The DHW two-routes check tests our arithmetic, not our temperature** — both routes start from
+CRW's own SST. ⚠⚠ **But the baseline term is now measured.** On a 2013+ MMM base the residual was
+**−0.489 °C-weeks**; on CRW's own **1985–1993** base, reachable only after the backfill, it is
+**−0.049** [−0.052, −0.047] over n = 15,096. A tenfold collapse, exactly where the caveat said the
+residual lived. Our DHW arithmetic agrees with CRW's to within 0.05 °C-weeks.
 
 ⚠ **`marineHeatWaves` 0.28 does not run on NumPy 2.** Three textual fixes are applied at runtime
 in `heatwaves._detect()` — two one-element-array index expressions and `np.NaN` → `np.nan` — and
