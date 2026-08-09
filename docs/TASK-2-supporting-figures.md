@@ -1,5 +1,29 @@
 # TASK — Draw the four supporting figures
 
+> ## 🟡 F5–F7 DONE 2026-08-09 · F4 held open on a decision, not on work
+> **F5, F6 and F7 render and are committed.** F6 renders wherever the EOT20 download has landed —
+> it had not on the authoring machine, which is why the spec briefly said it was blocked.
+>
+> ⚠ **F7 shipped crashing and it took `--all` down with it.** `sources.tides` reports
+> `span=("any instant", "any instant")` unconditionally; F7 parsed both endpoints as years and
+> raised `ValueError`, which the CLI does not catch — so the whole run exited 1 and F7 never wrote
+> a file. Two siblings of the same assumption sat behind it: `n_records=None` (ERA5 is gridded)
+> formatted as a number, and sources with a count but **no time dimension** captioned *"no in-box
+> record"* over 763 Allen Coral Atlas polygons and 1,673 water geometries — the figure stating a
+> falsehood about its own data. All three fixed; guarded by
+> `test_f7_survives_a_span_that_is_not_a_date_and_draws_it_as_unbounded`.
+>
+> ⛔ **F4 is NOT done and is deliberately not being finished here.** It is blocked on restating the
+> `566`, which no command can reproduce — the record set it came from was never cached. Widening
+> `OCC_FIELDS` is confirmed safe (delta 0 records) but yields **680, not 566**, and that number is
+> load-bearing in `mvp-demo-brief.md` §3, `tests/test_claims.py`, F4's own strike-through and the
+> `1,061–2,225` bracket on F7's image. Measured in full in [figure-spec.md](figure-spec.md) Tier 2
+> and [decisions.md](decisions.md) 2026-08-09. **Deciding it is the lead's call.**
+>
+> **DoD status:** 6 of 7 boxes met — `__init__.py`/`_style.py` untouched, every figure stamped,
+> F7 colours by licence with `UNVERIFIED` separate, `make lint && make test` green (390 passed,
+> 1 skipped = F4), spec off `[spec]`. **Unmet:** `--all` does not write F4.
+
 > Cut from: [docs/figure-spec.md](docs/figure-spec.md) F4–F7
 > Assignee: open · Priority: normal · Created: 2026-08-09
 > Done when: `python -m aqaba_chl.figures --all` additionally writes F4, F5, F6, F7, each stamped with its scope tag, caveat and source command.
