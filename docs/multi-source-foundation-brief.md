@@ -358,7 +358,8 @@ Ordered by expected value. Each gets Gates 1–4. Report pass or fail with the m
 
 ### G — Marine heatwave metrics ← **highest value, fully ours**
 
-We hold a 42-year daily thermal record at 100 m. Nobody else does.
+~~We hold a 42-year daily thermal record at 100 m. Nobody else does.~~ **Superseded premise — do
+not quote.**
 
 > ⚠⚠ **CORRECTED 2026-08-08 — this premise was wrong, and the brief is kept as written rather
 > than edited.** The 42 years are an **archive census** (Gate B2's count of scenes in the STAC

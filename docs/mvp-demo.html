@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gulf of Aqaba — measurement before claims</title>
+<style>
+:root { color-scheme: dark; --ink:#eef4f7; --muted:#9bb0bb; --line:#29414b;
+  --panel:#10242d; --deep:#06151c; --aqua:#5bd5c4; --amber:#ffc15c; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:var(--deep); font:medium/normal system-ui,sans-serif; }
+main { max-width:large; margin:auto; padding:8vw 5vw; }
+header { border-bottom:thin solid var(--line); padding-bottom:2rem; }
+.kicker,.eyebrow { color:var(--aqua); text-transform:uppercase; letter-spacing:.12em;
+  font-size:small; font-weight:bold; }
+h1 { max-width:18ch; font:clamp(2.6rem,7vw,5.8rem)/.95 Georgia,serif; margin:.3em 0; }
+.summary,.lede { max-width:70ch; color:var(--muted); font-size:large; }
+section { padding:4rem 0; border-bottom:thin solid var(--line); }
+h2 { font:clamp(2rem,4vw,3.4rem)/normal Georgia,serif; margin:.2em 0; }
+.metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1rem;
+  margin:2rem 0; }
+.metric,.visual,.placeholder { background:var(--panel); border:thin solid var(--line);
+  border-radius:.8rem; padding:1.2rem; }
+.label,.meta,figcaption { color:var(--muted); }
+.value { font-size:x-large; color:var(--amber); font-weight:bold; }
+.meta { font-size:small; overflow-wrap:anywhere; }
+.visual { margin:2rem 0 0; }
+.visual img { display:block; width:100%; height:auto; }
+.placeholder { color:var(--muted); min-height:10rem; display:grid; place-items:center;
+  text-align:center; border-style:dashed; }
+footer { padding-top:3rem; color:var(--muted); font-size:small; }
+code { color:var(--ink); }
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="kicker">Gulf of Aqaba ocean observation</p>
+<h1>Measurement before claims.</h1>
+<p class="summary">We originate hard-to-replace local records, cross-check them against an
+independent route, let quality control expose disagreement, and publish what remains trustworthy.
+This is not a chlorophyll forecast.</p>
+</header>
+<section id="originate"><p class="eyebrow">originate</p><h2>Originate</h2><p class="lede">We hold local records that global products do not: the thermal archive, the in-situ casts, and a coastal chronology tied to the study area.</p><div class="metrics"><article class="metric"><p class="label">Usable scenes, registered criteria</p><p class="value">1,435, 1984-04-15 → 2026-07-24</p><p class="meta">Scope: GULF (patch)<br>Source: <code>python -m aqaba_chl.thermal.archive</code></p></article><article class="metric"><p class="label">NMP / IUI Eilat CTD record held</p><p class="value">509 casts, 4 stations, 2004–2018, 212,076 depth-binned samples</p><p class="meta">Scope: Eilat<br>Source: <code>python -m aqaba_chl.sources.nmp</code></p></article><article class="metric"><p class="label">Landsat annual composites</p><p class="value">43, 1984–2026, 30 m</p><p class="meta">Scope: BOX AOI<br>Source: <code>python -m aqaba_chl.coastal.gate_d1 --sensor landsat</code></p></article></div><div class="placeholder" role="img" aria-label="Figure pending">Figure pending — the page skeleton is complete, but reports/figs/ does not yet contain this generated visual.</div></section><section id="cross-validate"><p class="eyebrow">cross-validate</p><h2>Cross-validate</h2><p class="lede">An independent global route is useful only after both products are reduced to the same estimand. Here the comparison is anomaly against anomaly.</p><div class="metrics"><article class="metric"><p class="label">Landsat − CoralTemp, ANOMALIES — the cross-check</p><p class="value">−0.043 K, CI [−0.130, +0.044], n = 283, r = 0.721 — agrees</p><p class="meta">Scope: RESERVE cell<br>Source: <code>python -m aqaba_chl.sources.crw</code></p></article></div><div class="placeholder" role="img" aria-label="Figure pending">Figure pending — the page skeleton is complete, but reports/figs/ does not yet contain this generated visual.</div></section><section id="the QC layer bites"><p class="eyebrow">the QC layer bites</p><h2>The QC layer bites</h2><p class="lede">The check is allowed to indict our own flagship record. The measured steps must be corrected before instrument eras are joined; they are measured, not explained.</p><div class="metrics"><article class="metric"><p class="label">Landsat 8 − Landsat 9</p><p class="value">+0.276 K, CI [+0.102, +0.449], 19/22 blocks positive</p><p class="meta">Scope: GULF<br>Source: <code>python -m aqaba_chl.qc.cross_sensor</code></p></article><article class="metric"><p class="label">ETM+ − TIRS</p><p class="value">−0.811 K, CI [−1.081, −0.556], 3/24 blocks positive</p><p class="meta">Scope: GULF<br>Source: <code>... --series data/processed/thermal_archive_land.csv</code></p></article></div><div class="placeholder" role="img" aria-label="Figure pending">Figure pending — the page skeleton is complete, but reports/figs/ does not yet contain this generated visual.</div></section><section id="the product"><p class="eyebrow">the product</p><h2>The product</h2><p class="lede">Every stream passes the same reliability questions before it counts. Negative gates and blocked sources remain visible rather than becoming empty panels or invented results.</p><div class="metrics"><article class="metric"><p class="label">Streams registered</p><p class="value">15 — 9 with a series on disk, 6 with none</p><p class="meta">Scope: —<br>Source: <code>python -m aqaba_chl.qc.report</code></p></article><article class="metric"><p class="label">Marine species — the BRACKET</p><p class="value">1,061 – 2,225</p><p class="meta">Scope: GULF<br>Source: <code>python -m aqaba_chl.sources.water</code></p></article></div><div class="placeholder" role="img" aria-label="Figure pending">Figure pending — the page skeleton is complete, but reports/figs/ does not yet contain this generated visual.</div></section>
+<footer>
+<p>Generated offline on 2026-08-09 from <code>NUMBERS.md</code> and
+<code>reports/figs/</code>.</p>
+<p>Command: <code>python -m aqaba_chl.demo --write</code></p>
+</footer>
+</main>
+</body>
+</html>

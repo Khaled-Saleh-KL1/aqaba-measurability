@@ -92,7 +92,7 @@ a demonstration of judgement rather than a chart of a number.**
 ⚠⚠ **Never plot the absolute temperatures against each other.** `qc.checks.two_routes` refuses
 that comparison in code and the figure must refuse it too. Day versus night is not a bias.
 
-### F3 · The 42-year thermal record, honestly drawn
+### F3 · The 42-year thermal archive, honestly drawn
 
 | | |
 | --- | --- |

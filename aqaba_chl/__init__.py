@@ -16,6 +16,7 @@ Module map — each stub names the task that fills it:
     baselines     climatology, persistence (gate G2)                 D1
     features      the lookahead-safe feature matrix                  D2
     model         quantile forecast + CRPS scoring                   D3
+    demo          generated offline one-page measurement brief       D2  ✅ done
     registry      append-only forecast archive                       E1
     app/          Streamlit dashboard                                E2
     run           the unattended operational loop                    E3

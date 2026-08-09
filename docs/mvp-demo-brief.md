@@ -1,6 +1,6 @@
 # MVP demo brief — what this project can show, and what it must never show
 
-> **Status:** `[spec]` — nothing in §4 is built yet
+> **Status:** current — D2 and D4 are built; D1 and D3 remain `[planned]`
 > **Last verified:** 2026-08-08, against the repo's actual state (see §1)
 > **Owns:** the demonstration narrative, the claim ledger, and the front-end build order
 > **Does not own:** the figures themselves ([figure-spec.md](figure-spec.md)) · the numbers
@@ -113,12 +113,12 @@ full ledger: **6 of 10 sources cannot enter a paid deliverable unchanged**, and 
 
 ---
 
-## 4. Build order for the front end `[planned]`
+## 4. Build order for the front end
 
-Nothing here exists. Ordered so that each step is demonstrable on its own, because a half-built
-dashboard shows worse than three good figures.
+Ordered so that each step is demonstrable on its own, because a half-built dashboard shows worse
+than three good figures.
 
-### D1 · A figure module, before any app
+### D1 · A figure module, before any app `[planned]`
 
 `aqaba_chl/figures.py` — one function per figure in [figure-spec.md](figure-spec.md), each
 returning a matplotlib figure and each callable from a CLI that writes to `reports/figs/`.
@@ -130,15 +130,20 @@ current HTML violates.
 **Done when:** `python -m aqaba_chl.figures --all` writes every figure the spec lists, and each
 one carries its scope tag and caveat in the caption.
 
-### D2 · A one-page static HTML brief
+### D2 · A one-page static HTML brief — ✅ DONE
 
 Generated from the figures plus `NUMBERS.md`, not hand-written. Replaces `docs/dashboard.html`
 as the thing to open in front of someone.
 
+**Shipped 2026-08-09:** `python -m aqaba_chl.demo --write` generates
+[`docs/mvp-demo.html`](mvp-demo.html), embeds every available file from `reports/figs/`, and shows
+labelled placeholders when that directory is empty. `tests/test_demo.py` pins the canonical-value
+and offline-embedding rules; `tests/test_claims.py` makes the §3 ledger executable.
+
 ⚠ **State the supersession** rather than deleting the old dashboards — the repo's habit is to keep
 a superseded artefact on the record with a banner.
 
-### D3 · The Streamlit app — only if D1 and D2 land
+### D3 · The Streamlit app — only if D1 and D2 land `[planned]`
 
 `aqaba_chl/app/dashboard.py`, task E2's slot. Four panels: the thermal record with its instrument
 eras coloured, the QC flag summary, the source inventory, the Reserve map.
