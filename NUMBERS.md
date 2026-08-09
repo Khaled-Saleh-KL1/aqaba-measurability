@@ -463,19 +463,22 @@ number of surveys. There is no time axis in these data.
 
 | Figure | Value | scope | Command |
 |---|---|---|---|
-| **Usable scenes, registered criteria** | **1,435**, 1984-04-15 → 2026-07-24 | `GULF` (patch) | `python -m aqaba_chl.thermal.archive` |
-| …by instrument | TM 770 · ETM+ 96 · TIRS 569 | as above | as above |
+| **Usable scenes, registered criteria** | **1,452**, 1984-04-15 → 2026-07-24 | `GULF` (patch) | `python -m aqaba_chl.thermal.archive --append --workers 4` |
+| …by instrument | TM 783 · ETM+ 97 · TIRS 572 | as above | as above |
 | ⚠ Years with no usable scene | **2012 only** | as above | as above |
-| **Usable scenes, `--distance-from land`** | **1,909**; ETM+ 96 → **583**, spanning 1999–2023 | as above | `... --distance-from land` |
+| **Usable scenes, `--distance-from land`** | **1,972**; ETM+ 97 → **585**, spanning 1999–2023 | as above | `... --distance-from land --append` |
 | ⚠ 2012 under the land rule | **0 → 25 scenes** | as above | as above |
-| SLC-off scenes recovered | 486 of 583 ETM+ | as above | as above |
+| SLC-off scenes recovered | 488 of 585 ETM+ | as above | as above |
 | Instrument gsd, from asset metadata | TM **120 m** · ETM+ **60 m** · TIRS **100 m** (grid is 30 m for all) | — | as above |
 
 ⚠ **The `_common` (120 m) columns are the only cross-sensor-comparable ones.** `_native` is each
 sensor's own footprint. ⚠ `NON_WATER` is the registered default; the land rule is **not a no-op**
 and moves figures on any scene with edge nodata.
 
-⚠ **1,909 / ETM+ 583 / TIRS 532 are slightly low** — 67 read failures in that run are unrecovered.
+⚠ **Recovered 2026-08-10 with `--append --workers 4`** — the 67 read failures dropped to **4** on the
+land variant (**11** on the registered variant). The residual are `RasterioIOError`/`HTTPError` after
+`MAX_ATTEMPTS` retries — persistent missing/404 assets, **not throttling**, so lowering workers no
+longer recovers them. This is an explained count, not an unrecovered one.
 
 ### 5b(vii) · Cross-sensor calibration — the QC layer's first application
 

@@ -247,6 +247,21 @@ self-evident and pre-empts the question about why we don't just use NOAA's produ
 ⚠ Colour by **licence verdict**, not by status — it turns the commercial constraint into
 something a viewer sees rather than reads.
 
+### F8 · Cross-sensor harmonisation offsets — the A-3 deliverable's figure
+
+| | |
+| --- | --- |
+| **Claim** | ETM+ sits **−0.799 K [−1.05, −0.56]** from TIRS and L8 **+0.239 K [+0.11, +0.38]** from L9 — each an additive correction onto the later instrument, resolvable where its CI excludes zero |
+| **Shows** | A forest plot: every measurable instrument-pair offset with its 95% CI, its operating-period overlap, and the ±0.112 K noise floor; zero marked |
+| **Input** | `data/processed/thermal_archive_land.csv` |
+| **Command** | `python -m aqaba_chl.figures --only f8_harmonisation` |
+| **Scope** | `GULF` |
+| **Caveat on the image** | "offsets are onto the LATER instrument's scale; each overlap is an operating period, NOT shared calendar years" |
+
+✅ **BUILT 2026-08-10** — `aqaba_chl/figures/f8_harmonisation.py`, registered by existing
+(`__init__.py`/`_style.py` untouched), the visual half of `deliverables/harmonisation/`
+(`aqaba_chl/thermal/harmonisation.py`). Numbers recomputed after the archive recovery.
+
 ---
 
 ## Tier 3 — blocked, and the block is the honest content
