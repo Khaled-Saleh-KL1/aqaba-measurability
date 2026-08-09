@@ -1,6 +1,6 @@
 # Figure spec — every visual, the command that makes it, and the caveat that travels with it
 
-> **Status:** **Tier 1 (F1–F3) BUILT** 2026-08-09 in `aqaba_chl/figures/` (`python -m aqaba_chl.figures --all`); Tier 2 (F4–F7) still `[spec]`
+> **Status:** **Tier 1 (F1–F3) and Tier 2 (F4–F7) BUILT** 2026-08-09 in `aqaba_chl/figures/` (`python -m aqaba_chl.figures --all`) — 5 render on a machine holding the inputs, **F4 and F6 report BLOCKED** until theirs arrive
 > **Last verified:** 2026-08-08 against the data artefacts each figure reads
 > **Owns:** one row per visual — its claim, its input, its scope, and the caveat it must carry
 > **Does not own:** the narrative ([mvp-demo-brief.md](mvp-demo-brief.md)) · the canonical values
@@ -124,6 +124,48 @@ uncorrected −0.811 K step, and a fitted slope across it would be an artefact w
 ---
 
 ## Tier 2 — supporting, build after the spine
+
+> ✅ **BUILT** 2026-08-09 — `aqaba_chl/figures/{f4_mask_resolution,f5_reserve_resolution,`
+> `f6_tide_covariate,f7_inventory_timeline}.py`, registered through the `FIGURE` discovery the
+> engine exposes, guarded by `tests/test_figures_supporting.py`. ⚠ `figures/__init__.py` and
+> `figures/_style.py` are **untouched** by this change — F4–F7 register by existing, which is what
+> the discovery mechanism is for.
+>
+> **F5 and F7 render. F4 and F6 report `BLOCKED`** — they are written, registered and unit-tested
+> against injected data, and will render the moment their inputs land. What each is waiting on:
+> - **F4** needs `data/raw/bathymetry/etopo_Aqaba.nc` **and**
+>   `data/processed/coastal_composites/s2_annual.nc` — and a **third thing that is not a file**.
+>   `sources.obis.OCC_FIELDS` deliberately does not pull `species` or `class`, so the cached OBIS
+>   parquet cannot feed `water.mask_resolution_experiment` — which **has no caller anywhere in the
+>   repo**. `python -m aqaba_chl.sources.water`, the row's command, runs the coverage probe and
+>   never reaches the experiment. **So the 1,061 / 566 / 495 / 24,443 figures in `NUMBERS.md` were
+>   produced out of band and no command currently prints them.** Widening `OCC_FIELDS` is
+>   `sources/obis.py`'s owner's call, not this figure's.
+> - **F6** needs `data/processed/overpass_tide.csv`, which needs the **2.3 GB** EOT20 download
+>   first. Nothing else.
+>
+> Four deviations from the rows below, each because the row could not be followed as written:
+> - **F4's scope is `GULF`, not "north stretch".** That string is not in the `NUMBERS.md` §0
+>   vocabulary and `_style.finish` rejects a scope outside it — correctly, since `BOX` is a
+>   *different* 84.9 km² object and claiming it would be a mis-scope. The exact footprint
+>   (lon 34.90–35.14, lat 29.35–29.55) is carried in the caveat instead. ⚠ `NUMBERS.md` rows 393
+>   and 396 also use "north stretch" as a scope value, so the §0 vocabulary has a real gap here.
+> - **F5 stamps two commands** — `benthic.reserve` draws the polygon, `sources.crw` prints the
+>   26.8 km² / 9.6× / 3-cell census, and neither prints the other's half. Same convention F7's row
+>   already uses.
+> - **F7 draws 14 rows, not 9.** "9 sources, 8 reachable, 1 blocked" is stale: `inventory` now
+>   probes **14** (5 with an in-box record) and `licences` audits **10**. The counts span
+>   **1,452× — 3.2 orders of magnitude**, not four (153 WOD → 222,136 GBIF).
+> - **F7 adds `NOT AUDITED` as a fifth colour.** Four inventory rows have no licence finding at
+>   all, and "we never looked" is not "we looked and found no terms" — collapsing them into
+>   `UNVERIFIED` is the same error the PSMSL row exists to prevent.
+>
+> ⚠ **F7 states the species bracket on the image.** GBIF's in-box count is **222,136**, which
+> `mvp-demo-brief.md` §3 lists on the never-say list. It is drawn as an **occurrence** count with
+> "marine species is the bracket 1,061–2,225 — never a record count" on the figure, so a reader who
+> screenshots the panel cannot carry the record count away as a species count. **If §3's owner
+> reads that ban as absolute rather than as a ban on the biodiversity reading, F7's annotation has
+> to change — flag it before this goes in front of anyone.**
 
 ### F4 · Why a lon/lat box is the wrong geometry
 
