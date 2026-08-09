@@ -6,6 +6,18 @@ data/**
 !data/**/
 !data/**/.gitkeep
 
+# ⚠ NARROW EXCEPTION, added 2026-08-09. The thermal series are DERIVED artefacts, not raw data:
+# 860 KB total across seven files, each the output of a command in this repo rather than someone
+# else's download. They are excepted because they are the only inputs the QC report and the
+# figure work cannot rebuild cheaply — `thermal.archive` is ~10 min of network per variant, and
+# a teammate on another machine otherwise cannot render the flagship stream at all.
+#
+# The rule this keeps: everything under data/ that is SOMEBODY ELSE'S BYTES stays ignored. The
+# 35 MB WOD square and the 56 MB Argo cache are re-derivable downloads and are NOT excepted, and
+# neither is anything credential-gated. If a future artefact here stops being small or stops
+# being ours, remove it from this list rather than growing the list.
+!data/processed/thermal_*.csv
+
 # ⚠ A teammate's full working copy, handed over on 2026-08-06 to transfer the NMP in-situ
 # record (data/raw/Aqaba/nmp, 401 MB, 58 CTD files). It is 8.2 GB and carries its own .git,
 # so without this line `git add -A` adds it as a GITLINK — a submodule pointing at a commit
