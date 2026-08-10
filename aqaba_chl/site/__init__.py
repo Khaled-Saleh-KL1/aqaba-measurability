@@ -177,9 +177,42 @@ def _nowcast_page(built: str, out: Path) -> str:
 <p class="note">⚠ <strong>Anomaly retained</strong> is the shrinkage — the share of today's
 departure still carried at that lead, read from the published anomaly memory. It is the method:
 carrying the anomaly forward <em>unshrunk</em> scores worse than climatology from day 2 onward.</p>""")
+    body.append(_worked_example())
     body.append(_comparison(out))
     return templates.page(title="Nowcast", subtitle=SUBTITLE, nav=NAV,
                           body="".join(body), footer=_footer(built))
+
+
+def _worked_example() -> str:
+    """The same chart on a day when something was happening.
+
+    ⚠ The live panel shows whatever the newest data supports, which is usually a quiet day — and a
+    layout that only reads well on a quiet day is a layout nobody has tested. This is a **past
+    event**, labelled as one, and never presented as current.
+    """
+    import pandas as pd
+
+    try:
+        p = nowcast.build(when=pd.Timestamp(nowcast.WORKED_EXAMPLE))
+    except Exception as exc:  # noqa: BLE001 — a worked example is never worth failing a build for
+        return templates.absent("The worked example", f"could not be rendered ({exc})")
+
+    pct = templates.fig(format(p["percentile"], ".1f"), "aqaba_chl.nowcast")
+    obs = templates.fig(format(p["chl"], ".3f"), "aqaba_chl.nowcast")
+    clim = templates.fig(format(p["climatology"], ".3f"), "aqaba_chl.nowcast")
+    last = templates.fig(format(p["days"][-1]["chl"], ".3f"), "aqaba_chl.nowcast")
+    return f"""<h2>The same chart on a day when something was happening</h2>
+{templates.warn("<strong>A PAST EVENT — " + p["issued"] + ", not current.</strong> The live panel "
+                "above shows whatever the newest data supports, which is usually a quiet day. This "
+                "is here so the design can be judged on a day it has to work.")}
+<p class="sub"><strong>{pct}th percentile</strong> · alarm <strong>{p["alarm"]}</strong> ·
+basis <em>{p["basis"]}</em> — the satellite saw {obs} mg m⁻³ against a seasonal normal of
+{clim} mg m⁻³.</p>
+{panel.render(p)}
+<p class="note">⚠ This is what the shrinkage looks like when there is an anomaly to shrink: the
+forecast falls from the observed value to {last} mg m⁻³ by day 7, most of the way back to the
+seasonal normal. On a quiet day the same curve is a flat line — the method has not changed, only
+the size of the departure it is working on.</p>"""
 
 
 def _panel_html(out: Path, *, full: bool = False) -> str:

@@ -38,6 +38,13 @@ HORIZON = 7
 #: skill falls off, not a design choice — see the per-lead figures read from NUMBERS.md.
 SOLID_THROUGH = 3
 
+#: A day when something was actually happening, rendered beside the current one on the Nowcast tab.
+#: ⚠ **A design that only reads well on a quiet day is a design nobody has tested.** The live panel
+#: shows whatever the newest data supports — often, correctly, a dull day — so the tab also carries
+#: the most extreme recent observed state in the record: 2025-03-16, 99.7th percentile, a real
+#: observation rather than persistence. It is labelled as a past event and never as current.
+WORKED_EXAMPLE = "2025-03-16"
+
 
 def _leads(value: str) -> list[float]:
     parts = re.findall(r"[-−+]?\d*\.\d+", value.replace("−", "-"))
@@ -57,7 +64,7 @@ def _memory(value: str) -> tuple[float, float]:
     return float(at["1"]), float(at["7"])
 
 
-def build() -> dict:
+def build(when=None) -> dict:
     from .. import nowcast as engine
 
     rows = data.canonical_rows()
@@ -73,7 +80,7 @@ def build() -> dict:
 
     try:
         series = engine.basin_series()
-        state = engine.nowcast(series)
+        state = engine.nowcast(series, when=when)
     except FileNotFoundError as exc:
         raise data.Missing(
             f"NO GRIDDED STORE — {exc}. "
@@ -102,14 +109,24 @@ def build() -> dict:
         rho = float(np.exp(np.log(rho1) + frac * (np.log(rho7) - np.log(rho1))))
         value = clim_log + anom * rho
         w80, w95 = widths.get(lead, (None, None))
+        # ⚠⚠ Interval bounds are emitted in mg m-3 as well as log space. The MODEL works in logs;
+        # the DISPLAY must not — a reader who sees "-2.00" on a chlorophyll chart has no way to
+        # connect it to the 0.242 in the headline or the table.
+        def _chl(v):
+            return float(np.exp(v))
+
         days.append({
             "lead": lead,
             "date": (state.date + pd.Timedelta(days=lead)).strftime("%Y-%m-%d"),
             "value": value,
-            "chl": float(np.exp(value)),
+            "chl": _chl(value),
             "rho": rho,
             "w80": float(w80) if w80 is not None else None,
             "w95": float(w95) if w95 is not None else None,
+            "lo80_chl": _chl(value - w80) if w80 is not None else None,
+            "hi80_chl": _chl(value + w80) if w80 is not None else None,
+            "lo95_chl": _chl(value - w95) if w95 is not None else None,
+            "hi95_chl": _chl(value + w95) if w95 is not None else None,
             "skill": skill[lead - 1],
             "copied": copied[lead - 1],
             "tier": "solid" if lead <= SOLID_THROUGH else "faded",
@@ -152,6 +169,12 @@ def main(argv: list[str] | None = None) -> int:
     except data.Missing as exc:
         print(f"nowcast unavailable: {exc}")
         return 2
+    when = None
+    for a in argv:
+        if a.startswith("--when="):
+            when = pd.Timestamp(a.split("=", 1)[1])
+    if when is not None:
+        panel = build(when=when)
     if "--write" in argv:
         OUT.parent.mkdir(parents=True, exist_ok=True)
         OUT.write_text(json.dumps(panel, indent=2))
