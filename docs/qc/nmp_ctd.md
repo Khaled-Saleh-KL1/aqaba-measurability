@@ -10,6 +10,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ⚠️ **NOT FIT** for any Jordanian or Reserve-scoped claim, and any use of the fluorometer before its era-split check has run — EILAT, NOT JORDAN, and the record carries at least two undisclosed fluorometer breaks, one rolling out station by station over eleven months. Ten stations inside 6.4 x 6.6 km are not ten independent matchups. Fit as explicitly labelled regional context |
 | **Role** | `serve-as-context` — theirs, attributed, at their resolution — never restated as our result |
 | **What it is** | surface temperature, salinity and fluorescence from Eilat's National Monitoring Program, 2004- |
 | **Licence** | ❓ UNVERIFIED — open published data, downloaded openly. Cite as open regional scientific data; imply no relationship with its operators |
@@ -169,6 +170,10 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 ⚠⚠ **A clean flag table is a statement about values, not about fitness for a purpose.**
 Every sentence below survives a perfect QARTOD score.
+
+The **verdict** is the `Fitness` row at the top of this page. This section is the
+evidence behind it, and it does not carry the verdict — a reader choosing a stream has
+to see the answer without reading this far.
 
 - EILAT, NOT JORDAN. Context only, explicitly labelled, and never presented as a Jordanian measurement. Cite it as open regional scientific data.
 - THE ERA-SPLIT CHECK IS MANDATORY BEFORE ANY VARIABLE USES THIS RECORD. At least two undisclosed breaks, one rolling out station by station over eleven months.

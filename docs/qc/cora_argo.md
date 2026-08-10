@@ -12,6 +12,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ❓ **UNKNOWN** for in-situ profile coverage inside the gulf — ZERO floats inside the box, MEASURED — and CORA's half agrees from a different archive: an analysed value in 0 of 32 cells over GOA_FULL across 786 months, against 2,100 of 2,100 in the open Indian Ocean. ⚠ This is the one absence that is a finding rather than a gap — an empty box is a Gate 1 answer, and there is nothing to flag in zero profiles. Do not read it as 'not yet fetched'  ·  *kind of absence:* **genuinely empty** |
 | **Role** | `ingest+add` — ours to quality-control and fuse; the measurement is theirs |
 | **What it is** | Argo profiling floats inside the gulf — the count the brief asks to measure |
 | **Licence** | ✅ VERIFIED_OPEN — Argo data are free and unrestricted (Argo Programme / CC-BY) |

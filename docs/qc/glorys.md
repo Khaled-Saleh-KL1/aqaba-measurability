@@ -12,6 +12,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ❓ **UNKNOWN** for any reserve-scale surface series — held only as a mixed-layer-depth extract, and at 1/12° (~8 km) over a gulf 5-25 km wide no surface stream was built from it — a decision, not an outage. Its reliability is untested because there is nothing on disk to test  ·  *kind of absence:* **never ingested by decision** |
 | **Role** | `ingest+add` — ours to quality-control and fuse; the measurement is theirs |
 | **What it is** | 1/12° physical reanalysis — boundary and context only |
 | **Licence** | ✅ VERIFIED_OPEN — Copernicus Marine, free reuse with attribution |

@@ -10,6 +10,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ⚠️ **NOT FIT** for extending our own CTD record, or supplying the missing thermal matchups — ZERO CTD and ZERO Argo casts in this gulf, and XBT and MBT are falling probes whose SHALLOWEST reading — precisely the value a satellite matchup would use — is their least reliable. Fit as a historical cast inventory |
 | **Role** | `ingest+add` — ours to quality-control and fuse; the measurement is theirs |
 | **What it is** | surface temperature and salinity of every in-box historical cast |
 | **Licence** | ✅ VERIFIED_OPEN — US Government work, public domain |
@@ -139,6 +140,10 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 ⚠⚠ **A clean flag table is a statement about values, not about fitness for a purpose.**
 Every sentence below survives a perfect QARTOD score.
+
+The **verdict** is the `Fitness` row at the top of this page. This section is the
+evidence behind it, and it does not carry the verdict — a reader choosing a stream has
+to see the answer without reading this far.
 
 - ZERO CTD and ZERO Argo casts in this gulf. WOD cannot extend our own 509-cast record and cannot supply the missing thermal matchups.
 - XBT and MBT are falling probes whose SHALLOWEST reading is their least reliable, which is precisely the value a satellite matchup would use.

@@ -10,6 +10,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ⚠️ **NOT FIT** for anything describing the Reserve or fine coastal structure — EVERY ERA5 CELL OVER THIS WATER IS PART LAND — 0.25° = ~28 km over a gulf 5-25 km wide. Fit only for the basin-scale flux and wind work it is used for, and the values are hourly ACCUMULATIONS in J/m², a factor of 3600 from instantaneous W/m² |
 | **Role** | `ingest+add` — ours to quality-control and fuse; the measurement is theirs |
 | **What it is** | hourly box-mean latent, sensible, net solar and net thermal surface fluxes |
 | **Licence** | ✅ VERIFIED_OPEN — Copernicus Licence, commercial use permitted with attribution |
@@ -185,6 +186,10 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 ⚠⚠ **A clean flag table is a statement about values, not about fitness for a purpose.**
 Every sentence below survives a perfect QARTOD score.
+
+The **verdict** is the `Fitness` row at the top of this page. This section is the
+evidence behind it, and it does not carry the verdict — a reader choosing a stream has
+to see the answer without reading this far.
 
 - EVERY ERA5 CELL OVER THIS WATER IS PART LAND. Tolerable for the basin-scale flux and wind work it is used for; not tolerable for anything describing the Reserve.
 - Hourly ACCUMULATIONS in J/m² over the preceding hour, not instantaneous W/m². The two are a factor of 3600 apart and the gross range below is in the former.

@@ -12,6 +12,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ❓ **UNKNOWN** for any change-through-time claim about habitat — a 5 m SNAPSHOT, not a series. QARTOD screens values through time and there is no time axis here, so no flag table can be produced either way. What this product needs instead is the coverage audit in docs/seagrass-mapping-gap.md  ·  *kind of absence:* **no time axis** |
 | **Role** | `serve-as-context` — theirs, attributed, at their resolution — never restated as our result |
 | **What it is** | 5 m benthic and geomorphic habitat polygons — a snapshot, not a series |
 | **Licence** | ❓ UNVERIFIED — held from an earlier gate and never licence-checked. CHECK BEFORE ANY REPUBLICATION |

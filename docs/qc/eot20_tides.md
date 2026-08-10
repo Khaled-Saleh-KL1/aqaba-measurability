@@ -10,6 +10,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ✅ **FIT** for tide stage at each satellite acquisition instant, as a covariate — a MODEL OUTPUT and not a measurement, which is why it cannot drift, foul or lose a calibration; the 11.1 km extrapolation to the nearest wet cell is justified by a measured spatial-uniformity budget. ⚠ It carries no information about the real water |
 | **Role** | `ingest+add` — ours to quality-control and fuse; the measurement is theirs |
 | **What it is** | predicted tide height at every satellite acquisition instant, 2014-2026 |
 | **Licence** | ✅ VERIFIED_OPEN — CC-BY 4.0 (SEANOE), commercial use permitted with attribution |
@@ -122,6 +123,10 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 ⚠⚠ **A clean flag table is a statement about values, not about fitness for a purpose.**
 Every sentence below survives a perfect QARTOD score.
+
+The **verdict** is the `Fitness` row at the top of this page. This section is the
+evidence behind it, and it does not carry the verdict — a reader choosing a stream has
+to see the answer without reading this far.
 
 - A MODEL OUTPUT, not a measurement. These tests can find a bug in our extraction; a tide model has no drift, no fouling and no calibration to lose.
 - EOT20 is 0.125° = 13.9 km and has no wet cell at the Reserve. The extrapolation is justified by a measured spatial-uniformity budget, not by hope.

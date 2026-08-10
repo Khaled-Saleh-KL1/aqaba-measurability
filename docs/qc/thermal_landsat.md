@@ -10,6 +10,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ✅ **FIT** for long-baseline thermal change over the registered open-water patch, 1984-2026 — the one stream we originate, so nobody else's QC has seen it. ⚠ Scene means at 120 m on an 8-16 day cadence with a year-wide 2012 gap — NOT a Reserve-polygon product and NOT a daily series |
 | **Role** | `originate` — ours: we measured it, and we own the error bar |
 | **What it is** | scene-mean sea surface temperature at 120 m over the registered open-water patch, 1984-2026, from TM / ETM+ / TIRS |
 | **Licence** | OURS — the scenes are USGS public domain; the series is this project's |
@@ -148,6 +149,10 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 ⚠⚠ **A clean flag table is a statement about values, not about fitness for a purpose.**
 Every sentence below survives a perfect QARTOD score.
+
+The **verdict** is the `Fitness` row at the top of this page. This section is the
+evidence behind it, and it does not carry the verdict — a reader choosing a stream has
+to see the answer without reading this far.
 
 - This is the ONE stream in this report that we originate, so nobody else's QC has seen it. That is the argument for running the layer on it first.
 - Scene means over an open-water patch, NOT a Reserve-scale product and NOT a daily series — the cadence is 8-16 days and the 2012 gap is a whole year wide.

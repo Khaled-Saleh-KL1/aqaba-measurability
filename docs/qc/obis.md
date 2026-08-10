@@ -10,6 +10,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ⚠️ **NOT FIT** for any abundance, share or trend claim, and any Jordanian inventory — OCCURRENCE, NOT ABUNDANCE — a count trend is a survey-effort trend, and no QARTOD flag can rescue that. The box spans four countries' waters with no per-record spatial cut. Fit for a presence list, carrying its licence filter |
 | **Role** | `ingest+add` — ours to quality-control and fuse; the measurement is theirs |
 | **What it is** | every marine occurrence record inside GOA_FULL — position, date, name |
 | **Licence** | ⚠️ VERIFIED_MIXED — 42.8% of in-box records sit in non-commercial or unstated datasets. Filter on licence before any redistribution |
@@ -119,6 +120,10 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 ⚠⚠ **A clean flag table is a statement about values, not about fitness for a purpose.**
 Every sentence below survives a perfect QARTOD score.
+
+The **verdict** is the `Fitness` row at the top of this page. This section is the
+evidence behind it, and it does not carry the verdict — a reader choosing a stream has
+to see the answer without reading this far.
 
 - OCCURRENCE, NOT ABUNDANCE. No biomass, density or cover. A count trend is a survey-effort trend, and no QARTOD flag can rescue that.
 - The OBIS box spans four countries' waters. Not a Jordanian inventory without a per-record spatial cut that neither the probe nor this loader performs.

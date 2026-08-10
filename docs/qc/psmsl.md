@@ -10,6 +10,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ⚠️ **NOT FIT** for the tide-stage covariate it was brought into this project for — MONTHLY MEANS — the tidal signal has been averaged out by construction. Metric datum, so the gauges have no datum continuity and must not be spliced, and every PSMSL holding in this gulf is at the Israeli end |
 | **Role** | `ingest+add` — ours to quality-control and fuse; the measurement is theirs |
 | **What it is** | monthly mean sea level, metric datum, for every gauge in GOA_FULL |
 | **Licence** | ❓ UNVERIFIED — no licence text was found anywhere on psmsl.org. Do not rely on it in a deliverable until someone reads the actual terms |
@@ -194,6 +195,10 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 ⚠⚠ **A clean flag table is a statement about values, not about fitness for a purpose.**
 Every sentence below survives a perfect QARTOD score.
+
+The **verdict** is the `Fitness` row at the top of this page. This section is the
+evidence behind it, and it does not carry the verdict — a reader choosing a stream has
+to see the answer without reading this far.
 
 - Monthly means. The tidal signal has been averaged out by construction, so this cannot supply the tide-stage covariate it was brought in for.
 - Metric datum, not RLR. Metric-only stations have no datum continuity and MUST NOT be spliced together to manufacture a longer record.

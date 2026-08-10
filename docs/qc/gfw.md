@@ -12,6 +12,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ❓ **UNKNOWN** for Variable K's vessel-activity input — coverage is MEASURED, not unknown — 4,373,198 AIS presence hours over GOA_FULL, 2012-2026. What is missing is the time axis QARTOD needs: 4wings returns hours AGGREGATED over cell, flag and window, so per-value reliability is undefined for this product shape. ⚠ The licence (CC BY-NC on most API products) is still unsettled and has to be settled before anything is built on it  ·  *kind of absence:* **no time axis** |
 | **Role** | `ingest+add` — ours to quality-control and fuse; the measurement is theirs |
 | **What it is** | vessel activity — Variable K's only input |
 | **Licence** | 🚫 VERIFIED_RESTRICTED — CC BY-NC 4.0 on most API products. Settle this BEFORE building on it, not after |

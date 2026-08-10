@@ -10,6 +10,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ⚠️ **NOT FIT** for any Reserve-scale product — one 0.05° cell is ~27 km² against a 2.8 km² Reserve — 10x — and its EASTERN HALF IS INLAND JORDAN. Night-only, so its absolute difference from our daytime record measures the diurnal cycle. Fit for basin-scale context and cross-validation on anomalies, never on absolutes |
 | **Role** | `ingest+add` — ours to quality-control and fuse; the measurement is theirs |
 | **What it is** | daily SST, SST anomaly, HotSpot and DHW for the single 0.05° cell containing the Reserve |
 | **Licence** | ⚠️ VERIFIED_MIXED — as the virtual station: OSTIA before 2002-06-01 |
@@ -200,6 +201,10 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 ⚠⚠ **A clean flag table is a statement about values, not about fitness for a purpose.**
 Every sentence below survives a perfect QARTOD score.
+
+The **verdict** is the `Fitness` row at the top of this page. This section is the
+evidence behind it, and it does not carry the verdict — a reader choosing a stream has
+to see the answer without reading this far.
 
 - CoralTemp is a NIGHT-ONLY analysis and our Landsat record is a ~08:11 UTC daytime overpass. Their absolute difference measures the diurnal cycle, not a bias.
 - One 0.05° cell is ~27 km² against a 2.8 km² Reserve — 10x. Context and cross-validation at basin scale, never a reserve-scale product.

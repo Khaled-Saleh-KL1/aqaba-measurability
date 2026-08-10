@@ -10,6 +10,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ⚠️ **NOT FIT** for any Reserve-scoped or Jordanian-coast claim — a basin statistic wearing a place name — the polygon centre is 92 km from the Reserve, and the series is a polygon MIN/MAX, not a mean. Fit for gulf-scale context only, and differencing it against our Reserve mean is refused by design |
 | **Role** | `ingest+add` — ours to quality-control and fuse; the measurement is theirs |
 | **What it is** | a daily gulf-wide polygon min/max plus 90th-percentile hotspot values, 1985- |
 | **Licence** | ⚠️ VERIFIED_MIXED — 1985-2002 is Met Office OSTIA, academic research only. A paid deliverable starts at 2002-06-01 |
@@ -259,6 +260,10 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 ⚠⚠ **A clean flag table is a statement about values, not about fitness for a purpose.**
 Every sentence below survives a perfect QARTOD score.
+
+The **verdict** is the `Fitness` row at the top of this page. This section is the
+evidence behind it, and it does not carry the verdict — a reader choosing a stream has
+to see the answer without reading this far.
 
 - A basin statistic wearing a place name. It is not a record 'for Aqaba' and no reserve-scale claim may be sourced from it.
 - MIN/MAX, not a mean. Differencing it against our Reserve mean returns a plausible number that is not a bias — checks.two_routes refuses the comparison by design.

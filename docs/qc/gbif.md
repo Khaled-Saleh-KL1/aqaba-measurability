@@ -12,6 +12,7 @@
 
 | | |
 | --- | --- |
+| **Fitness** | ⚠️ **NOT FIT** for any share or trend, and any use of the pull as a random sample — GBIF's search API refuses an offset past 100,000, so what is held is what the API will hand over and NOT a sample of the 222,136 in-box records. Fit for coordinate and date faults, and as the effort and land-contamination check on OBIS |
 | **Role** | `ingest+add` — ours to quality-control and fuse; the measurement is theirs |
 | **What it is** | a capped sample of in-box occurrence records — the effort and land-contamination check on OBIS |
 | **Licence** | ⚠️ VERIFIED_MIXED — CC-BY 74.8%, CC-BY-NC 18.7%, CC0 6.5%, measured over the box |
