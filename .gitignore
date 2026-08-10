@@ -86,5 +86,11 @@ docs/tasks/*
 # command, so the output is derived rather than authored. The artefacts it renders ARE tracked —
 # deliverables/ and docs/qc/ — which is what makes the site reproducible without carrying 41 files
 # of generated HTML through every diff.
-site/
+#
+# ⚠⚠ THE LEADING SLASH IS LOAD-BEARING. Written as `site/` this matched EVERY directory named
+# `site` at any depth — including `aqaba_chl/site/`, the generator's own source. Commit bb90e60
+# therefore shipped 141 lines of tests for code that was not in the repo, and said nothing: the
+# commit succeeded, the push succeeded, and the local suite passed because the files were on disk.
+# The tell was `git commit` reporting "nothing to commit" for a change just made.
+/site/
 # <<< generated site <<<
