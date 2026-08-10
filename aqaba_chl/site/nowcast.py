@@ -144,7 +144,15 @@ def build(when=None) -> dict:
     split = [{"basis": m.group(2).strip(), "share": float(m.group(1))}
              for m in re.finditer(r"([\d.]+)%\s*([a-z\- ]+)", census, re.IGNORECASE)]
 
+    # ⚠⚠ Whether there is an anomaly AT ALL decides whether the shrinkage and skill columns mean
+    # anything for THIS forecast. With nothing observed the anomaly is exactly zero, so the
+    # forecast IS climatology: it retains 75.5% of nothing, and a climatology forecast has no
+    # skill over climatology by construction. The published per-lead skill is the system's
+    # long-run figure and must not be printed as if it described this run.
+    has_anomaly = abs(anom) > 0.0
+
     return {
+        "has_anomaly": has_anomaly,
         "issued": state.date.strftime("%Y-%m-%d"),
         "basis": state.basis,
         "obs_age_d": state.obs_age_d,

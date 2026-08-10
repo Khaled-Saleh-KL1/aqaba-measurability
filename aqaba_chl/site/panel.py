@@ -122,3 +122,20 @@ def render(panel: dict) -> str:
              'climatology beneath each</text>')
     p.append("</svg>")
     return "".join(p)
+
+
+# ---------------------------------------------------------------------------------------
+# Inline table widgets — geometry, kept here for the same reason the SVG coordinates are
+# ---------------------------------------------------------------------------------------
+
+def bar_width(fraction: float) -> str:
+    """A 0-1 fraction as a clamped CSS width."""
+    return f"{max(0.0, min(fraction, 1.0)) * 100:.1f}%"
+
+
+def diverging_style(value: float, span: float) -> tuple[str, str]:
+    """``(style, css-class)`` for a signed bar around a centre line."""
+    frac = min(abs(value) / span, 1.0) * 50.0 if span else 0.0
+    if value >= 0:
+        return f"left:50%;width:{frac:.1f}%", "pos"
+    return f"left:{50 - frac:.1f}%;width:{frac:.1f}%", "neg"

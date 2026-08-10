@@ -75,6 +75,55 @@ def absent(what: str, kind: str) -> str:
     return f'<p class="absent">{_e(what)} — not shown: {_e(kind)}.</p>'
 
 
+def tiles(items: list[tuple[str, str, str, bool]]) -> str:
+    """A row of stat tiles: (label, value, sub, flagged)."""
+    out = []
+    for label, value, sub, flagged in items:
+        cls = " flag" if flagged else ""
+        tail = f" <small>{_e(sub)}</small>" if sub else ""
+        out.append(f'<div class="tile{cls}"><p class="k">{_e(label)}</p>'
+                   f'<p class="v">{value}{tail}</p></div>')
+    return '<div class="tiles">' + "".join(out) + "</div>"
+
+
+def chip(label: str, kind: str) -> str:
+    return f'<span class="chip {_e(kind)}">{_e(label)}</span>'
+
+
+def bar(width: str, label: str, *, negative: bool = False) -> str:
+    """A proportion as a track and a fill. ⚠ The number stays beside it — a bar is not a value.
+
+    ``width`` arrives already clamped and formatted by :func:`aqaba_chl.site.panel.bar_width`;
+    the geometry lives there so this module stays free of numbers.
+    """
+    cls = "fill neg" if negative else "fill"
+    return (f'<span class="bar"><span class="track"><span class="{cls}" '
+            f'style="width:{width}"></span></span><span class="val">{label}</span></span>')
+
+
+def diverging(style: str, sign_class: str, label: str) -> str:
+    """A signed value around a centre line — for skill, where the sign is the whole point."""
+    return (f'<span class="dv"><span class="axis"><span class="seg {sign_class}" '
+            f'style="{style}"></span></span><span class="val">{label}</span></span>')
+
+
+def data_table(headers: list[tuple[str, str]], rows: list[list[str]],
+               row_classes: list[str] | None = None) -> str:
+    """A production data table. ``headers`` are (label, css-class) pairs."""
+    head = "".join(f'<th class="{cls}">{_e(h)}</th>' for h, cls in headers)
+    body = []
+    for i, r in enumerate(rows):
+        cls = f' class="{row_classes[i]}"' if row_classes and row_classes[i] else ""
+        cells = "".join(f'<td class="{c}">{v}</td>' for (_, c), v in zip(headers, r, strict=False))
+        body.append(f"<tr{cls}>{cells}</tr>")
+    return (f'<table class="data"><thead><tr>{head}</tr></thead>'
+            f'<tbody>{"".join(body)}</tbody></table>')
+
+
+def tblnote(text: str) -> str:
+    return f'<p class="tblnote">{text}</p>'
+
+
 def warn(text: str) -> str:
     return f'<div class="warn">{text}</div>'
 
