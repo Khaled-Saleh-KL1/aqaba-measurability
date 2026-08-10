@@ -64,7 +64,7 @@ def canonical_rows(path: Path = NUMBERS) -> tuple[Figure, ...]:
 
 def figure(rows: tuple[Figure, ...], pattern: str) -> Figure:
     """The single row whose label matches ``pattern``. Raises on zero or many — never guesses."""
-    rx = re.compile(pattern, re.I)
+    rx = re.compile(pattern, re.IGNORECASE)
     hits = [r for r in rows if rx.search(r.label)]
     if len(hits) != 1:
         raise Missing(f"selector {pattern!r} matched {len(hits)} rows in NUMBERS.md; "

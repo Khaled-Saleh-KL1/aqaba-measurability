@@ -139,3 +139,46 @@ def test_the_markdown_subset_renders_what_the_artefacts_actually_use():
 
 def test_markdown_escapes_before_it_marks_up():
     assert "&lt;script&gt;" in markdown.render("<script>alert(1)</script>")
+
+
+# --------------------------------------------------------------------------- the panel must exist
+
+def test_the_home_page_has_the_panel_or_a_labelled_absence_never_neither(built):
+    """⚠⚠ THE FAILURE THIS TEST EXISTS FOR HAPPENED ON OUR OWN PAGE.
+
+    The panel rendered completely and sat below all nine scorecard rows, under the fold, and read as
+    missing. A panel that is absent must SAY it is absent — a home page with nothing where the
+    live thing should be reads as a design choice rather than as a fault.
+    """
+    html = (built["out"] / "index.html").read_text(encoding="utf-8")
+    # ⚠ Match the class USAGE, never the bare name: the stylesheet is inlined into every page,
+    # so `"absent-panel" in html` is true on a healthy page because the CSS rule is there. That
+    # false positive is the same one a grep for "absent" produced while diagnosing this bug.
+    has_panel = 'class="panel"' in html and "th percentile" in html
+    has_absence = 'class="panel absent-panel"' in html
+    assert has_panel or has_absence, (
+        "the home page shows neither a nowcast panel nor a labelled absence — the panel vanished")
+    assert not (has_panel and has_absence), "the page shows both a panel and its absence"
+
+
+def test_an_absent_panel_names_its_kind_and_the_command_that_fixes_it():
+    """Matching the stream pages: 'no data file' and 'archive empty' are different rows, and each
+    prints what to run. An absence with no remedy is a dead end wearing a label."""
+    out = templates.panel_absent(
+        "NO DATA FILE — the verification log is not on this machine. "
+        "Fix: `python -m aqaba_chl.verification --report`")
+    assert "NO DATA FILE" in out and "absent-kind" in out
+    assert "Fix:" in out, "an absence must print the command that resolves it"
+
+
+def test_the_panel_sits_beside_the_scorecard_on_the_first_screen(built):
+    """⚠ Placement is the bug that was reported. Both must live inside the hero grid; the panel
+    following the whole nine-row table is what made it read as absent."""
+    html = (built["out"] / "index.html").read_text(encoding="utf-8")
+    start = html.find('<div class="hero"')
+    assert start >= 0, "the hero band is missing — the panel is not beside the scorecard"
+    hero = html[start:html.find("<h2 id=", start) if "<h2 id=" in html[start:] else len(html)]
+    assert 'class="scorecard"' in hero, "the scorecard is not in the hero band"
+    assert ('class="panel"' in hero or 'class="panel absent-panel"' in hero), (
+        "the panel is not in the hero band")
+    assert ".hero{display:grid" in html, "the hero band has no grid, so it will stack"

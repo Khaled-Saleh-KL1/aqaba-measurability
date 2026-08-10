@@ -52,8 +52,16 @@ def _leads(value: str) -> list[float]:
 def build() -> dict:
     rows = data.canonical_rows()
     if not LOG.exists():
-        raise data.Missing(f"{LOG} — the verification log is not on this machine")
+        raise data.Missing(
+            "NO DATA FILE — the verification log is not on this machine. "
+            f"Expected {LOG.relative_to(config.PROJECT_ROOT)}. "
+            "Fix: `python -m aqaba_chl.verification --report "
+            "--zarr data/processed/goa_gridded_full.zarr`")
     log = pd.read_parquet(LOG)
+    if log.empty:
+        raise data.Missing(
+            "ARCHIVE EMPTY — the verification log exists and holds no rows. "
+            "Fix: re-run the verification pass; an empty log is not a forecast of nothing")
 
     skill = _leads(data.figure(rows, r"Estimand B \(reported\), leads").value)
     copied = _leads(data.figure(rows, r"Copied-forward skill, leads").value)
@@ -70,7 +78,7 @@ def build() -> dict:
         widths[lead] = {
             "w80": float((g.predicted_hi_80 - g.predicted_lo_80).median()) / 2,
             "w95": float((g.predicted_hi_95 - g.predicted_lo_95).median()) / 2,
-            "n": int(len(g)),
+            "n": len(g),
         }
     if not widths:
         raise data.Missing("no lead-indexed rows in the verification log")
@@ -95,7 +103,7 @@ def build() -> dict:
         "lo": float(near.actual_value.quantile(0.10)),
         "hi": float(near.actual_value.quantile(0.90)),
         "median": float(near.actual_value.median()),
-        "n": int(len(near)),
+        "n": len(near),
     }
     pct = float((near.actual_value < anchor).mean() * 100)
 
@@ -108,7 +116,7 @@ def build() -> dict:
 
     # The basis split — the SHIPPED census, read, not the log's two-category column.
     split = [{"basis": m.group(2).strip(), "share": float(m.group(1))}
-             for m in re.finditer(r"([\d.]+)%\s*([a-z\- ]+)", census, re.I)]
+             for m in re.finditer(r"([\d.]+)%\s*([a-z\- ]+)", census, re.IGNORECASE)]
 
     days = []
     for lead in range(1, HORIZON + 1):

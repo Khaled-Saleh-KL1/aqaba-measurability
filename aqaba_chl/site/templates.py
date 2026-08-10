@@ -77,3 +77,28 @@ def absent(what: str, kind: str) -> str:
 
 def warn(text: str) -> str:
     return f'<div class="warn">{text}</div>'
+
+
+def hero(left: str, right: str) -> str:
+    """The first screen: scorecard and nowcast panel side by side, stacking on narrow viewports.
+
+    ⚠ The panel used to follow the whole nine-row scorecard, which put it below the fold and made
+    the only live thing on the site read as missing. Adjacency is the fix, and it is structural
+    rather than cosmetic.
+    """
+    return (f'<div class="hero"><div class="hero-main">{left}</div>'
+            f'<div class="hero-side">{right}</div></div>')
+
+
+def panel_absent(reason: str) -> str:
+    """⚠⚠ A panel with no data RENDERS AS A LABELLED ABSENCE. It never vanishes.
+
+    Same discipline as the stream pages: name which kind of absent it is and print the command
+    that would fix it. A missing panel that silently disappears is the exact class of failure this
+    project exists to catch — and it is worse here, because a home page with nothing on it reads
+    as a design choice rather than as a fault.
+    """
+    kind, _, detail = reason.partition(" — ")
+    return (f'<div class="panel absent-panel"><h2>Chlorophyll nowcast</h2>'
+            f'<p class="absent-kind">{_e(kind)}</p>'
+            f'<p class="absent">{_e(detail or reason)}</p></div>')

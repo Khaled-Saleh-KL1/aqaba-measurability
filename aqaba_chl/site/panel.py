@@ -59,8 +59,8 @@ def render(panel: dict) -> str:
                        for d in reversed(days))
         return f'<polygon points="{top} {bot}" fill="#0b4f8a" opacity="{opacity}" class="{cls}"/>'
 
-    parts = [f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" '
-             'aria-label="seven-day nowcast with widening calibrated intervals">']
+    parts = [(f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" '
+              'aria-label="seven-day nowcast with calibrated intervals">')]
 
     # Climatology envelope, behind everything — the seasonal normal range.
     parts.append(f'<rect x="{PAD_L}" y="{y(env["hi"]):.1f}" width="{PLOT_W}" '

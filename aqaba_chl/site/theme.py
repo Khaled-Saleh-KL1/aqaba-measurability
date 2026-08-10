@@ -74,6 +74,15 @@ rgba(255,255,255,.45) 0 3px,transparent 3px 7px)}
 .warn{border-left:4px solid var(--red);background:#fdf5f4;padding:10px 14px;margin:14px 0;
 font-size:15px}
 .absent{color:var(--dim);font-style:italic}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:26px;
+align-items:start;margin-bottom:8px}
+.hero-side .panel{margin:0}
+.hero .scorecard{font-size:15px}
+.hero .scorecard th,.hero .scorecard td{padding:7px 9px}
+.hero .headline{font-size:38px}
+@media(max-width:980px){.hero{grid-template-columns:1fr}}
+.absent-panel{border-color:var(--red)}
+.absent-kind{font-weight:800;color:var(--red);margin:0 0 6px;letter-spacing:.02em}
 footer{border-top:1px solid var(--line);margin-top:56px;padding-top:18px;font-size:14px;
 color:var(--dim)}
 @media print{nav.main{display:none}}

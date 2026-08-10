@@ -109,20 +109,46 @@ def build(out: Path = OUT) -> dict:
 
 
 def _home(built: str, out: Path) -> str:
-    parts = ["<p class='lede'>Jordan's nine monitoring priorities. Three delivered, one "
-             "chronology, five closed with a measured mechanism and the instrument that would "
-             "work instead.</p>"]
+    lede = ("<p class='lede'>Jordan's nine monitoring priorities. Three delivered, one "
+            "chronology, five closed with a measured mechanism and the instrument that would "
+            "work instead.</p>")
     try:
-        parts.append(templates.scorecard_table(data.scorecard()))
-        parts.append("<p class='note'>⚠ A closed row is a <strong>result</strong>, not a gap. "
-                     "Each names a measured reason a satellite cannot answer that question over "
-                     "this water — and two of the five are physical, not technical.</p>")
+        card = templates.scorecard_table(data.scorecard())
+        note = ("<p class='note'>⚠ A closed row is a <strong>result</strong>, not a gap. Each "
+                "names a measured reason a satellite cannot answer that question over this "
+                "water — and two of the five are physical, not technical.</p>")
     except data.Missing as exc:
-        parts.append(templates.absent("The nine-priority scorecard", str(exc)))
+        card, note = templates.absent("The nine-priority scorecard", str(exc)), ""
 
-    parts.append(_panel_html(out))
+    # ⚠ The panel is the only LIVE thing on the site and previously rendered below all nine
+    # scorecard rows, which put it under the fold and made it read as missing. It now shares the
+    # first screen with the scorecard rather than following it.
+    body = lede + templates.hero(card + note, _panel_html(out)) + _comparison(out)
     return templates.page(title="Gulf of Aqaba", subtitle=SUBTITLE, nav=NAV,
-                          body="".join(parts), footer=_footer(built))
+                          body=body, footer=_footer(built))
+
+
+def _comparison(out: Path) -> str:
+    """The shrunk-versus-copied table — for the technical reader, below the fold on purpose."""
+    import json
+
+    src = out / "nowcast.json"
+    if not src.exists():
+        return ""
+    p = json.loads(src.read_text())
+
+    def row(d: dict) -> str:
+        shrunk = templates.fig(f"{d['skill']:+.3f}", "NUMBERS.md :: Estimand B")
+        copied = templates.fig(f"{d['copied']:+.3f}", "NUMBERS.md :: Copied-forward skill")
+        return (f"<tr><td>{d['lead']}</td><td class='num'>{shrunk}</td>"
+                f"<td class='num'>{copied}</td></tr>")
+
+    return f"""<h2>Shrinking versus copying forward — identical days, opposite outcome</h2>
+<table><thead><tr><th>lead (d)</th><th>shrunk toward climatology</th>
+<th>copied forward</th></tr></thead><tbody>{"".join(row(d) for d in p["days"])}</tbody></table>
+<p class="note">Copying yesterday's anomaly forward is worse than climatology from day 2 onward.
+Shrinking it stays positive through day 7, on the same days. <strong>The achievement is the
+scoring, not the method.</strong></p>"""
 
 
 def _panel_html(out: Path) -> str:
@@ -137,22 +163,17 @@ def _panel_html(out: Path) -> str:
         p = nowcast.build()
         (out / "nowcast.json").write_text(json.dumps(p, indent=2), encoding="utf-8")
     except data.Missing as exc:
-        return ("<div class='panel'><h2>Chlorophyll nowcast</h2>"
-                + templates.absent("The nowcast panel", str(exc)) + "</div>")
+        return templates.panel_absent(str(exc))
+    except Exception as exc:  # noqa: BLE001 — a panel that VANISHES is the failure being prevented
+        return templates.panel_absent(
+            f"EXTRACTION FAILED — {type(exc).__name__}: {exc}. "
+            "Fix: `python -m aqaba_chl.site.nowcast` to reproduce it directly")
 
     chl = templates.fig(f"{p['anchor_chl']:.2f}", "verification_log_full.parquet")
     pct = templates.fig(f"{p['percentile']:.0f}", "verification_log_full.parquet")
     strip = _basis_strip(p)
     cal = templates.fig(p["calibration"], "NUMBERS.md :: Interval calibration")
     mem = templates.fig(p["memory"], "NUMBERS.md :: Anomaly memory")
-
-    def _row(d: dict) -> str:
-        shrunk = templates.fig(f"{d['skill']:+.3f}", "NUMBERS.md :: Estimand B")
-        copied = templates.fig(f"{d['copied']:+.3f}", "NUMBERS.md :: Copied-forward skill")
-        return (f"<tr><td>{d['lead']}</td><td class='num'>{shrunk}</td>"
-                f"<td class='num'>{copied}</td></tr>")
-
-    cmp_rows = "".join(_row(d) for d in p["days"])
 
     return f"""<div class="panel">
 <h2>Chlorophyll nowcast</h2>
@@ -174,12 +195,6 @@ uncertainty it had stopped estimating.</p>
 {strip}
 <p class="note">⚠ Every other chlorophyll product interpolates across the gaps and draws a smooth
 line. This one says which days are real. Anomaly memory: {mem}.</p>
-<h3>Shrinking versus copying forward — identical days, opposite outcome</h3>
-<table><thead><tr><th>lead (d)</th><th>shrunk toward climatology</th>
-<th>copied forward</th></tr></thead><tbody>{cmp_rows}</tbody></table>
-<p class="note">Copying yesterday's anomaly forward is worse than climatology from day 2 onward.
-Shrinking it stays positive through day 7, on the same days. <strong>The achievement is the
-scoring, not the method.</strong></p>
 </div>"""
 
 
