@@ -83,7 +83,7 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 | Check | Outcome | Verdict |
 | --- | --- | --- |
-| [`era_step`](#era-step) | ⚠️ SUSPECT | 2 boundary/ies × 2 statistics — tm → etm+: step (median) -0.975 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ etm+ → tirs: step (median) -0.692 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact |
+| [`era_step`](#era-step) | ❌ FAIL | 2 boundary/ies × 2 statistics — tm → etm+: step (median) -0.975 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ etm+ → tirs: step (median) -0.692 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact |
 | [`two_routes`](#two-routes) | ✅ GOOD | Landsat 120 m anomaly (1985-04-01→2026-07-24 baseline) − CoralTemp 5 km anomaly (same baseline window) = -0.0500 [-0.2040, +0.1040], n=841  — agrees |
 | [`sentinel`](#sentinel) | ✅ GOOD | sea_surface_temperature: no sentinel values found |
 | [`grid_vs_instrument`](#grid-vs-instrument) | ❌ FAIL | grid 30 m is finer than the 100 m instrument — a pixel count on this grid overstates by 11.1x |
@@ -94,15 +94,17 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 *Why this check exists:* NMP fluorometer: two undisclosed breaks, one rolling out station by station over eleven months. A step alone is not an artefact; a step with no within-era slope is.
 
-**⚠️ SUSPECT** — 2 boundary/ies × 2 statistics — tm → etm+: step (median) -0.975 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ etm+ → tirs: step (median) -0.692 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact
+**❌ FAIL** — 2 boundary/ies × 2 statistics — tm → etm+: step (median) -0.975 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ etm+ → tirs: step (median) -0.692 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact
 
 - **eras** — instrument (TM / ETM+ / TIRS) — the boundary Variable G accumulates across. ⚠ The DEFINITIVE treatment is `python -m aqaba_chl.qc.cross_sensor`, which also restricts each pair to its operating-period intersection and blocks by month and path/row; this page runs the plain adjacent-pair check
 - **variable** — sea_surface_temperature
 - **scored on** — anomalies
 - **tm → etm+ [mean]** — ⚠️ step (mean) -0.887 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-1.083, -0.6557]
 - **tm → etm+ [median]** — ⚠️ step (median) -0.975 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-1.194, -0.8315]
+- **tm → etm+ [boundary]** — ❌ 1 of 1 boundaries show a RESET the era means cannot show
 - **etm+ → tirs [mean]** — ⚠️ step (mean) -0.858 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-1.017, -0.6974]
 - **etm+ → tirs [median]** — ⚠️ step (median) -0.692 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.8211, -0.4969]
+- **etm+ → tirs [boundary]** — ✅ no boundary reset at any era transition
 
 #### two_routes
 

@@ -56,10 +56,10 @@ def test_the_layer_still_catches_every_documented_failure(case):
 def test_the_catalogue_holds_twenty_one_cases_with_stable_unique_ids():
     """⚠ Never renumber. The ids are cited from `docs/qc/README.md` and the deliverables checklist,
     and a renumbered catalogue silently re-points every one of those references."""
-    assert len(CASES) == 21, f"the catalogue holds {len(CASES)} cases, not the documented 21"
-    assert len(set(IDS)) == 21, "duplicate case ids"
+    assert len(CASES) == 22, f"the catalogue holds {len(CASES)} cases, not the documented 22"
+    assert len(set(IDS)) == 22, "duplicate case ids"
     assert IDS == sorted(IDS), "ids are out of order — they are cited positionally"
-    assert IDS[0] == "K01" and IDS[-1] == "K21"
+    assert IDS[0] == "K01" and IDS[-1] == "K22"
 
 
 def test_every_case_names_its_source_its_target_and_a_verdict():
@@ -74,7 +74,7 @@ def test_every_case_names_its_source_its_target_and_a_verdict():
 def test_the_four_own_code_defects_are_present_and_labelled():
     """A-4 sells '21 catches, 4 of them in this project's own QC layer'. Both halves must be true."""
     s = ka.summary()
-    assert s["cases"] == 21
+    assert s["cases"] == 22
     assert s["own_code_defects"] == 4
     own = {c.id for c in CASES if c.id in {"K01", "K02", "K03", "K04"}}
     assert own == {"K01", "K02", "K03", "K04"}
@@ -87,7 +87,7 @@ def test_the_suite_does_not_overstate_what_it_guards():
     """⚠ `invariant` cases cannot catch a regression in code they do not reach. The count is
     published so a green suite is never read as 21 guarded call sites."""
     s = ka.summary()
-    assert s["guarding_repo_code"] + s["invariants_only"] == 21
+    assert s["guarding_repo_code"] + s["invariants_only"] == 22
     assert s["guarding_repo_code"] >= 15, (
         "fewer than 15 cases still reach repo code — the suite has drifted into documentation")
 

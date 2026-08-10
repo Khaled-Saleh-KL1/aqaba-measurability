@@ -9,6 +9,8 @@ has been forgotten is the first thing to get "simplified" away.
 
 from __future__ import annotations
 
+from itertools import pairwise
+
 import numpy as np
 import pandas as pd
 
@@ -21,6 +23,14 @@ from . import Flag
 def era_step(t: pd.Series, y: pd.Series, era: pd.Series, *,
              n_boot: int = 10_000, seed: int = 20260808, statistic: str = "mean") -> dict:
     """Is the jump between eras an artefact, or the continuation of a trend?
+
+    ⚠⚠ **A CLEAN ANSWER HERE MEANS "NO LEVEL SHIFT", NEVER "NO ARTEFACT".** This function compares
+    era *averages*. It is structurally unable to see a series that climbs inside each era and
+    resets between them, because a sawtooth produces **equal era means by construction** — it
+    returned "no detectable step" on both statistics for the NMP Secchi record while that record
+    reset **-1.97 m** at its 2011 observer change. :func:`era_boundary` is the test for that shape
+    and must be read beside this one. Every era verdict produced before 2026-08-10 carries this
+    limitation, including the Landsat cross-sensor work.
 
     ⚠⚠ **A step by itself is not evidence of an artefact.** Two eras of a warming record will
     differ in mean simply because time passed. The discriminator, and the whole reason this
@@ -82,7 +92,9 @@ def era_step(t: pd.Series, y: pd.Series, era: pd.Series, *,
     any_slope = any(s and s["lo"] * s["hi"] > 0 for s in slopes.values() if s)
     tag = f" ({statistic})"
     if not step_real:
-        flag, verdict = Flag.GOOD, f"no detectable step{tag} between {a} and {b}"
+        flag = Flag.GOOD
+        verdict = (f"no LEVEL SHIFT detected{tag} between {a} and {b} — this test compares era "
+                   "AVERAGES and cannot see a boundary reset; see checks.era_boundary")
     elif any_slope:
         flag = Flag.SUSPECT
         verdict = (f"step{tag} {obs:+.3f} between {a} and {b}, but a within-era slope exists — "
@@ -272,3 +284,76 @@ def drift(t: pd.Series, y: pd.Series, reference: pd.Series | None = None, *,
             "slope": float(s), "ci": (float(lo), float(hi)), "n": len(df),
             "verdict": (f"{mode}: slope {s:+.5g}/unit-time, CI [{lo:+.5g}, {hi:+.5g}]"
                         + (" — one-signed, consistent with drift" if lo*hi > 0 else " — spans zero"))}
+
+
+# ---------------------------------------------------------------------------------------
+# 7 · Boundary discontinuity — the shape era_step is structurally unable to see
+# ---------------------------------------------------------------------------------------
+
+def era_boundary(t: pd.Series, y: pd.Series, era: pd.Series, *,
+                 n_boot: int = 5_000, seed: int = 20260810, min_n: int = 10) -> dict:
+    """Does the series JUMP at the boundary — fitted end of era N against fitted start of era N+1?
+
+    ⚠⚠ **THIS IS A SECOND KIND OF TEST, NOT A SECOND STATISTIC.** :func:`era_step` compares era
+    *levels*: two averages, however robustly estimated. That comparison is structurally incapable
+    of seeing a series that climbs within each era and resets between them, because **a sawtooth
+    produces equal levels by construction** — which is exactly what it did on the NMP Secchi
+    record, returning "no detectable step" on both `mean` and `median` while the record reset
+    **−1.97 m** at the 2011 observer change.
+
+    ```text
+      LEVEL SHIFT      era means differ            -> era_step sees it (on the right statistic)
+      BOUNDARY RESET   era means AGREE, the fitted
+                       endpoints do not            -> only this function sees it
+    ```
+
+    ⚠⚠ **The general rule, and it is sharper than the standing one.** *A null indicts the
+    implementation* — and **an implementation that cannot represent a class of artefact returns a
+    null for every instance of it.** That is not a bug to fix once; it is an incompleteness in the
+    battery, and it will keep producing confident negatives until the battery covers the shape.
+    Two shapes are now covered. There is no reason to believe two is all of them.
+
+    Each era is fitted independently; the two fits are evaluated at the shared boundary and the
+    difference bootstrapped by resampling **within** each era. A CI excluding zero is a reset.
+    """
+    rng = np.random.default_rng(seed)
+    df = pd.DataFrame({"t": pd.to_numeric(t), "y": y, "era": era}).dropna().sort_values("t")
+    labels = list(pd.unique(df.era))
+    if len(labels) < 2:
+        return {"flag": Flag.NOT_EVALUATED, "verdict": "only one era present — no boundary"}
+
+    out, worst = [], Flag.GOOD
+    for a, b in pairwise(labels):
+        ga, gb = df[df.era == a], df[df.era == b]
+        if len(ga) < min_n or len(gb) < min_n:
+            out.append({"eras": (a, b), "reset": None,
+                        "verdict": f"{a}->{b}: too few points ({len(ga)}, {len(gb)})"})
+            continue
+        # The boundary is the midpoint between the last of era A and the first of era B.
+        bound = (float(ga.t.max()) + float(gb.t.min())) / 2.0
+
+        def at(g, x):
+            s, i = np.polyfit(g.t.to_numpy(float), g.y.to_numpy(float), 1)
+            return float(s * x + i)
+
+        reset = at(gb, bound) - at(ga, bound)
+        boot = np.array([
+            at(gb.sample(len(gb), replace=True, random_state=int(rng.integers(1 << 31))), bound)
+            - at(ga.sample(len(ga), replace=True, random_state=int(rng.integers(1 << 31))), bound)
+            for _ in range(n_boot)])
+        lo, hi = (float(v) for v in np.percentile(boot, [2.5, 97.5]))
+        real = lo * hi > 0
+        worst = max(worst, Flag.FAIL if real else Flag.GOOD, key=lambda f: (f == Flag.FAIL, f))
+        out.append({
+            "eras": (a, b), "reset": reset, "ci": (lo, hi),
+            "verdict": (f"{a}->{b}: RESET {reset:+.3f} at the boundary, CI [{lo:+.3f}, {hi:+.3f}] "
+                        "— the fitted eras do not meet" if real else
+                        f"{a}->{b}: no boundary reset ({reset:+.3f}, CI spans zero)")})
+
+    real = [o for o in out if o.get("reset") is not None and o.get("ci")
+            and o["ci"][0] * o["ci"][1] > 0]
+    return {
+        "flag": worst, "boundaries": out,
+        "verdict": (f"{len(real)} of {len(out)} boundaries show a RESET the era means cannot show"
+                    if real else "no boundary reset at any era transition"),
+    }

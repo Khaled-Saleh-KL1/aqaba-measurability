@@ -13,14 +13,14 @@ clean table.
 
 ## Has the instrument itself been tested?
 
-**Yes — 21 known-answer cases, run by `python -m pytest tests/test_known_answers.py`.**
-Every documented failure this project has met is replayed against the live checkers, and **4 of the 21 are defects found in this QC layer itself** — the flat-line
+**Yes — 22 known-answer cases, run by `python -m pytest tests/test_known_answers.py`.**
+Every documented failure this project has met is replayed against the live checkers, and **4 of the 22 are defects found in this QC layer itself** — the flat-line
 units, the rate-of-change units, an RLR datum range on metric files, and `era_step` on means
 across a heavy tail. Each case asserts **both** that the planted defect is caught and that
 clean values are not, because a checker that flags everything and one that flags nothing
 score identically on a one-sided test.
 
-⚠ **18 of 21 cases reach repo code; 3 encode an invariant whose enforcement point did not**
+⚠ **19 of 22 cases reach repo code; 3 encode an invariant whose enforcement point did not**
 **survive as a callable.** Those four are executable documentation and will not catch a regression
 in code they cannot reach. A green suite is not 21 guarded call sites, and the count is published
 here rather than left to be assumed.

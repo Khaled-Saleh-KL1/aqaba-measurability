@@ -94,6 +94,9 @@ PROJECT_CHECKS: dict[str, str] = {
                     "different country.",
     "drift": "The failure mode any in-water deployment will have, and the reason a sensor team "
              "needs this layer at all.",
+    "era_boundary": "NMP Secchi: a series that climbs 2 m inside each era and RESETS 1.97 m "
+                    "between them. era_step saw nothing because a sawtooth has equal era means "
+                    "by construction. A second SHAPE of artefact, not a second statistic.",
 }
 
 __all__ = ["PROJECT_CHECKS", "Flag"]

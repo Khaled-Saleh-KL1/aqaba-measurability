@@ -65,7 +65,10 @@ def test_the_delivered_grid_inflation_reproduces_the_landsat_thermal_case():
 
 def test_every_project_check_names_the_incident_that_produced_it():
     """A check whose provenance is forgotten is the first thing to be simplified away."""
-    assert set(PROJECT_CHECKS) == {"era_step", "two_routes", "sentinel",
+    # ⚠ era_boundary joined on 2026-08-10. It is a second SHAPE of era artefact, not a second
+    # statistic: era_step compares era averages and is structurally blind to a sawtooth, which
+    # has equal era means by construction. See checks.era_boundary.
+    assert set(PROJECT_CHECKS) == {"era_step", "era_boundary", "two_routes", "sentinel",
                                    "grid_vs_instrument", "declared_crs", "drift"}
     assert all(len(v) > 40 for v in PROJECT_CHECKS.values())
 

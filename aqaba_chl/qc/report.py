@@ -282,7 +282,23 @@ def _era_boundaries(data: streams.StreamData) -> CheckResult:
             detail[f"{a} → {b} [{st}]"] = (
                 f"{FLAG_MARK.get(fl, '·')} {r['verdict']}"
                 + (f"  ·  95% CI [{r['ci'][0]:+.4g}, {r['ci'][1]:+.4g}]" if "ci" in r else ""))
+        # ⚠⚠ A SECOND SHAPE, NOT A THIRD STATISTIC. Both tests above compare era AVERAGES and are
+        # structurally blind to a series that climbs inside each era and resets between them — a
+        # sawtooth has equal era means by construction. `era_boundary` compares the fitted END of
+        # one era against the fitted START of the next. Added 2026-08-10 after both statistics
+        # returned a confident null on the NMP Secchi record's -1.97 m reset.
+        bnd = checks.era_boundary(t, values[m], era[m])
+        fl = bnd.get("flag") or Flag.NOT_EVALUATED
+        if fl in rank and rank[fl] > rank[worst]:
+            worst = fl
+        detail[f"{a} → {b} [boundary]"] = f"{FLAG_MARK.get(fl, '·')} {bnd['verdict']}"
+
         flags = {st: (r.get("flag") or Flag.NOT_EVALUATED) for st, r in by.items()}
+        if all(f is Flag.GOOD for f in flags.values()) and fl is Flag.FAIL:
+            detail[f"{a} → {b} ⚠⚠ LEVEL-BLIND"] = (
+                "both level tests are clean and the BOUNDARY test fails. The eras have the same "
+                "average and do not meet — a reset, which no comparison of era means can see. "
+                "This is the NMP Secchi shape; read the boundary row, not the level rows.")
         if flags["mean"] is Flag.GOOD and flags["median"] is not Flag.GOOD:
             detail[f"{a} → {b} ⚠ DISAGREEMENT"] = (
                 "the mean-based test finds no step and the median-based test does. That is a "

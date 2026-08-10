@@ -137,7 +137,7 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 | Check | Outcome | Verdict |
 | --- | --- | --- |
-| [`era_step`](#era-step) | ⚠️ SUSPECT | 2 boundary/ies × 2 statistics — OSTIA reanalysis (Met Office) → NESDIS reprocessed: step (median) -0.410 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ NESDIS reprocessed → NESDIS operational NRT: step (median) -0.230 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact |
+| [`era_step`](#era-step) | ❌ FAIL | 2 boundary/ies × 2 statistics — OSTIA reanalysis (Met Office) → NESDIS reprocessed: step (median) -0.410 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ NESDIS reprocessed → NESDIS operational NRT: step (median) -0.230 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact |
 | [`two_routes`](#two-routes) | n/a | no independent second route to this quantity exists — see the stream's caveats |
 | [`sentinel`](#sentinel) | ⚠️ SUSPECT | CRW_SST: no sentinel values found · CRW_SSTANOMALY: sentinel values present: 103 exact zeros · CRW_DHW: no sentinel values found · CRW_HOTSPOT: no sentinel values found |
 | [`grid_vs_instrument`](#grid-vs-instrument) | ✅ GOOD | grid is no finer than the instrument — counts are honest |
@@ -148,15 +148,17 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 *Why this check exists:* NMP fluorometer: two undisclosed breaks, one rolling out station by station over eleven months. A step alone is not an artefact; a step with no within-era slope is.
 
-**⚠️ SUSPECT** — 2 boundary/ies × 2 statistics — OSTIA reanalysis (Met Office) → NESDIS reprocessed: step (median) -0.410 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ NESDIS reprocessed → NESDIS operational NRT: step (median) -0.230 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact
+**❌ FAIL** — 2 boundary/ies × 2 statistics — OSTIA reanalysis (Met Office) → NESDIS reprocessed: step (median) -0.410 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ NESDIS reprocessed → NESDIS operational NRT: step (median) -0.230 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact
 
 - **eras** — the CoralTemp blend seams. ⚠ BOTH are now testable: the 1985-2012 backfill brought the 2002 OSTIA → NESDIS boundary inside the cached span, and it is the one that matters commercially — everything before it is non-commercial Met Office OSTIA
 - **variable** — CRW_SST
 - **scored on** — raw values
 - **OSTIA reanalysis (Met Office) → NESDIS reprocessed [mean]** — ⚠️ step (mean) -0.377 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.4584, -0.294]
 - **OSTIA reanalysis (Met Office) → NESDIS reprocessed [median]** — ⚠️ step (median) -0.410 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.57, -0.24]
+- **OSTIA reanalysis (Met Office) → NESDIS reprocessed [boundary]** — ✅ no boundary reset at any era transition
 - **NESDIS reprocessed → NESDIS operational NRT [mean]** — ⚠️ step (mean) -0.295 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.3898, -0.1992]
 - **NESDIS reprocessed → NESDIS operational NRT [median]** — ⚠️ step (median) -0.230 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.41, -0.05]
+- **NESDIS reprocessed → NESDIS operational NRT [boundary]** — ❌ 1 of 1 boundaries show a RESET the era means cannot show
 
 #### two_routes
 

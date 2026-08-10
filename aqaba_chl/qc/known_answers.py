@@ -655,6 +655,60 @@ def _k21_mutate(monkeypatch) -> None:
                         lambda recs, **k: real(recs, whole_box=True), raising=True)
 
 
+def _sawtooth() -> tuple:
+    """A series that climbs inside each era and resets between them — equal era means.
+
+    ⚠ The means are made equal ON PURPOSE. That is what a sawtooth does, and it is precisely why
+    a level comparison cannot see one. Modelled on the NMP Secchi record: +2.3 m across era A,
+    a -2 m reset, +1.7 m across era B, and era means 0.01 m apart over fifteen years.
+    """
+    import numpy as np
+
+    n = 120
+    span_a, slope_a, slope_b = 8.0, 0.287, 0.239
+    # ⚠ Era B's span is solved so the two era MEANS coincide exactly — that is the sawtooth's
+    # defining property and the reason a level comparison is blind to it.
+    span_b = slope_a * span_a / slope_b
+    xa = np.linspace(0, span_a, n)
+    xb = np.linspace(span_a + 0.5, span_a + 0.5 + span_b, n)
+    ya = 23.0 + slope_a * xa                    # climbs
+    yb = 23.0 + slope_b * (xb - xb.min())       # resets to the same start, climbs again
+    t = np.concatenate([xa, xb])
+    y = np.concatenate([ya, yb])
+    era = np.array(["A"] * n + ["B"] * n)
+    return pd.Series(t), pd.Series(y), pd.Series(era)
+
+
+def _k22_check() -> None:
+    """The shape `era_step` is structurally unable to see, and the test that sees it."""
+    from . import checks
+
+    t, y, era = _sawtooth()
+    a, b = y[era == "A"], y[era == "B"]
+    assert abs(float(a.mean()) - float(b.mean())) < 0.35, (
+        "the fixture no longer has near-equal era means, so it no longer reproduces a sawtooth")
+
+    level = checks.era_step(t, y, era, statistic="median", n_boot=800)
+    boundary = checks.era_boundary(t, y, era, n_boot=400)
+
+    assert level["flag"] <= Flag.SUSPECT, (
+        "era_step FAILED on a sawtooth — if it can now see resets this case is obsolete, which "
+        "would be good news and must be checked rather than assumed")
+    assert boundary["flag"] == Flag.FAIL, (
+        "checks.era_boundary did not catch a boundary reset. This is the NMP Secchi shape: the "
+        "series climbs inside each era and drops between them, era means agree, and a level "
+        "comparison returns a confident null on a record whose discontinuity is the finding")
+
+
+def _k22_mutate(monkeypatch) -> None:
+    """The bug: only the level comparison exists, so the reset is invisible."""
+    from . import checks
+
+    monkeypatch.setattr(checks, "era_boundary",
+                        lambda *a, **k: {"flag": Flag.GOOD, "verdict": "(no boundary test)"},
+                        raising=True)
+
+
 # ---------------------------------------------------------------------------------------
 # The catalogue
 # ---------------------------------------------------------------------------------------
@@ -828,6 +882,17 @@ CATALOGUE: tuple[KnownAnswer, ...] = (
                      "IRREPRODUCIBILITY. Before concluding a number cannot be re-derived, prove "
                      "the rerun measures the same population; 'no filter on any field explains it' "
                      "is not proof when the filter is spatial."),
+    KnownAnswer("K22", "a boundary reset no level comparison can see",
+                "the NMP Secchi record climbs ~2 m inside each era and resets -1.97 m between "
+                "them; era means end 0.01 m apart over fifteen years and era_step returned 'no "
+                "detectable step' on BOTH statistics",
+                "findings-log.md §4 trap 13", "qc.checks.era_boundary",
+                "the level test stays quiet and the boundary test FAILS — two shapes, two tests",
+                _k22_check, _k22_mutate,
+                rule="A null indicts the implementation — and an implementation that cannot "
+                     "REPRESENT a class of artefact returns a null for every instance of it. That "
+                     "is incompleteness in the test battery, not a bug, and it keeps producing "
+                     "confident negatives until the battery covers the shape."),
 )
 
 

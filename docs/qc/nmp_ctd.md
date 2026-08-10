@@ -109,7 +109,7 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 | Check | Outcome | Verdict |
 | --- | --- | --- |
-| [`era_step`](#era-step) | ⚠️ SUSPECT | 2 boundary/ies × 2 statistics — 2004-2007 → 2009-2011: step (median) +9.361 between 2004-2007 and 2009-2011, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ 2009-2011 → 2012-: step (median) +0.183 between 2009-2011 and 2012-, but a within-era slope exists — consistent with a trend, NOT established as an artefact |
+| [`era_step`](#era-step) | ❌ FAIL | 2 boundary/ies × 2 statistics — 2004-2007 → 2009-2011: step (median) +9.361 between 2004-2007 and 2009-2011, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ 2009-2011 → 2012-: step (median) +0.183 between 2009-2011 and 2012-, but a within-era slope exists — consistent with a trend, NOT established as an artefact |
 | [`two_routes`](#two-routes) | n/a | no second route to Eilat's fluorometer exists |
 | [`sentinel`](#sentinel) | ⚠️ SUSPECT | temperature: no sentinel values found · salinity: no sentinel values found · fluorescence: sentinel values present: 16 exact zeros |
 | [`grid_vs_instrument`](#grid-vs-instrument) | n/a | point casts have no grid |
@@ -120,16 +120,18 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 *Why this check exists:* NMP fluorometer: two undisclosed breaks, one rolling out station by station over eleven months. A step alone is not an artefact; a step with no within-era slope is.
 
-**⚠️ SUSPECT** — 2 boundary/ies × 2 statistics — 2004-2007 → 2009-2011: step (median) +9.361 between 2004-2007 and 2009-2011, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ 2009-2011 → 2012-: step (median) +0.183 between 2009-2011 and 2012-, but a within-era slope exists — consistent with a trend, NOT established as an artefact
+**❌ FAIL** — 2 boundary/ies × 2 statistics — 2004-2007 → 2009-2011: step (median) +9.361 between 2004-2007 and 2009-2011, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ 2009-2011 → 2012-: step (median) +0.183 between 2009-2011 and 2012-, but a within-era slope exists — consistent with a trend, NOT established as an artefact
 
 - **eras** — the documented fluorometer discontinuity — see docs/nmp-fluorometer-discontinuity.md
 - **variable** — fluorescence
 - **scored on** — raw values
-- **2004-2007 → 2009-2011 [mean]** — ✅ no detectable step (mean) between 2004-2007 and 2009-2011  ·  95% CI [-3.522, +9.001]
+- **2004-2007 → 2009-2011 [mean]** — ✅ no LEVEL SHIFT detected (mean) between 2004-2007 and 2009-2011 — this test compares era AVERAGES and cannot see a boundary reset; see checks.era_boundary  ·  95% CI [-3.522, +9.001]
 - **2004-2007 → 2009-2011 [median]** — ⚠️ step (median) +9.361 between 2004-2007 and 2009-2011, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [+7.447, +10.76]
+- **2004-2007 → 2009-2011 [boundary]** — ✅ no boundary reset at any era transition
 - **2004-2007 → 2009-2011 ⚠ DISAGREEMENT** — the mean-based test finds no step and the median-based test does. That is a heavy tail in one era, not an absence of a step — read the median row.
-- **2009-2011 → 2012- [mean]** — ✅ no detectable step (mean) between 2009-2011 and 2012-  ·  95% CI [-0.0208, +11.99]
+- **2009-2011 → 2012- [mean]** — ✅ no LEVEL SHIFT detected (mean) between 2009-2011 and 2012- — this test compares era AVERAGES and cannot see a boundary reset; see checks.era_boundary  ·  95% CI [-0.0208, +11.99]
 - **2009-2011 → 2012- [median]** — ⚠️ step (median) +0.183 between 2009-2011 and 2012-, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [+0.151, +0.2249]
+- **2009-2011 → 2012- [boundary]** — ❌ 1 of 1 boundaries show a RESET the era means cannot show
 - **2009-2011 → 2012- ⚠ DISAGREEMENT** — the mean-based test finds no step and the median-based test does. That is a heavy tail in one era, not an absence of a step — read the median row.
 
 #### two_routes

@@ -198,7 +198,7 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 | Check | Outcome | Verdict |
 | --- | --- | --- |
-| [`era_step`](#era-step) | ⚠️ SUSPECT | 2 boundary/ies × 2 statistics — OSTIA reanalysis (Met Office) → NESDIS reprocessed: step (median) -0.555 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ NESDIS reprocessed → NESDIS operational NRT: no detectable step (median) between NESDIS reprocessed and NESDIS operational NRT |
+| [`era_step`](#era-step) | ❌ FAIL | 2 boundary/ies × 2 statistics — OSTIA reanalysis (Met Office) → NESDIS reprocessed: step (median) -0.555 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ NESDIS reprocessed → NESDIS operational NRT: no LEVEL SHIFT detected (median) between NESDIS reprocessed and NESDIS operational NRT — this test compares era AVERAGES and cannot see a boundary reset; see checks.era_boundary |
 | [`two_routes`](#two-routes) | n/a | no independent second route to this quantity exists — see the stream's caveats |
 | [`sentinel`](#sentinel) | ⚠️ SUSPECT | sst_min: no sentinel values found · sst_max: no sentinel values found · sst_at_90th_hs: no sentinel values found · ssta_at_90th_hs: sentinel values present: 5 exact zeros · hs_90th: no sentinel values found · dhw_from_90th_hs: no sentinel values found |
 | [`grid_vs_instrument`](#grid-vs-instrument) | n/a | a polygon statistic has no grid — the question is the polygon, and the polygon is 92 km from the Reserve |
@@ -209,15 +209,17 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 *Why this check exists:* NMP fluorometer: two undisclosed breaks, one rolling out station by station over eleven months. A step alone is not an artefact; a step with no within-era slope is.
 
-**⚠️ SUSPECT** — 2 boundary/ies × 2 statistics — OSTIA reanalysis (Met Office) → NESDIS reprocessed: step (median) -0.555 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ NESDIS reprocessed → NESDIS operational NRT: no detectable step (median) between NESDIS reprocessed and NESDIS operational NRT
+**❌ FAIL** — 2 boundary/ies × 2 statistics — OSTIA reanalysis (Met Office) → NESDIS reprocessed: step (median) -0.555 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ NESDIS reprocessed → NESDIS operational NRT: no LEVEL SHIFT detected (median) between NESDIS reprocessed and NESDIS operational NRT — this test compares era AVERAGES and cannot see a boundary reset; see checks.era_boundary
 
 - **eras** — the three-way blend behind CoralTemp: OSTIA reanalysis → NESDIS reprocessed → NESDIS operational NRT
 - **variable** — sst_max
 - **scored on** — raw values
 - **OSTIA reanalysis (Met Office) → NESDIS reprocessed [mean]** — ⚠️ step (mean) -0.589 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.6802, -0.4969]
 - **OSTIA reanalysis (Met Office) → NESDIS reprocessed [median]** — ⚠️ step (median) -0.555 between OSTIA reanalysis (Met Office) and NESDIS reprocessed, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.735, -0.375]
+- **OSTIA reanalysis (Met Office) → NESDIS reprocessed [boundary]** — ❌ 1 of 1 boundaries show a RESET the era means cannot show
 - **NESDIS reprocessed → NESDIS operational NRT [mean]** — ⚠️ step (mean) -0.267 between NESDIS reprocessed and NESDIS operational NRT, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.3796, -0.1564]
-- **NESDIS reprocessed → NESDIS operational NRT [median]** — ✅ no detectable step (median) between NESDIS reprocessed and NESDIS operational NRT  ·  95% CI [-0.5, +0.01]
+- **NESDIS reprocessed → NESDIS operational NRT [median]** — ✅ no LEVEL SHIFT detected (median) between NESDIS reprocessed and NESDIS operational NRT — this test compares era AVERAGES and cannot see a boundary reset; see checks.era_boundary  ·  95% CI [-0.5, +0.01]
+- **NESDIS reprocessed → NESDIS operational NRT [boundary]** — ✅ no boundary reset at any era transition
 
 #### two_routes
 
