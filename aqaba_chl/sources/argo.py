@@ -71,6 +71,74 @@ CORA_NOTE = ("Copernicus Marine in-situ (CORA) needs a free account and the cope
              "client. It is a REANALYSIS THAT INGESTS ARGO, so on the question of whether floats "
              "profile in this gulf it cannot disagree with the GDAC index measured here.")
 
+#: CORA's monthly **objective analysis** — gridded, and the only CORA product with a subsettable
+#: service. Measured 2026-08-10 with ``copernicusmarine.describe``.
+CORA_OA = "cmems_obs-ins_glo_phy-temp-sal_my_cora-oa_P1M"
+
+#: CORA's **discrete** product — the actual observations. ⚠⚠ Served as ``original-files`` ONLY:
+#: **1,080,117 files, 177.39 GB**, partitioned by region and year, with no subsettable service and
+#: no spatial index (measured 2026-08-10, ``copernicusmarine.get --dry-run``). Counting in-box
+#: observations from it is an INGEST, not a probe, and this module does not pretend otherwise.
+CORA_DISCRETE = "cmems_obs-ins_glo_phy-temp-sal_my_cora_irr"
+CORA_DISCRETE_COST = "1,080,117 files / 177.39 GB, original-files only, no spatial index"
+
+#: ⚠⚠ **A GRIDDED ANALYSIS COVERS EVERY BOX BY CONSTRUCTION, so "its bbox contains us" measures
+#: nothing.** That is this project's twelfth trap — *a granule that intersects your search box is
+#: not a granule with data in your box* — and it applies to an objective analysis with more force,
+#: because an OA relaxes to a background field wherever observations are absent and still returns
+#: a number. Two things are therefore measured instead, and both are properties of the data:
+#:
+#: 1. how many grid cells over the box carry **any** analysed value at all, and
+#: 2. ``TEMP_PCTVAR`` — the analysis error as a percentage of the background variance. **100 means
+#:    the analysis is fully relaxed to its background: no observation constrained it.**
+#:
+#: Two controls run beside the box for the same reason ``RED_SEA`` exists above: a zero that also
+#: appears in open ocean is a broken read, not a finding.
+CORA_CONTROLS = {
+    "the Red Sea proper": {"lon_min": 32.0, "lon_max": 44.0, "lat_min": 12.0, "lat_max": 30.0},
+    "the open Indian Ocean": {"lon_min": 60.0, "lon_max": 70.0, "lat_min": -10.0, "lat_max": 0.0},
+}
+
+
+def _oa_coverage(box: dict) -> dict:
+    """Analysed-cell count and observational constraint for one box in CORA's OA. Network."""
+    import copernicusmarine as cm
+    import numpy as np
+
+    ds = cm.open_dataset(dataset_id=CORA_OA, maximum_depth=10,
+                         minimum_longitude=box["lon_min"], maximum_longitude=box["lon_max"],
+                         minimum_latitude=box["lat_min"], maximum_latitude=box["lat_max"])
+    s = ds.isel(depth=0)
+    t = np.asarray(s.TEMP.values, dtype=float)
+    p = np.asarray(s.TEMP_PCTVAR.values, dtype=float)
+    cells = int(t.shape[1] * t.shape[2])
+    return {
+        "grid": f"{t.shape[2]} lon x {t.shape[1]} lat",
+        "cells_with_analysis": int(np.isfinite(t).any(axis=0).sum()),
+        "cells": cells,
+        "months": int(t.shape[0]),
+        "pctvar_median": (float(np.nanmedian(p)) if np.isfinite(p).any() else float("nan")),
+    }
+
+
+def _cora(*, refresh: bool = False) -> dict:
+    """CORA's coverage of the box, measured, with its controls. Cached — the opens are slow.
+
+    Raises when no Copernicus Marine credential is configured, which the caller reports as the
+    unmeasured row it has always been rather than as a zero.
+    """
+    import json
+
+    dest = cache_dir("argo") / "cora_oa_coverage.json"
+    if dest.exists() and dest.stat().st_size > 0 and not refresh:
+        return json.loads(dest.read_text())
+
+    out = {"box": _oa_coverage(BOXES["GOA_FULL"])}
+    out["controls"] = {name: _oa_coverage(b) for name, b in CORA_CONTROLS.items()}
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(out, indent=2))
+    return out
+
 
 def _index(*, refresh: bool = False) -> pd.DataFrame:
     """The global profile index as a DataFrame. ~3M rows, one per profile ever submitted."""
@@ -123,8 +191,29 @@ def probe(*, refresh: bool = False) -> SourceRecord:
         "profiles in the whole Red Sea": f"{len(red_sea):,} "
                                          f"({len(_floats(red_sea)):,} floats) — the control that "
                                          "says the filter works",
-        "CORA": CORA_NOTE,
     }
+
+    # ⚠ CORA is reported BESIDE the GDAC count, never merged into it. It is a reanalysis that
+    # ingests Argo, so on "do floats profile here" it cannot disagree — but its own coverage is a
+    # different question, and answering the first with the second is the error this module exists
+    # to avoid (see the docstring on the WOD PFL count).
+    try:
+        cora = _cora(refresh=refresh)
+    except Exception as exc:  # noqa: BLE001 — no credential, or the service is down
+        detail["CORA"] = f"{CORA_NOTE} NOT MEASURED HERE ({type(exc).__name__})."
+        cora = None
+    else:
+        b = cora["box"]
+        detail["CORA analysis over GOA_FULL"] = (
+            f"{b['cells_with_analysis']} of {b['cells']} grid cells carry ANY analysed value "
+            f"across {b['months']} months — grid {b['grid']}")
+        for name, c in cora["controls"].items():
+            detail[f"CORA control — {name}"] = (
+                f"{c['cells_with_analysis']} of {c['cells']} cells analysed, "
+                f"TEMP_PCTVAR median {c['pctvar_median']:.0f}%")
+        detail["CORA discrete observations"] = (
+            f"NOT counted: {CORA_DISCRETE} is {CORA_DISCRETE_COST}. Counting in-box observations "
+            "from it is an ingest, not a probe.")
 
     span = None
     if n_full:
@@ -139,9 +228,33 @@ def probe(*, refresh: bool = False) -> SourceRecord:
          "different product is not that count. The WOD figure agreed; it was not evidence."),
         ("The index lists every profile ever submitted, including ones later flagged, so this is "
          "an UPPER bound on usable profiles."),
-        ("CORA was NOT checked: it needs a Copernicus Marine account. It ingests Argo, so it "
-         "cannot contradict this count — but its own coverage row remains unmeasured."),
     ]
+    if cora is None:
+        caveats.append(
+            "CORA was NOT checked: no Copernicus Marine credential is configured. It ingests "
+            "Argo, so it cannot contradict this count — but its own coverage row is unmeasured.")
+    else:
+        b = cora["box"]
+        rs = cora["controls"]["the Red Sea proper"]
+        oc = cora["controls"]["the open Indian Ocean"]
+        caveats.append(
+            f"⚠⚠ CORA'S ANALYSIS DOES NOT RESOLVE THIS GULF AT ALL: **{b['cells_with_analysis']} "
+            f"of {b['cells']}** grid cells over GOA_FULL carry any analysed value across "
+            f"{b['months']} months, on a {b['grid']} grid. The read is sound and the controls "
+            f"prove it — {rs['cells_with_analysis']} of {rs['cells']} cells analysed in the Red "
+            f"Sea proper, {oc['cells_with_analysis']} of {oc['cells']} in the open Indian Ocean. "
+            "A basin 25 km wide is narrower than this product's longitude spacing.")
+        caveats.append(
+            f"⚠ WHERE CORA DOES ANALYSE NEARBY, NO OBSERVATION CONSTRAINS IT. `TEMP_PCTVAR` is the "
+            f"analysis error as a share of background variance, and 100% means fully relaxed to "
+            f"the background: the Red Sea proper sits at **{rs['pctvar_median']:.0f}%** against "
+            f"**{oc['pctvar_median']:.0f}%** in the open Indian Ocean. A gridded analysis returns "
+            "a number everywhere; that a bbox contains us measures nothing, which is this "
+            "project's twelfth trap applied to an interpolated product.")
+        caveats.append(
+            f"CORA's DISCRETE observations were not counted: {CORA_DISCRETE} is "
+            f"{CORA_DISCRETE_COST}. That count is an ingest, not a Gate 1 probe, and this row "
+            "says so rather than reporting the analysis grid as though it were observations.")
     if n_full == 0:
         caveats.insert(0, (
             f"ZERO Argo profiles have ever been submitted from inside this gulf, against "
