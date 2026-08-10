@@ -1013,15 +1013,25 @@ STREAMS: dict[str, Stream] = {
         provenance="python -m aqaba_chl.sources.gfw",
         licence="🚫 VERIFIED_RESTRICTED — CC BY-NC 4.0 on most API products. Settle this BEFORE "
                 "building on it, not after",
-        load=_blocked("BLOCKED — no GFW API token is held. This is an owner action (register for "
-                      "a free token), not an engineering task, and until it lands there is no "
-                      "series to flag. Coverage is UNKNOWN, not zero."),
+        # ⚠ The reason changed on 2026-08-10 and the old one was becoming a lie: a token IS held,
+        # and `sources.gfw` now measures 4,373,198 AIS presence hours over GOA_FULL, 2012-2026.
+        # What is still absent is a per-VALUE series for QARTOD to screen — the 4wings endpoint
+        # returns activity aggregated over a cell, a flag and a window, so there is nothing here
+        # to flag point by point. NO SERIES remains right; "no token" stopped being why.
+        load=_blocked("NO SERIES — but no longer for want of a credential. A token is held and "
+                      "`python -m aqaba_chl.sources.gfw` measures in-box activity. The 4wings API "
+                      "returns hours AGGREGATED over cell, flag and time window, not a per-value "
+                      "series, so QARTOD has nothing to screen point by point. Coverage is "
+                      "MEASURED; per-value reliability is undefined for this product shape."),
+        # ⚠ The absence kind moved with it: this stopped being `no credential` on 2026-08-10.
         fitness=Fitness(
             UNKNOWN, "Variable K's vessel-activity input",
-            "no GFW API token is held, so no series exists to judge. ⚠ Coverage is UNKNOWN, NOT "
-            "zero — this is an owner action, and the licence question (CC BY-NC on most API "
-            "products) has to be settled before anything is built on it",
-            absence="no credential"),
+            "coverage is MEASURED, not unknown — 4,373,198 AIS presence hours over GOA_FULL, "
+            "2012-2026. What is missing is the time axis QARTOD needs: 4wings returns hours "
+            "AGGREGATED over cell, flag and window, so per-value reliability is undefined for "
+            "this product shape. ⚠ The licence (CC BY-NC on most API products) is still unsettled "
+            "and has to be settled before anything is built on it",
+            absence="no time axis"),
         inventory_row="gfw"),
 
     "glorys": Stream(
@@ -1079,12 +1089,20 @@ STREAMS: dict[str, Stream] = {
         what="Argo profiling floats inside the gulf — the count the brief asks to measure",
         provenance="python -m aqaba_chl.sources.argo",
         licence="✅ VERIFIED_OPEN — Argo data are free and unrestricted (Argo Programme / CC-BY)",
+        # ⚠ Both halves are now measured, and they were measured from different archives on
+        # purpose — a float count read off a reanalysis that ingests Argo is not a float count.
         load=_blocked("ZERO floats inside the box, measured — see the argo probe's inventory row. "
                       "An empty box is a Gate 1 ANSWER, not a missing stream, and there is "
-                      "nothing to flag in zero profiles."),
+                      "nothing to flag in zero profiles. ⚠ CORA's own half is now measured too "
+                      "(2026-08-10) and agrees without being asked to: its objective analysis "
+                      "carries an analysed value in 0 of 32 grid cells over GOA_FULL across 786 "
+                      "months, while the same read returns 2,100 of 2,100 cells in the open "
+                      "Indian Ocean. The gulf is narrower than the product's longitude spacing."),
         fitness=Fitness(
             UNKNOWN, "in-situ profile coverage inside the gulf",
-            "ZERO floats inside the box, MEASURED. ⚠ This is the one absence that is a finding "
+            "ZERO floats inside the box, MEASURED — and CORA's half agrees from a different "
+            "archive: an analysed value in 0 of 32 cells over GOA_FULL across 786 months, against "
+            "2,100 of 2,100 in the open Indian Ocean. ⚠ This is the one absence that is a finding "
             "rather than a gap — an empty box is a Gate 1 answer, and there is nothing to flag in "
             "zero profiles. Do not read it as 'not yet fetched'",
             absence="genuinely empty"),

@@ -22,8 +22,8 @@ states and collapsing them is the same error the PSMSL row exists to prevent.
 ⚠ **A COUNT HERE IS OCCURRENCE RECORDS, NEVER SPECIES.** GBIF's in-box count is 222,136 and
 ``docs/mvp-demo-brief.md`` §3 lists that number on the never-say list — because quoted as
 biodiversity it is wrong by two orders of magnitude. The honest species claim is the bracket
-**1,061-2,225**, which this figure states on the image so the two cannot be confused by a reader
-who only sees the picture.
+**1,057-1,629** over the north stretch, which this figure states on the image so the two cannot be
+confused by a reader who only sees the picture.
 
 ⚠ **Rows with no bar are not padding.** A source that is blocked, empty or errored gets its status
 word where its bar would be. An inventory that quietly dropped them would read as nine sources
@@ -42,7 +42,7 @@ _CAVEAT = "counts are IN-BOX occurrence records, not species — GOA_FULL spans 
 _COMMAND = "python -m aqaba_chl.sources.inventory + python -m aqaba_chl.sources.licences"
 
 #: The species bracket, stated on the image beside the record counts. NUMBERS.md §"Marine species".
-_SPECIES_BRACKET = "marine species is the bracket 1,061–2,225 — never a record count"
+_SPECIES_BRACKET = "marine species is the bracket 1,057–1,629 — never a record count"
 
 #: One colour and one hatch per verdict. Colour alone never carries the pass/fail, per the house
 #: style in docs/figure-spec.md — a viewer who cannot separate the oranges reads the hatch.

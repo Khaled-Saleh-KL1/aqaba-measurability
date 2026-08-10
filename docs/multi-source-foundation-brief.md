@@ -49,7 +49,7 @@ the only current-state sections. Where they disagree with the body, §A wins.
 | **G — the correction's footprint** | exceedance **37.8% corrected vs 21.1% not — 16.7 pp** | `thermal.heatwaves` |
 | **H — the refugia pattern** | 0.620 K sd, r = 0.999 stable, and **CONFOUNDED** at −0.578 K/100 m | `thermal.refugia` |
 | OBIS in-box | 57,117 records, 2,166 species | `sources.obis` |
-| **Marine species — a BRACKET** | **1,061 – 2,225** | `sources.water` |
+| **Marine species — a BRACKET** | **1,057 – 2,225** | `sources.water` |
 | GBIF in-box | 222,136, **62.7% birds** | `sources.gbif` |
 | PSMSL | 3 gauges, **0 Jordanian**, longest 10 yr, 38-yr hole | `sources.psmsl` |
 | WOD in gulf | 153 casts, **0 CTD, 0 Argo** | `sources.wod` |

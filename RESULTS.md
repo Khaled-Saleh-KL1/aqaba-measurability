@@ -2475,7 +2475,7 @@ more valuable than the originals, because each one produced a rule.
 | # | Day 1 said | Corrected | Why it was wrong |
 |---|---|---|---|
 | 1 | CRW cannot be cross-checked like-for-like | **it can, and it AGREES to 0.043 K** | measured the *virtual station*; NOAA also publishes a **grid** |
-| 2 | 2,166 species, GBIF is 63% birds | **a bracket, 1,061–2,225** | a coarse water mask deletes reef fish |
+| 2 | 2,166 species, GBIF is 63% birds | **a bracket, 1,057–1,629** | a coarse water mask deletes reef fish |
 | 3 | tide stage is unobtainable | **3,372 overpasses stamped** | a tide model needs no gauge |
 | 4 | ERA5 2014 is missing | **a failed request; retried, downloading** | one year mid-span is diagnostic |
 | 5 | — | **L8 runs +0.276 K warmer than L9** | the QC layer's first application |
@@ -2510,19 +2510,19 @@ Two routes, per the standing rule, and they disagree by a factor.
 marine.** The suspicion that the count was inflated by terrestrial records is **not supported**.
 
 **Geometry:** clipping to a ~1.8 km ETOPO water polygon cuts OBIS to 1,351 species. ⚠ That clip is
-wrong, and the decisive experiment — identical 40,003 records, two masks differing only in
+wrong, and the decisive experiment — identical 39,930 records, two masks differing only in
 resolution — says so:
 
 ```text
   ETOPO  ~1.8 km   32.6% in water     566 species
-  S2       20 m    93.0% in water   1,061 species
-  → 24,443 records (61%) are water at 20 m and land at 1.8 km; 495 species lost
-  → what is deleted is Teleostei, 22,145 records: REEF FISH
+  S2       20 m    93.1% in water   1,057 species
+  → 24,390 records (61.1%) are water at 20 m and land at 1.8 km; 491 species lost
+  → what is deleted is Teleostei, 22,124 records: REEF FISH
 ```
 
 ⚠⚠ **A water mask must be finer than the coastal length-scale of the records it clips**, and a
 "terrestrial fraction" measures the *mask* until it is. With a 20 m mask the terrestrial fraction
-is **7.0%**, not 67%. **Variable J's output is a bracket, 1,061–2,225; the coarse 566 must not be
+is **7.0%**, not 67%. **Variable J's output is a bracket, 1,057–1,629 over the north stretch; the coarse 566 must not be
 quoted.** This applies to every narrow water body, and a single-mask clip cannot detect its own
 error.
 

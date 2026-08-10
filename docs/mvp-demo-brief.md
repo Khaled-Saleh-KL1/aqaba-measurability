@@ -85,7 +85,7 @@ that get repeated back wrongly.
 | --- | --- | --- |
 | The thermal record | "42 years available in archive, **13 processed at 100 m** — 1,435 scenes now ingested" | ~~"we hold a 42-year daily thermal record"~~ |
 | The coastal chronology | "42 years, 1984–2026" — **this one is real and unqualified** | — |
-| Marine biodiversity | "**between 1,061 and 2,225** marine species — a bracket, not a count" | ~~"566 species"~~ · ~~"222,136 records"~~ |
+| Marine biodiversity | "**between 1,057 and 2,225** marine species — a bracket, not a count" | ~~"566 species"~~ · ~~"222,136 records"~~ |
 | CRW agreement | "two independent routes agree on **anomalies**" | ~~"agrees on temperature"~~ (day vs night) |
 | Sea level | "**no Jordanian gauge exists**; the trend fails on coverage" | ~~"we have sea level"~~ |
 | Tide stage | "modelled at every overpass, **extrapolated 11 km**" | ~~"measured"~~ |
@@ -96,8 +96,8 @@ that get repeated back wrongly.
 ### The three that would be most damaging in the room
 
 1. ⚠⚠ **Never let the 566 out.** "566 marine species" is what a 1.8 km water mask returns after it
-   deletes 22,145 reef-fish records. Said aloud it sounds like *we surveyed a reef and found no
-   fish*. The bracket **1,061–2,225** is the honest output and the coarse figure is outside it.
+   deletes 22,124 reef-fish records. Said aloud it sounds like *we surveyed a reef and found no
+   fish*. The bracket **1,057–1,629** over the north stretch is the honest output and the coarse figure is outside it.
 2. ⚠⚠ **Never say "42-year thermal record" unqualified.** It will be checked, and the correct
    version is more impressive anyway because it comes with the reason.
 3. ⚠⚠ **Never present the −0.811 K as a published sensor bias.** It is *measured, not explained*.

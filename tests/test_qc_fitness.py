@@ -56,9 +56,14 @@ def test_a_stream_with_no_fitness_answer_says_which_kind_of_unknown_it_is():
     assert unknown, "the blocked streams cannot all carry a graded verdict"
     for key, f in unknown.items():
         assert f.absence in streams.ABSENCE_KINDS, f"{key}: {f.absence!r} is not a known kind"
-    # Both ends of the distinction are actually present, which is why four kinds are kept.
+    # Both ends of the distinction are actually present, which is why the kinds are kept apart.
+    # ⚠ "no credential" is deliberately NOT asserted: GFW's token landed on 2026-08-10 and it
+    # moved to "no time axis", so no stream sits in that kind today. The kind stays in
+    # ABSENCE_KINDS because render_summary prints a row per kind, empty ones included — an
+    # absence kind is retired when the project stops distinguishing it, not when it empties.
     kinds = {f.absence for f in unknown.values()}
-    assert {"no credential", "genuinely empty"} <= kinds
+    assert {"no time axis", "genuinely empty"} <= kinds
+    assert len(kinds) >= 2, "collapsing every absence into one kind is the failure mode"
 
 
 def test_a_verdict_that_would_read_as_a_pass_cannot_be_constructed():

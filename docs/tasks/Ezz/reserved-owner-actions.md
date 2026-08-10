@@ -4,8 +4,17 @@
 > Assignee: Ezz · Priority: normal · Created: 2026-08-09
 > Done when: each item below is either done or explicitly deferred with a reason on the checklist.
 
-**Never let anyone else restate the 566.** It moves in four places at once and three of them are
-enforced by tests. It is a lead's decision, not a figure's.
+**Never let anyone else restate the 566** — and as of 2026-08-10, **nobody should restate it at
+all.** It was measured, it reproduces **exactly**, and it stays banned because it is the correct
+output of an inadequate mask.
+
+⚠⚠ **THE C-14 PREMISE WAS WRONG AND OPTION A WAS DRAFTED AND REVERTED.** The figures were never
+irreproducible. `mask_resolution_experiment` ignored `classify`'s `inside_fine_footprint` array and
+edge-clamped the ~5% of records outside the 20 m composite — calling 62.9% of them water on no
+evidence — so a rerun compared a different population and moved the species count from 1,057 to
+1,283. **The values 680 and 1,283 are artefacts of that bug and must not be quoted.** What shipped
+instead: the bug fixed, the drift refreshed (1,061 → 1,057, two days of OBIS growth), and **F4
+rendering for the first time**. See `docs/decisions.md` 2026-08-10 and `findings-log` trap 12.
 
 **Never assign work that depends on these.** Nothing in the four task folders does — that is
 deliberate, and the reason each of the items below is parked here rather than cut into a task.
@@ -26,28 +35,45 @@ recorded in [`source-inventory.md`](../../source-inventory.md).
 
 | # | What | State |
 | --- | --- | --- |
-| **B-4** | Global Fishing Watch API token | ✅ **held and verified 2026-08-09** — in the gitignored `.env` as `GFW_API_TOKEN` |
-| **B-5** | Copernicus Marine account | ✅ **held and verified 2026-08-09** — `$HOME/.copernicusmarine/`, credentials report valid |
-| **C-14** | **The `566` decision** — see below | ⬜ open. Yours alone |
+| **B-4** | Global Fishing Watch API token | ✅ **CLOSED 2026-08-10** — held, verified, **and the query written**. Variable K unblocked |
+| **B-5** | Copernicus Marine account | ✅ **CLOSED 2026-08-10** — held, and CORA's row measured for the first time |
+| **C-14** | **The `566` decision** | ✅ **CLOSED 2026-08-10 — and it did not need the restatement.** See below |
 
-⚠⚠ **Both credentials work, and neither row is measured yet — do not let anyone read the first as
-the second.** What each is actually waiting on now is *code*, not a login:
+**What the two probes now print** (`5d399e2`):
 
-- **GFW** — the token authenticates: the same endpoint gives **401 without it and 422 with it**, and
-  a live query returns **200** (Jordanian tug `AQABA`, 1,873,212 AIS messages, 2012 → 2026). But
-  `sources/gfw.py` calls `head_ok()` **without** the token, so the HTTP 401 it prints was never
-  evidence about the token at all, and its authenticated branch is `[untested]` and unwritten. The
-  probe now returns `ERROR`. **Coverage of the box is still UNKNOWN.**
-- **CORA** — `sources/argo.py` has **no CORA code path**. It measures the Argo GDAC index directly,
-  which needs no account, and reports CORA's access state separately — so it still prints *"CORA was
-  NOT checked"* and will keep printing it until someone writes the query.
+- **GFW** — an authenticated 4wings report over `GOA_FULL`, one request per calendar year, cached:
+  **4,373,198 AIS presence hours, 2012–2026, 100 flag states, 108 cells.** ⚠ Fishing effort over
+  the same box and years is **1,455 hours** — a factor of ~3,000 — so the subset must never be
+  quoted as vessel traffic. ⚠ No vessel count is reported: `vesselIDs` is per cell-and-flag, so a
+  ship crossing four cells appears four times. **Hours are the measurement.**
+- **CORA** — its objective analysis carries an analysed value in **0 of 32 grid cells** over
+  `GOA_FULL` across 786 months; the gulf is narrower than the product's longitude spacing, which
+  resolves our box with **2 longitude cells**. Two controls prove the read rather than the absence:
+  **648 of 4,500** cells in the Red Sea proper, **2,100 of 2,100** in the open Indian Ocean. Where
+  it does analyse nearby, `TEMP_PCTVAR` sits at **100%** of background variance — nothing observed
+  constrains it — against 90% in open ocean. ⚠ CORA's **discrete** observations were deliberately
+  not counted: that product is **1,080,117 files / 177.39 GB**, files-only, no spatial index, so an
+  in-box count is an ingest rather than a probe.
 
-⚠ `docs/qc/gfw.md` is now **stale**: it says *"no GFW API token is held"*. Regenerating it before
-the authenticated path exists would flip that page from `BLOCKED` to `ERROR`, which is a **worse**
-thing to publish — `BLOCKED` names a missing credential, `ERROR` names broken code. Write the query
-first, then regenerate.
+⚠ **Both streams are still `NO SERIES`, and the reason changed rather than the verdict** — it is now
+about product *shape* (an aggregated activity grid has no per-value series for QARTOD to screen),
+not about a missing login. The `docs/qc/gfw.md` STALE banner is gone, erased by a regeneration that
+had earned it. ⚠ Re-running alone would **not** have fixed that page: the *"no GFW API token is
+held"* sentence lived in `qc/streams.py`, not in the probe, so the regeneration would have replaced
+an honest stale marker with a confidently false page. The reason string was rewritten first.
 
-## Exactly what to do — write the two probes
+## ✅ DONE 2026-08-10 — the two probes
+
+> Landed in `3d750fe` (code) and `5d399e2` (docs), guarded by
+> `tests/test_probes_authenticated.py` — 7 cases over injected payloads, because a probe nobody can
+> test without a token is a probe nobody has tested. `make lint` clean, 444 passed.
+>
+> ⚠ **Step 9 below was wrong when written and is kept as the record of it.** It said regenerating
+> would erase the STALE banner, which assumed the page text came from the probe. It came from a
+> hardcoded `_blocked(...)` string in `qc/streams.py`. Regenerating alone would have swapped an
+> honest stale marker for a confidently false page — the reason string had to be rewritten first.
+> ⚠ That file is **Yaman's** this week; it was safe only because it was committed to `main` before
+> he branched, and his task now carries a heads-up to branch off current `main`.
 
 Neither file is claimed by the four handed-out tasks, so this can run alongside them without
 touching anyone.
@@ -115,11 +141,49 @@ both and a re-pull returns **57,117 records, delta 0**. It does not bring the nu
 entire difference between a number and a claim. That rule is now
 [findings-log trap 11](../../findings-log.md).
 
+### ⚠⚠ The blast radius is NINE files, not four — corrected 2026-08-10
+
+An earlier count in this file said the `566` moved in four places. **It was wrong.** Measured
+across the tree, `566` appears in **17 tracked files**; under option A these **nine** need a real
+edit, and **three of them enforce the value in code**:
+
+| File | `566` | must change under A |
+| --- | ---: | --- |
+| `NUMBERS.md` | 3 | the canonical rows, plus the `SNAPSHOT 2026-08-08` block |
+| `RESULTS.md` | 2 | the derivation |
+| `aqaba_chl/figures/f4_mask_resolution.py` | 5 | the strike-through and both panel labels |
+| `docs/mvp-demo-brief.md` | 2 | §3, the claim ledger |
+| `docs/gate1-new-variables.md` | 2 | Variable J's verdict |
+| `docs/figure-spec.md` | 4 | F4's spec row |
+| **`tests/test_claims.py`** | 4 | **enforced** — the banned pattern is `\b566\s+(?:marine\s+)?species\b` |
+| **`tests/test_figures_supporting.py`** | 6 | **enforced** — F4's fixture and its strike assertions |
+| **`aqaba_chl/qc/known_answers.py`** | 2 | **enforced** — K15's reproduction |
+
+⚠ **Three files must NOT be edited**, and knowing which is half the job:
+[`decisions.md`](../../decisions.md), [`findings-log.md`](../../findings-log.md) and this file's own
+audit history are **append-only records of what was true when written**. A reversal is a new dated
+entry referencing the old one, never an edit to it.
+
+✅ **`K21` disarms itself and will not fight you.** Its first line is
+`if "40,003" not in text: return` — retire the snapshot rows and the guard stands down rather than
+failing. That was deliberate; it is why option A does not break Mahmoud's suite.
+
+### Is it startable right now? Yes — checked 2026-08-10
+
+- **No branch conflict.** `feat/fitness-verdict`, the record and the tides/flux branches do not
+  exist yet, and none of the nine files above is in any of the four teammates' declared write-sets.
+- **The re-pull works.** Verified: widening `OCC_FIELDS` returns **57,117 records, delta 0**, and a
+  `GOA_NORTH` pull returns **42,040**. ⚠ Both scratch parquets have since been cleared, so budget
+  ~2 minutes to pull again — and **cache it into the repo's own `data/raw/sources/obis/` this
+  time**, which is the whole lesson of trap 11.
+- **Nothing else in Tier 0 is waiting on it.** B-2 is done on a merged branch; B-4, B-5 and B-6 are
+  closed. C-14 is the last open item in this file.
+
 ## Definition of done
 
 - [x] B-4: a GFW token exists — held, and verified against the live API
 - [x] B-5: a Copernicus Marine account exists — held, credentials report valid
-- [ ] The two probes that use them are written, so `UNKNOWN` becomes a measured row
+- [x] The two probes that use them are written — `3d750fe`, guarded by `tests/test_probes_authenticated.py`
 - [ ] C-14: option A, B or C chosen and recorded in [`docs/decisions.md`](../../decisions.md)
 - [ ] If A: `NUMBERS.md`, `mvp-demo-brief.md` §3, `tests/test_claims.py` and F4 all move together
 - [ ] The checklist reflects whichever way each went

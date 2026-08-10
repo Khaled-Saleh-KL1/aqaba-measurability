@@ -1,7 +1,7 @@
 # Figure spec — every visual, the command that makes it, and the caveat that travels with it
 
-> **Status:** **Tier 1 (F1–F3) and Tier 2 (F4–F7) BUILT** 2026-08-09 in `aqaba_chl/figures/` (`python -m aqaba_chl.figures --all`) — **6 of 7 render** on a machine holding the inputs; **only F4 reports BLOCKED**, on a decision rather than a download (see Tier 2 below)
-> **Last verified:** 2026-08-09 — all seven rendered or blocked cleanly, `--all` exit 0
+> **Status:** **ALL SEVEN RENDER** as of 2026-08-10 — `python -m aqaba_chl.figures --all`, exit 0. F4 was the last blocked one and it was never blocked on a download; see Tier 2
+> **Last verified:** 2026-08-10 — all seven rendered, `--all` exit 0
 > **Owns:** one row per visual — its claim, its input, its scope, and the caveat it must carry
 > **Does not own:** the narrative ([mvp-demo-brief.md](mvp-demo-brief.md)) · the canonical values
 > ([../NUMBERS.md](../NUMBERS.md)) · what may not be claimed (mvp-demo-brief.md §3)
@@ -154,11 +154,15 @@ uncorrected −0.811 K step, and a fitted slope across it would be an artefact w
 >   produced out of band and no command currently prints them.** Widening `OCC_FIELDS` is
 >   `sources/obis.py`'s owner's call, not this figure's.
 >
->   ⚠⚠ **2026-08-09 — the block is worse than a missing field, and it is now measured.** Widening
->   `OCC_FIELDS` was probed end to end against the live API without touching the repo cache. OBIS
->   serves `species` and `class` cleanly, and a re-pull returns **57,117 records, delta 0** — so the
->   field widening itself is free and safe. **But the documented numbers still do not come back.**
->   A true `GOA_NORTH` pull today yields **42,040 records, not the documented 40,003**, and with it:
+>   ✅ **UNBLOCKED 2026-08-10, and the block was our own bug.** `OCC_FIELDS` now pulls `species`
+>   and `class`, so the cached parquet feeds the experiment — but widening it was only half. The
+>   figures had been declared irreproducible on the evidence that a rerun gave **1,283 species**
+>   against the published **1,061**; the cause was that `mask_resolution_experiment` ignored
+>   `classify`'s `inside_fine_footprint` array and **edge-clamped** the ~5% of records outside the
+>   20 m composite, calling 62.9% of them water on no evidence. Restricted correctly, the published
+>   figures return and the coarse count is **566 exactly**. F4 now renders, scoped to `GOA_NORTH`
+>   via `water.EXPERIMENT_BOX`. See `docs/decisions.md` 2026-08-10 and `findings-log` trap 12.
+
 >
 >   | quantity | `NUMBERS.md` | reproduced 2026-08-09 |
 >   | --- | --- | --- |
@@ -193,7 +197,7 @@ uncorrected −0.811 K step, and a fitted slope across it would be an artefact w
 >
 > ⚠ **F7 states the species bracket on the image.** GBIF's in-box count is **222,136**, which
 > `mvp-demo-brief.md` §3 lists on the never-say list. It is drawn as an **occurrence** count with
-> "marine species is the bracket 1,061–2,225 — never a record count" on the figure, so a reader who
+> "marine species is the bracket 1,057–1,629 — never a record count" on the figure, so a reader who
 > screenshots the panel cannot carry the record count away as a species count. **If §3's owner
 > reads that ban as absolute rather than as a ban on the biodiversity reading, F7's annotation has
 > to change — flag it before this goes in front of anyone.**

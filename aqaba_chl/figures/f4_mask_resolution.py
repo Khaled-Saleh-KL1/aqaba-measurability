@@ -5,20 +5,26 @@
 THE FIGURE IS THE EXPERIMENT, NOT AN ILLUSTRATION OF IT
 -------------------------------------------------------
 Identical records, two masks differing only in resolution. ETOPO at ~1.8 km calls **32.6%** of
-them water; S2 NDWI at 20 m calls **93.0%** of the same records water. The gap is
-**24,443 records (61%) that are water at 20 m and land at 1.8 km, costing 495 species**, and what
+them water; S2 NDWI at 20 m calls **93.1%** of the same records water. The gap is
+**24,390 records (61.1%) that are water at 20 m and land at 1.8 km, costing 491 species**, and what
 it deletes is overwhelmingly **Teleostei — reef fish**, because marine biodiversity in this basin
 lives in the first hundred metres of water and a 1.8 km cell puts that entire zone on land.
 
-⚠⚠ **THE 566 MUST NEVER LEAVE THIS FIGURE UNMARKED.** "566 marine species" is what the coarse
-mask returns after deleting 22,145 reef-fish records. Said aloud it sounds like *we surveyed a
-reef and found no fish*. It is **outside** the honest bracket, which makes it a mask artefact and
-not a conservative estimate. This module draws it struck through **and** labels it DO NOT QUOTE —
-both, because a strike-through survives a screenshot and a caption does not.
+⚠⚠ **THE COARSE COUNT MUST NEVER LEAVE THIS FIGURE UNMARKED.** Said aloud it sounds like *we
+surveyed a reef and found no fish*. It is **outside** the honest bracket, which makes it a mask
+artefact and not a conservative estimate. This module draws it struck through **and** labels it
+DO NOT QUOTE — both, because a strike-through survives a screenshot and a caption does not.
+
+⚠ **Every number here is COMPUTED from the experiment, never typed.** The figures above are what
+the command printed on 2026-08-10.
+⚠⚠ **The comparison is only defined where BOTH masks have an opinion.** ~5% of in-box records sit
+outside the 20 m composite's footprint, and ``classify`` clamps those to the nearest edge cell
+rather than returning NaN — including them swung the fine-mask species count by 226. See
+``sources.water.mask_resolution_experiment`` and `docs/decisions.md` 2026-08-10.
 
 ```text
-CORRECT:  566 struck through, beside 1,061, with the bracket 1,061–2,225 stated
-WRONG:    "566 marine species" as a result
+CORRECT:  the coarse count struck through, beside the fine one, with the bracket stated
+WRONG:    the coarse count presented as a result
 ```
 
 ⚠ **Scope is GULF, and the caveat carries the real footprint.** The fine mask exists only over the
@@ -38,17 +44,22 @@ _CAVEAT = ("the 20 m mask covers the NORTHERN STRETCH only (lon 34.90–35.14, l
            "not the whole gulf")
 _COMMAND = "python -m aqaba_chl.sources.water"
 
-#: The bracket, from NUMBERS.md. Stated on the image beside the struck-through coarse figure so a
-#: reader who screenshots one panel still carries the honest output.
-_BRACKET = "1,061–2,225"
+#: The bracket, from NUMBERS.md §5b(ii). Stated on the image beside the struck-through coarse
+#: figure so a reader who screenshots one panel still carries the honest output.
+#: ⚠ **Both ends are the NORTH STRETCH — the same 39,930 records these panels draw.** Narrowed
+#: from the retired `1,061–2,225` on 2026-08-10, which mixed a north-stretch lower end with a
+#: gulf-wide upper one. It is narrower because it is finally about one object, not because
+#: anything was discovered.
+_BRACKET = "1,057–1,629"
 
 _WATER = "#0072B2"      # Okabe–Ito blue — called water by the mask in that panel
 _LAND = "#D55E00"       # vermillion — called land. Never red/green for a two-way verdict.
 _STRIKE = "#7a1f1f"
 
 #: Columns ``water.mask_resolution_experiment`` requires per record. ⚠ ``sources.obis.OCC_FIELDS``
-#: does NOT pull ``species`` or ``class`` — it is deliberately minimal — so the cached parquet
-#: cannot feed this figure. Checked explicitly rather than failing with a KeyError three frames in.
+#: gained ``species`` and ``class`` on 2026-08-10, which is what unblocked this figure; before that
+#: the cached parquet could not feed it. Still checked explicitly rather than failing with a
+#: KeyError three frames in — a narrowed OCC_FIELDS must break here, loudly, not there.
 _REQUIRED_FIELDS = ("decimalLongitude", "decimalLatitude", "species", "class")
 
 
@@ -69,7 +80,10 @@ def load() -> dict:
 
     try:
         from ..sources import obis
-        records = obis.occurrences(fetch=False)
+        # ⚠⚠ THE NORTH STRETCH, NOT THE GULF. The fine mask exists only over lon 34.90-35.14;
+        # run against GOA_FULL this compares a fine mask with nothing over most of the box and
+        # reports the difference as a finding. `water.EXPERIMENT_BOX` is the single definition.
+        records = obis.occurrences(water.EXPERIMENT_BOX, fetch=False)
     except FileNotFoundError as exc:
         raise InputMissing(f"no cached OBIS occurrences ({exc})") from exc
 
