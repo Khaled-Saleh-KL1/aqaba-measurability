@@ -17,7 +17,7 @@ Module map — each stub names the task that fills it:
     features      the lookahead-safe feature matrix                  D2
     model         quantile forecast + CRPS scoring                   D3
     demo          generated offline one-page measurement brief       D2  ✅ done
-    registry      append-only forecast archive                       E1
+    registry      append-only forecast archive                       E1  ✅ done
     app/          Streamlit dashboard                                E2
     run           the unattended operational loop                    E3
     sources/      the multi-source inventory — every stream we

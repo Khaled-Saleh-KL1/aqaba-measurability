@@ -240,14 +240,29 @@ scanning module names will assume the capability exists. It does not.
 | --- | --- | --- | --- |
 | `aqaba_chl/masks/` | 16 | `B1` | land-adjacency buffer, depth mask, `l2_flags` decoding |
 | `aqaba_chl/app/` | 11 | `E2` | the dashboard |
-| — | — | `E1`, `E3` | **forecast registry and the scheduled run loop** |
+| — | — | `E3` | **the scheduled run loop** |
 
-**`E1` is the one that matters.** Until a forecast is archived at issue time with the data
-situation that produced it, the system can forecast but cannot tell you whether it forecasts
-*well* — skill is only measurable after the fact, and an overwritten forecast is gone. Two
-rules it must enforce: rows are append-only (a correction is a new row with a new
-`model_version`, never an edit), and CRPS is imported from the modelling module rather than
-reimplemented, or the dashboard and the model will quietly disagree.
+**`E1` was the one that mattered, and it landed on 2026-08-10** — `aqaba_chl/registry.py`, 38
+tests. Until a forecast is archived at issue time with the data situation that produced it, the
+system can forecast but cannot tell you whether it forecasts *well*: skill is only measurable
+after the fact, and an overwritten forecast is gone. Both rules it had to enforce are enforced,
+and neither is left to discipline:
+
+- **Append-only is a property of the storage layout, not a convention.** One immutable parquet
+  file per (issue date, run), published with `os.link` — which *fails* on an existing
+  destination where `os.replace` would silently clobber it. A re-run is `run_seq=002` beside an
+  untouched `001`; the module exposes no update or delete, and a test asserts that by scanning its
+  own public names. **There is deliberately no `actual_value` column**: a column that cannot be
+  filled at write time is one somebody fills in later, which is an update. Scoring is a derived
+  join that writes nothing.
+- **CRPS is a marked import site** (`registry._resolve_crps` → `aqaba_chl.model`, task `D3`).
+  Until `D3` lands the column is NaN and `crps_source` records the reason on every row — never a
+  zero, which reads as a perfect score. `score()` emits a `verification`-shaped table so
+  `score_by_lead` and `calibration` are reused rather than reimplemented.
+
+⚠ **A schema change to that store is permanent** — old files cannot be migrated, because
+migrating them means rewriting rows. Rows carry `schema_version`, the reader tolerates a union of
+column sets, and `record()` warns by name when it sees a column it does not know.
 
 ### Do not re-derive the ingest traps — they are already written down
 

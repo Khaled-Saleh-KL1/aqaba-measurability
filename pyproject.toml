@@ -13,6 +13,14 @@ dependencies = [
     "xarray>=2024.1",
     "zarr>=2.16",
     "scipy>=1.11",
+    # ⚠ CORE, not an extra, and it was promoted here by E1 on 2026-08-10. The forecast registry
+    # (aqaba_chl/registry.py) is parquet-backed and is the one artefact in this project that
+    # CANNOT be regenerated, so its tests have to run for every dev and in CI — and CI installs
+    # only ".[dev,geo]". pyarrow was previously declared in the `insitu` and `app` extras only,
+    # which is the exact shape of the pyproj bug fixed in 04bdc94: present in every dev's
+    # environment as somebody else's transitive, absent in CI, so the tests fail there and
+    # nowhere else. Declared where it is consumed.
+    "pyarrow>=15.0",
 ]
 
 [project.optional-dependencies]
