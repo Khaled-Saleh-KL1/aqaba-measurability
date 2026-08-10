@@ -73,6 +73,10 @@ class KnownAnswer:
     mutate: Callable[..., None]
     #: Import guard, e.g. ``"pyproj"``. Skipped rather than failed where absent.
     requires: tuple[str, ...] = field(default=())
+    #: The transferable rule this case teaches, written for someone who never heard of this project.
+    #: The incident is the evidence; the rule is the deliverable, and it must generalise PAST the
+    #: incident — ``"a count is not a coverage check"``, not ``"CMR listed every granule twice"``.
+    rule: str = ""
 
 
 def _blind(monkeypatch, name: str) -> None:
@@ -634,108 +638,161 @@ CATALOGUE: tuple[KnownAnswer, ...] = (
                 "1,435 of 1,435 scenes FAILED, so the aggregate failed for the whole record",
                 "decisions.md 2026-08-09", "qc.qartod.run",
                 "the planted flat run is caught and nothing else is",
-                _k01_check, _k01_mutate),
+                _k01_check, _k01_mutate,
+                rule="Convert every threshold into the units of the series it screens; a window "
+                     "measured in observations is not one measured in seconds, and the mismatch "
+                     "disables the test without a word."),
     KnownAnswer("K02", "rate-of-change per hour passed as per second",
                 "an effective 180 K/h threshold that no ocean on earth could trip",
                 "decisions.md 2026-08-09", "qc.qartod.run",
                 "a 6 K jump in one hour is flagged",
-                _k02_check, _k02_mutate),
+                _k02_check, _k02_mutate,
+                rule="A rate limit inherits the time unit of the data it screens; a per-hour "
+                     "threshold applied to per-second data becomes one no signal can ever trip."),
     KnownAnswer("K03", "an RLR gross range applied to metric PSMSL files",
                 "275 of 275 values FAILED and a whole source was condemned by a datum error",
                 "decisions.md 2026-08-09", "qc.qartod.sea_level_metric",
                 "a metric station is screened against its own median, not the RLR datum",
-                _k03_check, _k03_mutate),
+                _k03_check, _k03_mutate,
+                rule="A gross range is a property of a datum, not of the sea; screen each series "
+                     "against its own reference, never a range borrowed from a differently-"
+                     "referenced product."),
     KnownAnswer("K04", "era_step on means missed a 30x break under a heavy tail",
                 "'no detectable step' across the discontinuity this project documented itself",
                 "decisions.md 2026-08-09", "qc.checks.era_step",
                 "the median statistic finds the step the mean cannot",
-                _k04_check, _k04_mutate),
+                _k04_check, _k04_mutate,
+                rule="A difference of means hides a step behind a heavy tail; test a break with a "
+                     "statistic robust to the tail, not the mean alone."),
     KnownAnswer("K05", "NCEI OPeNDAP returns all-zero arrays, non-deterministically",
                 "syntactically perfect data inside every plausible range",
                 "closing-brief.md", "qc.checks.sentinel",
                 "an all-zero array is SUSPECT and its run length is reported",
-                _k05_check, _k05_mutate),
+                _k05_check, _k05_mutate,
+                rule="Values that are syntactically perfect and inside the plausible range are not "
+                     "proof of a measurement; treat an all-zero or all-identical run as suspect and "
+                     "report its length."),
     KnownAnswer("K06", "PSMSL -99999 missing markers read as sea level",
                 "a real number in the file that is not a measurement",
                 "NUMBERS.md; qc/streams.py", "qc.checks.sentinel",
                 "the sentinel is counted and the stream FAILS",
-                _k06_check, _k05_mutate),
+                _k06_check, _k05_mutate,
+                rule="A missing-data sentinel is a real number in the file and not a measurement; "
+                     "enumerate the known sentinels and remove them before any statistic."),
     KnownAnswer("K07", "29 Secchi readings of exactly 0.0 m",
                 "a hand-read disk at zero metres, inside the gross range",
                 "NUMBERS.md; closing-brief.md", "qc.checks.sentinel",
                 "exact zeros are counted and flagged SUSPECT",
-                _k07_check, _k05_mutate),
+                _k07_check, _k05_mutate,
+                rule="Exact zero sits inside every plausible range, so a range test cannot catch "
+                     "it; flag exact zeros wherever zero is not a physically real reading."),
     KnownAnswer("K08", "a land pixel at 29.18 mg m-3 in a basin whose p95 is 0.322",
                 "no land mask; the value is a rooftop, and it is finite and plausible",
                 "closing-brief.md", "qc.qartod.run",
                 "the land value FAILS and open water does not",
-                _k08_check, _k08_mutate),
+                _k08_check, _k08_mutate,
+                rule="A value can be finite, plausible, and still the wrong thing measured; a gross "
+                     "range set from the water's own envelope catches a land pixel a textbook range "
+                     "would pass."),
     KnownAnswer("K09", "different estimands differenced — two incidents, one guard",
                 "CRW's polygon MAXIMUM minus our regional MEAN; and 54 matchups projected from a "
                 "proxy product against 12 on the product actually used",
                 "decisions.md 2026-08-08; multi-source-foundation-brief.md", "qc.checks.two_routes",
                 "both are REFUSED on the estimand before any arithmetic, and like estimands are not",
-                _k09_check, _k09_mutate),
+                _k09_check, _k09_mutate,
+                rule="Before differencing two numbers, check they are the same statistic of the "
+                     "same quantity; a maximum minus a mean, or a proxy count against a real one, "
+                     "returns a plausible number that is not a bias."),
     KnownAnswer("K10", "OISST NaN means ice-free, not missing",
                 "averaging the finite cells alone made a basin ice-covered on 1 sample in 60",
                 "closing-brief.md; covariates.py::ICE_AREA_THRESHOLD", "covariates.classify",
                 "NaN counts as below the ice edge, and the AREA share decides, not the mean",
-                _k10_check, _k10_mutate),
+                _k10_check, _k10_mutate,
+                rule="A NaN's meaning is dataset-specific; decide whether it is missing or a real "
+                     "category before aggregating, and let the area share decide, not the mean of "
+                     "the finite cells."),
     KnownAnswer("K11", "two climatologies fitted on different windows",
                 "+0.861 K that looked like a product disagreement and was the baseline",
                 "decisions.md 2026-08-09", "qc.checks.two_routes",
                 "the shared-baseline route agrees and the split-baseline route does not",
-                _k11_check, _k09_mutate),
+                _k11_check, _k09_mutate,
+                rule="Fit both climatologies on the same window, or the difference of anomalies "
+                     "measures the gap between the baselines, not between the products."),
     KnownAnswer("K12", "TIRS delivered on the 30 m grid from a ~100 m instrument",
                 "3,223 'pixels' where the instrument gives 249 independent samples",
                 "decisions.md 2026-08-07", "qc.checks.grid_vs_instrument",
                 "the resampled grid FAILS and a grid at the true footprint does not",
-                _k12_check, _k12_mutate),
+                _k12_check, _k12_mutate,
+                rule="Count on the instrument's true footprint, not the delivered grid; a resampled "
+                     "product offers more cells than it holds independent samples."),
     KnownAnswer("K13", "a boundary table labelled UTM that is Jordan Transverse Mercator",
                 "three candidate CRSs each put the Reserve in a different country",
                 "decisions.md 2026-08-08", "qc.checks.declared_crs",
                 "the declared CRS FAILS the geometric check",
-                _k13_check, _k13_mutate, requires=("pyproj",)),
+                _k13_check, _k13_mutate, requires=("pyproj",),
+                rule="A declared CRS is metadata, and metadata lies; transform the coordinates and "
+                     "check they land where the source says they do, never trust the label."),
     KnownAnswer("K14", "239 detached inland water bodies inflated a coastal strip 2.3x",
                 "a hotel pool 6 km inland contributed its neighbourhood to a coastal statistic",
                 "decisions.md 2026-08-07", "qc.checks.two_routes",
                 "two sensors disagreeing on pure geometry is flagged",
-                _k14_check, _k14_mutate),
+                _k14_check, _k14_mutate,
+                rule="When two sensors must agree on a purely geometric quantity, check that they "
+                     "do; the disagreement is the cheapest available test of a mask."),
     KnownAnswer("K15", "a 1.8 km water mask deleted 61% of in-water records",
                 "22,145 reef-fish records called land; the output sounds like a reef with no fish",
                 "decisions.md 2026-08-08", "sources.water.mask_resolution_experiment",
                 "the loss is measured against a finer mask and the deleted class is named",
-                _k15_check, _k15_mutate),
+                _k15_check, _k15_mutate,
+                rule="A mask must be finer than the coastal length-scale of the records it clips; "
+                     "measure what a coarse one deletes against a finer one, and name the class "
+                     "lost."),
     KnownAnswer("K16", "CMR lists every granule twice from 2023 onward",
                 "5,239 granules for 3,653 days; a climatology double-weighted for three years",
                 "findings-log.md §4 trap 3", "invariant",
                 "de-duplicating by granule name recovers one per day",
-                _k16_check, _k16_check),
+                _k16_check, _k16_check,
+                rule="A catalogue's count is not a coverage check; de-duplicate by identity before "
+                     "believing it, because a double-listed record double-weights everything "
+                     "downstream."),
     KnownAnswer("K17", "earthaccess.open() short-returns and zip() truncates in silence",
                 "lost about a third of a decade with zero warnings and zero errors",
                 "findings-log.md §4 trap 4", "invariant",
                 "requested against returned is compared, so a short return is visible",
-                _k17_check, _k17_check),
+                _k17_check, _k17_check,
+                rule="Compare requested against returned on every fetch; a short return that zip() "
+                     "silently truncates loses data with no error to catch it."),
     KnownAnswer("K18", "read failures folded into the rejected-on-criteria count",
                 "a scene nobody could read looked like a scene that failed the criteria",
                 "decisions.md 2026-08-09; NUMBERS.md", "invariant",
                 "usable, rejected and never-read stay three separate outcomes",
-                _k18_check, _k18_check),
+                _k18_check, _k18_check,
+                rule="Usable, rejected-on-criteria, and never-read are three outcomes; a scene "
+                     "nobody could read is not a scene that failed the criteria, and merging them "
+                     "fabricates a finding."),
     KnownAnswer("K19", "one CRW file, two date conventions",
                 "header YYYY DD MM, rows YYYY MM DD; any day below 13 parses to a wrong date",
                 "decisions.md 2026-08-08", "sources.crw.parse_virtual_station",
                 "the header is not parsed as an observation",
-                _k19_check, _k19_mutate),
+                _k19_check, _k19_mutate,
+                rule="Do not apply one date convention to a file that carries two; parse the data "
+                     "block only, and never read a header field as an observation."),
     KnownAnswer("K20", "a one-signed departure from a co-located reference",
                 "biofouling: monotone and accelerating until a cleaning event resets it",
                 "qc/checks.py::drift", "qc.checks.drift",
                 "the drifting sensor is SUSPECT and the clean one is not",
-                _k20_check, lambda mp: _blind(mp, "drift")),
+                _k20_check, lambda mp: _blind(mp, "drift"),
+                rule="A monotone, one-signed departure from a co-located reference is drift, not "
+                     "weather; a trend test alone misses the signature — compare against the "
+                     "reference."),
     KnownAnswer("K21", "a headline computed from a record set nobody cached",
                 "40,003 beside 42,040 in one table; the snapshot behind it was never persisted",
                 "findings-log.md §4 trap 11", "invariant",
                 "the unreproducible rows are marked as a snapshot, not left to read as arithmetic",
-                _k21_check, _k21_mutate),
+                _k21_check, _k21_mutate,
+                rule="A number is real only if the record set behind it was persisted; mark an "
+                     "unreproducible figure as a snapshot, never leave it to read as arithmetic "
+                     "anyone can redo."),
 )
 
 
