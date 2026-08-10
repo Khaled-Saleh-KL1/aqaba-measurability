@@ -1,0 +1,4 @@
+quantity,value,note
+agreement with NOAA's published DHW,−0.049 °C-weeks,"CI [−0.052, −0.047]"
+matched days,"15,096",n
+"⚠ earlier result, wrong MMM base",−0.489 °C-weeks,kept as the worked example

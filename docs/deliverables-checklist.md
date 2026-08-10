@@ -134,7 +134,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ### A-1 · Sea temperature, reef scale
 
-**Status 2026-08-09:** ✅ capability · ❌ artefact — `thermal.archive` + `gate_b34` + `pixel_noise` print every number; nothing writes `deliverables/sst/`
+**Status 2026-08-10:** ✅ **SHIPPED** `deliverables/sst/` — ⚠ carries an unresolved DISCREPANCY on the scene count
 - [ ] **Artefact:** `deliverables/sst/` — GeoTIFF stack (100 m, one per usable scene) + `sst_series.csv` + `sst_report.md`
 - [ ] **Contents:** per-scene temperature field over the gazetted Reserve; monthly and annual climatology; validation section
 - [ ] **Numbers it must carry:** 1.386 K absolute (n = 18, 12 independent casts) · **0.112 K per-pixel spatial** · ETM+ harmonised **+0.811 K** onto TIRS · coverage per month · 1984–2026
@@ -145,7 +145,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ### A-2 · Degree Heating Weeks
 
-**Status 2026-08-09:** ✅ capability · ❌ artefact — the validation number is command-backed; no `dhw_series.csv` exists
+**Status 2026-08-10:** ✅ **SHIPPED** `deliverables/dhw/`
 - [ ] **Artefact:** `deliverables/dhw/dhw_series.csv` + `dhw_validation.md`
 - [ ] **Contents:** DHW time series; the validation against NOAA's published product; the MMM baseline used and why
 - [ ] **Numbers:** agreement **−0.049 °C-weeks [−0.052, −0.047], n = 15,096** · the earlier −0.489 on the wrong base, kept as the worked example
@@ -184,7 +184,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ### A-5 · Coastal change chronology
 
-**Status 2026-08-09:** ✅ capability · ❌ artefact — `coastal.gate_d1`/`gate_d2` print the chronology and the 33.00 km feasibility bound; nothing assembles them
+**Status 2026-08-10:** ✅ **SHIPPED** `deliverables/coastal/`
 - [ ] **Artefact:** `deliverables/coastal/` — annual change rasters + `coastal_chronology.csv` + `coastal_report.md`
 - [ ] **Contents:** converted area per year 1984–2026; the flip-flop noise floor; the inland control; the before-after site results
 - [ ] **Numbers:** **1.051 km² converted against a 0.134 km² floor = 7.9×** · coastal surface change 23.3% vs a 2.9% inland control · monotone since 1988 · before-after **1.96×, 2.32×, 4.64×**
@@ -196,7 +196,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ### A-6 · Chlorophyll nowcast, 7 days
 
-**Status 2026-08-09:** ✅ capability · ❌ artefact — skill and calibration are command-backed; **there is no operational daily output** and no `nowcast_today.json`
+**Status 2026-08-10:** 🟡 **SPLIT** — **A-6a SHIPPED** `deliverables/nowcast/nowcast_validation.md`; **A-6b (nowcast_today.json) DEFERRED** to the infrastructure track as a run loop, not a document
 - [ ] **Artefact:** `deliverables/nowcast/` — `nowcast_today.json` (operational) + `nowcast_validation.md` + the verification log schema
 - [ ] **Contents:** value · percentile for the season · calibrated interval · **basis label on every single day**
 - [ ] **Numbers:** skill **+0.270 → +0.085** by lead · year-blocked CIs [+0.175, +0.352] and [+0.031, +0.125] · 21/24 and 19/24 years positive · blind days **3.3%** · intervals empirically calibrated 80%→~78%, 95%→~95%
@@ -209,7 +209,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ### A-7 · Desalination discharge — thermal baseline
 
-**Status 2026-08-09:** ❌ capability · ❌ artefact — ⚠ **the only item with no analysis behind it.** No discharge, brine or plume code exists and `NUMBERS.md` has no row for it; the 0.112 K is A-1's number reused. Treat this as a proposal, not a deliverable in progress
+**Status 2026-08-10:** ⚠ **SHIPPED AS A PROPOSAL** `deliverables/discharge/` — no discharge analysis exists, no `NUMBERS.md` row, and it cannot become a baseline until the outfall location is defined (owner action)
 - [ ] **Artefact:** `deliverables/discharge/` — pre-discharge baseline rasters + `discharge_baseline.md` + a monitoring protocol
 - [ ] **Contents:** thermal field over the discharge zone before the plant operates; detection limit; monitoring cadence; what a plume would look like
 - [ ] **Numbers:** **0.112 K** per-pixel precision against a plume typically 1–3 °C above ambient · coverage per month · summer 100% observable
@@ -225,7 +225,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ### B-8/9 · Marine heatwaves — where and when
 
-**Status 2026-08-09:** ✅ capability · ❌ artefact — `thermal.heatwaves` and `mhw_analysis` produce both halves; nothing writes the pair
+**Status 2026-08-10:** ✅ **SHIPPED** `deliverables/mhw/`
 - [ ] **Artefact:** `deliverables/mhw/` — `mhw_events.csv` (temporal, ingested) + spatial anomaly rasters (originated) + `mhw_report.md`
 - [ ] **Contents:** the event catalogue with dates and intensities; the spatial field at 100 m; an explicit statement of which half came from where
 - [ ] **Numbers — temporal, from CRW:** 104 events · 2,296 MHW days · longest **203 d from 2020-08-24** · most intense **3.70 K on 2024-08-28** · Moderate 65 / Strong 32 / Severe 6 / **Extreme 1**
@@ -241,7 +241,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ### C-10 · Salinity, historical
 
-**Status 2026-08-09:** ✅ capability · ❌ artefact — the 509 casts are held and loadable via `sources.nmp`; no series extracted to `deliverables/`
+**Status 2026-08-10:** ✅ **SHIPPED** `deliverables/salinity/`
 - [ ] **Artefact:** `deliverables/salinity/salinity_series.csv` + a one-page note
 - [ ] **Contents:** salinity from your own 509 CTD casts, 2004–2018, by station and depth
 - [ ] **⚠ The correction to state:** this was filed under "satellite cannot do this" without anyone asking whether we already held it. We do
@@ -251,7 +251,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ### C-11 · Water clarity, historical
 
-**Status 2026-08-09:** ✅ capability · ❌ artefact — `light.gate_a1` prints all of it (over **1,194**, not 1,223 — see the corrected row below)
+**Status 2026-08-10:** ✅ **SHIPPED** `deliverables/clarity/` — ⛔ the clearing trend is RETIRED; the record is a sawtooth
 - [ ] **Artefact:** `deliverables/clarity/secchi_series.csv` + `clarity_trend.md`
 - [ ] **Numbers:** **1,194 readings** analysed, 8 stations, 15 years · median 24.0 m · IQR 6.0 m = 25% of median · ⛔ **no clearing trend is demonstrated** — the retired +0.25 m/yr was never computed by any command; the pooled fit is **+0.066 m/yr** and the record **resets −1.97 m** at the 2011 observer boundary, against within-era slopes of +0.287 and +0.239 — `python -m aqaba_chl.light.gate_a1`
 - [ ] **⚠ Quote the analysed count, not the raw one.** The NMP record holds **1,223** `Sechi_depth(m)` values; **29 are exactly 0.0 m sentinels and are excluded**, so every statistic above is over **1,194**. 1,223 − 29 = 1,194. Stating 1,223 beside a median computed on 1,194 is a record count doing duty as a sample size — the same class of error as quoting an occurrence count as a species count
@@ -260,7 +260,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ### C-12 · Tide stage at overpass
 
-**Status 2026-08-09:** ✅ capability · 🟡 **artefact exists at the wrong address** — `data/processed/overpass_tide.csv`, 3,372 rows, produced by `sources.tides --write`. Move or copy it under `deliverables/tides/` and write the one-page note; this is the cheapest remaining item on the list
+**Status 2026-08-10:** ✅ **SHIPPED** `deliverables/tides/`
 - [ ] **Artefact:** `deliverables/tides/overpass_tide.csv`
 - [ ] **Contents:** predicted tide height and phase at every Landsat and Sentinel-2 overpass timestamp
 - [ ] **Numbers:** 3,372 overpasses stamped · EOT20 · **11.1 km extrapolation reach, justified by measurement** — M2 spreads 0.78 cm and 1.0 min across the gulf head
@@ -270,7 +270,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ### C-13 · Air–sea flux climatology
 
-**Status 2026-08-09:** ✅ capability · ❌ artefact — ERA5 is ingested and the fitness caveat is documented; no climatology assembled
+**Status 2026-08-10:** ✅ **SHIPPED** `deliverables/flux/`
 - [ ] **Artefact:** `deliverables/flux/flux_climatology.csv` + monthly summary
 - [ ] **Contents:** net surface heat flux and components, wind, radiation, evaporation
 - [ ] **⚠ Fitness caveat, not a flag caveat:** ERA5 flags CLEAN and **every cell over this water is part land**. Well-behaved and wrong for fine coastal work — state both
@@ -278,7 +278,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ### C-14 · Biodiversity inventory
 
-**Status 2026-08-10:** ✅ capability **UNBLOCKED** · ❌ artefact — `python -m aqaba_chl.sources.water --experiment` prints the whole comparison and **F4 renders**. ⚠⚠ The block was never the missing field: `mask_resolution_experiment` ignored `classify`'s `inside_fine_footprint` and **edge-clamped** the ~5% of records outside the 20 m composite, which is why a rerun looked irreproducible. Fixed; the published `566` returns **exactly**. The artefact itself is still unwritten
+**Status 2026-08-10:** ✅ **SHIPPED** `deliverables/biodiversity/` — bracket 1,057–1,629 north stretch
 - [ ] **Artefact:** `deliverables/biodiversity/species_inventory.csv` + `inventory_note.md`
 - [ ] **Numbers:** **1,057–1,629 species over the north stretch — a bracket whose two ends come from two different ROUTES, not two masks, and now from the same box.** ⚠ **Upper, taxonomic: 1,629** of 1,641 species-rank taxa carry OBIS's own `is_marine` flag (99.3%). **Lower, geometric: 1,057** species in water under the **20 m** Sentinel-2 NDWI mask. Both from `python -m aqaba_chl.sources.water --experiment`, over the identical 39,930 records. ⚠ The gulf-wide taxonomic count (**2,225 of 2,237 = 99.5%**, scope `GULF`) is a *different* claim and is no longer a bracket end. The 1.8 km ETOPO mask is **not** an end either; it returns the banned 566 and sits outside
 - [ ] **⛔ The 566 figure must never be quoted anywhere.** It is what the **1.8 km ETOPO** clip returns, and the coarse clip deletes 22,145 reef-fish records — the ecosystem it was meant to isolate. ⚠ Do not let it re-enter as a bracket end: an earlier draft of this row credited 1,061 to the 1.8 km mask and 2,225 to the 20 m one, which would have built the artefact on the banned number under a different name

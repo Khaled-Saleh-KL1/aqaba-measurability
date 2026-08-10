@@ -1,0 +1,8 @@
+quantity,value,source
+"converted area, 1984–2026",1.051 km²,`python -m aqaba_chl.coastal.gate_d1`
+flip-flop noise floor,0.134 km²,as above
+signal over floor,7.9×,as above
+coastal surface change,23.3%,as above
+inland control,2.9%,as above
+monotone since,1988,as above
+"before–after, three sites",1.96× · 2.32× · 4.64×,as above

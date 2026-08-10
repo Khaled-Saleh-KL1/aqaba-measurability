@@ -1,0 +1,4 @@
+route,species,scope
+"lower — geometric, in water on the 20 m mask","1,057",north stretch
+"upper — taxonomic, OBIS `is_marine` at species rank","1,629 of 1,641 (99.3%)",north stretch
+"gulf-wide taxonomic, reported separately","2,225 of 2,237 (99.5%)",`GULF` (GOA_FULL)

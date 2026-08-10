@@ -120,3 +120,19 @@ def table(rows: list[tuple], headers: tuple[str, ...]) -> str:
            "|" + "|".join("---" for _ in headers) + "|"]
     out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
     return "\n".join(out)
+
+
+def discrepancy(what: str, documented, printed, *, note: str = "") -> str:
+    """A visible, unresolved disagreement between a documented figure and what the command prints.
+
+    ⚠⚠ **AN UNRESOLVED DISCREPANCY THAT ANNOUNCES ITSELF IS SAFE TO SHIP; A SILENT ONE IS NOT.**
+    This exists so a batch can be delivered under time pressure without any artefact quietly
+    asserting a number its own command contradicts. It goes **on the artefact**, never in a note
+    beside it, because the artefact is what travels.
+
+    ⚠ It is not a resolution and must not read as one. Every use is a debt with a name on it.
+    """
+    line = (f"\n> ⚠ **DISCREPANCY — UNRESOLVED.** {what}: documented **{documented}**, "
+            f"this command prints **{printed}**. Not investigated; flagged rather than chased "
+            "under a delivery deadline. Do not quote either figure until it is resolved.")
+    return line + (f" {note}" if note else "") + "\n"
