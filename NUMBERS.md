@@ -572,7 +572,7 @@ artefact is the product."* Generated, never hand-written — [docs/qc/](docs/qc/
 | …carrying SUSPECT or FAIL values | **7 of 9** | — | as above |
 | QARTOD tests wired | **6 from `ioos_qc`** + **1 written here** (multi-variate, test 12) | — | `aqaba_chl/qc/qartod.py` |
 | Per-stream configurations | **13**, each with its thresholds and its deliberate omissions stated | — | as above |
-| Thermal archive, aggregate flags | **1,369 GOOD · 59 SUSPECT · 7 FAIL** of 1,435 scenes (4.60% flagged) | `GULF` | `python -m aqaba_chl.qc.report --stream thermal` |
+| Thermal archive, aggregate flags | **1,384 GOOD · 61 SUSPECT · 7 FAIL** of 1,452 scenes (4.68% flagged) — refreshed after the 2026-08-10 read-failure recovery | `GULF` | `python -m aqaba_chl.qc.report --stream thermal` |
 | Landsat − CoralTemp, **archive** series | **−0.070 K** [−0.152, +0.012], n = 313 — **agrees** | `RESERVE` cell | as above |
 | WOD surface temperatures failing gross range | **15 of 153** casts — XBT/MBT probe drops | `GULF` | `python -m aqaba_chl.qc.report --stream wod` |
 | PSMSL `-99999` sentinels in the raw files | **11**, station 1022 — dropped by the probe, **kept** by the QC loader on purpose | `GULF` | `python -m aqaba_chl.qc.report --stream psmsl` |

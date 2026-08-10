@@ -11,8 +11,6 @@
 **1,452 usable scenes**, 1984-04-15 → 2026-07-24, scene means over
 the registered open-water patch.
 
-> ⚠ **DISCREPANCY — UNRESOLVED.** usable scene count: documented **1,435**, this command prints **1,452**. Not investigated; flagged rather than chased under a delivery deadline. Do not quote either figure until it is resolved. The archive was re-run on 2026-08-10 to recover read failures; the census rows may not have moved with it.
-
 ## The two accuracies, and which one mapping uses
 
 | quantity | value | what it is for |

@@ -1,0 +1,10 @@
+priority,verdict,number,instrument,artefact
+"Sea temperature, reef scale",✅ DELIVERED,"0.112 K per-pixel · 1,452 scenes · 1984–2026","satellite — ours, 100 m",`deliverables/sst/`
+Tide stage at overpass,✅ DELIVERED,"3,372 acquisitions · −0.48 to +0.55 m",model (EOT20) — no gauge needed,`deliverables/tides/`
+Biodiversity baseline,✅ DELIVERED as a bounded inventory,"1,057–1,629 species, north stretch",archive (OBIS) — not a trend,`deliverables/biodiversity/`
+Coastal change,📈 CHRONOLOGY,1.051 km² converted vs a 0.134 km² floor = 7.9×,"satellite — 42 years, load-bearing",`deliverables/coastal/`
+Oil and surface films,⛔ CLOSED — mechanism,"the 2022 spill was 700 m², 143× below the SAR floor",drone survey · shore watch · vessel reporting,`deliverables/diagnostic/`
+Turbidity,⛔ CLOSED — mechanism,"signal 1.16–1.60× noise · August blind, 9.6 yr","in-water turbidity meter, a few hundred dollars",`deliverables/diagnostic/`
+Underwater light (Kd),⛔ CLOSED — mechanism,0.023–0.050 m⁻¹ against ±30–40% error — the error bar is the signal,PAR sensors · or the existing Secchi programme,`deliverables/diagnostic/`
+Benthic change,⛔ CLOSED — mechanism,11.2% per winter step · only 29.7% optically visible,higher-resolution imagery · in-water transects,`deliverables/diagnostic/`
+Thermal refugia,⛔ CLOSED — mechanism,land adjacency −0.578 K/100 m (p = 1.2e-22) over a 350 m reserve,in-water loggers — footprint must fit inside 350 m,`deliverables/diagnostic/`

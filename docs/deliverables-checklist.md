@@ -291,7 +291,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ### D-15 · Detection limits and the "no" answers
 
-**Status 2026-08-09:** ✅ capability · ❌ artefact — all five closed variables and both impossibilities are command-backed in `NUMBERS.md`; the report itself is unwritten
+**Status 2026-08-10:** ✅ **SHIPPED** `deliverables/diagnostic/measurability_report.md` — five closed variables, the two physical impossibilities, and the methods section using refugia as the worked example
 - [ ] **Artefact:** `deliverables/diagnostic/measurability_report.md` — one page per variable, plus a summary table
 - [ ] **Structure per variable:** the question · what was tested · the number · the mechanism · **the instrument that would work instead, with an approximate cost**
 - [ ] **The five closed variables and their numbers:**
@@ -309,17 +309,17 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 ## 6. Bundle artefacts — things that combine the above
 
-- [ ] **BUN-1 · The nine-priority scorecard**
+- [x] **BUN-1 · The nine-priority scorecard** — ✅ **SHIPPED** `deliverables/scorecard/nine_priorities.md`: 3 delivered · 1 chronology · 5 closed with a measured mechanism
   One page. Jordan's nine, current verdict, the number, and the instrument if not from space. Three delivered, one chronology, five closed with a mechanism.
   *Audience: ASEZA, the 2027–2030 management plan.*
 
-- [ ] **BUN-2 · The silent-failure record**
+- [x] **BUN-2 · The silent-failure record** — ✅ **SHIPPED** `deliverables/record/silent-failures.md`, 22 catches
   Twenty-one catches across five external products and this project's own code, four times. Each with what it looked like, how it was caught, and the general rule extracted.
   *This is the credibility artefact. Nothing else you own does this job.*
 
 - [x] **BUN-3 · The source inventory** — ✅ **DONE** as [`docs/source-inventory.md`](source-inventory.md): 14 rows — URL, access method, span, in-box record count, tier, and what each unlocks. Not under `deliverables/`, but it is a thing a person can open
 
-- [ ] **BUN-4 · The pre-registration archive**
+- [x] **BUN-4 · The pre-registration archive** — ✅ **SHIPPED** `deliverables/preregistrations/`: 6 registrations, 4 kills, 1 reversal, nothing edited
   Every registration, timestamped, with its outcome. Four hypotheses killed, one kill reversed, two nulls that a post-hoc reading would have published as findings.
   *This is what makes every other number believable.*
 

@@ -25,7 +25,10 @@ from . import Artefact, discrepancy, table, write
 
 SRC = config.PROCESSED / "thermal_archive_series.csv"
 COMMAND = "python -m aqaba_chl.deliverables.sst --write"
-DOC_SCENES = 1435          #: NUMBERS.md, registered criteria
+#: NUMBERS.md §"Usable scenes, registered criteria". ⚠ Kept as a cross-check, not as the source:
+#: if the archive is re-run and this is not updated with it, the artefact must SAY so rather than
+#: quietly print a different number. It was 1,435 before the 2026-08-10 read-failure recovery.
+DOC_SCENES = 1452
 
 
 def build() -> tuple[str, pd.DataFrame]:
