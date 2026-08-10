@@ -1,14 +1,14 @@
 # Measurement reliability — Copernicus CORA / Argo
 
 > **Status:** GENERATED — do not hand-edit; fix the loader or the config and re-run  
-> **Last verified:** 2026-08-09, by `python -m aqaba_chl.qc.report --write`  
+> **Last verified:** 2026-08-10, by `python -m aqaba_chl.qc.report --write`  
 > **Owns:** whether this stream's values can be trusted, and which tests were not run  
 > **Does not own:** what the stream *is* ([../source-inventory.md](../source-inventory.md)) · what may be claimed from it ([../gate1-new-variables.md](../gate1-new-variables.md)) · our own results ([../../RESULTS.md](../../RESULTS.md))  
 > **Read when:** before consuming this stream in any gate, and before quoting a number derived from it
 
 ## ⬛ NO SERIES — and that is the finding, not a gap in this report
 
-> ZERO floats inside the box, measured — see the argo probe's inventory row. An empty box is a Gate 1 ANSWER, not a missing stream, and there is nothing to flag in zero profiles.
+> ZERO floats inside the box, measured — see the argo probe's inventory row. An empty box is a Gate 1 ANSWER, not a missing stream, and there is nothing to flag in zero profiles. ⚠ CORA's own half is now measured too (2026-08-10) and agrees without being asked to: its objective analysis carries an analysed value in 0 of 32 grid cells over GOA_FULL across 786 months, while the same read returns 2,100 of 2,100 cells in the open Indian Ocean. The gulf is narrower than the product's longitude spacing.
 
 | | |
 | --- | --- |

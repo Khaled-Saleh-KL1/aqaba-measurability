@@ -22,11 +22,12 @@
 > §0) · **B-4 and B-5 credentials held and verified 2026-08-09**. Only **B-2** remains: **67
 > unrecovered read failures** (`NUMBERS.md` §"1,909 / ETM+ 583 / TIRS 532").
 >
-> ⚠⚠ **A held credential is not a measured row, and the two must not be conflated.** B-4 and B-5
-> cleared the *blocker*; both probes still land on **unwritten code**. GFW reports `ERROR` with the
-> token present, and CORA has no code path at all. **Neither coverage number exists yet** — and
-> `UNKNOWN because nobody has written the query` is a different kind of absent from `UNKNOWN because
-> nobody has a login`, which is the distinction §0 bans collapsing.
+> ✅ **Both queries are now written and both rows are measured (2026-08-10)** — GFW at 4,373,198
+> AIS presence hours over 2012–2026, and CORA at 0 of 32 analysed cells with two controls proving
+> the read. ⚠ **Neither product yields a per-value series**, so both remain `NO SERIES` on their
+> reliability pages for a reason that is now about product SHAPE rather than about a missing login.
+> That distinction is the one §0 bans collapsing, and it is why the pages were rewritten rather
+> than merely re-run.
 >
 > ⚠ **A-7 is the weakest item here and the box count hides it.** It has no discharge-specific code,
 > no brine or plume work, and no row in `NUMBERS.md`; its one number (0.112 K) is borrowed whole
@@ -82,18 +83,26 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
   Stored in the gitignored `.env` as `GFW_API_TOKEN`. Proven authenticating, not just present:
   the same endpoint returns **HTTP 401 without it and 422 with it**, and a real vessel query
   returns **HTTP 200** — Jordanian-flagged tug `AQABA`, 1,873,212 AIS messages, 2012 → 2026.
-  ⚠ **The blocker is cleared; the work is not.** `sources/gfw.py`'s authenticated branch is
-  `[untested]` and unwritten — it calls `head_ok()` **without** the token, so its HTTP 401 was
-  never evidence about the token. The probe now reports `ERROR`, *"this probe's authenticated path
-  is unwritten"*. **Coverage is still UNKNOWN and must not be reported until the 4wings report call
-  exists.**
+  ✅ **The query is written and coverage is MEASURED (2026-08-10).** `python -m aqaba_chl.sources.gfw`
+  now runs an authenticated 4wings report over `GOA_FULL`, one request per calendar year, cached:
+  **4,373,198 AIS presence hours, 2012–2026, 100 flag states, 108 cells at 0.1°.** Variable K is
+  unblocked. ⚠ **Fishing effort over the same box and years is 1,455 hours** — a factor of ~3,000 —
+  so quoting fishing effort as vessel traffic would understate a commercial port by orders of
+  magnitude, and the probe states both. ⚠ **No vessel count is reported**: `vesselIDs` is per
+  cell-and-flag, so a ship crossing four cells appears four times and summing it counts one ship as
+  four. **Hours are the measurement**; `n_records` is deliberately empty, as with ERA5.
 
 - [x] **B-5 · Copernicus Marine account** — ✅ **HELD 2026-08-09.**
-  `copernicusmarine login` written to `$HOME/.copernicusmarine/`; `--check-credentials-valid`
-  returns *valid*. ⚠ **CORA's row is still unevidenced**, because `sources/argo.py` has **no CORA
-  code path at all** — it measures the Argo GDAC index directly (no account needed) and reports
-  CORA's access state separately, which is why it still prints *"CORA was NOT checked"*. The
-  account makes the check possible; nothing performs it yet.
+  `copernicusmarine login` written to `$HOME/.copernicusmarine/`. ✅ **CORA's row is now measured
+  (2026-08-10), and the answer is a finding.** Its objective analysis carries an analysed value in
+  **0 of 32 grid cells over `GOA_FULL` across 786 months** — the gulf is narrower than the
+  product's longitude spacing, which resolves the box with **2 longitude cells**. ⚠ **Two controls
+  prove the read rather than the absence**: 648 of 4,500 cells in the Red Sea proper and **2,100 of
+  2,100 in the open Indian Ocean**. Where CORA does analyse nearby, `TEMP_PCTVAR` sits at **100%**
+  of background variance — no observation constrains it — against 90% in open ocean.
+  ⚠ **CORA's discrete observations were NOT counted, and the row says so:** that product is
+  **1,080,117 files / 177.39 GB**, `original-files` only, with no subsettable service and no
+  spatial index. Counting in-box observations from it is an ingest, not a Gate 1 probe.
 
 - [x] **B-6 · Known-answer regression suite** — ✅ **BUILT 2026-08-09.**
   [`aqaba_chl/qc/known_answers.py`](../aqaba_chl/qc/known_answers.py) holds the catalogue as **21

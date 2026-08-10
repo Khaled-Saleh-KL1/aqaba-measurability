@@ -1,7 +1,7 @@
 # Measurement-reliability reports — one page per stream
 
 > **Status:** GENERATED — do not hand-edit; fix the loader or the config and re-run  
-> **Last verified:** 2026-08-09, by `python -m aqaba_chl.qc.report --write`  
+> **Last verified:** 2026-08-10, by `python -m aqaba_chl.qc.report --write`  
 > **Owns:** the index of every stream this project quality-controls, and its headline  
 > **Does not own:** what each source *is* ([../source-inventory.md](../source-inventory.md)) · the QC layer's design ([`aqaba_chl/qc/__init__.py`](../../aqaba_chl/qc/__init__.py))  
 > **Read when:** choosing a stream to build on, or asked whether one can be trusted
@@ -33,7 +33,7 @@ regression suite nobody has tested — which is how four defects lived here in t
 
 | Stream | Role | Headline | Span | Values | Licence |
 | --- | --- | --- | --- | ---: | --- |
-| [Landsat thermal archive (ours)](thermal_landsat.md) | `originate` | ❌ FAILING VALUES PRESENT | 1984-04-15 → 2026-07-24 | 1,435 | OURS — the scenes are USGS public domain; the series is this |
+| [Landsat thermal archive (ours)](thermal_landsat.md) | `originate` | ❌ FAILING VALUES PRESENT | 1984-04-15 → 2026-07-24 | 1,452 | OURS — the scenes are USGS public domain; the series is this |
 | [NOAA CRW — Gulf of Aqaba virtual station](crw_virtual_station.md) | `ingest+add` | ⚠️ SUSPECT VALUES PRESENT | 1985-01-01 → 2026-08-06 | 91,158 | ⚠️ VERIFIED_MIXED — 1985-2002 is Met Office OSTIA, academic  |
 | [NOAA CRW — CoralTemp 5 km grid at the Reserve cell](crw_gridded.md) | `ingest+add` | ⚠️ SUSPECT VALUES PRESENT | 1985-04-01 → 2026-08-06 | 60,384 | ⚠️ VERIFIED_MIXED — as the virtual station: OSTIA before 200 |
 | [PSMSL tide gauges](psmsl.md) | `ingest+add` | ❌ FAILING VALUES PRESENT | 1962-01-16 → 2019-12-17 | 275 | ❓ UNVERIFIED — no licence text was found anywhere on psmsl.o |

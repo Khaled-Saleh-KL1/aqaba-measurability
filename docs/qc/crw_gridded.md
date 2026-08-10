@@ -1,7 +1,7 @@
 # Measurement reliability — NOAA CRW — CoralTemp 5 km grid at the Reserve cell
 
 > **Status:** GENERATED — do not hand-edit; fix the loader or the config and re-run  
-> **Last verified:** 2026-08-09, by `python -m aqaba_chl.qc.report --write`  
+> **Last verified:** 2026-08-10, by `python -m aqaba_chl.qc.report --write`  
 > **Owns:** whether this stream's values can be trusted, and which tests were not run  
 > **Does not own:** what the stream *is* ([../source-inventory.md](../source-inventory.md)) · what may be claimed from it ([../gate1-new-variables.md](../gate1-new-variables.md)) · our own results ([../../RESULTS.md](../../RESULTS.md))  
 > **Read when:** before consuming this stream in any gate, and before quoting a number derived from it

@@ -67,6 +67,16 @@ told its four summary keys are frozen. You may read the module; do not edit it.
 ⚠ **`docs/qc/*.md` are generated.** Every page says *"GENERATED — do not hand-edit; fix the loader
 or the config and re-run."* Change the renderer, then re-run the command.
 
+⚠ **`streams.py` moved under you on 2026-08-10 — branch off current `main`, not off yesterday's.**
+Two `load=_blocked(...)` reason strings were rewritten because they had started to lie: `gfw` said
+*"no GFW API token is held"* when one is now held and the probe measures **4,373,198 AIS presence
+hours**, and `cora_argo` gained CORA's own measured half. **Both streams are still `NO SERIES`** —
+the reason changed, not the verdict, and the new reason is about product *shape* (4wings returns
+hours aggregated over cell, flag and window, so there is no per-value series for QARTOD to screen).
+⚠ **That distinction is worth reading before you write their fitness verdicts**: "no credential" and
+"no per-value series for this product shape" are different kinds of absent, and these two rows are
+the clearest examples in the file of the thing your field exists to carry.
+
 ## Exactly what to do
 
 1. Branch: `git checkout -b feat/fitness-verdict`.

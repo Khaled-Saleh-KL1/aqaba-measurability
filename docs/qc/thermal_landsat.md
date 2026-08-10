@@ -1,7 +1,7 @@
 # Measurement reliability — Landsat thermal archive (ours)
 
 > **Status:** GENERATED — do not hand-edit; fix the loader or the config and re-run  
-> **Last verified:** 2026-08-09, by `python -m aqaba_chl.qc.report --write`  
+> **Last verified:** 2026-08-10, by `python -m aqaba_chl.qc.report --write`  
 > **Owns:** whether this stream's values can be trusted, and which tests were not run  
 > **Does not own:** what the stream *is* ([../source-inventory.md](../source-inventory.md)) · what may be claimed from it ([../gate1-new-variables.md](../gate1-new-variables.md)) · our own results ([../../RESULTS.md](../../RESULTS.md))  
 > **Read when:** before consuming this stream in any gate, and before quoting a number derived from it
@@ -15,16 +15,16 @@
 | **Licence** | OURS — the scenes are USGS public domain; the series is this project's |
 | **Provenance** | `python -m aqaba_chl.thermal.archive` |
 | **Span** | 1984-04-15 → 2026-07-24 |
-| **Values screened** | 1,435 across 1 variable(s) |
+| **Values screened** | 1,452 across 1 variable(s) |
 
 ## What is actually held
 
 | Measured | Value |
 | --- | --- |
-| scenes | 1,435 |
-| instruments | tm 770, tirs 569, etm+ 96 |
+| scenes | 1,452 |
+| instruments | tm 783, tirs 572, etm+ 97 |
 | aggregation | 120 m (the coarsest instrument in the archive), NOT the 30 m grid |
-| buffer rule | NON_WATER (registered). The alternative LAND rule holds 1,909 scenes against this run's 1,435 — see aqaba_chl.thermal.archive.DistanceFrom |
+| buffer rule | NON_WATER (registered). The alternative LAND rule holds 1,972 scenes against this run's 1,452 — see aqaba_chl.thermal.archive.DistanceFrom |
 
 ## 1 · QARTOD — the community tests, per value
 
@@ -36,13 +36,13 @@ page worth arguing with.
 
 | Test | ✅ GOOD | · NOT_EVALUATED | ⚠️ SUSPECT | ❌ FAIL | ␀ MISSING | 
 | --- | ---: | ---: | ---: | ---: | ---: |
-| gross_range | 1,422 | · | 11 | 2 | · |
-| spike | 1,374 | 2 | 53 | 6 | · |
-| flat_line | 1,435 | · | · | · | · |
-| climatology | 1,418 | · | 13 | 4 | · |
-| **aggregate** | 1,369 | · | 59 | 7 | · |
+| gross_range | 1,439 | · | 11 | 2 | · |
+| spike | 1,389 | 2 | 55 | 6 | · |
+| flat_line | 1,452 | · | · | · | · |
+| climatology | 1,435 | · | 13 | 4 | · |
+| **aggregate** | 1,384 | · | 61 | 7 | · |
 
-66 of 1,435 values (4.60%) carry a SUSPECT or worse aggregate flag.
+68 of 1,452 values (4.68%) carry a SUSPECT or worse aggregate flag.
 
 | Test | Configured | Reason |
 | --- | --- | --- |
@@ -67,13 +67,13 @@ page worth arguing with.
 ⚠ **`ioos_qc` does not ship this test.** The implementation is ours, written to the
 QARTOD manual's description, and it is labelled as ours everywhere it appears.
 
-**213 excursions in sea_surface_temperature over 834 shared timestamps; 142 corroborated by CoralTemp 5 km SST, 71 unexplained — the unexplained ones are what a human should look at**
+**219 excursions in sea_surface_temperature over 841 shared timestamps; 145 corroborated by CoralTemp 5 km SST, 74 unexplained — the unexplained ones are what a human should look at**
 
 | Flag | Values |
 | --- | ---: |
-| GOOD | 762 |
+| GOOD | 766 |
 | NOT_EVALUATED | 1 |
-| SUSPECT | 71 |
+| SUSPECT | 74 |
 
 ## 2 · The project checks — the ones no library ships
 
@@ -82,8 +82,8 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 | Check | Outcome | Verdict |
 | --- | --- | --- |
-| [`era_step`](#era-step) | ⚠️ SUSPECT | 2 boundary/ies × 2 statistics — tm → etm+: step (median) -0.970 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ etm+ → tirs: step (median) -0.684 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact |
-| [`two_routes`](#two-routes) | ✅ GOOD | Landsat 120 m anomaly (1985-04-01→2026-07-24 baseline) − CoralTemp 5 km anomaly (same baseline window) = -0.0546 [-0.2098, +0.1005], n=834  — agrees |
+| [`era_step`](#era-step) | ⚠️ SUSPECT | 2 boundary/ies × 2 statistics — tm → etm+: step (median) -0.975 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ etm+ → tirs: step (median) -0.692 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact |
+| [`two_routes`](#two-routes) | ✅ GOOD | Landsat 120 m anomaly (1985-04-01→2026-07-24 baseline) − CoralTemp 5 km anomaly (same baseline window) = -0.0500 [-0.2040, +0.1040], n=841  — agrees |
 | [`sentinel`](#sentinel) | ✅ GOOD | sea_surface_temperature: no sentinel values found |
 | [`grid_vs_instrument`](#grid-vs-instrument) | ❌ FAIL | grid 30 m is finer than the 100 m instrument — a pixel count on this grid overstates by 11.1x |
 | [`declared_crs`](#declared-crs) | n/a | verified elsewhere — the reserve polygon's CRS is checked in aqaba_chl.benthic.reserve, and the scenes carry a UTM CRS read from the file rather than declared in a document |
@@ -93,26 +93,26 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 *Why this check exists:* NMP fluorometer: two undisclosed breaks, one rolling out station by station over eleven months. A step alone is not an artefact; a step with no within-era slope is.
 
-**⚠️ SUSPECT** — 2 boundary/ies × 2 statistics — tm → etm+: step (median) -0.970 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ etm+ → tirs: step (median) -0.684 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact
+**⚠️ SUSPECT** — 2 boundary/ies × 2 statistics — tm → etm+: step (median) -0.975 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ etm+ → tirs: step (median) -0.692 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact
 
 - **eras** — instrument (TM / ETM+ / TIRS) — the boundary Variable G accumulates across. ⚠ The DEFINITIVE treatment is `python -m aqaba_chl.qc.cross_sensor`, which also restricts each pair to its operating-period intersection and blocks by month and path/row; this page runs the plain adjacent-pair check
 - **variable** — sea_surface_temperature
 - **scored on** — anomalies
-- **tm → etm+ [mean]** — ⚠️ step (mean) -0.882 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-1.077, -0.6477]
-- **tm → etm+ [median]** — ⚠️ step (median) -0.970 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-1.193, -0.8301]
-- **etm+ → tirs [mean]** — ⚠️ step (mean) -0.851 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-1.014, -0.6905]
-- **etm+ → tirs [median]** — ⚠️ step (median) -0.684 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.8146, -0.4924]
+- **tm → etm+ [mean]** — ⚠️ step (mean) -0.887 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-1.083, -0.6557]
+- **tm → etm+ [median]** — ⚠️ step (median) -0.975 between tm and etm+, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-1.194, -0.8315]
+- **etm+ → tirs [mean]** — ⚠️ step (mean) -0.858 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-1.017, -0.6974]
+- **etm+ → tirs [median]** — ⚠️ step (median) -0.692 between etm+ and tirs, but a within-era slope exists — consistent with a trend, NOT established as an artefact  ·  95% CI [-0.8211, -0.4969]
 
 #### two_routes
 
 *Why this check exists:* Kd matchups projected at 54 from a proxy product, actually 12 on the real one.
 
-**✅ GOOD** — Landsat 120 m anomaly (1985-04-01→2026-07-24 baseline) − CoralTemp 5 km anomaly (same baseline window) = -0.0546 [-0.2098, +0.1005], n=834  — agrees
+**✅ GOOD** — Landsat 120 m anomaly (1985-04-01→2026-07-24 baseline) − CoralTemp 5 km anomaly (same baseline window) = -0.0500 [-0.2040, +0.1040], n=841  — agrees
 
-- **n** — 834
-- **bias** — -0.05464493793636395
-- **ci** — (-0.20977989559106391, 0.10049001971833603)
-- **rmse** — 2.285074252744319
+- **n** — 841
+- **bias** — -0.04997957119457861
+- **ci** — (-0.20399951637638203, 0.10404037398722482)
+- **rmse** — 2.278059607906171
 
 #### sentinel
 
