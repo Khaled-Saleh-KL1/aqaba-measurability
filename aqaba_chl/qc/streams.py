@@ -85,6 +85,58 @@ class StreamData:
     caveats: list[str] = field(default_factory=list)
 
 
+#: The four kinds of absence this project distinguishes. ⚠ ``no credential`` and ``genuinely
+#: empty`` imply different next actions — one is an owner action, the other is a Gate 1 answer —
+#: so a stream with no fitness answer names WHICH kind it is rather than going blank.
+ABSENCE_KINDS = ("no credential", "no time axis", "never ingested by decision", "genuinely empty")
+
+FIT, NOT_FIT, UNKNOWN = "FIT", "NOT FIT", "UNKNOWN"
+GRADES = (FIT, NOT_FIT, UNKNOWN)
+
+
+@dataclass(frozen=True, slots=True)
+class Fitness:
+    """Fit FOR WHAT — the verdict a clean flag table does not give you.
+
+    ⚠⚠ **A flag table is a statement about VALUES, not about fitness for a purpose.** ERA5 flags
+    CLEAN and every one of its cells over this water is part land: well-behaved, and wrong for
+    fine coastal work. The two verdicts are different objects, and collapsing them is banned by
+    ``docs/deliverables-checklist.md`` §0.
+
+    ⚠ **A verdict with no purpose attached is not a verdict, and a blank one reads as a pass.**
+    Both are refused in :meth:`__post_init__` rather than at render time, because the registry
+    below is the boundary: a stream added without an honest verdict has to fail on **import**,
+    where somebody notices, rather than ship a silent pass on a page.
+
+    The grade is its own field and not a prefix on the prose, on purpose.
+    :func:`aqaba_chl.qc.report.render_summary` publishes the flag-clean-but-unfit count, and a
+    headline number recovered by parsing the front of a sentence is the exact shape of silent
+    failure this layer exists to catch.
+    """
+
+    grade: str             #: one of :data:`GRADES`
+    purpose: str           #: fit for WHAT — the claim this project's deliverables need from it
+    because: str           #: one line, drawn from the stream's own caveats
+    absence: str = ""      #: one of :data:`ABSENCE_KINDS`; required when the grade is UNKNOWN
+
+    def __post_init__(self) -> None:
+        if self.grade not in GRADES:
+            raise ValueError(f"fitness grade {self.grade!r} is not one of {GRADES}")
+        if not self.purpose.strip():
+            raise ValueError(f"a {self.grade} verdict with no purpose attached is not a verdict")
+        if not self.because.strip():
+            raise ValueError(f"a {self.grade} verdict for {self.purpose!r} carries no reason")
+        if (self.grade == UNKNOWN) != bool(self.absence):
+            raise ValueError(f"{UNKNOWN} needs one of {ABSENCE_KINDS}, and only {UNKNOWN} takes "
+                             f"one; got grade={self.grade!r} absence={self.absence!r}")
+        if self.absence and self.absence not in ABSENCE_KINDS:
+            raise ValueError(f"absence kind {self.absence!r} is not one of {ABSENCE_KINDS}")
+
+    def __str__(self) -> str:
+        return (f"{self.grade} for {self.purpose} — {self.because}"
+                + (f"  [absence: {self.absence}]" if self.absence else ""))
+
+
 @dataclass(slots=True)
 class Stream:
     """One page of the reliability report."""
@@ -96,6 +148,9 @@ class Stream:
     provenance: str                        # the command or path that produces it
     licence: str                           # the verdict, from sources.licences where one exists
     load: Callable[[], StreamData]
+    #: The verdict a clean flag table does not give. Required, so a stream cannot be registered
+    #: without one — see :class:`Fitness`.
+    fitness: Fitness
     #: ``(delivered_grid_m, instrument_footprint_m)`` where the product is resampled. None where
     #: the question does not arise — a tide gauge has no grid.
     grid_vs_instrument: tuple[float, float] | None = None
@@ -727,6 +782,11 @@ STREAMS: dict[str, Stream] = {
         provenance="python -m aqaba_chl.thermal.archive",
         licence="OURS — the scenes are USGS public domain; the series is this project's",
         load=_load_thermal,
+        fitness=Fitness(
+            FIT, "long-baseline thermal change over the registered open-water patch, 1984-2026",
+            "the one stream we originate, so nobody else's QC has seen it. ⚠ Scene means at 120 m "
+            "on an 8-16 day cadence with a year-wide 2012 gap — NOT a Reserve-polygon product and "
+            "NOT a daily series"),
         grid_vs_instrument=(30.0, 100.0),
         two_routes=_thermal_vs_crw,
         multi_variate=("sea_surface_temperature", _crw_sst_companion, 1.5, 0.5,
@@ -748,6 +808,11 @@ STREAMS: dict[str, Stream] = {
         licence="⚠️ VERIFIED_MIXED — 1985-2002 is Met Office OSTIA, academic research only. A "
                 "paid deliverable starts at 2002-06-01",
         load=_load_crw_vs,
+        fitness=Fitness(
+            NOT_FIT, "any Reserve-scoped or Jordanian-coast claim",
+            "a basin statistic wearing a place name — the polygon centre is 92 km from the "
+            "Reserve, and the series is a polygon MIN/MAX, not a mean. Fit for gulf-scale context "
+            "only, and differencing it against our Reserve mean is refused by design"),
         grid_vs_instrument=None,
         multi_variate=("sst_at_90th_hs", None, 0.0, 0.0, "hs_90th (the HotSpot field)"),
         not_applicable={
@@ -767,6 +832,12 @@ STREAMS: dict[str, Stream] = {
         provenance="python -m aqaba_chl.sources.crw  (year-chunk ERDDAP pulls)",
         licence="⚠️ VERIFIED_MIXED — as the virtual station: OSTIA before 2002-06-01",
         load=_load_crw_gridded,
+        fitness=Fitness(
+            NOT_FIT, "any Reserve-scale product",
+            "one 0.05° cell is ~27 km² against a 2.8 km² Reserve — 10x — and its EASTERN HALF IS "
+            "INLAND JORDAN. Night-only, so its absolute difference from our daytime record "
+            "measures the diurnal cycle. Fit for basin-scale context and cross-validation on "
+            "anomalies, never on absolutes"),
         grid_vs_instrument=(5000.0, 5000.0),
         multi_variate=("CRW_SST", None, 0.0, 0.0, "CRW_HOTSPOT"),
         not_applicable={
@@ -782,6 +853,11 @@ STREAMS: dict[str, Stream] = {
         licence="❓ UNVERIFIED — no licence text was found anywhere on psmsl.org. Do not rely on "
                 "it in a deliverable until someone reads the actual terms",
         load=_load_psmsl,
+        fitness=Fitness(
+            NOT_FIT, "the tide-stage covariate it was brought into this project for",
+            "MONTHLY MEANS — the tidal signal has been averaged out by construction. Metric "
+            "datum, so the gauges have no datum continuity and must not be spliced, and every "
+            "PSMSL holding in this gulf is at the Israeli end"),
         grid_vs_instrument=None,
         not_applicable={
             "grid_vs_instrument": "a point gauge has no grid",
@@ -800,6 +876,11 @@ STREAMS: dict[str, Stream] = {
         provenance="python -m aqaba_chl.sources.tides --write",
         licence="✅ VERIFIED_OPEN — CC-BY 4.0 (SEANOE), commercial use permitted with attribution",
         load=_load_tides,
+        fitness=Fitness(
+            FIT, "tide stage at each satellite acquisition instant, as a covariate",
+            "a MODEL OUTPUT and not a measurement, which is why it cannot drift, foul or lose a "
+            "calibration; the 11.1 km extrapolation to the nearest wet cell is justified by a "
+            "measured spatial-uniformity budget. ⚠ It carries no information about the real water"),
         grid_vs_instrument=(13900.0, 13900.0),
         not_applicable={
             "declared_crs": "lon/lat throughout; the extraction point is a measured 11.1 km from "
@@ -817,6 +898,14 @@ STREAMS: dict[str, Stream] = {
         provenance="python -m aqaba_chl.sources.era5  (pulls: ingest.era5)",
         licence="✅ VERIFIED_OPEN — Copernicus Licence, commercial use permitted with attribution",
         load=_load_era5,
+        # ⚠⚠ THE EXAMPLE §0 OF THE DELIVERABLES CHECKLIST USES. This stream's flag table is CLEAN
+        # and its fitness verdict is NOT FIT, and the two must be legible side by side without
+        # reading prose. If these ever agree, the field has stopped doing its job.
+        fitness=Fitness(
+            NOT_FIT, "anything describing the Reserve or fine coastal structure",
+            "EVERY ERA5 CELL OVER THIS WATER IS PART LAND — 0.25° = ~28 km over a gulf 5-25 km "
+            "wide. Fit only for the basin-scale flux and wind work it is used for, and the values "
+            "are hourly ACCUMULATIONS in J/m², a factor of 3600 from instantaneous W/m²"),
         grid_vs_instrument=(28000.0, 28000.0),
         not_applicable={
             "declared_crs": "regular lon/lat grid in the NetCDF, verified on read",
@@ -833,6 +922,11 @@ STREAMS: dict[str, Stream] = {
         licence="⚠️ VERIFIED_MIXED — 42.8% of in-box records sit in non-commercial or unstated "
                 "datasets. Filter on licence before any redistribution",
         load=_load_obis,
+        fitness=Fitness(
+            NOT_FIT, "any abundance, share or trend claim, and any Jordanian inventory",
+            "OCCURRENCE, NOT ABUNDANCE — a count trend is a survey-effort trend, and no QARTOD "
+            "flag can rescue that. The box spans four countries' waters with no per-record "
+            "spatial cut. Fit for a presence list, carrying its licence filter"),
         grid_vs_instrument=None,
         not_applicable={
             "grid_vs_instrument": "point occurrences have no grid. The analogous fault is "
@@ -852,6 +946,11 @@ STREAMS: dict[str, Stream] = {
         provenance="python -m aqaba_chl.sources.gbif  (records: sources.gbif.occurrences)",
         licence="⚠️ VERIFIED_MIXED — CC-BY 74.8%, CC-BY-NC 18.7%, CC0 6.5%, measured over the box",
         load=_load_gbif,
+        fitness=Fitness(
+            NOT_FIT, "any share or trend, and any use of the pull as a random sample",
+            "GBIF's search API refuses an offset past 100,000, so what is held is what the API "
+            "will hand over and NOT a sample of the 222,136 in-box records. Fit for coordinate "
+            "and date faults, and as the effort and land-contamination check on OBIS"),
         grid_vs_instrument=None,
         not_applicable={
             "grid_vs_instrument": "as OBIS",
@@ -867,6 +966,11 @@ STREAMS: dict[str, Stream] = {
         provenance="python -m aqaba_chl.sources.wod",
         licence="✅ VERIFIED_OPEN — US Government work, public domain",
         load=_load_wod,
+        fitness=Fitness(
+            NOT_FIT, "extending our own CTD record, or supplying the missing thermal matchups",
+            "ZERO CTD and ZERO Argo casts in this gulf, and XBT and MBT are falling probes whose "
+            "SHALLOWEST reading — precisely the value a satellite matchup would use — is their "
+            "least reliable. Fit as a historical cast inventory"),
         grid_vs_instrument=None,
         not_applicable={
             "grid_vs_instrument": "point casts have no grid",
@@ -886,6 +990,13 @@ STREAMS: dict[str, Stream] = {
         licence="❓ UNVERIFIED — open published data, downloaded openly. Cite as open regional "
                 "scientific data; imply no relationship with its operators",
         load=_load_nmp,
+        fitness=Fitness(
+            NOT_FIT, "any Jordanian or Reserve-scoped claim, and any use of the fluorometer "
+                     "before its era-split check has run",
+            "EILAT, NOT JORDAN, and the record carries at least two undisclosed fluorometer "
+            "breaks, one rolling out station by station over eleven months. Ten stations inside "
+            "6.4 x 6.6 km are not ten independent matchups. Fit as explicitly labelled regional "
+            "context"),
         grid_vs_instrument=None,
         not_applicable={
             "grid_vs_instrument": "point casts have no grid",
@@ -912,6 +1023,15 @@ STREAMS: dict[str, Stream] = {
                       "returns hours AGGREGATED over cell, flag and time window, not a per-value "
                       "series, so QARTOD has nothing to screen point by point. Coverage is "
                       "MEASURED; per-value reliability is undefined for this product shape."),
+        # ⚠ The absence kind moved with it: this stopped being `no credential` on 2026-08-10.
+        fitness=Fitness(
+            UNKNOWN, "Variable K's vessel-activity input",
+            "coverage is MEASURED, not unknown — 4,373,198 AIS presence hours over GOA_FULL, "
+            "2012-2026. What is missing is the time axis QARTOD needs: 4wings returns hours "
+            "AGGREGATED over cell, flag and window, so per-value reliability is undefined for "
+            "this product shape. ⚠ The licence (CC BY-NC on most API products) is still unsettled "
+            "and has to be settled before anything is built on it",
+            absence="no time axis"),
         inventory_row="gfw"),
 
     "glorys": Stream(
@@ -922,6 +1042,12 @@ STREAMS: dict[str, Stream] = {
         load=_blocked("held on disk as a mixed-layer-depth extract only, not as a surface series. "
                       "At 1/12° (~8 km) over a gulf 5-25 km wide it is boundary and context "
                       "only, so no reserve-scale stream is derivable from it and none is built."),
+        fitness=Fitness(
+            UNKNOWN, "any reserve-scale surface series",
+            "held only as a mixed-layer-depth extract, and at 1/12° (~8 km) over a gulf 5-25 km "
+            "wide no surface stream was built from it — a decision, not an outage. Its "
+            "reliability is untested because there is nothing on disk to test",
+            absence="never ingested by decision"),
         inventory_row="glorys"),
 
     "allen_coral_atlas": Stream(
@@ -933,6 +1059,12 @@ STREAMS: dict[str, Stream] = {
         load=_blocked("A SNAPSHOT, NOT A TIME SERIES. QARTOD screens values through time and "
                       "there is no time axis here. What this product needs instead is the "
                       "coverage audit already written up in docs/seagrass-mapping-gap.md."),
+        fitness=Fitness(
+            UNKNOWN, "any change-through-time claim about habitat",
+            "a 5 m SNAPSHOT, not a series. QARTOD screens values through time and there is no "
+            "time axis here, so no flag table can be produced either way. What this product needs "
+            "instead is the coverage audit in docs/seagrass-mapping-gap.md",
+            absence="no time axis"),
         inventory_row="aca"),
 
     "fao_fishstat": Stream(
@@ -944,6 +1076,12 @@ STREAMS: dict[str, Stream] = {
                       "of coast dominated by a port — so these are annual national statistics "
                       "serving as regional context, and there is no measurement stream in them "
                       "for this project to quality-control."),
+        fitness=Fitness(
+            UNKNOWN, "any measured fisheries series for this coast",
+            "annual national statistics, never ingested BY DECISION — Jordan's marine fishery is "
+            "~27 km of port-dominated coast, so these serve as regional context and hold no "
+            "measurement stream to quality-control",
+            absence="never ingested by decision"),
         inventory_row="fao"),
 
     "cora_argo": Stream(
@@ -960,6 +1098,14 @@ STREAMS: dict[str, Stream] = {
                       "carries an analysed value in 0 of 32 grid cells over GOA_FULL across 786 "
                       "months, while the same read returns 2,100 of 2,100 cells in the open "
                       "Indian Ocean. The gulf is narrower than the product's longitude spacing."),
+        fitness=Fitness(
+            UNKNOWN, "in-situ profile coverage inside the gulf",
+            "ZERO floats inside the box, MEASURED — and CORA's half agrees from a different "
+            "archive: an analysed value in 0 of 32 cells over GOA_FULL across 786 months, against "
+            "2,100 of 2,100 in the open Indian Ocean. ⚠ This is the one absence that is a finding "
+            "rather than a gap — an empty box is a Gate 1 answer, and there is nothing to flag in "
+            "zero profiles. Do not read it as 'not yet fetched'",
+            absence="genuinely empty"),
         inventory_row="argo"),
 }
 
