@@ -179,7 +179,10 @@ def test_the_home_page_has_the_panel_or_a_labelled_absence_never_neither(built):
     # ⚠ Match the class USAGE, never the bare name: the stylesheet is inlined into every page,
     # so `"absent-panel" in html` is true on a healthy page because the CSS rule is there. That
     # false positive is the same one a grep for "absent" produced while diagnosing this bug.
-    has_panel = 'class="panel"' in html and "th percentile" in html
+    # ⚠ Structural, not textual. An earlier version keyed on "th percentile" and broke the day
+    # the panel correctly stopped printing one — with no observation there is no anomaly, so
+    # there is nothing to rank against the season and a percentile would be manufactured.
+    has_panel = 'class="panel"' in html and 'class="headline"' in html
     has_absence = 'class="panel absent-panel"' in html
     assert has_panel or has_absence, (
         "the home page shows neither a nowcast panel nor a labelled absence — the panel vanished")

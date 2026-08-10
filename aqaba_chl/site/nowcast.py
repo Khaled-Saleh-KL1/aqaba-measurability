@@ -45,6 +45,10 @@ SOLID_THROUGH = 3
 #: observation rather than persistence. It is labelled as a past event and never as current.
 WORKED_EXAMPLE = "2025-03-16"
 
+#: ⚠ The last day MODIS Aqua published, measured against CMR on 2026-08-10 — not a guess about the
+#: mission. Everything after it is absent from the archive, so no ingest can reach it.
+LAST_GRANULE = "2026-05-30"
+
 
 def _leads(value: str) -> list[float]:
     parts = re.findall(r"[-−+]?\d*\.\d+", value.replace("−", "-"))
@@ -79,7 +83,11 @@ def build(when=None) -> dict:
         raise data.Missing("ARCHIVE EMPTY — the verification log holds no rows")
 
     try:
-        series = engine.basin_series()
+        # ⚠⚠ THE 24-YEAR STORE, EXPLICITLY. `basin_series()` defaults to the 10-year
+        # `goa_gridded.zarr`, and NUMBERS.md states that every published figure is on
+        # `goa_gridded_full.zarr` — the site was reading the shorter one, which changes the
+        # climatology every percentile on this page is measured against.
+        series = engine.basin_series(str(config.PROCESSED / "goa_gridded_full.zarr"))
         state = engine.nowcast(series, when=when)
     except FileNotFoundError as exc:
         raise data.Missing(
@@ -155,10 +163,22 @@ def build(when=None) -> dict:
         "horizon": HORIZON,
         "solid_through": SOLID_THROUGH,
         "is_operational": False,
+        # ⚠⚠ TWO SEPARATE GAPS, AND CONFLATING THEM WAS THE PREVIOUS TEXT'S ERROR. It blamed the
+        # store's end date on A-6b; A-6b is the daily AUTOMATION, not the ingest, and automation
+        # cannot fetch data that does not exist. State both, with the right cause on each.
+        "gap_data": (
+            f"MODIS Aqua's record ends {LAST_GRANULE}. The store is current to the run date and "
+            f"holds every observation that exists; the {{age}}-day gap since the last one is the "
+            "satellite's, not the pipeline's. Nothing can close it from orbit."),
+        "gap_automation": (
+            "A-6b — the daily run loop — is deferred, so the store advances only when the ingest "
+            "is run by hand (`python -m aqaba_chl.ingest.gridded --years <start> <end>`). That is "
+            "a scheduling gap and it is separate from the one above."),
         "why_not_operational": (
-            "The satellite store ends on this date, so this is the newest forecast the data "
-            "supports. A-6b — the daily run loop that would bring in new observations — is "
-            "deferred, so re-running the build honestly produces the same day."),
+            f"MODIS Aqua's record ends {LAST_GRANULE} and this store is current to the run date, "
+            "so the seasonal average is genuinely all there is right now — that gap is the "
+            "satellite's, not the pipeline's. Separately, A-6b (the daily automation) is deferred, "
+            "so advancing the store is a manual ingest rather than a scheduled one."),
     }
 
 

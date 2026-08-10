@@ -230,20 +230,30 @@ def _panel_html(out: Path, *, full: bool = False) -> str:
             "Fix: `python -m aqaba_chl.site.nowcast` to reproduce it directly")
 
     day1 = p["days"][0]
-    pct = templates.fig(format(p["percentile"], ".0f"), "aqaba_chl.nowcast")
     chl = templates.fig(format(day1["chl"], ".3f"), "aqaba_chl.nowcast")
     clim = templates.fig(format(p["climatology"], ".3f"), "aqaba_chl.nowcast")
     cal = templates.fig(p["calibration"], "NUMBERS.md :: Interval calibration")
 
-    # ⚠ The basis of THIS forecast, not the long-run census. A reader must know whether anyone
-    # actually saw the water today — it is the most important field in the object.
-    if p["chl"] is None:
-        seen = (f"<strong>Nobody saw the water on {p['issued']}.</strong> This rests on "
-                f"{templates.fig(p['obs_age_d'], 'aqaba_chl.nowcast')}-day-old "
-                f"<em>{p['basis']}</em>.")
+    # ⚠⚠ NO OBSERVATION MEANS NO PERCENTILE, AND THE PAGE MUST SAY THAT RATHER THAN SHOW A NUMBER.
+    # With nothing seen recently the forecast IS the seasonal average: there is no anomaly, so
+    # there is nothing to rank against the season. A percentile here would be manufactured.
+    if p["percentile"] is None:
+        headline = ('<div class="headline">no observation'
+                    '<span class="unit"> — this is the seasonal average</span></div>')
+        sub = (f'<p class="sub">Nobody has seen this water for '
+               f'{templates.fig(p["obs_age_d"], "aqaba_chl.nowcast")} days. The line below is '
+               f'climatology at {clim} <span class="unit">mg m⁻³</span> and carries '
+               f'<strong>no skill over the seasonal average</strong>, because it IS the seasonal '
+               f'average. Alarm level: <strong>{p["alarm"]}</strong>.</p>')
     else:
-        seen = (f"Basis: <em>{p['basis']}</em> — the satellite observed the basin, "
-                f"{templates.fig(p['chl'], 'aqaba_chl.nowcast')} mg m⁻³.")
+        pct = templates.fig(format(p["percentile"], ".0f"), "aqaba_chl.nowcast")
+        headline = f'<div class="headline">{pct}<span class="unit">th percentile</span></div>'
+        seen = (f'Basis: <em>{p["basis"]}</em>' if p["chl"] is None else
+                f'The satellite observed {templates.fig(p["chl"], "aqaba_chl.nowcast")} mg m⁻³')
+        sub = (f'<p class="sub">for this week of the year. Forecast for +1 day is {chl} '
+               f'<span class="unit">mg m⁻³</span> against a seasonal normal of {clim} '
+               f'<span class="unit">mg m⁻³</span> — the position matters, the value alone does '
+               f'not. {seen}; alarm level <strong>{p["alarm"]}</strong>.</p>')
 
     detail = ""
     if full:
@@ -255,13 +265,9 @@ line. This one says which days are real. Anomaly memory:
 
     return f"""<div class="panel">
 <h2>Chlorophyll nowcast</h2>
-{templates.warn("<strong>Issued " + p["issued"] + " — the newest the data supports.</strong> "
-                + p["why_not_operational"])}
-<div class="headline">{pct}<span class="unit">th percentile</span></div>
-<p class="sub">for this week of the year. Forecast for +1 day is {chl}
-<span class="unit">mg m⁻³</span> against a seasonal normal of {clim}
-<span class="unit">mg m⁻³</span> — the position matters, the value alone does not.</p>
-<p class="sub">{seen} Alarm level: <strong>{p["alarm"]}</strong>.</p>
+{templates.warn(p["why_not_operational"])}
+{headline}
+{sub}
 {panel.render(p)}
 <p class="note">Intervals are <strong>empirically calibrated</strong>: {cal}. ⚠ The band widens
 over the first three days and then <strong>stops</strong> — measured, not drawn that way for
