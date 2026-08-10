@@ -126,11 +126,30 @@ def classify(lon: np.ndarray, lat: np.ndarray) -> dict[str, np.ndarray]:
     return {"coarse_water": coarse, "fine_water": fine, "inside_fine_footprint": inside}
 
 
-def mask_resolution_experiment(records: list[dict]) -> dict:
+def mask_resolution_experiment(records: list[dict], *, whole_box: bool = False) -> dict:
     """The decisive test: identical records, two mask resolutions. See the module docstring.
 
     ``records`` are OBIS occurrence dicts carrying ``decimalLongitude``/``decimalLatitude`` and
     optionally ``species`` and ``class``.
+
+    ⚠⚠ **RECORDS OUTSIDE THE FINE MASK'S FOOTPRINT ARE EXCLUDED, AND THAT IS THE MEASUREMENT'S
+    DEFINITION, NOT A CONVENIENCE.** The comparison is *identical records under both masks*, so it
+    is only defined where **both masks have an opinion**. The S2 composite covers lon 34.90-35.14
+    and `GOA_NORTH` reaches to 34.60, so ~5% of in-box records sit outside it.
+
+    ⚠ **Those points do not come back NaN — they come back WRONG.** ``classify`` selects with
+    ``method="nearest"``, which clamps an out-of-footprint point to the nearest *edge* cell and
+    returns that cell's verdict. Measured 2026-08-10: of the 2,110 records outside the footprint,
+    the clamped edge cell calls **62.9%** of them water, on no evidence whatsoever. Including them
+    moved the fine mask's water fraction from 93.1% to 91.6% and the species count from 1,057 to
+    1,283 — a 226-species swing produced entirely by edge-clamping.
+
+    **This bug is why the published figures looked irreproducible.** `classify` has always returned
+    ``inside_fine_footprint`` for exactly this purpose and this function never read it, so a rerun
+    silently compared a different population from the one the figures came from.
+
+    ``whole_box=True`` restores the unrestricted behaviour. It is wrong and exists only so the
+    regression test can prove the difference; nothing should call it.
     """
     lon = np.array([r.get("decimalLongitude") for r in records], float)
     lat = np.array([r.get("decimalLatitude") for r in records], float)
@@ -139,6 +158,11 @@ def mask_resolution_experiment(records: list[dict]) -> dict:
     recs = [r for r, k in zip(records, ok, strict=False) if k]
 
     m = classify(lon, lat)
+    inside = m["inside_fine_footprint"]
+    n_outside = int((~inside).sum())
+    if not whole_box and n_outside:
+        recs = [r for r, k in zip(recs, inside, strict=False) if k]
+        m = {k: v[inside] for k, v in m.items()}
     coarse, fine = m["coarse_water"], m["fine_water"]
 
     def nsp(mask):
@@ -149,8 +173,17 @@ def mask_resolution_experiment(records: list[dict]) -> dict:
     import collections
     by_class = collections.Counter(r.get("class") or r.get("phylum") or "?"
                                    for r, k in zip(recs, lost, strict=False) if k)
+    # ⚠ The species LOST is a set difference, not a difference of two counts. They coincide only
+    # when the coarse mask's species are a subset of the fine mask's, which is nearly but not
+    # exactly true — the coarse polygon is over-inclusive by construction, so it can retain a
+    # record the fine mask calls land. Both are reported: `net` is what the published figure has
+    # always been, `set` is the honest count of species the coarse mask actually deletes.
+    sp = {"fine": {r["species"] for r, k in zip(recs, fine, strict=False) if k and r.get("species")},
+          "coarse": {r["species"] for r, k in zip(recs, coarse, strict=False)
+                     if k and r.get("species")}}
     return {
         "n": len(recs),
+        "n_outside_fine_footprint": n_outside,
         "coarse_water_frac": float(coarse.mean()), "fine_water_frac": float(fine.mean()),
         "agree_frac": float((coarse == fine).mean()),
         "lost_to_coarseness": int(lost.sum()),
@@ -158,6 +191,7 @@ def mask_resolution_experiment(records: list[dict]) -> dict:
         "species_all": nsp(np.ones(len(recs), bool)),
         "species_coarse": nsp(coarse), "species_fine": nsp(fine),
         "species_lost_to_coarseness": nsp(fine) - nsp(coarse),
+        "species_only_in_fine": len(sp["fine"] - sp["coarse"]),
         "lost_top_classes": dict(by_class.most_common(6)),
     }
 
@@ -191,5 +225,61 @@ def probe(*, refresh: bool = False) -> SourceRecord:
     )
 
 
+#: The box the mask experiment runs over. ⚠⚠ **NOT `GOA_FULL`.** The fine 20 m S2 NDWI mask covers
+#: lon 34.90-35.14, lat 29.35-29.55 only; run gulf-wide it would compare a fine mask against
+#: nothing over most of the box and report the difference as a finding. The scope is part of the
+#: measurement, and a bracket whose two ends come from different boxes is not a bracket.
+EXPERIMENT_BOX = "GOA_NORTH"
+
+
+def bracket(*, refresh: bool = False) -> dict:
+    """Both routes to a marine species count, over the same records, printed by ``--experiment``.
+
+    ⚠⚠ **BEFORE 2026-08-10 NEITHER END OF THIS BRACKET HAD A CALLER.** `NUMBERS.md` cited this
+    module for the geometric end and `sources.obis` for the taxonomic one, and neither command
+    computed either: the published 1,061 / 566 / 495 came from an Aug-8 record set that was never
+    cached, and the 2,225 from an unwritten checklist query. This function is what makes the row
+    quotable under the project's own rule.
+    """
+    from . import obis
+
+    records = obis.occurrences(EXPERIMENT_BOX, fetch=False)
+    e = mask_resolution_experiment(records.to_dict("records"))
+    tax = obis.marine_species(EXPERIMENT_BOX, refresh=refresh)
+    return {"box": EXPERIMENT_BOX, "experiment": e, "taxonomic": tax,
+            "lower": e["species_fine"], "upper": tax["marine_species"],
+            "artefact": e["species_coarse"]}
+
+
+def main(argv: list[str] | None = None) -> int:
+    """``--experiment`` runs the mask-resolution comparison; otherwise the Gate 1 probe."""
+    if argv is None:
+        argv = sys.argv[1:]
+    if "--experiment" not in argv:
+        return run(probe, __doc__)
+
+    b = bracket(refresh="--refresh" in argv)
+    e, t = b["experiment"], b["taxonomic"]
+    print(f"MASK-RESOLUTION EXPERIMENT — scope {b['box']} (the north stretch)")
+    print(f"  records compared, identical under both masks   {e['n']:,}")
+    print(f"  in water, fine 20 m S2 NDWI mask               {100*e['fine_water_frac']:.1f}%")
+    print(f"  in water, coarse 1.8 km ETOPO mask             {100*e['coarse_water_frac']:.1f}%")
+    print(f"  water at 20 m but land at 1.8 km               {e['lost_to_coarseness']:,} "
+          f"= {100*e['lost_to_coarseness']/e['n']:.1f}%")
+    worst = max(e["lost_top_classes"], key=lambda k: e["lost_top_classes"][k])
+    print(f"  what the coarse mask deletes, mostly           {worst} "
+          f"{e['lost_top_classes'][worst]:,} records")
+    print()
+    print("THE BRACKET — both ends over the same box, which is the point")
+    print(f"  lower, geometric: in water on the 20 m mask    {b['lower']:,} species")
+    print(f"  upper, taxonomic: OBIS is_marine at species rank  {b['upper']:,} of "
+          f"{t['species_rank']:,} = {100*t['share']:.1f}%")
+    print(f"  ⚠ DO NOT QUOTE — coarse 1.8 km clip            {b['artefact']:,} species, "
+          f"{e['species_lost_to_coarseness']:,} fewer than the fine mask")
+    print()
+    print(f"  MARINE SPECIES, north stretch = {b['lower']:,} - {b['upper']:,}")
+    return 0
+
+
 if __name__ == "__main__":
-    sys.exit(run(probe, __doc__))
+    sys.exit(main())

@@ -60,10 +60,15 @@ def _f4_data() -> dict:
     fine = np.zeros(n, bool)
     fine[:50] = True
     return {
+        # Today's run, footprint-restricted. ⚠ 566 is unchanged and reproduces exactly; the rest
+        # drifted by two days of OBIS growth. See sources.water.mask_resolution_experiment on why
+        # the comparison is defined only where both masks have an opinion.
         "experiment": {
-            "n": 40_003, "coarse_water_frac": 0.326, "fine_water_frac": 0.930,
-            "lost_to_coarseness": 24_443, "species_coarse": 566, "species_fine": 1_061,
-            "species_lost_to_coarseness": 495, "lost_top_classes": {"Teleostei": 22_145},
+            "n": 39_930, "n_outside_fine_footprint": 2_110,
+            "coarse_water_frac": 0.326, "fine_water_frac": 0.931,
+            "lost_to_coarseness": 24_390, "species_coarse": 566, "species_fine": 1_057,
+            "species_lost_to_coarseness": 491, "species_only_in_fine": 491,
+            "lost_top_classes": {"Teleostei": 22_124},
         },
         "lon": rng.uniform(34.90, 35.14, n),
         "lat": rng.uniform(29.35, 29.55, n),
@@ -142,7 +147,7 @@ def test_f4_strikes_through_the_566_and_marks_it_do_not_quote():
     text = _text_of(fig)
     assert "566" in text, "the coarse count must be shown — hiding it is not the same as marking it"
     assert "DO NOT QUOTE" in text.upper()
-    assert "1,061–2,225" in text, "the honest bracket must appear beside the artefact"
+    assert "1,057–2,225" in text, "the honest bracket must appear beside the artefact"
     # The strike itself: a horizontal figure-level line, drawn over the measured text extent.
     strikes = [a for a in fig.artists
                if hasattr(a, "get_ydata") and len(set(np.atleast_1d(a.get_ydata()))) == 1]
