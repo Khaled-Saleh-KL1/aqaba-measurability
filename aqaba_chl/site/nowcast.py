@@ -1,22 +1,21 @@
-"""The nowcast panel — the only live thing on the site, and every figure on it is read.
+"""The nowcast tab's data — the real product, not a redraw of the archive.
 
     python -m aqaba_chl.site.nowcast --write     # -> site/nowcast.json
 
-⚠⚠ **THIS IS THE MOST RECENT ARCHIVED FORECAST, NOT TODAY'S.** The operational daily output is
-**A-6b and it is deferred** — it is a run loop, not a document. The panel therefore renders the
-latest forecast the system actually made, anchored on the newest issue date in the verification
-log, with the system's own empirically-calibrated interval widths. **The page says so**, because a
-panel that looks live and is not is worse than no panel.
+⚠⚠ **THE ANCHOR IS A REAL NOWCAST**, produced by :func:`aqaba_chl.nowcast.nowcast` from the
+gridded store, using only data available up to its own day. Its ``basis`` field says which of four
+things the reader is being told — observation, OLCI, persistence, or climatology — and that field
+matters more than the value.
 
-⚠⚠ **NOTHING HERE IS TYPED IN.** Skill by lead, interval calibration, the basis split and the
-anomaly memory are read from `NUMBERS.md`; the interval widths and the climatology envelope are
-computed from the verification log. A figure that cannot be read raises :class:`~.data.Missing` and
-the field renders as an absence with its kind named.
+⚠⚠ **THE TRAJECTORY IS SHRUNK PERSISTENCE, AND THE SHRINKAGE IS READ, NOT INVENTED.** The anomaly
+decays toward climatology at the rate this project has already measured and published: the
+anomaly-memory row in `NUMBERS.md` (+0.755 at 1 day, +0.301 at 7 days). **That decay IS the
+method** — copying the anomaly forward unshrunk scores worse than climatology from day 2 onward.
 
-⚠ **The basis split is the SHIPPED one, read from `NUMBERS.md`'s day census — not the log's.**
-Several splits exist in the record for different configurations, and the log's own basis column
-carries only two of the three categories. Reading the wrong one would put a plausible, wrong
-proportion on the most-looked-at part of the site.
+⚠ **The dates end where the satellite record ends.** The store's last day is the newest forecast
+possible; there is no run loop bringing in new observations, because **A-6b is deferred**. Re-running
+the build re-reads the same store and honestly produces the same day. The page says the issue date
+so nobody has to guess how fresh it is.
 """
 
 from __future__ import annotations
@@ -34,22 +33,33 @@ from . import data
 LOG = config.PROCESSED / "verification_log_full.parquet"
 OUT = config.PROJECT_ROOT / "site" / "nowcast.json"
 
-#: ⚠ The tiering boundary is not cosmetic — it is where this system's skill falls off. Days 1-3
-#: carry roughly twice the skill of days 4-7, and the panel renders the far days as *diminished*
-#: rather than as equal. Read from NUMBERS.md, never assumed.
-SOLID_THROUGH = 3
 HORIZON = 7
+#: ⚠ Days 1-3 carry roughly twice the skill of days 4-7. The boundary is where this system's
+#: skill falls off, not a design choice — see the per-lead figures read from NUMBERS.md.
+SOLID_THROUGH = 3
 
 
 def _leads(value: str) -> list[float]:
-    """Seven per-lead numbers out of a NUMBERS.md value like ``+0.270 / +0.210 / …``."""
     parts = re.findall(r"[-−+]?\d*\.\d+", value.replace("−", "-"))
     if len(parts) < HORIZON:
         raise data.Missing(f"expected {HORIZON} per-lead values, found {len(parts)} in {value!r}")
     return [float(p) for p in parts[:HORIZON]]
 
 
+def _memory(value: str) -> tuple[float, float]:
+    """Autocorrelation at 1 and 7 days out of the anomaly-memory row. This IS the shrinkage."""
+    # ⚠ Keyed by DAY, not by value — `dict(findall(...))` maps group 1 to group 2, so the naive
+    # form produced {"+0.755": "1"} and the lookup silently missed.
+    at = {day: rho for rho, day in
+          re.findall(r"([-−+]?[\d.]+)\s*@\s*(\d+)d", value.replace("−", "-"))}
+    if "1" not in at or "7" not in at:
+        raise data.Missing(f"anomaly memory row lacks @1d and @7d: {value!r}")
+    return float(at["1"]), float(at["7"])
+
+
 def build() -> dict:
+    from .. import nowcast as engine
+
     rows = data.canonical_rows()
     if not LOG.exists():
         raise data.Missing(
@@ -59,96 +69,79 @@ def build() -> dict:
             "--zarr data/processed/goa_gridded_full.zarr`")
     log = pd.read_parquet(LOG)
     if log.empty:
+        raise data.Missing("ARCHIVE EMPTY — the verification log holds no rows")
+
+    try:
+        series = engine.basin_series()
+        state = engine.nowcast(series)
+    except FileNotFoundError as exc:
         raise data.Missing(
-            "ARCHIVE EMPTY — the verification log exists and holds no rows. "
-            "Fix: re-run the verification pass; an empty log is not a forecast of nothing")
+            f"NO GRIDDED STORE — {exc}. "
+            "Fix: `python -m aqaba_chl.ingest.gridded`") from exc
 
     skill = _leads(data.figure(rows, r"Estimand B \(reported\), leads").value)
     copied = _leads(data.figure(rows, r"Copied-forward skill, leads").value)
-    calib = data.figure(rows, r"^Interval calibration").value
-    census = data.figure(rows, r"^Day census").value
-    memory = data.figure(rows, r"Anomaly memory").value
+    rho1, rho7 = _memory(data.figure(rows, r"Anomaly memory").value)
 
-    # Empirical interval half-widths per lead, from the log. This is what "calibrated" means here.
+    # Empirical interval half-widths per lead — what "calibrated" means here.
     widths = {}
     for lead in range(1, HORIZON + 1):
         g = log[log.lead_days == lead]
-        if g.empty:
-            continue
-        widths[lead] = {
-            "w80": float((g.predicted_hi_80 - g.predicted_lo_80).median()) / 2,
-            "w95": float((g.predicted_hi_95 - g.predicted_lo_95).median()) / 2,
-            "n": len(g),
-        }
-    if not widths:
-        raise data.Missing("no lead-indexed rows in the verification log")
+        if not g.empty:
+            widths[lead] = ((g.predicted_hi_80 - g.predicted_lo_80).median() / 2,
+                            (g.predicted_hi_95 - g.predicted_lo_95).median() / 2)
 
-    # The anchor: the most recent forecast the system actually issued.
-    latest = log.loc[log.issue_date.idxmax()]
-    anchor = float(latest.predicted_value)
-    issued = pd.Timestamp(latest.issue_date)
-
-    # ⚠⚠ The seasonal envelope is the spread of OBSERVED values for this day-of-year, never the
-    # spread of the climatology PREDICTION. The prediction is one value per day-of-year repeated
-    # across years, so its spread is ~0.01 and every anchor lands at the 100th percentile — which
-    # is exactly what the first build of this panel published before the number was checked.
-    seen = log.dropna(subset=["actual_value"]).copy()
-    seen["doy"] = seen.target_date.dt.dayofyear
-    doy = int((issued + pd.Timedelta(days=1)).dayofyear)
-    off = (seen.doy - doy).abs()
-    near = seen[np.minimum(off, 365 - off) <= 15]
-    if len(near) < 30:
-        raise data.Missing(f"only {len(near)} observed values near day-of-year {doy}")
-    envelope = {
-        "lo": float(near.actual_value.quantile(0.10)),
-        "hi": float(near.actual_value.quantile(0.90)),
-        "median": float(near.actual_value.median()),
-        "n": len(near),
-    }
-    pct = float((near.actual_value < anchor).mean() * 100)
-
-    # Calibration, measured here as a cross-check on the figure read from NUMBERS.md. ⚠ If these
-    # disagree the panel says so rather than choosing — the same rule as every other artefact.
-    measured_calib = {
-        "in80": float(log.in_80_interval.mean() * 100) if "in_80_interval" in log else None,
-        "in95": float(log.in_95_interval.mean() * 100) if "in_95_interval" in log else None,
-    }
-
-    # The basis split — the SHIPPED census, read, not the log's two-category column.
-    split = [{"basis": m.group(2).strip(), "share": float(m.group(1))}
-             for m in re.finditer(r"([\d.]+)%\s*([a-z\- ]+)", census, re.IGNORECASE)]
+    clim_log = float(np.log(state.climatology))
+    anom = float(state.anomaly_log or 0.0)
 
     days = []
     for lead in range(1, HORIZON + 1):
-        w = widths.get(lead)
+        # ⚠ Exponential decay between the two PUBLISHED autocorrelations. The anomaly shrinks
+        # toward climatology; it is not carried forward flat, which is the whole finding.
+        frac = (lead - 1) / (HORIZON - 1)
+        rho = float(np.exp(np.log(rho1) + frac * (np.log(rho7) - np.log(rho1))))
+        value = clim_log + anom * rho
+        w80, w95 = widths.get(lead, (None, None))
         days.append({
             "lead": lead,
-            "value": anchor,
-            "w80": w["w80"] if w else None,
-            "w95": w["w95"] if w else None,
+            "date": (state.date + pd.Timedelta(days=lead)).strftime("%Y-%m-%d"),
+            "value": value,
+            "chl": float(np.exp(value)),
+            "rho": rho,
+            "w80": float(w80) if w80 is not None else None,
+            "w95": float(w95) if w95 is not None else None,
             "skill": skill[lead - 1],
             "copied": copied[lead - 1],
             "tier": "solid" if lead <= SOLID_THROUGH else "faded",
-            "n": w["n"] if w else 0,
         })
 
+    census = data.figure(rows, r"^Day census").value
+    split = [{"basis": m.group(2).strip(), "share": float(m.group(1))}
+             for m in re.finditer(r"([\d.]+)%\s*([a-z\- ]+)", census, re.IGNORECASE)]
+
     return {
-        "issued": issued.strftime("%Y-%m-%d"),
-        "anchor_log_chl": anchor,
-        "anchor_chl": float(np.exp(anchor)),
-        "percentile": pct,
-        "envelope": envelope,
+        "issued": state.date.strftime("%Y-%m-%d"),
+        "basis": state.basis,
+        "obs_age_d": state.obs_age_d,
+        "alarm": state.alarm,
+        "chl": float(state.chl) if state.chl is not None else None,
+        "climatology": float(state.climatology),
+        "percentile": float(state.percentile) * 100 if state.percentile is not None else None,
+        "envelope": {"lo": float(np.log(state.envelope[0])),
+                     "hi": float(np.log(state.envelope[1])),
+                     "median": clim_log,
+                     "lo_chl": float(state.envelope[0]), "hi_chl": float(state.envelope[1])},
         "days": days,
         "basis_split": split,
-        "calibration": calib,
-        "calibration_measured": measured_calib,
-        "memory": memory,
+        "calibration": data.figure(rows, r"^Interval calibration").value,
+        "memory": data.figure(rows, r"Anomaly memory").value,
         "horizon": HORIZON,
         "solid_through": SOLID_THROUGH,
         "is_operational": False,
         "why_not_operational": (
-            "A-6b — the operational daily run loop — is deferred. This is the most recent forecast "
-            "in the verification log, drawn with the system's own calibrated interval widths."),
+            "The satellite store ends on this date, so this is the newest forecast the data "
+            "supports. A-6b — the daily run loop that would bring in new observations — is "
+            "deferred, so re-running the build honestly produces the same day."),
     }
 
 
@@ -157,14 +150,14 @@ def main(argv: list[str] | None = None) -> int:
     try:
         panel = build()
     except data.Missing as exc:
-        print(f"nowcast panel unavailable: {exc}")
+        print(f"nowcast unavailable: {exc}")
         return 2
     if "--write" in argv:
         OUT.parent.mkdir(parents=True, exist_ok=True)
         OUT.write_text(json.dumps(panel, indent=2))
         print(f"wrote {OUT}")
     else:
-        print(json.dumps(panel, indent=2)[:1200])
+        print(json.dumps(panel, indent=2)[:900])
     return 0
 
 

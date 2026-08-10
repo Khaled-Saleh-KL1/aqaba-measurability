@@ -28,7 +28,8 @@ from . import data, markdown, nowcast, panel, templates
 
 OUT = config.PROJECT_ROOT / "site"
 
-NAV = [("Home", "index.html"), ("Deliverables", "deliverables.html"),
+NAV = [("Home", "index.html"), ("Nowcast", "nowcast.html"),
+       ("Deliverables", "deliverables.html"),
        ("Reliability", "reliability.html"), ("Sources", "sources.html"),
        ("The record", "record.html"), ("Registrations", "registrations.html")]
 
@@ -101,6 +102,8 @@ def build(out: Path = OUT) -> dict:
     # ---- home: the scorecard, then the nowcast panel ------------------------------------
     (out / "index.html").write_text(_home(built, out), encoding="utf-8")
     written.append(out / "index.html")
+    (out / "nowcast.html").write_text(_nowcast_page(built, out), encoding="utf-8")
+    written.append(out / "nowcast.html")
 
     for fig in sorted((config.PROJECT_ROOT / "reports" / "figs").glob("*.svg")):
         shutil.copyfile(fig, out / fig.name)
@@ -151,12 +154,36 @@ Shrinking it stays positive through day 7, on the same days. <strong>The achieve
 scoring, not the method.</strong></p>"""
 
 
-def _panel_html(out: Path) -> str:
-    """The nowcast panel. ⚠ Renders its own absence if the log is not on this machine.
+def _nowcast_page(built: str, out: Path) -> str:
+    """The Nowcast tab — the forecast in full, with the caveats it must carry."""
+    import json
 
-    Writes ``nowcast.json`` beside the pages as it goes, so **one command produces everything**
-    the site needs and the panel's figures are inspectable without reading the HTML.
-    """
+    body = [_panel_html(out, full=True)]
+    src = out / "nowcast.json"
+    if src.exists():
+        p = json.loads(src.read_text())
+        def _day_row(d: dict) -> str:
+            chl = templates.fig(format(d["chl"], ".4f"), "aqaba_chl.nowcast")
+            rho = templates.fig(format(d["rho"], ".3f"), "NUMBERS.md :: Anomaly memory")
+            skill = templates.fig(format(d["skill"], "+.3f"), "NUMBERS.md :: Estimand B")
+            return (f"<tr><td>+{d['lead']} d</td><td>{d['date']}</td>"
+                    f"<td class='num'>{chl}</td><td class='num'>{rho}</td>"
+                    f"<td class='num'>{skill}</td><td>{d['tier']}</td></tr>")
+
+        rows = "".join(_day_row(d) for d in p["days"])
+        body.append(f"""<h2>Day by day</h2>
+<table><thead><tr><th>lead</th><th>date</th><th>chlorophyll (mg m⁻³)</th>
+<th>anomaly retained</th><th>skill</th><th>tier</th></tr></thead><tbody>{rows}</tbody></table>
+<p class="note">⚠ <strong>Anomaly retained</strong> is the shrinkage — the share of today's
+departure still carried at that lead, read from the published anomaly memory. It is the method:
+carrying the anomaly forward <em>unshrunk</em> scores worse than climatology from day 2 onward.</p>""")
+    body.append(_comparison(out))
+    return templates.page(title="Nowcast", subtitle=SUBTITLE, nav=NAV,
+                          body="".join(body), footer=_footer(built))
+
+
+def _panel_html(out: Path, *, full: bool = False) -> str:
+    """The nowcast panel. ⚠ Renders its own labelled absence rather than vanishing."""
     import json
 
     try:
@@ -169,32 +196,47 @@ def _panel_html(out: Path) -> str:
             f"EXTRACTION FAILED — {type(exc).__name__}: {exc}. "
             "Fix: `python -m aqaba_chl.site.nowcast` to reproduce it directly")
 
-    chl = templates.fig(f"{p['anchor_chl']:.2f}", "verification_log_full.parquet")
-    pct = templates.fig(f"{p['percentile']:.0f}", "verification_log_full.parquet")
-    strip = _basis_strip(p)
+    day1 = p["days"][0]
+    pct = templates.fig(format(p["percentile"], ".0f"), "aqaba_chl.nowcast")
+    chl = templates.fig(format(day1["chl"], ".3f"), "aqaba_chl.nowcast")
+    clim = templates.fig(format(p["climatology"], ".3f"), "aqaba_chl.nowcast")
     cal = templates.fig(p["calibration"], "NUMBERS.md :: Interval calibration")
-    mem = templates.fig(p["memory"], "NUMBERS.md :: Anomaly memory")
+
+    # ⚠ The basis of THIS forecast, not the long-run census. A reader must know whether anyone
+    # actually saw the water today — it is the most important field in the object.
+    if p["chl"] is None:
+        seen = (f"<strong>Nobody saw the water on {p['issued']}.</strong> This rests on "
+                f"{templates.fig(p['obs_age_d'], 'aqaba_chl.nowcast')}-day-old "
+                f"<em>{p['basis']}</em>.")
+    else:
+        seen = (f"Basis: <em>{p['basis']}</em> — the satellite observed the basin, "
+                f"{templates.fig(p['chl'], 'aqaba_chl.nowcast')} mg m⁻³.")
+
+    detail = ""
+    if full:
+        detail = f"""<h3>Where each day's number comes from, across the record</h3>
+{_basis_strip(p)}
+<p class="note">⚠ Every other chlorophyll product interpolates across the gaps and draws a smooth
+line. This one says which days are real. Anomaly memory:
+{templates.fig(p["memory"], "NUMBERS.md :: Anomaly memory")}.</p>"""
 
     return f"""<div class="panel">
 <h2>Chlorophyll nowcast</h2>
-{templates.warn("<strong>This is the most recent archived forecast, not today's.</strong> "
+{templates.warn("<strong>Issued " + p["issued"] + " — the newest the data supports.</strong> "
                 + p["why_not_operational"])}
-<p class="sub">Issued {templates.fig(p['issued'], 'verification_log_full.parquet')} · the value
-below is what matters less than where it sits in the season.</p>
 <div class="headline">{pct}<span class="unit">th percentile</span></div>
-<p class="sub">for this week of the year — the raw value is {chl}
-<span class="unit">mg m⁻³</span>, and on its own it means little.</p>
+<p class="sub">for this week of the year. Forecast for +1 day is {chl}
+<span class="unit">mg m⁻³</span> against a seasonal normal of {clim}
+<span class="unit">mg m⁻³</span> — the position matters, the value alone does not.</p>
+<p class="sub">{seen} Alarm level: <strong>{p["alarm"]}</strong>.</p>
 {panel.render(p)}
 <p class="note">Intervals are <strong>empirically calibrated</strong>: {cal}. ⚠ The band widens
 over the first three days and then <strong>stops</strong> — measured, not drawn that way for
 effect. That plateau is the same fact as the hard stop: once the anomaly's memory is spent the
 forecast has converged to climatology, so the interval is already the full seasonal spread and has
-nothing left to widen into. A product whose cone kept opening past day 7 would be claiming an
-uncertainty it had stopped estimating.</p>
-<h3>Where each day's number comes from</h3>
-{strip}
-<p class="note">⚠ Every other chlorophyll product interpolates across the gaps and draws a smooth
-line. This one says which days are real. Anomaly memory: {mem}.</p>
+nothing left to widen into.</p>
+{detail}
+<p class="note"><a href="nowcast.html">The full nowcast, day by day →</a></p>
 </div>"""
 
 

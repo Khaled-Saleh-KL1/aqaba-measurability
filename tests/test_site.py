@@ -35,6 +35,19 @@ DISPLAY = Path(templates.__file__)
 SITE = config.PROJECT_ROOT / "site"
 
 
+def _numbers_in(obj) -> list[float]:
+    """Every numeric leaf of the panel JSON — what a derived figure must round to."""
+    if isinstance(obj, bool):
+        return []
+    if isinstance(obj, (int, float)):
+        return [float(obj)]
+    if isinstance(obj, dict):
+        return [n for v in obj.values() for n in _numbers_in(v)]
+    if isinstance(obj, list):
+        return [n for v in obj for n in _numbers_in(v)]
+    return []
+
+
 # --------------------------------------------------------------------------- structural
 
 def test_the_display_layer_contains_no_numeric_literal():
@@ -97,6 +110,13 @@ def test_every_home_page_figure_traces_to_numbers_md_or_the_panel(built):
     scorecard_text = json.dumps(data.scorecard())
 
     haystack = numbers_text + panel_json + scorecard_text
+    # ⚠ Values sourced from a COMMAND are derived and cannot appear verbatim — the +1-day forecast
+    # is climatology times a shrunk anomaly, and rounding alone puts it out of the JSON text. Those
+    # are checked NUMERICALLY against the command's own output; values sourced from NUMBERS.md must
+    # still appear there literally, because a ledger figure is quoted, not computed.
+    panel_numbers = _numbers_in(json.loads((SITE / "nowcast.json").read_text())) \
+        if (SITE / "nowcast.json").exists() else []
+
     missing = []
     for src, value in re.findall(r'<span class="fig" data-source="([^"]*)">([^<]*)</span>', html):
         token = re.search(r"\d[\d,.]*", value)
@@ -105,6 +125,11 @@ def test_every_home_page_figure_traces_to_numbers_md_or_the_panel(built):
         bare = token.group(0).rstrip(".,")
         if bare in haystack or bare.replace(",", "") in haystack:
             continue
+        if "NUMBERS.md" not in src:
+            shown = float(bare.replace(",", ""))
+            places = len(bare.partition(".")[2])
+            if any(round(n, places) == shown for n in panel_numbers):
+                continue
         missing.append((bare, src))
     assert not missing, (
         f"figures on the home page that appear in no source file: {missing}. Either the value is "
