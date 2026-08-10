@@ -4,9 +4,17 @@
 > Assignee: Ezz · Priority: normal · Created: 2026-08-09
 > Done when: each item below is either done or explicitly deferred with a reason on the checklist.
 
-**Never let anyone else restate the 566.** It moves in **nine files** at once and **three of them
-enforce it in code**. It is a lead's decision, not a figure's. ⚠ An earlier version of this line
-said *four*; it was measured on 2026-08-10 and corrected — see the blast-radius table below.
+**Never let anyone else restate the 566** — and as of 2026-08-10, **nobody should restate it at
+all.** It was measured, it reproduces **exactly**, and it stays banned because it is the correct
+output of an inadequate mask.
+
+⚠⚠ **THE C-14 PREMISE WAS WRONG AND OPTION A WAS DRAFTED AND REVERTED.** The figures were never
+irreproducible. `mask_resolution_experiment` ignored `classify`'s `inside_fine_footprint` array and
+edge-clamped the ~5% of records outside the 20 m composite — calling 62.9% of them water on no
+evidence — so a rerun compared a different population and moved the species count from 1,057 to
+1,283. **The values 680 and 1,283 are artefacts of that bug and must not be quoted.** What shipped
+instead: the bug fixed, the drift refreshed (1,061 → 1,057, two days of OBIS growth), and **F4
+rendering for the first time**. See `docs/decisions.md` 2026-08-10 and `findings-log` trap 12.
 
 **Never assign work that depends on these.** Nothing in the four task folders does — that is
 deliberate, and the reason each of the items below is parked here rather than cut into a task.
@@ -29,7 +37,7 @@ recorded in [`source-inventory.md`](../../source-inventory.md).
 | --- | --- | --- |
 | **B-4** | Global Fishing Watch API token | ✅ **CLOSED 2026-08-10** — held, verified, **and the query written**. Variable K unblocked |
 | **B-5** | Copernicus Marine account | ✅ **CLOSED 2026-08-10** — held, and CORA's row measured for the first time |
-| **C-14** | **The `566` decision** — see below | ⬜ **open, unblocked, and the only thing left here.** Yours alone |
+| **C-14** | **The `566` decision** | ✅ **CLOSED 2026-08-10 — and it did not need the restatement.** See below |
 
 **What the two probes now print** (`5d399e2`):
 

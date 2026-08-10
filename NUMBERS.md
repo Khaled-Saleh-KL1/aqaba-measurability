@@ -388,34 +388,49 @@ GHRSST/NOAA. **A commercial deliverable using CRW starts at 2002.**
 | OBIS, northern basin | **42,040 records, 1,654 species** — 73.6% of the gulf-wide total | `GULF` (GOA_NORTH) | as above |
 | GBIF, same polygon | **222,136 records** | `GULF` (GOA_FULL) | `python -m aqaba_chl.sources.gbif` |
 | ⚠ …of which **birds** | **139,273 = 62.7%** — the box is mostly desert and a migration bottleneck | `GULF` | as above |
-| **Marine species — the BRACKET** | **1,061 – 2,225** | `GULF` | ⚠ **SNAPSHOT 2026-08-08 — not re-derivable, see below** |
-| …upper: taxonomically marine (OBIS `is_marine`) | **2,225 of 2,237 species = 99.5%** | `GULF` | `python -m aqaba_chl.sources.obis` |
-| …lower: in water on a **20 m** mask, north stretch | **1,061 species** of 1,380 | north stretch | ⚠ **SNAPSHOT 2026-08-08 — see below** |
-| ⚠ **DO NOT QUOTE** — coarse 1.8 km clip | ~~566 species~~ — outside the bracket, a mask artefact | — | as above |
+| **Marine species — the BRACKET** | **1,057 – 2,225** | ⚠ mixed, see below | `python -m aqaba_chl.sources.water --experiment` |
+| …upper: taxonomically marine (OBIS `is_marine`), species rank | **2,225 of 2,237 = 99.5%** | `GULF` (GOA_FULL) | as above |
+| …the same, over the north stretch | **1,629 of 1,641 = 99.3%** | north stretch | as above |
+| …lower: in water on a **20 m** mask | **1,057 species** | north stretch | as above |
+| ⚠ **DO NOT QUOTE** — coarse 1.8 km clip | ~~566 species~~ — outside the bracket, a mask artefact | north stretch | as above |
 | Study box that is land | **76.4%** of 7,102 ETOPO cells | `GULF` | `python -m aqaba_chl.sources.water` |
-| Records water at 20 m but land at 1.8 km | **24,443 of 40,003 = 61%**, costing **495 species** | north stretch | ⚠ **SNAPSHOT 2026-08-08 — see below** |
-| …what the coarse mask deletes | **Teleostei 22,145** — reef fish | north stretch | as above |
+| Records compared, both masks having an opinion | **39,930** of 42,040 in-box — 2,110 lie outside the 20 m footprint | north stretch | `python -m aqaba_chl.sources.water --experiment` |
+| Records water at 20 m but land at 1.8 km | **24,390 of 39,930 = 61.1%**, costing **491 species** | north stretch | as above |
+| …what the coarse mask deletes | **Teleostei 22,124** — reef fish | north stretch | as above |
+| In water: fine 20 m **93.1%** vs coarse 1.8 km **32.6%** | the identical 39,930 records under both | north stretch | as above |
 | Terrestrial fraction, adequate (20 m) mask | **7.0%** — not the 67% a coarse mask reports | north stretch | as above |
 
-<a id="snapshot-0808"></a>
-⚠⚠ **THE MASK-RESOLUTION ROWS ARE A 2026-08-08 SNAPSHOT AND NO COMMAND REPRODUCES THEM.** Read the
-`40,003` on this page beside the **`42,040`** four rows above it: the same records, the same box, two
-different pulls. That is **not** an arithmetic error to correct — it is the shape of a stale
-snapshot, and the newer number is the one a command prints today.
+⚠⚠ **THESE ROWS WERE NEVER IRREPRODUCIBLE — THE FUNCTION WAS WRONG, AND IT SAID SO IN THE ONLY
+WAY A SILENT BUG CAN: BY MOVING THE ANSWER.** On 2026-08-09 these figures were marked an
+unreproducible Aug-8 snapshot on the evidence that a rerun gave **42,040 records → 1,283 / 680**
+against the recorded **40,003 → 1,061 / 566**, and that no filter on any record field closed the
+gap. **The filter was not on a field. It was spatial.**
 
-`water.mask_resolution_experiment` needs `species` and `class` per record; `sources.obis.OCC_FIELDS`
-pulls neither, so **the function has no caller anywhere in this repo** and `sources.water` — the
-command these rows once cited — runs the coverage probe and never reaches the experiment. Widening
-`OCC_FIELDS` is confirmed safe (OBIS serves both fields; a re-pull returns 57,117, **delta 0**) but
-does **not** bring these values back: a `GOA_NORTH` pull today gives **42,040 records → 1,283 / 680 /
-603 / 22,465**, against the **40,003 → 1,061 / 566 / 495 / 22,145** recorded here. No filter explains
-the 2,037-record gap — the Aug-8 record set was never persisted, only its statistics were.
+`classify` returns three arrays and `mask_resolution_experiment` read two of them. The third,
+`inside_fine_footprint`, exists because the 20 m S2 composite covers **lon 34.90–35.14** while
+`GOA_NORTH` reaches to 34.60 — so ~5% of in-box records lie outside the fine mask entirely.
+⚠ **Those points did not come back NaN, they came back WRONG:** the selection uses
+`method="nearest"`, which clamps an outside point to the nearest *edge* cell and returns its
+verdict. Of the 2,110 such records, the clamp calls **62.9%** of them water on no evidence, and
+including them moved the fine mask from 93.1% to 91.6% and its species count from 1,057 to 1,283.
 
-**These rows stand as the record of what was measured, not as reproducible output.** Restating them
-moves the `566` in four places at once — `mvp-demo-brief.md` §3, `tests/test_claims.py`, F4's
-strike-through, and the bracket stamped on F7's image — so it is a lead's decision. Until it is
-taken, `F4` reports `BLOCKED` rather than rendering numbers that contradict this table.
-See [decisions.md](docs/decisions.md) 2026-08-09 and [figure-spec.md](docs/figure-spec.md) Tier 2.
+**Restricted to where both masks have an opinion, the published figures come back**: coarse water
+fraction **32.6% exactly**, and the coarse-mask species count **566 exactly**. The remaining drift —
+39,930 records against 40,003, 1,057 species against 1,061, Teleostei 22,124 against 22,145 — is
+two days of OBIS growth, and the rows above are refreshed to today's run.
+
+⚠ **The `566` therefore stands, and stays banned.** It is not a stale number; it is the correct
+output of an inadequate mask, which is exactly why it must never be quoted.
+
+⚠ **One defect is NOT fixed here and is flagged rather than taken:** the bracket's two ends still
+come from different boxes — the lower from the north stretch, the upper (`2,225`) gulf-wide. The
+north-stretch upper is **1,629** and is now printed beside it. Narrowing the published bracket to
+`1,057 – 1,629` is a claim change and is a lead's decision.
+
+**The cure:** `sources.obis.OCC_FIELDS` now pulls `species` and `class`, both the occurrence
+parquet and the checklist are cached under `data/raw/sources/obis/`, and one command prints the
+whole comparison. See [decisions.md](docs/decisions.md) 2026-08-10 and
+[findings-log](docs/findings-log.md) trap 12.
 
 ⚠ **Occurrence is not abundance, and no row here supports a trend.** A rising count is a rising
 number of surveys. There is no time axis in these data.
