@@ -73,6 +73,11 @@ HEADLINE = {
     Flag.FAIL: "❌ FAILING VALUES PRESENT — do not consume this stream without excluding them",
 }
 
+#: The FITNESS verdict's marks, deliberately a different vocabulary from :data:`FLAG_MARK`. The
+#: two verdicts are separate answers that are allowed to disagree — ERA5's do — and a reader who
+#: sees the same ✅ twice on one page has been told one thing where the page says two.
+FITNESS_MARK = {streams.FIT: "✅", streams.NOT_FIT: "⚠️", streams.UNKNOWN: "❓"}
+
 
 @dataclass(slots=True)
 class CheckResult:
@@ -487,6 +492,10 @@ def render_page(rep: StreamReport, *, when: dt.datetime) -> str:
     add("⚠⚠ **A clean flag table is a statement about values, not about fitness for a purpose.**")
     add("Every sentence below survives a perfect QARTOD score.")
     add("")
+    add("The **verdict** is the `Fitness` row at the top of this page. This section is the")
+    add("evidence behind it, and it does not carry the verdict — a reader choosing a stream has")
+    add("to see the answer without reading this far.")
+    add("")
     for c in rep.caveats:
         add(f"- {c}")
     add("")
@@ -502,12 +511,23 @@ def render_page(rep: StreamReport, *, when: dt.datetime) -> str:
     return "\n".join(L) + "\n"
 
 
+def _fitness_cell(f: streams.Fitness) -> str:
+    """The fitness verdict as one scannable cell. ⚠ Never blank — see :class:`streams.Fitness`."""
+    return (f"{FITNESS_MARK[f.grade]} **{f.grade}** for {_cell(f.purpose)} — {_cell(f.because)}"
+            + (f"  ·  *kind of absence:* **{f.absence}**" if f.absence else ""))
+
+
 def _what_it_is(s: streams.Stream, rep: StreamReport) -> str:
     from ..sources.record import ROLE_MAY_CLAIM
 
+    # ⚠ FITNESS FIRST, and rendered from BOTH branches of render_page — the held one and the
+    # ⬛ no-series one. This table opens immediately under the flag headline, which is the whole
+    # requirement: the two verdicts have to be readable side by side without reading prose. A page
+    # that carried the flag headline and no fitness verdict would read as a pass.
     lines = [
         "| | |",
         "| --- | --- |",
+        f"| **Fitness** | {_fitness_cell(s.fitness)} |",
         f"| **Role** | `{s.role}` — {ROLE_MAY_CLAIM[s.role]} |",
         f"| **What it is** | {_cell(s.what)} |",
         f"| **Licence** | {_cell(s.licence)} |",
@@ -543,6 +563,13 @@ def _fmt_cfg(test: str, cfg) -> str:
 
 def _cell(v: object) -> str:
     return str(v).replace("|", "\\|").replace("\n", " ")
+
+
+def _flag_cell(rep: StreamReport) -> str:
+    """The FLAG verdict, short. ⚠ Three outcomes, never merged — see the module docstring."""
+    if not rep.held:
+        return "⬛ no series"
+    return HEADLINE.get(rep.worst, "· nothing ran").split(" — ")[0]
 
 
 def render_index(reps: list[StreamReport], *, when: dt.datetime) -> str:
@@ -606,12 +633,19 @@ def render_index(reps: list[StreamReport], *, when: dt.datetime) -> str:
 
     add("## The streams")
     add("")
-    add("| Stream | Role | Headline | Span | Values | Licence |")
-    add("| --- | --- | --- | --- | ---: | --- |")
+    add("⚠ **Two verdicts, and they are allowed to disagree.** *Flags* is a statement about "
+        "values;")
+    add("*Fitness* is a statement about what the stream can be used for. Read "
+        "[reliability_summary.md](reliability_summary.md)")
+    add("for the counts across all of them.")
+    add("")
+    add("| Stream | Role | Flags | Fitness — *fit for what* | Span | Values | Licence |")
+    add("| --- | --- | --- | --- | --- | ---: | --- |")
     for r in reps:
-        head = ("⬛ no series" if not r.held
-                else HEADLINE.get(r.worst, "· nothing ran").split(" — ")[0])
-        add(f"| [{r.stream.name}]({r.stream.key}.md) | `{r.stream.role}` | {head} | "
+        head = _flag_cell(r)
+        f = r.stream.fitness
+        fit = f"{FITNESS_MARK[f.grade]} **{f.grade}** for {_cell(f.purpose)}"
+        add(f"| [{r.stream.name}]({r.stream.key}.md) | `{r.stream.role}` | {head} | {fit} | "
             f"{r.span if r.held else '—'} | {r.n_values:,} | {_cell(r.stream.licence[:60])} |")
     add("")
 
@@ -647,6 +681,148 @@ def render_index(reps: list[StreamReport], *, when: dt.datetime) -> str:
     return "\n".join(L) + "\n"
 
 
+def render_summary(reps: list[StreamReport], *, when: dt.datetime) -> str:
+    """``docs/qc/reliability_summary.md`` — the layer's own verdict across every stream.
+
+    ⚠⚠ **The flag-clean-but-unfit count is the number this deliverable exists to publish.** The
+    index already says how many streams score a clean flag table. What nobody currently sells in
+    this basin is the *next* sentence: how many of those clean tables sit on a stream that cannot
+    answer the question a reader would reach for it with. ERA5 is the worked example — a perfect
+    QARTOD score over cells that are each part land.
+
+    ⚠ **Every count here is derived from ``reps``**, which is what the command just produced:
+    the flag verdict from :attr:`StreamReport.worst`, the fitness verdict from the registry. None
+    of them is written down anywhere else, so none of them can go stale against the pages.
+
+    ⚠ A partial run must never write this file — see :func:`main`. The streams it did not analyse
+    would silently leave the counts, and a summary that quietly covers ten of fifteen streams
+    while reading as fifteen is the same trap the index guard exists for.
+    """
+    L: list[str] = []
+    add = L.append
+
+    fit = [r for r in reps if r.stream.fitness.grade == streams.FIT]
+    unfit = [r for r in reps if r.stream.fitness.grade == streams.NOT_FIT]
+    unknown = [r for r in reps if r.stream.fitness.grade == streams.UNKNOWN]
+    flag_clean = [r for r in reps if r.held and r.worst is Flag.GOOD]
+    clean_but_unfit = [r for r in flag_clean if r.stream.fitness.grade != streams.FIT]
+
+    add("# Reliability summary — the layer's verdict across every stream")
+    add("")
+    add("> **Status:** GENERATED — do not hand-edit; fix the loader or the config and re-run  ")
+    add(f"> **Last verified:** {when:%Y-%m-%d}, by `python -m aqaba_chl.qc.report --write`  ")
+    add("> **Owns:** how many streams are fit for the purpose they are scoped to, and how many "
+        "are clean and still unusable  ")
+    add("> **Does not own:** any single stream's evidence (its own page) · what each source *is* "
+        "([../source-inventory.md](../source-inventory.md))  ")
+    add("> **Read when:** deciding what this project can claim, or auditing whether its QC layer "
+        "says anything a flag table does not")
+    add("")
+
+    # ---- the headline
+    add("## The number this page exists to publish")
+    add("")
+    add(f"**{len(clean_but_unfit)} of {len(reps)} registered streams score a CLEAN flag table and "
+        f"are still NOT FIT**")
+    add("**for the purpose they are scoped to.**")
+    add("")
+    add("A clean flag table is a statement about *values*. It says every configured test passed;")
+    add("it says nothing about whether the stream can answer the question a reader would reach "
+        "for")
+    add("it with. These are the streams where those two answers disagree.")
+    add("")
+    if clean_but_unfit:
+        add("| Stream | Flags | Fitness | Because |")
+        add("| --- | --- | --- | --- |")
+        for r in clean_but_unfit:
+            f = r.stream.fitness
+            add(f"| [{r.stream.name}]({r.stream.key}.md) | {_flag_cell(r)} | "
+                f"{FITNESS_MARK[f.grade]} **{f.grade}** for {_cell(f.purpose)} | "
+                f"{_cell(f.because)} |")
+    else:
+        add("*None on this run.* ⚠ That is a claim worth checking rather than celebrating — the "
+            "count")
+        add("is zero either because every clean stream is genuinely fit, or because the streams "
+            "that")
+        add("would have shown the disagreement have no series on this machine.")
+    add("")
+
+    # ---- fitness across the registry
+    add("## Fit for the purpose they are scoped to")
+    add("")
+    add(f"**{len(fit)} of {len(reps)}.** Fitness is declared once, on the stream, and rendered on")
+    add("its page, in the index and here — so a page and this summary cannot disagree about the")
+    add("same stream.")
+    add("")
+    add("| Fitness verdict | Streams | Which |")
+    add("| --- | ---: | --- |")
+    for grade, group in ((streams.FIT, fit), (streams.NOT_FIT, unfit),
+                         (streams.UNKNOWN, unknown)):
+        which = ", ".join(f"[{r.stream.key}]({r.stream.key}.md)" for r in group) or "—"
+        add(f"| {FITNESS_MARK[grade]} **{grade}** | {len(group)} | {which} |")
+    add("")
+
+    # ---- the flag verdicts, for contrast
+    add("## The flag verdicts, for contrast")
+    add("")
+    add("| Flag verdict | Streams |")
+    add("| --- | ---: |")
+    add(f"| ✅ CLEAN | {len(flag_clean)} |")
+    add(f"| ⚠️ / ❌ carrying flagged values | "
+        f"{sum(1 for r in reps if r.held and r.worst in (Flag.SUSPECT, Flag.FAIL))} |")
+    add(f"| · nothing ran — no test configured | "
+        f"{sum(1 for r in reps if r.held and r.worst is None)} |")
+    add(f"| ⬛ no series | {sum(1 for r in reps if not r.held)} |")
+    add("")
+
+    # ---- the kinds of absence
+    add("## No absence without its kind")
+    add("")
+    add("⚠ **A stream with no fitness answer names which kind of unknown it is.** *No credential* "
+        "and")
+    add("*genuinely empty* are both \"no data\", and they imply opposite next actions — one is an")
+    add("owner action, the other is a Gate 1 answer that is already finished.")
+    add("")
+    add("| Kind of absence | Streams | Which | Next action |")
+    add("| --- | ---: | --- | --- |")
+    for kind in streams.ABSENCE_KINDS:
+        group = [r for r in unknown if r.stream.fitness.absence == kind]
+        which = ", ".join(f"[{r.stream.key}]({r.stream.key}.md)" for r in group) or "—"
+        add(f"| **{kind}** | {len(group)} | {which} | {_ABSENCE_ACTION[kind]} |")
+    add("")
+
+    # ---- everything, both verdicts, one table
+    add("## Every stream, both verdicts")
+    add("")
+    add("| Stream | Flags | Fitness | Fit for what |")
+    add("| --- | --- | --- | --- |")
+    for r in reps:
+        f = r.stream.fitness
+        add(f"| [{r.stream.name}]({r.stream.key}.md) | {_flag_cell(r)} | "
+            f"{FITNESS_MARK[f.grade]} **{f.grade}** | {_cell(f.purpose)} |")
+    add("")
+    add("## Reproduce this page")
+    add("")
+    add("```bash")
+    add("python -m aqaba_chl.qc.report --write")
+    add("```")
+    add("")
+    return "\n".join(L) + "\n"
+
+
+#: What each kind of absence tells the reader to do next. The whole reason the kinds are not
+#: collapsed into one "no data" is that these four columns are different.
+_ABSENCE_ACTION = {
+    "no credential": "an owner action — register for the token, then the stream gets a real page",
+    "no time axis": "there is nothing for QARTOD to screen. The product needs a coverage audit, "
+                    "not a flag table",
+    "never ingested by decision": "nothing to do — the decision is recorded and the reason is on "
+                                  "the page",
+    "genuinely empty": "nothing to do. ⚠ This is a measured ANSWER, not a gap; do not read it as "
+                       "'not yet fetched'",
+}
+
+
 # =======================================================================================
 # Console + CLI
 # =======================================================================================
@@ -654,6 +830,9 @@ def render_index(reps: list[StreamReport], *, when: dt.datetime) -> str:
 def render_console(rep: StreamReport) -> str:
     s = rep.stream
     out = [f"{'⬛' if not rep.held else FLAG_MARK.get(rep.worst, '·')} {s.name}  [{s.role}]"]
+    # ⚠ On the console too, and on the same line height as the flag mark. A dev reading this
+    # output must not have to open a page to learn that a clean stream is unusable.
+    out.append(f"   fitness    {FITNESS_MARK[s.fitness.grade]} {s.fitness}")
     if not rep.held:
         out.append(f"   NO SERIES  {rep.reason}")
         return "\n".join(out)
@@ -677,6 +856,21 @@ def render_console(rep: StreamReport) -> str:
         out.append(f"   {FLAG_MARK.get(rep.multi_variate.get('flag'), '·'):<3} "
                    f"{'multi_variate':<20} {rep.multi_variate['verdict'][:110]}")
     return "\n".join(out)
+
+
+def _rel(p: Path) -> str:
+    """A path for printing. ⚠ ``--out`` is allowed to point outside the repo — and did.
+
+    ``Path.relative_to`` RAISES rather than returning the absolute path, so ``--out`` to anywhere
+    outside ``PROJECT_ROOT`` crashed the run **after writing the first page** and before the index.
+    A partial, silent write is the worst outcome this command has: it leaves a directory that looks
+    like a report. Found by pointing ``--out`` at a scratch directory to prove the renderer without
+    overwriting the published pages, which is exactly what that flag is for.
+    """
+    try:
+        return str(p.relative_to(config.PROJECT_ROOT))
+    except ValueError:
+        return str(p)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -711,22 +905,29 @@ def main(argv: list[str] | None = None) -> int:
         for rep in reps:
             p = args.out / f"{rep.stream.key}.md"
             p.write_text(render_page(rep, when=when))
-            print(f"wrote {p.relative_to(config.PROJECT_ROOT)}")
-        # ⚠ A partial run must not rewrite the index — the streams it did not analyse would
-        # silently vanish from it, which is the same trap sources.inventory guards against.
+            print(f"wrote {_rel(p)}")
+        # ⚠ A partial run must not rewrite the index OR the summary — the streams it did not
+        # analyse would silently vanish from both, which is the same trap sources.inventory guards
+        # against. The summary is the more dangerous of the two: it publishes counts, and a count
+        # over ten of fifteen streams that reads as fifteen is a manufactured finding.
         if args.stream:
-            print("NOT writing the index: --stream was given, so this run is partial.",
-                  file=sys.stderr)
+            print("NOT writing the index or the reliability summary: --stream was given, so this "
+                  "run is partial.", file=sys.stderr)
         else:
-            idx = args.out / "README.md"
-            idx.write_text(render_index(reps, when=when))
-            print(f"wrote {idx.relative_to(config.PROJECT_ROOT)}")
+            for name, text in (("README.md", render_index(reps, when=when)),
+                               ("reliability_summary.md", render_summary(reps, when=when))):
+                p = args.out / name
+                p.write_text(text)
+                print(f"wrote {_rel(p)}")
 
     n_held = sum(1 for r in reps if r.held)
     n_bad = sum(1 for r in reps if r.held and r.worst in (Flag.SUSPECT, Flag.FAIL))
+    n_clean_unfit = sum(1 for r in reps if r.held and r.worst is Flag.GOOD
+                        and r.stream.fitness.grade != streams.FIT)
     print(f"\n{len(reps)} streams · {n_held} with a series · {n_bad} carrying flagged values")
-    print("⚠ A clean flag table is a statement about values, not about fitness for a purpose. "
-          "Read block 3 of every page.")
+    print(f"⚠ {n_clean_unfit} of them flag CLEAN and are NOT FIT for the purpose they are scoped "
+          "to. A clean flag table")
+    print("  is a statement about values, not about fitness for a purpose.")
     return 0
 
 
