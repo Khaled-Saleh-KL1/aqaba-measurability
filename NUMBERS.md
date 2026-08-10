@@ -388,7 +388,7 @@ GHRSST/NOAA. **A commercial deliverable using CRW starts at 2002.**
 | OBIS, northern basin | **42,040 records, 1,654 species** — 73.6% of the gulf-wide total | `GULF` (GOA_NORTH) | as above |
 | GBIF, same polygon | **222,136 records** | `GULF` (GOA_FULL) | `python -m aqaba_chl.sources.gbif` |
 | ⚠ …of which **birds** | **139,273 = 62.7%** — the box is mostly desert and a migration bottleneck | `GULF` | as above |
-| **Marine species — the BRACKET** | **1,057 – 2,225** | ⚠ mixed, see below | `python -m aqaba_chl.sources.water --experiment` |
+| **Marine species — the BRACKET** | **1,057 – 1,629** | **north stretch** | `python -m aqaba_chl.sources.water --experiment` |
 | …upper: taxonomically marine (OBIS `is_marine`), species rank | **2,225 of 2,237 = 99.5%** | `GULF` (GOA_FULL) | as above |
 | …the same, over the north stretch | **1,629 of 1,641 = 99.3%** | north stretch | as above |
 | …lower: in water on a **20 m** mask | **1,057 species** | north stretch | as above |
@@ -422,10 +422,13 @@ two days of OBIS growth, and the rows above are refreshed to today's run.
 ⚠ **The `566` therefore stands, and stays banned.** It is not a stale number; it is the correct
 output of an inadequate mask, which is exactly why it must never be quoted.
 
-⚠ **One defect is NOT fixed here and is flagged rather than taken:** the bracket's two ends still
-come from different boxes — the lower from the north stretch, the upper (`2,225`) gulf-wide. The
-north-stretch upper is **1,629** and is now printed beside it. Narrowing the published bracket to
-`1,057 – 1,629` is a claim change and is a lead's decision.
+⚠⚠ **THE BRACKET WAS NARROWED TO `1,057 – 1,629` ON 2026-08-10, AND IT IS NARROWER FOR A REASON
+THAT IS NOT A DISCOVERY.** The retired `1,061 – 2,225` took its lower end from the **north stretch**
+and its upper from the **whole gulf**, so it was never a bracket over one thing — its width was
+partly the scope mismatch. Both ends are now measured over the identical 39,930 records.
+**Do not read the narrowing as increased precision about the same object**; it is the same
+uncertainty, finally about one object. The gulf-wide taxonomic count keeps its own row above,
+scoped `GULF`, where it is a legitimate and different claim.
 
 **The cure:** `sources.obis.OCC_FIELDS` now pulls `species` and `class`, both the occurrence
 parquet and the checklist are cached under `data/raw/sources/obis/`, and one command prints the

@@ -46,11 +46,11 @@ _COMMAND = "python -m aqaba_chl.sources.water"
 
 #: The bracket, from NUMBERS.md §5b(ii). Stated on the image beside the struck-through coarse
 #: figure so a reader who screenshots one panel still carries the honest output.
-#: ⚠ **The two ends come from different boxes and that is a known defect, not a choice.** The
-#: lower end is the north stretch (the panels' own records); the upper is gulf-wide `GOA_FULL`.
-#: The north-stretch upper is **1,629** — `python -m aqaba_chl.sources.water --experiment` prints
-#: both. Changing the published bracket's shape is a claim change and is flagged, not taken here.
-_BRACKET = "1,057–2,225"
+#: ⚠ **Both ends are the NORTH STRETCH — the same 39,930 records these panels draw.** Narrowed
+#: from the retired `1,061–2,225` on 2026-08-10, which mixed a north-stretch lower end with a
+#: gulf-wide upper one. It is narrower because it is finally about one object, not because
+#: anything was discovered.
+_BRACKET = "1,057–1,629"
 
 _WATER = "#0072B2"      # Okabe–Ito blue — called water by the mask in that panel
 _LAND = "#D55E00"       # vermillion — called land. Never red/green for a two-way verdict.

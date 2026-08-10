@@ -147,7 +147,7 @@ def test_f4_strikes_through_the_566_and_marks_it_do_not_quote():
     text = _text_of(fig)
     assert "566" in text, "the coarse count must be shown — hiding it is not the same as marking it"
     assert "DO NOT QUOTE" in text.upper()
-    assert "1,057–2,225" in text, "the honest bracket must appear beside the artefact"
+    assert "1,057–1,629" in text, "the honest bracket must appear beside the artefact"
     # The strike itself: a horizontal figure-level line, drawn over the measured text extent.
     strikes = [a for a in fig.artists
                if hasattr(a, "get_ydata") and len(set(np.atleast_1d(a.get_ydata()))) == 1]
@@ -198,7 +198,7 @@ def test_f7_states_the_species_bracket_so_a_record_count_cannot_be_read_as_speci
 
     fig = f7.render(_f7_data())
     text = _text_of(fig)
-    assert "1,061–2,225" in text, "the species bracket must appear on the image"
+    assert "1,057–1,629" in text, "the species bracket must appear on the image"
     assert "records" in text.lower() and "occurrence" in text.lower()
     _close(fig)
 
