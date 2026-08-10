@@ -80,3 +80,11 @@ docs/tasks/*
 !docs/tasks/Mahmoud/
 !docs/tasks/Yaman/
 # <<< planning-flow tasks handoff <<<
+
+# >>> generated site >>>
+# `python -m aqaba_chl.site --build` regenerates every file here from committed sources in one
+# command, so the output is derived rather than authored. The artefacts it renders ARE tracked —
+# deliverables/ and docs/qc/ — which is what makes the site reproducible without carrying 41 files
+# of generated HTML through every diff.
+site/
+# <<< generated site <<<
