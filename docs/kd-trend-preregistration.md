@@ -56,7 +56,7 @@ more years knows where to look.
 - **The Secchi clearing trend is not undermined.** A null from an underpowered test is not
   evidence of absence, and given A3's finding that Kd retrieval uncertainty is comparable to the
   whole dynamic range, a satellite failure to see a 14%-per-15-years signal is unsurprising.
-- **The +0.25 m/yr trend remains uncorroborated by an independent instrument** — which is exactly
+- **⚠ SUPERSEDED 2026-08-10 — the +0.25 m/yr trend is retired as a sawtooth artefact.** As written: uncorroborated by an independent instrument — which is exactly
   the gap this test was run to close, and it stays open.
 
 ### What would close it
@@ -88,7 +88,7 @@ Those are compatible statements, and §6 registers what a null here does and doe
 
 ## 0a. Why it is worth running at all
 
-The **+0.25 m/yr clearing trend** from Gate A1 currently rests **entirely on a hand-read Secchi
+⚠ SUPERSEDED 2026-08-10 — retired as a sawtooth artefact. As written: the **+0.25 m/yr clearing trend** from Gate A1 rests **entirely on a hand-read Secchi
 disk** with no independent check. Consistent within-era slopes (+0.287 and +0.239 m/yr across the
 2011 split) rule out a *step* artefact, but they do not rule out a **gradual observer drift** — a
 slow change in who reads the disk, or how, would produce exactly that signature.

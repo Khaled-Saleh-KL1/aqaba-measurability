@@ -974,7 +974,7 @@ matchups even if the seasonal signal is real.
 - ✅ **No era step, and reassuringly so:** medians 24.0 vs 25.0 m across 2011, with within-era
   slopes **+0.287 and +0.239 m/yr**. Consistent slopes across a boundary are a real trend, not an
   observer change (standing rule 6, satisfied in the positive direction). **The water is getting
-  clearer at ~0.25 m/yr.**
+  clearer at ~0.25 m/yr.** ⛔ **RETIRED 2026-08-10 — the record is a sawtooth; see NUMBERS.md §Secchi.**
 - ⚠ **Clarity is NOT a chlorophyll proxy here** — the two monthly climatologies correlate at
   **−0.125 (p = 0.70)**. In water this oligotrophic, phytoplankton contributes little to
   attenuation. Good: Secchi carries independent information. Bad: **chlorophyll cannot validate
@@ -1286,7 +1286,7 @@ detail — the registered §A6 risk arriving as written.
 #### Verdict
 
 **Variable A is Layer 1 only.** ⚠ But note what that does *not* say: Gate A1 showed clarity here
-genuinely varies (IQR 25% of median, coherent season, +0.25 m/yr trend). **The variation is real;
+genuinely varies (IQR 25% of median, coherent season; ⛔ the +0.25 m/yr trend is RETIRED, a sawtooth artefact). **The variation is real;
 the satellite cannot see it.** The Layer 1 statement for ASEZA is specific and useful — *underwater
 light varies meaningfully in this water, MODIS-class ocean colour cannot measure it here, and the
 in-situ Secchi programme is the instrument that can.*
@@ -1326,7 +1326,7 @@ forbid.
 
 **Consequences:** Gate A3 unchanged (still failed, Variable A still Layer 1 only). The Secchi
 clearing trend is **not** undermined — a null from an underpowered test is not evidence of absence.
-**The +0.25 m/yr trend remains uncorroborated by an independent instrument**, which is the gap this
+**⛔ The +0.25 m/yr trend is RETIRED as a sawtooth artefact (2026-08-10)**, which is the gap this
 test was run to close and it stays open. More MODIS years will not close it: the limit is
 interannual variability, not record length.
 

@@ -19,33 +19,53 @@ The record holds **1,223** `Sechi_depth(m)` values. **29 are exactly 0.0 m** and
 sentinels, not readings — a disk is never seen at the surface. Every figure on this page is over
 the remaining **1,194**. 1,223 − 29 = 1,194.
 
-## The trend — and a disagreement that must be resolved before it is quoted
+## ⛔ THE CLEARING TREND DOES NOT SURVIVE THE RECORD. THE RECORD IS A SAWTOOTH.
 
-⚠⚠ **`NUMBERS.md` reports a clearing trend of `+0.25 m/yr` and cites `light.gate_a1`, which does
-not compute it.** That command prints the two within-era slopes and no pooled trend; the only
-`0.250` in its output is `iqr_over_median` — the IQR as a share of the median, which is not a rate
-and shares the value by coincidence. **Until a command prints a pooled trend, `+0.25 m/yr` is not
-quotable under this project's own rule.**
+**`+0.25 m/yr` must not be quoted.** It appears in `NUMBERS.md` citing `light.gate_a1`, and **that
+command does not compute it** — it prints two within-era slopes and no pooled trend. The only
+`0.250` in its output is `iqr_over_median`, the IQR as a share of the median: not a rate, matching
+by coincidence.
 
-**What is command-backed**, and reproduces `gate_a1` exactly, is the pair of within-era slopes:
+Worse than uncomputed, the claim is **contradicted by the record**. Measured:
+
+| | |
+| --- | --- |
+| early-era fit | **+0.287 m/yr**, reaching **25.32 m** at the boundary |
+| late-era fit | **+0.239 m/yr**, restarting at **23.36 m** |
+| **reset at 2011** | **-1.97 m** |
+| pooled fit, whole record | **+0.066 m/yr** |
+| era means | 24.22 m vs 24.21 m — **0.01 m apart in 15 years** |
+
+The series climbs about **2.0 m** across the first era, drops **2.0 m** at
+the 2011 boundary, then climbs **1.4 m** again. The rise and the reset very
+nearly cancel: over fifteen years the two era means differ by
+**0.01 m**.
+
+⚠⚠ **`checks.era_step` reports NO DETECTABLE STEP here, on both `mean` and `median`, and that null
+is not evidence.** It compares era *levels*, and a sawtooth has equal levels by construction —
+24.22 against 24.21. The standing rule applies to the test as
+much as to the hypothesis: **a null indicts the implementation.** `era_step` is the wrong
+instrument for this shape, and its clean answer is what let the trend stand.
+
+**What a monotone rise that resets when the observer changes looks like is observer drift**, not
+water. This page previously warned that consistent within-era slopes rule out a step artefact but
+**not** a gradual observer drift. That is no longer a caveat — it is the measurement.
+
+### The honest statement
+
+**No clearing trend is demonstrated.** Over the full record the pooled fit is
+**+0.066 m/yr** and the two era means are **0.01 m**
+apart. The within-era slopes below are real and must be reported **with the reset beside them** or
+they are the claim this page exists to retract.
+
+Split at the 2011 boundary the record's documented observer change defines:
 
 - ≤2011: **+0.287 m/yr** (635 readings)
 - >2011: **+0.239 m/yr** (559 readings)
 
-**A pooled fit over the whole record gives +0.066 m/yr** — far below both era slopes, which
-is arithmetically possible only because year coverage is uneven, and is a signal in itself. ⚠ Two
-same-signed era slopes with a much shallower pooled fit is the shape of a **step between eras**
-partially cancelling the within-era rise, and this record's eras are split on an observer change.
-**Report the era slopes; do not pool this record until that is understood.**
-
-Split at the 2011 boundary the record's fluorometer recalibration defines:
-
-- ≤2011: **+0.287 m/yr** (635 readings)
-- >2011: **+0.239 m/yr** (559 readings)
-
-Two same-signed within-era slopes mean the overall trend is **not** an artefact of a step between
-eras. ⚠ **They do not rule out a gradual observer drift**, which would produce this exact shape, and
-there is no second instrument here to separate the two.
+⚠ **Both are steep, both are real, and neither is a clearing rate.** Each era rises by about the
+amount the record then loses at the boundary. Quoting either slope without the reset beside it
+converts an instrument artefact into an environmental finding.
 
 ## ⚠⚠ No independent corroboration exists, and none is coming from space
 
@@ -74,10 +94,18 @@ which is precisely why it is worth funding.**
 | 2017 | 83 | 25.0 | 24.35 |
 | 2018 | 83 | 26.0 | 25.43 |
 
-## The useful sentence
+## What to do next, and what it is worth
 
-*A satellite cannot measure clarity in this water; your Secchi programme can, and it is showing
-improvement.*
+**The programme is worth keeping** — it is the only instrument that sees clarity in this water, and
+that is unchanged by this result. What it cannot yet do is report a trend.
+
+**The next step is not more analysis, it is metadata:** who read the disk, and when did that
+change. A recorded observer roster would separate drift from water in an afternoon, and without one
+no amount of reprocessing will. ⚠ If the roster shows a change at or near 2011, this record's
+"clearing" is an artefact and the honest headline is the one above.
+
+**The useful sentence for ASEZA:** *a satellite cannot measure clarity in this water, your Secchi
+programme can, and before it can report a trend its observer protocol has to be pinned down.*
 
 ---
 

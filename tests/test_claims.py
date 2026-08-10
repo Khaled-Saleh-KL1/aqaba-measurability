@@ -41,6 +41,19 @@ RULES = (
         'Say "between 1,057 and 1,629 marine species over the north stretch — a bracket".',
     ),
     ClaimRule(
+        # ⚠⚠ Banned 2026-08-10, and not merely because no command prints it. The record it claims
+        # to summarise is a SAWTOOTH: it climbs ~2.3 m, resets -1.97 m at the 2011 observer
+        # boundary, climbs ~1.7 m again, and the two era means end 0.01 m apart over fifteen
+        # years. The pooled fit is +0.066 m/yr. `+0.25` survived because it coincides with
+        # `iqr_over_median = 0.250`, which gate_a1 does print and which is not a rate.
+        "unevidenced clearing trend",
+        _rx(r"\+?0\.25\s*m\s*/\s*yr"),
+        _rx(r"\b(?:never|not|no|wrong|forbidden|banned|retired|flag|catch|do not quote|"
+            r"coincid\w*|uncomputed|sawtooth)\b"),
+        'Say "no clearing trend is demonstrated — the record resets 1.97 m at the 2011 observer '
+        'boundary and the pooled fit is +0.066 m/yr".',
+    ),
+    ClaimRule(
         "unexplained sensor bias",
         _rx(
             r"(?:[-−]0\.811\s*K.{0,24}\bsensor\s+bias\b|"

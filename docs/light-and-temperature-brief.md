@@ -293,7 +293,7 @@ The failure that cost us weeks before was discovering **zero temporal overlap** 
 > clarity changes smaller than roughly the full observed range.**
 >
 > ⚠ **What this does not say.** Gate A1 established that clarity here genuinely varies (IQR 25% of
-> median, a coherent seasonal cycle, a +0.25 m/yr trend). That variation is real and worth
+> median, a coherent seasonal cycle; ⛔ the +0.25 m/yr trend is RETIRED as a sawtooth artefact). That variation is real and worth
 > monitoring — **the Secchi record measures it well and the satellite does not.** The Layer 1
 > finding for ASEZA is therefore useful and specific: *underwater light in this water varies
 > meaningfully, but MODIS-class ocean colour cannot measure it here; the in-situ programme is the

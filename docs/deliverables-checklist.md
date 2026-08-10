@@ -253,7 +253,7 @@ A capability is not a deliverable. A deliverable is an artefact with a name, a f
 
 **Status 2026-08-09:** ✅ capability · ❌ artefact — `light.gate_a1` prints all of it (over **1,194**, not 1,223 — see the corrected row below)
 - [ ] **Artefact:** `deliverables/clarity/secchi_series.csv` + `clarity_trend.md`
-- [ ] **Numbers:** **1,194 readings** analysed, 8 stations, 15 years · median 24.0 m · IQR 6.0 m = 25% of median · **clearing at +0.25 m/yr**, within-era slopes +0.287 and +0.239 — `python -m aqaba_chl.light.gate_a1`
+- [ ] **Numbers:** **1,194 readings** analysed, 8 stations, 15 years · median 24.0 m · IQR 6.0 m = 25% of median · ⛔ **no clearing trend is demonstrated** — the retired +0.25 m/yr was never computed by any command; the pooled fit is **+0.066 m/yr** and the record **resets −1.97 m** at the 2011 observer boundary, against within-era slopes of +0.287 and +0.239 — `python -m aqaba_chl.light.gate_a1`
 - [ ] **⚠ Quote the analysed count, not the raw one.** The NMP record holds **1,223** `Sechi_depth(m)` values; **29 are exactly 0.0 m sentinels and are excluded**, so every statistic above is over **1,194**. 1,223 − 29 = 1,194. Stating 1,223 beside a median computed on 1,194 is a record count doing duty as a sample size — the same class of error as quoting an occurrence count as a species count
 - [ ] **⚠ Two further caveats that must both appear:** the trend rests on a hand-read disk with **no independent corroboration** — satellite Kd cannot see it (error bar equals the whole signal) · consistent within-era slopes rule out a step artefact but **not a gradual observer drift**
 - [ ] **The useful sentence for ASEZA:** *a satellite cannot measure clarity in this water; your Secchi programme can, and it is showing improvement*

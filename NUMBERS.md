@@ -115,7 +115,10 @@ unchanged, but were never quotable under this file's rule. Every row now regener
 | Secchi median / IQR | **24.0 m / 6.0 m (25% of median)** | as above |
 | Secchi range | 4 – 42 m | as above |
 | Seasonal amplitude | 4.2 m (clearest Oct, murkiest Mar) | as above |
-| Clearing trend | **+0.25 m/yr**, consistent across the 2011 split | as above |
+| ⛔ **RETIRED 2026-08-10 — never quote** | ~~+0.25 m/yr clearing trend~~ — no command computed it, and the record contradicts it | — | — |
+| Clearing trend, pooled fit | **+0.066 m/yr** — no clearing demonstrated | Eilat stations | `python -m aqaba_chl.deliverables.clarity --write` |
+| ⚠ Secchi reset at the 2011 observer boundary | **−1.97 m**, against within-era rises of +2.3 m and +1.7 m | Eilat stations | as above |
+| ⚠ Secchi era means, 15 years apart | **24.22 m vs 24.21 m** — 0.01 m apart | Eilat stations | as above |
 | Secchi ↔ chlorophyll correlation | **−0.125 (p = 0.70)** — *not* a chlorophyll proxy | as above |
 | ⚠ Usable **Kd** matchups | **12** at one station (54 was a chlorophyll-based overestimate) | `python -m aqaba_chl.light.gate_a3` |
 | Kd(490) observed range vs the seawater floor | **0.023–0.050 m⁻¹** against pure water ~0.017 — retrieval uncertainty (±30–40%) spans the range | `python -m aqaba_chl.light.gate_a3` |
