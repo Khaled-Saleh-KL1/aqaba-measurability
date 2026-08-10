@@ -97,7 +97,7 @@ that get repeated back wrongly.
 
 1. ⚠⚠ **Never let the 566 out.** "566 marine species" is what a 1.8 km water mask returns after it
    deletes 22,124 reef-fish records. Said aloud it sounds like *we surveyed a reef and found no
-   fish*. The bracket **1,057–2,225** is the honest output and the coarse figure is outside it.
+   fish*. The bracket **1,057–1,629** over the north stretch is the honest output and the coarse figure is outside it.
 2. ⚠⚠ **Never say "42-year thermal record" unqualified.** It will be checked, and the correct
    version is more impressive anyway because it comes with the reason.
 3. ⚠⚠ **Never present the −0.811 K as a published sensor bias.** It is *measured, not explained*.

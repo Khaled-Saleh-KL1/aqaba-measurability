@@ -197,7 +197,7 @@ uncorrected −0.811 K step, and a fitted slope across it would be an artefact w
 >
 > ⚠ **F7 states the species bracket on the image.** GBIF's in-box count is **222,136**, which
 > `mvp-demo-brief.md` §3 lists on the never-say list. It is drawn as an **occurrence** count with
-> "marine species is the bracket 1,061–2,225 — never a record count" on the figure, so a reader who
+> "marine species is the bracket 1,057–1,629 — never a record count" on the figure, so a reader who
 > screenshots the panel cannot carry the record count away as a species count. **If §3's owner
 > reads that ban as absolute rather than as a ban on the biodiversity reading, F7's annotation has
 > to change — flag it before this goes in front of anyone.**

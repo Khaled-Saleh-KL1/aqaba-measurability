@@ -20,7 +20,7 @@ cost days by building first. A verdict of NOT RUN is not permission.
 | **H** | Thermal refugia mapping | ❌ **FAIL — CONFOUNDED** | a strong (0.620 K) and near-perfectly stable (r = 0.999) pattern that is **monotone in distance from a hot desert shore**, −0.578 K per 100 m. Measurement quality, not water |
 | **I** | Sea level — **trend** | ❌ **FAIL** | no record long enough: 3 gauges, longest 10 yr, a 38-yr hole, no Jordanian gauge |
 | **I** | Sea level — **tide stage** | ✅ **PASS via EOT20**, corrected | PSMSL was the wrong *product*; a global tide model needs no gauge. 3,372 overpasses stamped |
-| **J** | Biodiversity baseline | ✅ **PASS as a bounded inventory**, ❌ FAIL as a trend | corrected: the count is a *bracket*, 1,057–2,225 marine species, not a point estimate |
+| **J** | Biodiversity baseline | ✅ **PASS as a bounded inventory**, ❌ FAIL as a trend | corrected: the count is a *bracket*, 1,057–1,629 marine species over the north stretch, not a point estimate |
 | **K** | Vessel traffic | 🔒 **BLOCKED** | free GFW token not held — coverage unknown, nobody has looked |
 | **L** | Air–sea flux climatology | ✅ **PASS for 2002–2018** | 2014 recovered — it was a failed request, not a gap. 55 files, no holes. The brief's 1940– span is a separate pull |
 | **M** | Larval connectivity | ✅ **PASS as context only** | NOAA publishes it; we cannot compute it and must not imply we did |
