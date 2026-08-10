@@ -164,17 +164,30 @@ These are not incidental. Each is a trap any team doing satellite work will hit.
 | 8 | Logger at INFO but **root handler at WARNING** | Records propagate up and get dropped — a multi-hour run went completely silent |
 | 9 | Nothing written until the end | **Lost an hour twice.** Fixed with a checkpoint after chlorophyll, before SST |
 | 10 | Product discovery, three surprises | Chlorophyll is under provider **`OB_CLOUD`**, not `OB_DAAC` · PACE chlorophyll is in **`PACE_OCI_L3M_BGC`**, there is no `_CHL` · **Sentinel-3 OLCI EFR (300 m) comes from NASA** — no separate Copernicus account needed |
-| 11 | **A headline computed from a record set nobody cached is unverifiable the moment the source grows** — and the tell is two counts of the same thing disagreeing in one table | `NUMBERS.md` §5b(ii) carried **40,003** records in the mask-resolution rows and **42,040** for the same box four rows above. Neither is wrong; they are two pulls, and only the newer one has a command. The Aug-8 record set behind `1,061 / 566 / 495` was never persisted — **only its statistics were** — so the figures cannot be re-derived, reviewed, or corrected, and the function that made them (`water.mask_resolution_experiment`) has no caller in the repo at all. Discovered only because F4 tried to draw them |
+| 11 | ~~**A headline computed from a record set nobody cached is unverifiable the moment the source grows**~~ ⚠⚠ **SUPERSEDED BY 12 — THIS DIAGNOSIS WAS WRONG.** The figures *were* re-derivable; the code was measuring a different population. Kept because being wrong in this direction — blaming the archive for a defect in our own function — is itself the lesson | `NUMBERS.md` §5b(ii) carried **40,003** records in the mask-resolution rows and **42,040** for the same box four rows above, and no filter on any record field closed the gap. The conclusion drawn was that the Aug-8 record set was never persisted. See 12 for what it actually was |
+| 12 | **A rerun that silently changes its own population looks exactly like data that has rotted** — and the second explanation is far more flattering to the code, which is why it gets reached for first | `water.classify` returns three arrays and `mask_resolution_experiment` read two. The third, `inside_fine_footprint`, exists because the 20 m S2 composite covers lon 34.90–35.14 while the box reaches 34.60. ⚠ Out-of-footprint records **do not come back NaN — they come back wrong**: the selection uses `method="nearest"`, which clamps them to the nearest *edge* cell and returns its verdict, calling **62.9% of 2,110 records water on no evidence**. That moved the fine mask from 93.1% to 91.6% and its species count from **1,057 to 1,283**. Restricted to where both masks have an opinion, the published figures return — the coarse count **566 exactly**. Guarded by `tests/test_mask_resolution.py` and known-answer `K21` |
 
 **The meta-lesson:** the dangerous failures were the *silent* ones. Bugs 3, 4 and 8 produced no error at all — the only symptom was a counter advancing more slowly than it should. **Always instrument the thing that would look normal if it broke.**
 
-⚠ **Trap 11 is the same lesson pointed at ourselves, and it is a different failure mode from 1–10.**
-Those are ingest traps: something upstream lies and the count moves. This one has no upstream — the
-number was correct when computed and rotted in place, because **"produced out of band" and
-"unverified" are the same state once the input snapshot is gone.** A stale snapshot cannot announce
-itself; it can only be caught by a second count of the same quantity sitting close enough to
-contradict it. **Cache the record set a headline was computed from, not just the statistic** — the
-parquet is three megabytes and it is the entire difference between a number and a claim.
+⚠⚠ **Traps 11 and 12 are one incident and the pair is worth more than either half.** 11 is the
+diagnosis this project reached, wrote down, and acted on. 12 is what it turned out to be, found a
+day later while executing the decision 11 justified.
+
+**The failure mode is a preference, not an error.** Faced with a number that would not reproduce,
+two explanations were available — *the archive moved under us* and *our function is measuring
+something else* — and the first was reached for, written up with evidence, and used to justify
+restating a headline. The evidence was real: no filter on any record **field** closed the gap. It
+was the wrong axis. The filter was spatial, and the function had been ignoring the array that marks
+it since the day it was written.
+
+**The rule, and it is the project's own turned inward:** *a null indicts the implementation as well
+as the hypothesis* — and so does an **irreproducibility**. Before concluding that a number cannot
+be re-derived, prove the rerun is measuring the same population. ⚠ The tell was visible and was
+read backwards: `classify` returns three arrays and the caller used two, which is a defect wearing
+the costume of a data problem.
+
+**What survives from 11:** caching the record set a headline was computed from is still right, and
+is now done — but it would not have prevented this. The cache was never the problem.
 
 ---
 

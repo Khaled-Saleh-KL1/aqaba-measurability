@@ -38,7 +38,7 @@ RULES = (
         "coarse-mask species count",
         _rx(r"\b566\s+(?:marine\s+)?species\b"),
         _rx(r"\b(?:never|not|wrong|forbidden|mask|coarse|etopo|flag|catch|do not quote)\b"),
-        'Say "between 1,061 and 2,225 marine species — a bracket, not a count".',
+        'Say "between 1,057 and 1,629 marine species over the north stretch — a bracket".',
     ),
     ClaimRule(
         "unexplained sensor bias",
@@ -56,7 +56,7 @@ RULES = (
             r"\b222,136\s+records\b.{0,48}\b(?:marine|biodiversity)\b)"
         ),
         _rx(r"\b(?:never|not|wrong|forbidden|worthless|flag|catch|do not quote)\b"),
-        'Say "between 1,061 and 2,225 marine species — a bracket, not a count".',
+        'Say "between 1,057 and 1,629 marine species over the north stretch — a bracket".',
     ),
     ClaimRule(
         "absolute-temperature agreement",

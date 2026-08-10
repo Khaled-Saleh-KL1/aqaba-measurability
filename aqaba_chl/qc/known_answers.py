@@ -463,8 +463,13 @@ def _k15_check() -> None:
             for i in range(n)]
 
     from unittest import mock
+
+    # ⚠ `inside_fine_footprint` is not optional. The comparison is only defined where BOTH masks
+    # have an opinion; omitting it would exercise the edge-clamp path fixed on 2026-08-10, which
+    # is the failure K21 now guards. Every record in this fixture is deliberately in-footprint.
     with mock.patch.object(water, "classify",
-                           return_value={"coarse_water": coarse, "fine_water": fine}):
+                           return_value={"coarse_water": coarse, "fine_water": fine,
+                                         "inside_fine_footprint": np.ones(n, bool)}):
         e = water.mask_resolution_experiment(recs)
 
     assert e["lost_to_coarseness"] > n * 0.5, (
@@ -595,38 +600,59 @@ def _k20_check() -> None:
 
 
 def _k21_check() -> None:
-    """Trap 11 — a headline computed from a record set nobody cached.
+    """A comparison that silently changed its own population — and briefly convicted the data.
 
-    ⚠ This one has no upstream. Nothing lied; the number was correct when computed and rotted in
-    place as the source grew. It cannot announce itself — the only tell is a second count of the
-    same quantity sitting close enough to contradict it, which is why the guard is over the
-    document rather than over a checker.
+    ⚠⚠ **THIS CASE REPLACED A WRONG DIAGNOSIS, WHICH IS THE POINT OF IT.** On 2026-08-09 the
+    mask-resolution figures were declared an unreproducible snapshot: a rerun gave 42,040 records
+    → 1,283 species against the published 40,003 → 1,061, and no filter on any record FIELD closed
+    the gap. The conclusion — "the record set was never cached, so the numbers cannot be re-derived"
+    — was wrong, and it was wrong in the direction that blames the data for a defect in the code.
+
+    The filter was spatial. ``classify`` returns ``inside_fine_footprint`` because the 20 m
+    composite covers lon 34.90-35.14 while the box reaches 34.60, and
+    ``mask_resolution_experiment`` never read it. Out-of-footprint records are selected with
+    ``method="nearest"``, so they are **clamped to the nearest edge cell** and handed a verdict on
+    no evidence — 62.9% of them called water. Restricted to where both masks have an opinion the
+    published figures return, the coarse count **566 exactly**.
+
+    ⚠ The rule this cost: *a null indicts the implementation as well as the hypothesis*, and so
+    does an irreproducibility. **Before concluding that a number cannot be re-derived, check that
+    the rerun is measuring the same population.**
     """
-    from pathlib import Path
+    import numpy as np
 
-    numbers = Path(__file__).resolve().parents[2] / "NUMBERS.md"
-    if not numbers.exists():                     # installed without the repo tree
-        return
-    text = numbers.read_text(encoding="utf-8")
-    if "40,003" not in text:                     # the snapshot rows were retired; nothing to guard
-        return
-    assert "SNAPSHOT 2026-08-08" in text, (
-        "NUMBERS.md still carries the 40,003-record mask-resolution figures beside the 42,040 a "
-        "command prints today, with nothing marking them as a snapshot. Two counts of the same "
-        "quantity disagreeing in one table is the only symptom this failure has")
+    from ..sources import water
+
+    n, outside = 50, 10
+    inside = np.ones(n, bool)
+    inside[n - outside:] = False
+    fine = np.zeros(n, bool)
+    fine[: n - outside] = True
+    coarse = np.zeros(n, bool)
+    coarse[:10] = True
+    recs = [{"decimalLongitude": 35.0, "decimalLatitude": 29.4,
+             "species": f"s{i}", "class": "Teleostei"} for i in range(n)]
+
+    from unittest import mock
+    with mock.patch.object(water, "classify", return_value={
+            "coarse_water": coarse, "fine_water": fine, "inside_fine_footprint": inside}):
+        e = water.mask_resolution_experiment(recs)
+
+    assert e["n"] == n - outside, (
+        f"the comparison ran over {e['n']} records when only {n - outside} are inside the fine "
+        "mask's footprint — the other 10 were edge-clamped and handed a verdict on no evidence")
+    assert e["n_outside_fine_footprint"] == outside, (
+        "the excluded records were dropped without being counted. Excluding is right; excluding "
+        "silently is how a rerun compares a different population and nobody can see why")
 
 
-def _k21_mutate(monkeypatch, tmp_path=None) -> None:
-    """The bug: the rows stand unmarked, so the contradiction reads as an arithmetic error."""
-    import pathlib
+def _k21_mutate(monkeypatch) -> None:
+    """The bug: compare over the whole box, edge-clamping everything outside the fine mask."""
+    from ..sources import water
 
-    real = pathlib.Path.read_text
-
-    def stripped(self, *a, **k):
-        t = real(self, *a, **k)
-        return t.replace("SNAPSHOT 2026-08-08", "") if self.name == "NUMBERS.md" else t
-
-    monkeypatch.setattr(pathlib.Path, "read_text", stripped, raising=True)
+    real = water.mask_resolution_experiment
+    monkeypatch.setattr(water, "mask_resolution_experiment",
+                        lambda recs, **k: real(recs, whole_box=True), raising=True)
 
 
 # ---------------------------------------------------------------------------------------
@@ -785,14 +811,23 @@ CATALOGUE: tuple[KnownAnswer, ...] = (
                 rule="A monotone, one-signed departure from a co-located reference is drift, not "
                      "weather; a trend test alone misses the signature — compare against the "
                      "reference."),
-    KnownAnswer("K21", "a headline computed from a record set nobody cached",
-                "40,003 beside 42,040 in one table; the snapshot behind it was never persisted",
-                "findings-log.md §4 trap 11", "invariant",
-                "the unreproducible rows are marked as a snapshot, not left to read as arithmetic",
+    KnownAnswer("K21", "a comparison that silently changed its own population",
+                "a rerun gave 1,283 species against a published 1,061 and no record-field filter "
+                "closed the gap, because the gap was spatial: ~5% of records sit outside the fine "
+                "mask and were edge-clamped to a verdict on no evidence",
+                "findings-log.md §4 trap 12", "sources.water.mask_resolution_experiment",
+                "the comparison runs only where both masks have an opinion, and says how many it "
+                "excluded",
                 _k21_check, _k21_mutate,
-                rule="A number is real only if the record set behind it was persisted; mark an "
-                     "unreproducible figure as a snapshot, never leave it to read as arithmetic "
-                     "anyone can redo."),
+                # ⚠ This rule REPLACED one that encoded the wrong diagnosis — "a number is real
+                # only if the record set behind it was persisted". The record set was fine; the
+                # code was measuring a different population. The superseded wording is preserved
+                # in findings-log trap 11, struck through, because the shape of that mistake is
+                # the transferable part.
+                rule="A null indicts the implementation as well as the hypothesis — and so does an "
+                     "IRREPRODUCIBILITY. Before concluding a number cannot be re-derived, prove "
+                     "the rerun measures the same population; 'no filter on any field explains it' "
+                     "is not proof when the filter is spatial."),
 )
 
 

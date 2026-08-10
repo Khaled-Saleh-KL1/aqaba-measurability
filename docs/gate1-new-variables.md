@@ -20,7 +20,7 @@ cost days by building first. A verdict of NOT RUN is not permission.
 | **H** | Thermal refugia mapping | ❌ **FAIL — CONFOUNDED** | a strong (0.620 K) and near-perfectly stable (r = 0.999) pattern that is **monotone in distance from a hot desert shore**, −0.578 K per 100 m. Measurement quality, not water |
 | **I** | Sea level — **trend** | ❌ **FAIL** | no record long enough: 3 gauges, longest 10 yr, a 38-yr hole, no Jordanian gauge |
 | **I** | Sea level — **tide stage** | ✅ **PASS via EOT20**, corrected | PSMSL was the wrong *product*; a global tide model needs no gauge. 3,372 overpasses stamped |
-| **J** | Biodiversity baseline | ✅ **PASS as a bounded inventory**, ❌ FAIL as a trend | corrected: the count is a *bracket*, 1,061–2,225 marine species, not a point estimate |
+| **J** | Biodiversity baseline | ✅ **PASS as a bounded inventory**, ❌ FAIL as a trend | corrected: the count is a *bracket*, 1,057–2,225 marine species, not a point estimate |
 | **K** | Vessel traffic | 🔒 **BLOCKED** | free GFW token not held — coverage unknown, nobody has looked |
 | **L** | Air–sea flux climatology | ✅ **PASS for 2002–2018** | 2014 recovered — it was a failed request, not a gap. 55 files, no holes. The brief's 1940– span is a separate pull |
 | **M** | Larval connectivity | ✅ **PASS as context only** | NOAA publishes it; we cannot compute it and must not imply we did |
@@ -117,16 +117,16 @@ did that work. What terrestrial records it does carry are overwhelmingly bacteri
     GBIF  222,136 -> 34,327 records (−85%)
 ```
 
-⚠⚠ **That clip is badly over-strict, and the decisive test says so.** The identical 40,003 OBIS
+⚠⚠ **That clip is badly over-strict, and the decisive test says so.** The identical 39,930 OBIS
 records inside the fine mask's footprint, run through two masks that differ only in resolution:
 
 ```text
   ETOPO   ~1.8 km   32.6% of records in water     566 species
-  S2 NDWI    20 m   93.0% of the SAME records     1,061 species
+  S2 NDWI    20 m   93.1% of the SAME records     1,057 species
   -------------------------------------------------------------------
-  24,443 records (61%) are water at 20 m and land at 1.8 km
-  495 species lost to mask coarseness alone
-  what it deletes: Teleostei 22,145 · Gastropoda 286 · Malacostraca 256 · Hexacorallia 152
+  24,390 records (61.1%) are water at 20 m and land at 1.8 km
+  491 species lost to mask coarseness alone
+  what it deletes: Teleostei 22,124 · Gastropoda 286 · Malacostraca 256 · Hexacorallia 152
 ```
 
 **Reef fish. The mask deletes the ecosystem it was meant to isolate**, because marine biodiversity

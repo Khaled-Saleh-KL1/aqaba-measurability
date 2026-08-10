@@ -122,8 +122,13 @@ if __name__ == "__main__":
 #: Fields pulled per record. ⚠ Kept to the minimum the QC layer can act on: a position, a date and
 #: a name. The full record is ~40 fields and 57,117 of them is a download nobody needs in order to
 #: answer "are any of these on land or dated in the future".
+#: ⚠⚠ **``species`` and ``class`` are NOT decoration — they are the only reason
+#: :func:`aqaba_chl.sources.water.mask_resolution_experiment` can run at all.** Without them that
+#: function had **no caller anywhere in the repo**, and the mask-resolution figures in `NUMBERS.md`
+#: were produced out of band from a record set nobody cached. Widening this tuple is what made them
+#: re-derivable; do not narrow it back to save a few megabytes.
 OCC_FIELDS = ("id", "decimalLongitude", "decimalLatitude", "eventDate", "date_year",
-              "scientificName", "basisOfRecord")
+              "scientificName", "basisOfRecord", "species", "class")
 
 #: Records per page. OBIS caps ``size`` at 10,000 and pages by ``after=<last id>`` rather than by
 #: offset, which is why this is a loop and not a single call with a large limit.
@@ -181,3 +186,57 @@ def occurrences(box_name: str = "GOA_FULL", *, refresh: bool = False, fetch: boo
     # nothing here" — the EMPTY-versus-ERROR distinction the whole inventory rests on.
     d.to_parquet(dest, index=False)
     return d
+
+
+#: The taxonomic route to a marine species count — OBIS's own per-taxon flags.
+#:
+#: ⚠⚠ **THIS HAD NO IMPLEMENTATION UNTIL 2026-08-10, AND `NUMBERS.md` CITED THIS MODULE FOR IT.**
+#: The bracket's *upper* end was produced out of band exactly as its lower end was; the row said
+#: `python -m aqaba_chl.sources.obis` and nothing in that command computed it. Both ends are now
+#: re-derivable, which is the only reason the figures below may be quoted at all.
+CHECKLIST_PAGE = 5_000
+
+
+def marine_species(box_name: str = "GOA_NORTH", *, refresh: bool = False) -> dict:
+    """Species-rank taxa in the box, split by OBIS's ``is_marine`` flag. Cached.
+
+    ⚠ **Counted at species rank only.** A checklist row may be a genus, a family or an order, and
+    counting those as "species" is how a biodiversity figure inflates without anyone lying. The
+    denominator here is species-rank rows, not checklist rows.
+
+    ⚠ **This is an UPPER bound and the geometric route is the lower one.** It asks *is this taxon
+    marine*, never *was it observed in water* — a gull recorded on the shoreline is marine by flag
+    and irrelevant to a reef. The honest output is the pair, which is why it is a bracket.
+    """
+    import json
+
+    import requests
+
+    from ._http import USER_AGENT, cache_dir
+
+    dest = cache_dir("obis") / f"checklist_{box_name}.json"
+    if dest.exists() and dest.stat().st_size > 0 and not refresh:
+        rows = json.loads(dest.read_text())
+    else:
+        wkt = box_wkt(BOXES[box_name])
+        rows, skip = [], 0
+        while True:
+            r = requests.get(f"{API}/checklist",
+                             params={"geometry": wkt, "size": CHECKLIST_PAGE, "skip": skip},
+                             timeout=180, headers={"User-Agent": USER_AGENT})
+            r.raise_for_status()
+            page = r.json().get("results") or []
+            if not page:
+                break
+            rows += page
+            skip += len(page)
+            if len(page) < CHECKLIST_PAGE:
+                break
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(json.dumps(rows))
+
+    at_species = [t for t in rows if (t.get("taxonRank") or "").lower() == "species"]
+    marine = [t for t in at_species if t.get("is_marine")]
+    return {"checklist_rows": len(rows), "species_rank": len(at_species),
+            "marine_species": len(marine),
+            "share": (len(marine) / len(at_species)) if at_species else float("nan")}

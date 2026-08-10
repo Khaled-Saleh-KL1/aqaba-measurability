@@ -5,7 +5,7 @@
 
 ## What this record does and does not guard
 
-**17 of 21 cases reach live repo code** — a checker that, reintroduced broken, turns the case red (`tests/test_known_answers.py`). The other **4 encode an invariant** whose enforcement point did not survive as a callable; they are documented and counted separately, so a green suite is never read as 21 guarded call sites.
+**18 of 21 cases reach live repo code** — a checker that, reintroduced broken, turns the case red (`tests/test_known_answers.py`). The other **3 encode an invariant** whose enforcement point did not survive as a callable; they are documented and counted separately, so a green suite is never read as 21 guarded call sites.
 
 ⚠ **4 of the 21 were found in this project's OWN QC layer.** A record that only indicts other people's data is marketing; these four are what make it a credibility artefact — *a null indicts the implementation as well as the hypothesis*, and here it indicted the instrument that enforces the standing rules.
 
@@ -173,13 +173,13 @@
 - **The rule** — **A monotone, one-signed departure from a co-located reference is drift, not weather; a trend test alone misses the signature — compare against the reference.**
 - **Written down in** — qc/checks.py::drift
 
-### K21 · a headline computed from a record set nobody cached
+### K21 · a comparison that silently changed its own population
 
-- **What it looked like** — 40,003 beside 42,040 in one table; the snapshot behind it was never persisted
-- **How it was caught** — an **invariant** — no callable enforcement point survived, so it is documented, not guarded
-- **The verdict owed** — the unreproducible rows are marked as a snapshot, not left to read as arithmetic
-- **The rule** — **A number is real only if the record set behind it was persisted; mark an unreproducible figure as a snapshot, never leave it to read as arithmetic anyone can redo.**
-- **Written down in** — findings-log.md §4 trap 11
+- **What it looked like** — a rerun gave 1,283 species against a published 1,061 and no record-field filter closed the gap, because the gap was spatial: ~5% of records sit outside the fine mask and were edge-clamped to a verdict on no evidence
+- **How it was caught** — `sources.water.mask_resolution_experiment`
+- **The verdict owed** — the comparison runs only where both masks have an opinion, and says how many it excluded
+- **The rule** — **A null indicts the implementation as well as the hypothesis — and so does an IRREPRODUCIBILITY. Before concluding a number cannot be re-derived, prove the rerun measures the same population; 'no filter on any field explains it' is not proof when the filter is spatial.**
+- **Written down in** — findings-log.md §4 trap 12
 
 ---
 
