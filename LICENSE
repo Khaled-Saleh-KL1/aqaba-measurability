@@ -1,0 +1,58 @@
+MIT License
+
+Copyright (c) 2026 The Core — Gulf of Aqaba ocean-monitoring team
+and the contributors recorded in this repository's git history.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+NOTE ON SCOPE — this licence covers the code and the writing in this
+repository. It does NOT relicense third-party material, which keeps its own
+terms. `DATA-LICENSE.md` sets those terms out in full, one row per source;
+read it before reusing anything under `data/` or `tests/fixtures/`.
+
+  * ACKNOWLEDGEMENT IS OWED. Seven tracked files — two parquets under
+    `data/processed/` and the five raw files under `tests/fixtures/nmp/` —
+    come from the Israel National Monitoring Program in the Gulf of Eilat,
+    recorded at `reports/c1_nmp_access.md:51` as "Free use; acknowledgement
+    required", status confirmed and quoted. It is the one obligation in this
+    repository whose terms were read from the provider rather than assumed.
+    Work built on those files must carry:
+
+        This work uses data from the Israel National Monitoring Program in
+        the Gulf of Eilat — תוכנית הניטור הלאומית של ישראל במפרץ אילת.
+
+    `DATA-LICENSE.md` §1 lists the seven files and the disagreement between
+    our own records about where those terms came from.
+  * Ingested satellite and in-situ datasets (NASA OB.DAAC, Copernicus/ESA,
+    ECMWF ERA5, NOAA Coral Reef Watch, GLORYS, OBIS, GBIF, PSMSL, FAO,
+    Allen Coral Atlas, and others) are redistributed only as derived
+    summaries — EXCEPT the five National Monitoring Program files under
+    `tests/fixtures/nmp/`, which are third-party data shipped verbatim as
+    test fixtures. `DATA-LICENSE.md` §1 names them file by file.
+  * Each source's own licence and attribution requirement is recorded in
+    `docs/method/source-inventory.md` and, where a row exists for it,
+    audited by `aqaba_chl/sources/licences.py`. That module prints verdicts;
+    it gates nothing and raises nothing, and it carries no row for NASA
+    OB.DAAC, GLORYS, FAO or the National Monitoring Program. Read
+    `DATA-LICENSE.md` before reusing any data product.
+  * Third-party academic text reproduced under `docs/` retains the licence
+    stated in that document (e.g. the Carey et al. 2025 framework paper,
+    CC BY 4.0).

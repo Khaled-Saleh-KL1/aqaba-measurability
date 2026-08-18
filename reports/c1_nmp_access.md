@@ -1,6 +1,6 @@
 # C1 — NMP in-situ record: access investigation
 
-> Task: [C1](../docs/tasks/Khaled/C1-nmp-insitu-acquisition.md) · Investigator: Khaled · 2026-08-03, 11:48–12:05 +03 (17 min of the 60 min timebox)
+> Task: `C1` (task file never committed; the work landed as `aqaba_chl/insitu/nmp.py`) · Investigator: Khaled · 2026-08-03, 11:48–12:05 +03 (17 min of the 60 min timebox)
 > Status: **access question ANSWERED. Acquisition since COMPLETED — see the update below.**
 
 > ## ⚠ Update, 15:45 — acquisition succeeded; three findings here are now superseded
@@ -201,7 +201,7 @@ circumvention was attempted. **The next action is a human opening the URL in Chr
 - **Confirmed to run** monthly seawater-quality monitoring of the Jordanian coast with ASEZA,
   covering temperature, dissolved oxygen, inorganic nutrients (ammonia, nitrate, nitrite,
   phosphate, silicate) and chlorophyll-a — which independently corroborates
-  [ChatGPT:72](../docs/ChatGPT-deep-research.md#L72).
+  [ChatGPT:72](../docs/research/ChatGPT-deep-research.md#L72).
 - **Status: draft prepared at [`c1_jordan_mss_request.md`](c1_jordan_mss_request.md) — NOT YET SENT.**
   Must be sent by Khaled from a personal/institutional address. Log the send date here.
 

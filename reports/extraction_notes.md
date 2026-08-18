@@ -18,7 +18,7 @@ What limits the damage, and what does not:
 
 * **The rule and both thresholds are the spec's, not the extractor's.** §3.6, the
   5 µmol/kg cut and the 60 % PAR cut were fixed in the task definition before any data was
-  pulled. They were transcribed verbatim into `aqaba_chl/covariates.py` and applied
+  pulled. They were transcribed verbatim into `aqaba_chl/basins/regimes_v1.py` and applied
   mechanically. Neither was altered, and no basin was re-checked, excluded or adjusted
   because its call looked wrong.
 * **The rule was committed to code before the join.** `covariates.py` (rule + thresholds)
@@ -243,7 +243,7 @@ Reported because they affect how the table should be read. **No rule was changed
 |---|---|
 | `reports/basin_covariates.csv` | the deliverable, 23 rows × 26 columns |
 | `reports/extraction_notes.md` | this file |
-| `aqaba_chl/covariates.py` | the rule and thresholds, fixed before the join |
+| `aqaba_chl/basins/regimes_v1.py` | the rule and thresholds, fixed before the join |
 | `data/raw/_covariates/coverage_fractions.csv` | per-basin valid/total cells per product |
 | `data/raw/_covariates/extraction_extras.csv` | `ice_months`, `ice_area_frac_max`, missing-field list |
 | `data/raw/_covariates/ice_samples2.csv` | raw monthly ice samples, 2015–2019 |

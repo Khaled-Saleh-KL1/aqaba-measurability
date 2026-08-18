@@ -2,7 +2,7 @@
 
 **Applied:** 2026-08-05T19:35:05Z · **Code:** [classify.py](../../aqaba_chl/scarcity/classify.py) ·
 **Output:** `data/processed/basin_covariates.csv`, columns `regime_call` / `rule_triggered`
-**Primary rule:** §4 of [the work order](../scarcity-hypothesis-workorder.md), **unmodified**
+**Primary rule:** §4 of [the work order](../briefs/scarcity-hypothesis-workorder.md), **unmodified**
 **Applies to:** 19 of 23 basins. Four have no bounding box in this repository — see
 [basins.py::PENDING](../../aqaba_chl/scarcity/basins.py).
 

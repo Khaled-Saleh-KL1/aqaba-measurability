@@ -1,12 +1,75 @@
 # RESULTS — every validated number, what produced it, and when
 
 > **Status:** current · **Opened:** 2026-08-06 · **Class:** append-only workspace
-> **Owns:** the canonical value of every number this project quotes, and the command that regenerates it.
-> **Does not own:** the plan ([docs/aqaba-forecast-system-brief.md](docs/aqaba-forecast-system-brief.md)), the narrative arc ([docs/findings-log.md](docs/findings-log.md)), rejected approaches ([docs/decisions.md](docs/decisions.md)).
+> **Owns:** the derivation behind every number this project quotes — the method, the sample, the caveats, and the dated run that produced it.
+> **Does not own:** ⚠ **the canonical value of a figure, or the command that prints it — that is [NUMBERS.md](NUMBERS.md)'s, and NUMBERS wins on any disagreement.** Also not: the plan ([docs/briefs/aqaba-forecast-system-brief.md](docs/briefs/aqaba-forecast-system-brief.md)), the narrative arc ([docs/record/findings-log.md](docs/record/findings-log.md)), rejected approaches ([docs/record/decisions.md](docs/record/decisions.md)).
 
-**Read this first, every session.** Context on this project has been lost three times. A number
-is only real here if this file names the command that prints it. If you cannot regenerate it,
-you may not quote it.
+**Read this first, every session.** Context on this project has been lost three times. A number is
+only real if a command prints it; if you cannot regenerate it, you may not quote it. This file
+records *how* each number was obtained and on what run. The value you quote comes from
+[NUMBERS.md](NUMBERS.md).
+
+**Where to go instead.** This file is the long form — a dated laboratory notebook, appended to and
+never rewritten. If that is not what you came for:
+
+- [FINDINGS.md](FINDINGS.md) — what the project established, in prose, including what it retracted.
+- [NUMBERS.md](NUMBERS.md) — one canonical value per figure with the command that prints it, when
+  you want the number and not the story behind it.
+- [README.md](README.md) — what the repository is, and how to run any of it.
+
+## Contents
+
+§1 and §2 hold the numbers. §3 and §4 are one operator's working notes from the build — queue
+states, credentials, a backfill left running — kept because they record what was blocked and why,
+not because they are results.
+
+- [The one rule](#the-one-rule) · [Regenerate everything](#regenerate-everything) · [How a scored row is made honest](#how-a-scored-row-is-made-honest)
+- [§0 · Why claims are scored against climatology, not reported as correlations](#0--why-claims-are-scored-against-climatology-not-reported-as-correlations)
+- [§1 · Verified numbers](#1--verified-numbers)
+  - [1.1 Coverage and revisit — the instrument side](#11-coverage-and-revisit--the-instrument-side)
+  - [1.2 Anomaly memory — the ocean side](#12-anomaly-memory--the-ocean-side)
+  - [1.3 The central mechanism finding — still holds, with a softer edge](#13-the-central-mechanism-finding--still-holds-with-a-softer-edge)
+  - [1.4 How much is just the calendar — and the 0.125 mystery is SOLVED](#14-how-much-is-just-the-calendar--and-the-0125-mystery-is-solved)
+  - [1.5 Nowcast skill — scored, lead 1](#15-nowcast-skill--scored-lead-1)
+  - [1.6 Day census — what the product says on a calendar day](#16-day-census--what-the-product-says-on-a-calendar-day)
+  - [1.7 Interval calibration — brief rule 6](#17-interval-calibration--brief-rule-6)
+  - [1.8 ⚠ Land-adjacent pixel contamination — present in BOTH stores](#18--land-adjacent-pixel-contamination--present-in-both-stores)
+- [§2 · What changed on 2026-08-06](#2--what-changed-on-2026-08-06) — the dated experiments, 2.1 through 2.32 plus 2.22b. This is the bulk of the file; jump by variable.
+  - [2.1 REVERSAL — the persistence cap was 1 day and 1 was wrong](#21-reversal--the-persistence-cap-was-1-day-and-1-was-wrong)
+  - [2.2 KILL, THEN UNKILL — the 4–7 day layer](#22-kill-then-unkill--the-47-day-layer)
+  - [2.3 REVERSAL — the medium range was never dead, the estimator was throwing it away](#23-reversal--the-medium-range-was-never-dead-the-estimator-was-throwing-it-away)
+  - [2.4 WORKS — bias-corrected OLCI, the brief's largest available improvement](#24-works--bias-corrected-olci-the-briefs-largest-available-improvement)
+  - [2.5 Built — the verification log (brief §5 A3)](#25-built--the-verification-log-brief-5-a3)
+  - [2.6 COMPONENT B STEP 1 — RUN, and it is NULL (plus a false positive we caught)](#26-component-b-step-1--run-and-it-is-null-plus-a-false-positive-we-caught)
+  - [2.7 Unblocked — Earthdata credentials](#27-unblocked--earthdata-credentials)
+  - [2.8 P0 — the most-quoted number in the project, retired and replaced](#28-p0--the-most-quoted-number-in-the-project-retired-and-replaced)
+  - [2.9 P3 — bloom onset date: registered, and now measured to be unmeasurable](#29-p3--bloom-onset-date-registered-and-now-measured-to-be-unmeasurable)
+  - [2.10 P1 — the nutrient link HOLDS, and it relocates the Component B null](#210-p1--the-nutrient-link-holds-and-it-relocates-the-component-b-null)
+  - [2.11 P2 — the fluorometer audit: contained here, and a contribution outside](#211-p2--the-fluorometer-audit-contained-here-and-a-contribution-outside)
+  - [2.12 Gate A — Sentinel-2 over the reef band: fails the bar, and the bar is the finding](#212-gate-a--sentinel-2-over-the-reef-band-fails-the-bar-and-the-bar-is-the-finding)
+  - [2.13 Gate B — the second variable, and the instrument returning a clean "no"](#213-gate-b--the-second-variable-and-the-instrument-returning-a-clean-no)
+  - [2.14 Day-1 gates of the light/temperature brief — both PASS](#214-day-1-gates-of-the-lighttemperature-brief--both-pass)
+  - [2.15 Day 2–3 gates — A2 passes narrowly, B2 passes decisively](#215-day-23-gates--a2-passes-narrowly-b2-passes-decisively)
+  - [2.16 Gates B3/B4 — thermal validated at 1.4 K, and skin/bulk left unresolved on purpose](#216-gates-b3b4--thermal-validated-at-14-k-and-skinbulk-left-unresolved-on-purpose)
+  - [2.17 Gates B3/B4 follow-up — the mapping verdict was wrong, and is overturned](#217-gates-b3b4-follow-up--the-mapping-verdict-was-wrong-and-is-overturned)
+  - [2.18 Gate A3 — Kd fails; Variable A is Layer 1 only](#218-gate-a3--kd-fails-variable-a-is-layer-1-only)
+  - [2.19 Kd trend test — null, underpowered, and the trend stays uncorroborated](#219-kd-trend-test--null-underpowered-and-the-trend-stays-uncorroborated)
+  - [2.20 B3b split-window — blocked on data access, not on method](#220-b3b-split-window--blocked-on-data-access-not-on-method)
+  - [2.21 Variable D — the coast IS changing, and the pipeline still cannot say *which* project did it](#221-variable-d--the-coast-is-changing-and-the-pipeline-still-cannot-say-which-project-did-it)
+  - [2.22 Variable C, Gate C3 — two confirmed dated spills exist, on opposite sides of the detection floor](#222-variable-c-gate-c3--two-confirmed-dated-spills-exist-on-opposite-sides-of-the-detection-floor)
+  - [2.22b Variable C is CLOSED, and Gates C1/C2 are left unrun by decision](#222b-variable-c-is-closed-and-gates-c1c2-are-left-unrun-by-decision)
+  - [2.23 Variable E — the flood catalogue, and floods happen in the optical record's *good* season](#223-variable-e--the-flood-catalogue-and-floods-happen-in-the-optical-records-good-season)
+  - [2.24 The rebuild log — what these three variables needed that no previous one anticipated](#224-the-rebuild-log--what-these-three-variables-needed-that-no-previous-one-anticipated)
+  - [2.25 Variable F — the bottom IS visible, and its year-to-year signal is indistinguishable from bare rock](#225-variable-f--the-bottom-is-visible-and-its-year-to-year-signal-is-indistinguishable-from-bare-rock)
+  - [2.26 CORRECTION — every Reserve-scoped claim re-derived against the gazetted polygon](#226-correction--every-reserve-scoped-claim-re-derived-against-the-gazetted-polygon)
+  - [2.27 The skill score, defined — estimand, bootstrap, and the third shrinkage's protocol](#227-the-skill-score-defined--estimand-bootstrap-and-the-third-shrinkages-protocol)
+  - [2.28 The multi-source layer — Day 1 of the foundation brief, seven sources probed](#228-the-multi-source-layer--day-1-of-the-foundation-brief-seven-sources-probed)
+  - [2.29 Five corrections — three of Day 1's failures used the wrong product, not a thin one](#229-five-corrections--three-of-day-1s-failures-used-the-wrong-product-not-a-thin-one)
+  - [2.30 The QC layer ships its product — and the first run found three faults in the layer itself](#230-the-qc-layer-ships-its-product--and-the-first-run-found-three-faults-in-the-layer-itself)
+  - [2.31 Five Tier-2 sources — and one inferred number replaced by a measured one](#231-five-tier-2-sources--and-one-inferred-number-replaced-by-a-measured-one)
+  - [2.32 Variables G and H — both registered, both run, both negative, and H is the interesting one](#232-variables-g-and-h--both-registered-both-run-both-negative-and-h-is-the-interesting-one)
+- [§3 · Still blocked, and what it blocks](#3--still-blocked-and-what-it-blocks) — operator's notes
+- [§4 · Run log](#4--run-log) — operator's notes
 
 ## The one rule
 
@@ -113,7 +176,7 @@ rule is that every predictive claim is scored against day-of-year climatology, n
 and never as a raw correlation or R².
 
 ⚠ The same shape has now appeared four times here: a plausible statistic that a proper baseline,
-a year-block, or an era split does not support. See [decisions.md](docs/decisions.md) for the
+a year-block, or an era split does not support. See [decisions.md](docs/record/decisions.md) for the
 others.
 
 ---
@@ -141,7 +204,7 @@ different rather than better-estimated. The 10-year store `goa_gridded.zarr` is 
 | Longest gap | 41 d | 41 d | |
 
 Coverage is flat across 24 years. The 2.7× over-prediction against the research literature
-([findings-log §3](docs/findings-log.md)) holds on the longer record.
+([findings-log §3](docs/record/findings-log.md)) holds on the longer record.
 
 ### 1.2 Anomaly memory — the ocean side
 
@@ -188,7 +251,7 @@ to 7 days once the estimator stops discarding it.
 | raw mg m⁻³ | in-sample | 0.116 | 0.340 |
 | raw mg m⁻³ | **leave-one-year-out** | **0.111** | 0.327 |
 
-✅ **[findings-log §2.2](docs/findings-log.md)'s figure of 0.125 for Aqaba is reproduced** —
+✅ **[findings-log §2.2](docs/record/findings-log.md)'s figure of 0.125 for Aqaba is reproduced** —
 LOYO, raw units, long record: **0.111**. The earlier hypothesis in this file (that the whole-gulf
 vs northern-head box explained it) was **wrong**; the cause is **record length**. A day-of-year
 climatology explains a smaller share of variance the more years it must span, because interannual
@@ -504,7 +567,7 @@ The pooled +0.088 → +0.142 is one number computed over nine years, and this pr
 
 **The confidence interval crosses zero.** At n = 9 years the skill gain is not distinguishable
 from no gain. This is the same shape as the failure that killed the latitude headline
-([findings-log §2.5](docs/findings-log.md)) — an impressive pooled statistic that a year-blocked
+([findings-log §2.5](docs/record/findings-log.md)) — an impressive pooled statistic that a year-blocked
 resample does not support — and it was caught here before it reached a pitch.
 
 **What OLCI does buy, and this part is not a statistical claim at all:**
@@ -785,7 +848,7 @@ the bloom, and nothing here predicts a bloom. What changed is the explanation, n
 
 ### 2.11 P2 — the fluorometer audit: contained here, and a contribution outside
 
-Full write-up: **[docs/nmp-fluorometer-discontinuity.md](docs/nmp-fluorometer-discontinuity.md)**
+Full write-up: **[docs/findings/nmp-fluorometer-discontinuity.md](docs/findings/nmp-fluorometer-discontinuity.md)**
 
 **The break is worse than §2.6 recorded.** It is not one 75× step in 2009. It is:
 
@@ -843,7 +906,7 @@ contain.
 
 ### 2.12 Gate A — Sentinel-2 over the reef band: fails the bar, and the bar is the finding
 
-Task: [variable-agnostic-scoping.md](docs/variable-agnostic-scoping.md) §3 Gate A.
+Task: [variable-agnostic-scoping.md](docs/briefs/variable-agnostic-scoping.md) §3 Gate A.
 `python -m aqaba_chl.turbidity.gate_a` · 1,502 products, tile 36RXT, 2016-01-01 → 2026-08-04,
 CDSE catalogue queried **unauthenticated** — search needs no account, only download does.
 
@@ -893,7 +956,7 @@ imagery. Deferred to Gate B rather than estimated.
 
 ### 2.13 Gate B — the second variable, and the instrument returning a clean "no"
 
-[variable-agnostic-scoping.md](docs/variable-agnostic-scoping.md) §3, gates re-ordered by the
+[variable-agnostic-scoping.md](docs/briefs/variable-agnostic-scoping.md) §3, gates re-ordered by the
 2026-08-07 decision so B runs first (it produces the number A's re-specified bar needs).
 712 of 743 Sentinel-2 scenes read from AWS open data, unauthenticated.
 
@@ -950,7 +1013,7 @@ there, not just for known new work.
 
 ### 2.14 Day-1 gates of the light/temperature brief — both PASS
 
-[light-and-temperature-brief.md](docs/light-and-temperature-brief.md) §5 Day 1. Both gates are
+[light-and-temperature-brief.md](docs/briefs/light-and-temperature-brief.md) §5 Day 1. Both gates are
 the cheap kill-checks that decide whether either variable is worth building, and **both survived**
 — the first time in this project that a Day-1 gate has passed for a new variable.
 
@@ -1296,7 +1359,7 @@ in-situ Secchi programme is the instrument that can.*
 ### 2.19 Kd trend test — null, underpowered, and the trend stays uncorroborated
 
 Registered as `f0bdefb` at 19:55:18, **before any slope existed**.
-`python -m aqaba_chl.light.kd_trend` · [registration](docs/kd-trend-preregistration.md)
+`python -m aqaba_chl.light.kd_trend` · [registration](docs/preregistrations/kd-trend-preregistration.md)
 
 ⚠⚠ **NOT a re-run of Gate A3.** A3 asked whether Kd converts to a Secchi *depth* (absolute
 accuracy) and failed. This asked whether Kd is *changing*, which needs only that retrieval error
@@ -1344,7 +1407,7 @@ here. Reopening needs a USGS or Earth Engine account — a registration, not a t
 ### 2.21 Variable D — the coast IS changing, and the pipeline still cannot say *which* project did it
 
 Registered as `069c863`, amended `2860b4d` / `bf40181` / `b8aefa8`, all before the statistic each
-one governs was computed. [registration](docs/three-variables-preregistration.md) §2
+one governs was computed. [registration](docs/preregistrations/three-variables-preregistration.md) §2
 `python -m aqaba_chl.coastal.gate_d1` · `python -m aqaba_chl.coastal.gate_d2`
 
 **The first variable in this project to clear its cheap kill-check on a *water-adjacent* target —
@@ -1475,7 +1538,7 @@ defect of that kind is not permitted.
 
 ### 2.22 Variable C, Gate C3 — two confirmed dated spills exist, on opposite sides of the detection floor
 
-`python -m aqaba_chl.sar.gate_c3 --no-pixels` · [registration](docs/three-variables-preregistration.md) §1.3
+`python -m aqaba_chl.sar.gate_c3 --no-pixels` · [registration](docs/preregistrations/three-variables-preregistration.md) §1.3
 
 Registered §1.3 forbids validating the detector against a dark feature that merely looks like oil.
 Both dates below came from **outside the imagery**.
@@ -1598,7 +1661,7 @@ reads a stalled download as an open question.
 ### 2.23 Variable E — the flood catalogue, and floods happen in the optical record's *good* season
 
 Registered `069c863`, source amended to CHIRPS in `6da3f82`, both before any total was ranked.
-`python -m aqaba_chl.flood.catalogue --events-only` · [registration](docs/three-variables-preregistration.md) §3
+`python -m aqaba_chl.flood.catalogue --events-only` · [registration](docs/preregistrations/three-variables-preregistration.md) §3
 
 ⚠⚠ **Not a product, and no outcome makes it one.** Rainfall forecasting for Aqaba is the Jordan
 Meteorological Department's job. This closes a question the Gate B clarity null left open.
@@ -1751,8 +1814,8 @@ geometrically impossible.
 
 ### 2.25 Variable F — the bottom IS visible, and its year-to-year signal is indistinguishable from bare rock
 
-The eighth and last variable. Scoped in `docs/benthic-change-brief.md`, registered in
-`docs/benthic-preregistration.md` (committed alone, `4d1a3ae`, before any F2/F3/F4 number
+The eighth and last variable. Scoped in `docs/briefs/benthic-change-brief.md`, registered in
+`docs/preregistrations/benthic-preregistration.md` (committed alone, `4d1a3ae`, before any F2/F3/F4 number
 existed). **F1 PASS · F2 PASS · F3 FAIL · F4 reported as the registered null.**
 
 Run it: `python -m aqaba_chl.benthic.gate_f1` · `gate_f2 --sensitivity` · `gate_f3` · `gate_f4`
@@ -1836,7 +1899,7 @@ confirmation of the brief's §2 point 3 — the Atlas carries seagrass only wher
 coral reef, so standalone beds are under-represented — and it is the single most useful thing F1
 found for ASEZA.
 
-📄 **Written up separately as [docs/seagrass-mapping-gap.md](docs/seagrass-mapping-gap.md)**,
+📄 **Written up separately as [docs/findings/seagrass-mapping-gap.md](docs/findings/seagrass-mapping-gap.md)**,
 because it is a statement about what ASEZA currently has rather than about anything we built, and
 it should not have to be excavated from a gate report to be read. It carries the class table, the
 three independent reasons to read 800 m² as under-representation rather than absence, and four
@@ -2352,8 +2415,8 @@ exists for, and those numbers are reported at lead 0 rather than lead 1
 ### 2.28 The multi-source layer — Day 1 of the foundation brief, seven sources probed
 
 `python -m aqaba_chl.sources.inventory --write` · full rows in
-[docs/source-inventory.md](docs/source-inventory.md) · Gate 1 verdicts in
-[docs/gate1-new-variables.md](docs/gate1-new-variables.md)
+[docs/method/source-inventory.md](docs/method/source-inventory.md) · Gate 1 verdicts in
+[docs/record/gate1-new-variables.md](docs/record/gate1-new-variables.md)
 
 **What was built.** `aqaba_chl/sources/` — a probe per source that answers *one* question, cheaply:
 does this cover our box, over what span, under what licence, and what is it allowed to support?
@@ -2933,7 +2996,7 @@ Correlation of the two monthly-median cycles: **+0.956**. Distributions agree to
 every quantile. The one-month peak offset is within what 5.5 years of ~120 days each supports.
 
 Merge is gated by `scripts/merge_backfill.py` (dry run by default, refuses to write while whole
-years are missing — see [decisions.md](docs/decisions.md) for why that gate is deliberately
+years are missing — see [decisions.md](docs/record/decisions.md) for why that gate is deliberately
 strict).
 
 ### 2026-08-06 · Verification log built and §2 numbers regenerated — `[complete]`

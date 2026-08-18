@@ -1,7 +1,7 @@
 # The headline result, re-tested on 29 seasons instead of 13
 
 > 2026-08-06 · Aqaba only. The other 22 basins were still downloading when this was written.
-> Code: `aqaba_chl/ingest/occci.py` (fetch) · `aqaba_chl/occci_headline.py` (analysis)
+> Code: `aqaba_chl/ingest/occci.py` (fetch) · `aqaba_chl/gulf/headline.py` (analysis)
 > Data: ESA OC-CCI v6.0 8-day composites, 1997-09-04 → 2026-06-26, 1,324 composites.
 
 ## What changed since the 2026-08-05 analysis

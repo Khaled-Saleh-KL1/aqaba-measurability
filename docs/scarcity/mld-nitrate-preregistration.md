@@ -110,7 +110,7 @@ The deeper the mixing reaches, the more nitrate appears in the photic zone that 
 > ### Registered sign: **POSITIVE.** Deeper winter mixing → higher winter surface nitrate.
 
 The Gulf of Aqaba is permanently nitrogen-starved — DIN:PO₄ never reaches Redfield 16:1 in any
-month (range 1.8–12.4, [findings-log §2.7](../findings-log.md)) — so nitrate is the limiting
+month (range 1.8–12.4, [findings-log §2.7](../record/findings-log.md)) — so nitrate is the limiting
 nutrient and the one this mechanism must move.
 
 ---

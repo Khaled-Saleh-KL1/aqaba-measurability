@@ -1,12 +1,21 @@
 # NUMBERS — the canonical value of every quotable figure, and the command that prints it
 
 > **Status:** current · **Opened:** 2026-08-07
-> **Owns:** one canonical value per figure, its source command, and what is retired.
-> **Does not own:** the derivations ([RESULTS.md](RESULTS.md)), the reasoning ([docs/decisions.md](docs/decisions.md)).
+> **Owns:** the **canonical** value of every quotable figure — one value per figure, its source command, and what is retired. **This file is the register; where it and any other document disagree on a value, this one is right and the other is a bug.**
+> **Does not own:** the derivations, the samples and the dated run log ([RESULTS.md](RESULTS.md)), the reasoning ([docs/record/decisions.md](docs/record/decisions.md)).
 
 **The rule this file exists to enforce:** *a number is real only if a command prints it.* One
 headline in this project lived in four markdown files and no code. If a figure is not below with
 a command beside it, do not quote it.
+
+**Where to go instead.** This is a register, not a read-through: it answers *what is the value and
+what prints it*, one row at a time.
+
+- [FINDINGS.md](FINDINGS.md) — what the project established, in prose, including what it retracted.
+  Start here if you have not read anything else.
+- [RESULTS.md](RESULTS.md) — the derivation behind each row: how it was computed, on what date, and
+  what was tried first. Rows below cite it by section number.
+- [README.md](README.md) — what the repository is, and how to run any of these commands yourself.
 
 ## ⚠ The scope convention — added 2026-08-08, and it is load-bearing
 
@@ -40,8 +49,43 @@ is a bug.
 
 ⚠ **All figures are on the 24-year store**, so every command below needs
 `--zarr data/processed/goa_gridded_full.zarr`; `verification`'s default is the 10-year store.
+
+⚠ **That store is gitignored** (`.gitignore:9` is `data/**`), so it does not arrive with a clone and
+**the §1 commands do not run on a bare one** — they are documented rather than runnable until you
+rebuild it, which needs the `[ingest]` extra and NASA Earthdata credentials. [README.md](README.md)
+*Run it* and [data/README.md](data/README.md) give the rebuild. What does run on a bare clone with no
+credentials is the *Run it* block itself: `make test`, `make fixture`, `python -m aqaba_chl.demo
+--write` and `python -m aqaba_chl.site --build`.
+
 ⚠ **`data/processed/verification_log_full.parquet` is PRE-shrinkage — never score from it.** It
 gives +0.119 at lead 1 and 0.000 at leads 4–7 (retired `cap = 3`). Regenerate from the zarr.
+
+⚠⚠ **THE STORE HAS MOVED UNDER THESE FIGURES — added 2026-08-17, and read it before quoting §1.**
+Every value in this section was computed on 2026-08-08 against a store spanning
+**2002-01-01 → 2025-12-31, 8,766 days, 2,713 observed, 24 years**. Commit `a324393` then ran the
+gridded store forward to the record's edge, so the same command today reads
+**2002-01-01 → 2026-08-10, 8,988 days, 2,740 observed, 25 years** and prints:
+
+| Figure | Published (24-year store) | Re-run 2026-08-17 (25-year store) |
+|---|---|---|
+| Skill, lead 1 (estimand B) | **+0.270**, CI [+0.177, +0.350], 21/24 | **+0.266**, CI [+0.178, +0.347], 22/25 |
+| Skill, lead 7 (estimand B) | **+0.085**, CI [+0.034, +0.126], 19/24 | **+0.083**, CI [+0.032, +0.123], 19/25 |
+
+**The conclusion is unchanged, but two published qualifiers are not.** On the extended store skill
+is still positive at every lead and no interval touches zero. What does *not* survive is the
+strength of the sign test: the published column reports **p ≤ 0.0066 at every lead** and *never
+fewer than 19 of 24 years positive*, whereas the 25-year run prints **lead 6 at 18/25 years, sign
+test p = 0.0433**, and lead 7 at p = 0.0146. Both still clear 0.05, but the margin at the long leads
+is materially thinner than the published figures imply, and a reader who re-runs will see that.
+
+The *values* have drifted, so a reader who runs the command will not see the published digits. Both
+are correct against the store they were run on; the published column is the dated, seeded record and
+is what this file quotes.
+
+This is the canonical-number rule catching its own register: a figure is real only if a command
+prints it, and this one now prints something slightly different. Re-scoring §1 on the extended
+store, and restating it once with its new span, is open work — see
+[FINDINGS.md](FINDINGS.md) §7.
 
 | Figure | Value | Command |
 |---|---|---|
@@ -115,10 +159,10 @@ unchanged, but were never quotable under this file's rule. Every row now regener
 | Secchi median / IQR | **24.0 m / 6.0 m (25% of median)** | as above |
 | Secchi range | 4 – 42 m | as above |
 | Seasonal amplitude | 4.2 m (clearest Oct, murkiest Mar) | as above |
-| ⛔ **RETIRED 2026-08-10 — never quote** | ~~+0.25 m/yr clearing trend~~ — no command computed it, and the record contradicts it | — | — |
-| Clearing trend, pooled fit | **+0.066 m/yr** — no clearing demonstrated | Eilat stations | `python -m aqaba_chl.deliverables.clarity --write` |
-| ⚠ Secchi reset at the 2011 observer boundary | **−1.97 m**, against within-era rises of +2.3 m and +1.7 m | Eilat stations | as above |
-| ⚠ Secchi era means, 15 years apart | **24.22 m vs 24.21 m** — 0.01 m apart | Eilat stations | as above |
+| ⛔ **RETIRED 2026-08-10 — never quote** | ~~+0.25 m/yr clearing trend~~ — no command computed it, and the record contradicts it | — |
+| Clearing trend, pooled fit — **Eilat stations** | **+0.066 m/yr** — no clearing demonstrated | `python -m aqaba_chl.deliverables.clarity --write` |
+| ⚠ Secchi reset at the 2011 observer boundary — **Eilat stations** | **−1.97 m**, against within-era rises of +2.3 m and +1.7 m | as above |
+| ⚠ Secchi era means, 15 years apart — **Eilat stations** | **24.22 m vs 24.21 m** — 0.01 m apart | as above |
 | Secchi ↔ chlorophyll correlation | **−0.125 (p = 0.70)** — *not* a chlorophyll proxy | as above |
 | ⚠ Usable **Kd** matchups | **12** at one station (54 was a chlorophyll-based overestimate) | `python -m aqaba_chl.light.gate_a3` |
 | Kd(490) observed range vs the seawater floor | **0.023–0.050 m⁻¹** against pure water ~0.017 — retrieval uncertainty (±30–40%) spans the range | `python -m aqaba_chl.light.gate_a3` |
@@ -147,7 +191,7 @@ unchanged, but were never quotable under this file's rule. Every row now regener
 | Per-pixel noise, DJF / JJA | 0.076 K / 0.147 K | `GULF` | as above |
 | **Absolute accuracy vs CTD (RMSE)** — *not* the spatial floor | **1.386 K**, CI [0.777, 1.882], n = 18 | `GULF` (CTD stations) | `python -m aqaba_chl.thermal.gate_b34` |
 | Bias vs CTD | −0.187 K, CI [−0.863, +0.403] — **spans zero** | `GULF` | as above |
-| Within-Reserve spatial sd | 1.283 K | `BOX` | as above |
+| **Within-scene spatial sd** of surface temperature — ⚠ the older records (RESULTS §2.16/§2.17, decisions.md 2026-08-07, the pixel-noise preregistration) all call this *"within-Reserve"*. It is a **`BOX`** figure, not a Reserve denominator; read it as *reef-scale* | 1.283 K | `BOX` | as above |
 | **Structure ÷ pixel noise** | **11.5× — mapping supported** | `BOX` ÷ `GULF` | `python -m aqaba_chl.thermal.pixel_noise` |
 | Pier bias (time-of-day artefact) | +2.161 K, n = 134 | pier station | `python -m aqaba_chl.thermal.gate_b4b` |
 
@@ -357,8 +401,8 @@ smaller. Two boxes are reported throughout — `GOA_FULL` (lon 34.20–35.20, la
 countries' waters) and `GOA_NORTH` (lon 34.60–35.05, lat 29.00–29.55, still two countries) — so
 **no figure below is a Jordanian number**.
 
-Full rows with licence, access route and caveats: [docs/source-inventory.md](docs/source-inventory.md).
-Gate 1 verdicts: [docs/gate1-new-variables.md](docs/gate1-new-variables.md).
+Full rows with licence, access route and caveats: [docs/method/source-inventory.md](docs/method/source-inventory.md).
+Gate 1 verdicts: [docs/record/gate1-new-variables.md](docs/record/gate1-new-variables.md).
 
 ### 5b(i) · NOAA Coral Reef Watch — the second route to sea temperature
 
@@ -435,8 +479,8 @@ scoped `GULF`, where it is a legitimate and different claim.
 
 **The cure:** `sources.obis.OCC_FIELDS` now pulls `species` and `class`, both the occurrence
 parquet and the checklist are cached under `data/raw/sources/obis/`, and one command prints the
-whole comparison. See [decisions.md](docs/decisions.md) 2026-08-10 and
-[findings-log](docs/findings-log.md) trap 12.
+whole comparison. See [decisions.md](docs/record/decisions.md) 2026-08-10 and
+[findings-log](docs/record/findings-log.md) trap 12.
 
 ⚠ **Occurrence is not abundance, and no row here supports a trend.** A rising count is a rising
 number of surveys. There is no time axis in these data.
@@ -480,7 +524,7 @@ number of surveys. There is no time axis in these data.
 ⚠ Holds for M2/S2/N2/K1/K2. Minor constituents (2N2, J1, M4, S1) spread 30–150 min of phase.
 ⚠ A **covariate, not a correction**. Landsat coverage is 2013– only (the thermal scene census).
 
-### 5b(vi) · The thermal archive — 42 years processed
+### 5b(vi) · The thermal archive — 42 years available, 13 processed at 100 m
 
 | Figure | Value | scope | Command |
 |---|---|---|---|
@@ -545,7 +589,7 @@ and it is Variable G's real prerequisite.
 | GLORYS held | 1993-01-01 → 2021-06-01, mixed-layer depth only, 24 basins | `GULF` | as above |
 | **Allen Coral Atlas, held tile** | **763 polygons** — 533 benthic, 230 geomorphic; **no time axis** | tile, both coasts | `python -m aqaba_chl.sources.aca` |
 | …Coral/Algae · Rock · Sand · Rubble | 1.805 · 0.408 · 0.028 · 0.002 km² | tile | as above |
-| ⚠ …**Seagrass** | **2 polygons, 673 m²** in the tile (**800 m²** over the Jordanian coast) — **a finding about the Atlas** | tile | as above · [docs/seagrass-mapping-gap.md](docs/seagrass-mapping-gap.md) |
+| ⚠ …**Seagrass** | **2 polygons, 673 m²** in the tile (**800 m²** over the Jordanian coast) — **a finding about the Atlas** | tile | as above · [docs/findings/seagrass-mapping-gap.md](docs/findings/seagrass-mapping-gap.md) |
 | **NMP / IUI Eilat CTD record held** | **509 casts**, 4 stations, 2004–2018, 212,076 depth-binned samples | Eilat | `python -m aqaba_chl.sources.nmp` |
 | ⚠ …fluorescence level change, **re-measured** | **median 9.68 → 0.32 → 0.13** across the two documented breaks | Eilat | as above |
 | FAO FishStatJ / GASTAT | **NOT INGESTED, by decision** — national annual tonnage has no in-box count | — | `python -m aqaba_chl.sources.fao` |
@@ -595,9 +639,9 @@ published a document about.
 
 ## 5d · Variables G and H — both ran 2026-08-09, both returned a negative
 
-Registered before either ran: [docs/marine-heatwave-preregistration.md](docs/marine-heatwave-preregistration.md),
-[docs/thermal-refugia-preregistration.md](docs/thermal-refugia-preregistration.md).
-Verdicts and mechanisms: [docs/gate1-new-variables.md](docs/gate1-new-variables.md).
+Registered before either ran: [docs/preregistrations/marine-heatwave-preregistration.md](docs/preregistrations/marine-heatwave-preregistration.md),
+[docs/preregistrations/thermal-refugia-preregistration.md](docs/preregistrations/thermal-refugia-preregistration.md).
+Verdicts and mechanisms: [docs/record/gate1-new-variables.md](docs/record/gate1-new-variables.md).
 
 ### 5d(i) · G — marine heatwaves
 

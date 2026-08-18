@@ -1,7 +1,7 @@
 # Do the Gulf of Aqaba findings hold anywhere else?
 
 > 2026-08-05 · Khaled · 12 basins, 11 countries, 4 continents, both hemispheres
-> Method: `aqaba_chl/cross_region.py` re-runs the identical measurement battery from
+> Method: `aqaba_chl/basins/battery.py` re-runs the identical measurement battery from
 > [`aqaba_analysis.md`](aqaba_analysis.md) on every region. Same code, same statistics,
 > same thresholds — only the bounding box changes.
 > Data per region: NOAA Coral Reef Watch heat stress, VIIRS chlorophyll (2014–2026,
@@ -227,7 +227,7 @@ seasonal cycle, it is not biomass sinking out of satellite view.
 | Norway Lofoten | 204 | −264 | 0.614 | 4.2 | 7.7 | 0.933 | 0.039 | 42.5 | 9 |
 
 Raw output: `data/processed/cross_region.json`. Reproduce with
-`python -m aqaba_chl.cross_region`.
+`python -m aqaba_chl.basins.battery`.
 
 **Citation:** work using the Aqaba in-situ record must acknowledge the Israel National
 Monitoring Program in the Gulf of Eilat — תוכנית הניטור הלאומית של ישראל במפרץ אילת.

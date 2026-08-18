@@ -1,6 +1,6 @@
 # Jordan MSS "Station A" — data request
 
-> Task [C1](../docs/tasks/Khaled/C1-nmp-insitu-acquisition.md) step 7. Slow path, started day one.
+> Task `C1` step 7 (task file never committed). Slow path, started day one.
 > **Status: DRAFTED, NOT SENT.** Send from your own address, then record the date below.
 
 | | |

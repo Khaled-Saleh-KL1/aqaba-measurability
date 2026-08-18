@@ -1,7 +1,7 @@
 # Can surface data locate the deep chlorophyll maximum?
 
 > 2026-08-06 · Aqaba only — the only basin with CTD profiles.
-> Code: `aqaba_chl/subsurface.py` · targets from `aqaba_chl/derived.py`
+> Code: `aqaba_chl/gulf/subsurface.py` · targets from `aqaba_chl/insitu/derived.py`
 
 ## Why
 

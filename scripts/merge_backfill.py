@@ -15,7 +15,7 @@ THE GATE, AND WHY EACH CHECK IS THERE
 -------------------------------------
 The dangerous failures in this project's ingest history were **silent** ones — a counter advancing
 more slowly than it should, an array of zeros that reads as valid ocean, three years silently
-double-weighted (see ``docs/findings-log.md`` §4). Every check below exists because something
+double-weighted (see ``docs/record/findings-log.md`` §4). Every check below exists because something
 shaped like it has already gone wrong here:
 
     grid alignment       lat/lon must match exactly, or years are stacked onto a shifted basin

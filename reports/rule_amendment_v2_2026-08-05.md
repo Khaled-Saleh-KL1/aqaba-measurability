@@ -175,7 +175,7 @@ not to be used. No regime call in v1 or v2 depends on dust.
 | `reports/rule_amendment_v2_2026-08-05.md` | this file |
 | `reports/basin_covariates_v2.csv` | v2 output |
 | `reports/rule_v1_v2_comparison.md` | per-basin diff of the two rules |
-| `aqaba_chl/covariates.py` | v1 rule, retained unchanged |
-| `aqaba_chl/covariates_v2.py` | v2 rule |
+| `aqaba_chl/basins/regimes_v1.py` | v1 rule, retained unchanged |
+| `aqaba_chl/basins/regimes_v2.py` | v2 rule |
 
 No test, correlation or plot is run until the v1/v2 comparison has been reviewed.

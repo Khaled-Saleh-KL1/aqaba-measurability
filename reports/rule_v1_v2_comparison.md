@@ -162,5 +162,5 @@ will be gated on the same checks before use.
 | `reports/rule_amendment_v2_2026-08-05.md` | revision, written before the re-run |
 | `reports/basin_covariates_v2.csv` | v2 output, 23 rows, 35 columns |
 | `reports/rule_v1_v2_comparison.md` | this file |
-| `aqaba_chl/covariates.py` | v1 rule, unchanged |
-| `aqaba_chl/covariates_v2.py` | v2 rule |
+| `aqaba_chl/basins/regimes_v1.py` | v1 rule, unchanged |
+| `aqaba_chl/basins/regimes_v2.py` | v2 rule |
