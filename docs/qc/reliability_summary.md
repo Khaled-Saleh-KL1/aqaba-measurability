@@ -3,7 +3,7 @@
 > **Status:** GENERATED — do not hand-edit; fix the loader or the config and re-run  
 > **Last verified:** 2026-08-10, by `python -m aqaba_chl.qc.report --write`  
 > **Owns:** how many streams are fit for the purpose they are scoped to, and how many are clean and still unusable  
-> **Does not own:** any single stream's evidence (its own page) · what each source *is* ([../source-inventory.md](../source-inventory.md))  
+> **Does not own:** any single stream's evidence (its own page) · what each source *is* ([../method/source-inventory.md](../method/source-inventory.md))  
 > **Read when:** deciding what this project can claim, or auditing whether its QC layer says anything a flag table does not
 
 ## The number this page exists to publish
@@ -79,4 +79,6 @@ owner action, the other is a Gate 1 answer that is already finished.
 ```bash
 python -m aqaba_chl.qc.report --write
 ```
+
+⚠ `ioos_qc` is an optional extra. Install it first — `pip install -e ".[qc]"` — or the run stops part-way with `ModuleNotFoundError: No module named 'ioos_qc'`.
 

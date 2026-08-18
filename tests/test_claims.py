@@ -1,4 +1,4 @@
-"""Enforce the forbidden phrasings in ``docs/mvp-demo-brief.md`` section 3.
+"""Enforce the forbidden phrasings in ``docs/briefs/mvp-demo-brief.md`` section 3.
 
 The ledger, decision log, and canonical-number table necessarily repeat bad wording while
 explaining why it is bad.  This guard therefore matches affirmative claim shapes, not bare
@@ -32,7 +32,7 @@ RULES = (
         "unqualified thermal record",
         _rx(r"\b42[- ]year(?:\s+daily)?\s+thermal\s+record\b"),
         _rx(r"\b(?:never|not|unqualified|wrong|forbidden|premise|flag|catch|archive census)\b"),
-        'Say "42 years available in archive, 13 processed at 100 m — 1,435 scenes now ingested".',
+        'Say "42 years available in archive, 13 processed at 100 m — 1,452 scenes now ingested".',
     ),
     ClaimRule(
         "coarse-mask species count",

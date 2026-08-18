@@ -11,7 +11,7 @@ implementation rather than the hypothesis turned out to be at fault.
 predicted *before* the data were seen; rewriting the body destroys precisely that. Where a
 registration has been overtaken, it is marked **SUPERSEDED** and the original text stands.
 
-⚠ **Assembly only.** Outcomes are quoted from `docs/decisions.md` and each registration; nothing is
+⚠ **Assembly only.** Outcomes are quoted from `docs/record/decisions.md` and each registration; nothing is
 recomputed here.
 """
 
@@ -27,28 +27,40 @@ COMMAND = "python -m aqaba_chl.deliverables.preregistrations --write"
 DOCS = config.PROJECT_ROOT / "docs"
 
 REGISTRATIONS = [
-    ("thermal-pixel-noise-preregistration.md", "Per-pixel spatial noise floor",
+    ("preregistrations/thermal-pixel-noise-preregistration.md", "Per-pixel spatial noise floor",
      "✅ **HELD**", "0.112 K — the number every spatial product rests on"),
-    ("three-variables-preregistration.md", "Turbidity · underwater light · oil",
+    ("preregistrations/three-variables-preregistration.md", "Turbidity · underwater light · oil",
      "⛔ **ALL THREE KILLED**",
      ("each under criteria written before the run: 1.16–1.60× noise with August blind; "
       "Kd error bar equal to the signal; the 2022 spill 143× below the SAR floor")),
-    ("kd-trend-preregistration.md", "Kd as an independent check on the Secchi trend",
+    ("preregistrations/kd-trend-preregistration.md", "Kd as an independent check on the Secchi trend",
      "⛔ **KILLED — and now SUPERSEDED**",
      ("Kd cannot corroborate at any effort. ⚠ The trend it was to corroborate has since been "
       "retired: the Secchi record is a sawtooth with a −1.97 m reset at the 2011 observer "
       "change")),
-    ("benthic-preregistration.md", "Benthic change detection in the Reserve",
+    ("preregistrations/benthic-preregistration.md", "Benthic change detection in the Reserve",
      "⛔ **KILLED**",
      "detection limit 11.2% per winter step over the 29.7% that is optically visible"),
-    ("marine-heatwave-preregistration.md", "Marine heatwave metrics from our record",
+    ("preregistrations/marine-heatwave-preregistration.md", "Marine heatwave metrics from our record",
      "🟡 **KILLED, THEN SPLIT**",
      ("Hobday's metrics are integrals over consecutive days and we observe 7.34% of them. The "
       "variable survives as a PAIR — CRW says when, we say where")),
-    ("thermal-refugia-preregistration.md", "Persistent cool refugia inside the Reserve",
+    ("preregistrations/thermal-refugia-preregistration.md", "Persistent cool refugia inside the Reserve",
      "⛔ **KILLED BY ITS OWN §6**",
      ("a 0.620 K pattern reproducing at r = 0.999, killed by the land-adjacency confound the "
       "registration required testing: −0.578 K per 100 m, p = 1.2e-22")),
+    # ⚠ These two live under docs/scarcity/ with the 23-basin study they belong to, not under
+    # docs/preregistrations/. They were MISSING from this archive until 2026-08-17, so it announced
+    # six registrations while eight were on disk — an archive that under-reports its own kills is
+    # the one kind of error this document cannot afford.
+    ("scarcity/mld-nitrate-preregistration.md", "Winter mixing depth → winter surface nitrate",
+     "✅ **HELD**",
+     ("run 2026-08-06 unmodified: Spearman +0.882, p = 1.4e-5. The mechanism the bloom "
+      "registration below could not find in the chlorophyll is present in the nutrient")),
+    ("scarcity/winter-mixing-bloom-preregistration.md", "Winter mixing depth → the spring bloom",
+     "⛔ **NULL**",
+     ("run 2026-08-06 unmodified on the full 509-cast record. The registration named the sign and "
+      "the power before the run, and the run did not deliver them")),
 ]
 
 REVERSAL = """
@@ -78,7 +90,8 @@ def build() -> str:
     rows = []
     for fname, subject, outcome, detail in REGISTRATIONS:
         exists = "✅" if (DOCS / fname).exists() else "⚠ missing"
-        rows.append((f"[`{fname}`](../../docs/{fname})", subject, outcome, detail, exists))
+        label = fname.rsplit("/", 1)[-1]
+        rows.append((f"[`{label}`](../../docs/{fname})", subject, outcome, detail, exists))
 
     killed = sum(1 for r in REGISTRATIONS if "KILLED" in r[2])
     return f"""
@@ -109,7 +122,10 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     art = Artefact(
         slug="preregistrations", file="preregistration_archive.md",
-        title="The pre-registration archive — four kills, one reversal, nothing edited",
+        # ⚠ Five, not four: the body counts `KILLED` across REGISTRATIONS and prints 5. A typed
+        # title that disagrees with the number the command computes is the one defect this
+        # artefact's own footer promises cannot happen — keep the two in step.
+        title="The pre-registration archive — five kills, one reversal, nothing edited",
         command=COMMAND, scope="GULF", tier=Role.ORIGINATE,
         fitness="FIT for auditing whether this project's criteria were fixed in advance; NOT FIT "
                 "as a results summary — several rows here are hypotheses that did not survive",

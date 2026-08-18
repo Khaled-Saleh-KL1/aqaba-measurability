@@ -3,7 +3,7 @@
 > **Status:** GENERATED — do not hand-edit; fix the loader or the config and re-run  
 > **Last verified:** 2026-08-10, by `python -m aqaba_chl.qc.report --write`  
 > **Owns:** the index of every stream this project quality-controls, and its headline  
-> **Does not own:** what each source *is* ([../source-inventory.md](../source-inventory.md)) · the QC layer's design ([`aqaba_chl/qc/__init__.py`](../../aqaba_chl/qc/__init__.py))  
+> **Does not own:** what each source *is* ([../method/source-inventory.md](../method/source-inventory.md)) · the QC layer's design ([`aqaba_chl/qc/__init__.py`](../../aqaba_chl/qc/__init__.py))  
 > **Read when:** choosing a stream to build on, or asked whether one can be trusted
 
 **9 of 15 registered streams have a series on this machine.** The other
@@ -21,8 +21,8 @@ clean values are not, because a checker that flags everything and one that flags
 score identically on a one-sided test.
 
 ⚠ **19 of 22 cases reach repo code; 3 encode an invariant whose enforcement point did not**
-**survive as a callable.** Those four are executable documentation and will not catch a regression
-in code they cannot reach. A green suite is not 21 guarded call sites, and the count is published
+**survive as a callable.** Those 3 are executable documentation and will not catch a regression
+in code they cannot reach. A green suite is not 19 guarded call sites, and the count is published
 here rather than left to be assumed.
 
 ⚠ The suite carries its own negative control: each case reintroduces the *specific* historical
@@ -79,4 +79,6 @@ consumes the stream.
 ```bash
 python -m aqaba_chl.qc.report --write
 ```
+
+⚠ `ioos_qc` is an optional extra. Install it first — `pip install -e ".[qc]"` — or the run stops part-way with `ModuleNotFoundError: No module named 'ioos_qc'`.
 

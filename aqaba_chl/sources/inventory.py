@@ -1,4 +1,4 @@
-"""Run every probe and write ``docs/source-inventory.md``. The Day-1 deliverable, whole.
+"""Run every probe and write ``docs/method/source-inventory.md``. The Day-1 deliverable, whole.
 
     python -m aqaba_chl.sources.inventory                 # run all, print the table
     python -m aqaba_chl.sources.inventory --write         # ... and write the doc
@@ -33,7 +33,7 @@ from . import BOXES, PROBES, ROLE_MAY_CLAIM, Role, SourceRecord, Status, box_wkt
 
 log = logging.getLogger(__name__)
 
-DOC_PATH = config.PROJECT_ROOT / "docs" / "source-inventory.md"
+DOC_PATH = config.PROJECT_ROOT / "docs" / "method" / "source-inventory.md"
 
 STATUS_MARK = {Status.OK: "✅ ok", Status.EMPTY: "⬛ empty", Status.BLOCKED: "🔒 blocked",
                Status.ERROR: "❌ error"}
@@ -74,8 +74,8 @@ def render_markdown(records: list[SourceRecord], *, when: dt.datetime) -> str:
     add(f"> **Last verified:** {stamp}, by `python -m aqaba_chl.sources.inventory --write`  ")
     add("> **Owns:** what each source *is* — licence, access route, in-box span and count  ")
     add("> **Does not own:** what any of it *means* (that is a Gate 1 report) · our own "
-        "measurements ([NUMBERS.md](../NUMBERS.md)) · the plan "
-        "([multi-source-foundation-brief.md](multi-source-foundation-brief.md))  ")
+        "measurements ([NUMBERS.md](../../NUMBERS.md)) · the plan "
+        "([../briefs/multi-source-foundation-brief.md](../briefs/multi-source-foundation-brief.md))  ")
     add("> **Read when:** before adding a source, before quoting one, and before believing a "
         "count you did not print yourself")
     add("")

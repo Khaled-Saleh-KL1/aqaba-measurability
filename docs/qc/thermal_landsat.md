@@ -3,7 +3,7 @@
 > **Status:** GENERATED — do not hand-edit; fix the loader or the config and re-run  
 > **Last verified:** 2026-08-10, by `python -m aqaba_chl.qc.report --write`  
 > **Owns:** whether this stream's values can be trusted, and which tests were not run  
-> **Does not own:** what the stream *is* ([../source-inventory.md](../source-inventory.md)) · what may be claimed from it ([../gate1-new-variables.md](../gate1-new-variables.md)) · our own results ([../../RESULTS.md](../../RESULTS.md))  
+> **Does not own:** what the stream *is* ([../method/source-inventory.md](../method/source-inventory.md)) · what may be claimed from it ([../record/gate1-new-variables.md](../record/gate1-new-variables.md)) · our own results ([../../RESULTS.md](../../RESULTS.md))  
 > **Read when:** before consuming this stream in any gate, and before quoting a number derived from it
 
 ## ❌ FAILING VALUES PRESENT — do not consume this stream without excluding them
@@ -167,4 +167,6 @@ to see the answer without reading this far.
 python -m aqaba_chl.thermal.archive
 python -m aqaba_chl.qc.report --stream thermal_landsat --write
 ```
+
+⚠ `ioos_qc` is an optional extra. Install it first — `pip install -e ".[qc]"` — or the run stops part-way with `ModuleNotFoundError: No module named 'ioos_qc'`.
 

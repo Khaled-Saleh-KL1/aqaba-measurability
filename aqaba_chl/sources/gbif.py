@@ -32,6 +32,7 @@ from __future__ import annotations
 import logging
 import sys
 
+from .. import config
 from . import BOXES, Role, SourceRecord, Status, box_wkt
 from ._cli import errored, run
 from ._http import cache_dir, get_json
@@ -173,7 +174,7 @@ def occurrences(box_name: str = "GOA_FULL", *, limit: int = MAX_OFFSET, refresh:
         # re-derivable from the bytes on disk, and one that quietly re-downloaded would
         # describe a different record from the inventory row beside it.
         raise FileNotFoundError(
-            f"no cached GBIF occurrences at {dest} — run "
+            f"no cached GBIF occurrences at {config.rel(dest)} — run "
             "python -c 'from aqaba_chl.sources import gbif; gbif.occurrences()'")
 
     import time

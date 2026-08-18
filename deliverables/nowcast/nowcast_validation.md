@@ -6,9 +6,11 @@
 > **Provenance tier:** ORIGINATE — we measured it  
 > **Fitness:** FIT for judging whether this nowcast beats climatology, and by how much; NOT FIT for operational use until A-6b archives forecasts at issue time  
 > **Audience:** port and dive operators; desalination intake; aquaculture  
-> **Generated:** 2026-08-10
+> **Generated:** 2026-08-17
 
-**21,704 scored forecasts** in the verification log, leads 1–7.
+**21,704 rows** in the verification log, leads **0–7**; the table below scores the
+**18,991** of them at leads 1–7. Lead 0 is the leakage audit, not a forecast
+(NUMBERS.md §1d), which is why it is counted here and not scored below.
 
 ⚠ **This document is A-6a. The operational daily output (A-6b) is deferred** — it is a run loop
 with a scheduler and a forecast archive, tracked on the infrastructure track as `E3`. Nothing below
@@ -35,6 +37,12 @@ so is what makes the rest of the numbers believable.
 
 ## What the skill number means, exactly
 
+⚠ **The skill columns above are QUOTED from NUMBERS.md §1/§1b, not recomputed here** — this module
+does not open the gridded store. `python -m aqaba_chl.skill_estimand --zarr
+data/processed/goa_gridded_full.zarr` is what prints them, and NUMBERS.md §1 records that the store
+has since been extended, so a re-run today returns +0.266 at lead 1 rather than +0.270. Only the
+row counts and the basis table below are computed by this command.
+
 **MSE skill against day-of-year climatology, leave-one-year-out, on log chlorophyll**, pooled over
 24 years (estimand **B**). ⚠ All four qualifiers move the number:
 
@@ -44,14 +52,25 @@ so is what makes the rest of the numbers believable.
 
 ## Basis label on every day
 
-| basis | share of days |
+⚠⚠ **THIS TABLE IS NOT THE SHIPPED CONFIGURATION, AND THE SHARES BELOW ARE NOT THE DAY CENSUS.**
+It is computed from `data/processed/verification_log_full.parquet`, which NUMBERS.md §1 marks
+**PRE-shrinkage — never score from it**: it is the retired `cap = 3` run, where an observation
+older than three days was refused and the day fell back to climatology. That is why climatology
+dominates it. The shipped configuration uses `cap = 14`, and its census is
+**31.9% observation · 64.8% persistence · 3.3% climatology-only** (NUMBERS.md §1) — which is what
+the "roughly 3%" sentence below refers to.
+
+| basis | share of days — retired cap = 3 log, NOT the shipped system |
 |---|---|
 | climatology | 72.8% |
 | persistence | 27.2% |
 
 ⚠ **A forecast that is climatology-only is labelled as such, every day.** Roughly 3% of days have
-no usable recent observation, and a system that hid those behind a single interval would be
-reporting confidence it does not have.
+no usable recent observation *under the shipped `cap = 14`*, and a system that hid those behind a
+single interval would be reporting confidence it does not have.
+
+⚠ **Open defect.** This section should read the shipped run rather than the retired log. Until it
+does, quote NUMBERS.md §1 for the day census, not the table above.
 
 ## Interval calibration
 
@@ -68,4 +87,4 @@ cannot be verified, and every day that passes without one is evidence lost perma
 
 ---
 
-Generated 2026-08-10 by `python -m aqaba_chl.deliverables.nowcast --write`. Every figure above comes from that command; none is typed in here.
+Generated 2026-08-17 by `python -m aqaba_chl.deliverables.nowcast --write`. Every figure above comes from that command; none is typed in here.

@@ -317,8 +317,9 @@ def test_a_coarse_water_mask_is_not_a_marine_filter():
 
     A ~1.8 km mask calls most in-water reef-fish observations land, because reef biodiversity
     lives inside the first hundred metres of water. If this ratio ever approaches 1 the masks
-    have converged and the bracket in docs/gate1-new-variables.md needs re-deriving.
+    have converged and the bracket in docs/record/gate1-new-variables.md needs re-deriving.
     """
+    pytest.importorskip("pyproj")  # ships with the [geo] extra, not with [dev]
     pytest.importorskip("xarray")
     from aqaba_chl.sources import water
     if not water.ETOPO.exists() or not water.S2_COMPOSITE.exists():

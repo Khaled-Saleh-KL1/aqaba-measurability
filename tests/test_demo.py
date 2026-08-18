@@ -15,7 +15,12 @@ def test_every_displayed_canonical_value_came_from_numbers():
     assert page.rows
     assert all(html.escape(row.value) in page.html for row in page.rows)
     assert all(row in demo.read_canonical_rows() for row in page.rows)
-    assert "This is not a chlorophyll forecast" in page.html
+    # ⚠ The page must SAY it is not the forecast. It carries no skill figure and no lead table, so
+    # a reader who arrives believing it is the forecast has been misled by the page's silence.
+    # The wording changed on 2026-08-17 — the old flat "This is not a chlorophyll forecast" read as
+    # a denial that the project has one, which stopped being true once the 7-day nowcast shipped.
+    # What is asserted is the disclaimer's PRESENCE, not its exact phrasing.
+    assert "measurement layer, not the forecast" in page.html
 
 
 def test_canonical_values_are_not_copied_into_the_generator():

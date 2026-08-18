@@ -147,6 +147,32 @@ MODELS = PROJECT_ROOT / "models"
 REPORTS = PROJECT_ROOT / "reports"
 LOGS = PROJECT_ROOT / "logs"
 
+def rel(path) -> str:
+    """``path`` written relative to the project root, for anything a reader will see.
+
+    ⚠ Paths reach **published** pages: the source inventory and the QC reliability reports both
+    interpolate probe access strings straight into committed markdown. An absolute path there
+    leaks the machine it was generated on into the repository — which is how
+    ``/Users/<someone>/Documents/GitHub/...`` ended up in two tracked documents. Anything that
+    goes into a message a person reads goes through here first.
+    """
+    from pathlib import Path
+
+    try:
+        return Path(path).resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+    except ValueError:
+        return str(path)
+
+
+#: The scope vocabulary from NUMBERS.md §0. Every spatial figure and every deliverable declares
+#: which footprint it describes; one that does not is either mis-scoped or inventing a region.
+#:
+#: ⚠ This lives in ``config`` rather than beside the plotting helpers on purpose. It is a rule
+#: about *claims*, not about drawing, and ``deliverables`` enforces it with no plotting stack
+#: installed. Importing it from ``figures._style`` pulled matplotlib into the import graph of a
+#: package that does not draw, which broke ``pytest`` collection on a core+dev install.
+SCOPE_TAGS: frozenset[str] = frozenset({"RESERVE", "CORRIDOR", "BOX", "GULF"})
+
 GRIDDED_STORE = PROCESSED / "goa_gridded.zarr"
 FORECAST_REGISTRY = PROCESSED / "forecasts"
 INSITU_TABLE = PROCESSED / "nmp_insitu.parquet"

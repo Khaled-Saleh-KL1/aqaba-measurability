@@ -1,7 +1,17 @@
 """What exactly is "the skill score", and was its shrinkage coefficient ever fitted in-sample?
 
-    python -m aqaba_chl.skill_estimand                    # every table below, 24-year store
+    python -m aqaba_chl.skill_estimand                    # every table below, full store
     python -m aqaba_chl.skill_estimand --zarr <store>     # any other store
+
+⚠ **The store grows; the published numbers do not.** Every figure this module contributed to
+``NUMBERS.md`` §1 was computed on 2026-08-08 against a store spanning 2002-01-01 → 2025-12-31,
+8,766 days, 2,713 observed, 24 years. Commit ``a324393`` ran the gridded store forward to the
+record's edge, so the default store now spans 2002-01-01 → 2026-08-10, 8,988 days, 2,740
+observed, 25 years, and the same command prints +0.266 at lead 1 and +0.083 at lead 7 instead of
+the published +0.270 and +0.085. The conclusion is unchanged — positive at every lead, no
+interval touching zero — and the drift is set out with both columns in ``NUMBERS.md`` §1 under
+"THE STORE HAS MOVED UNDER THESE FIGURES". Read that box before comparing what this prints
+against what is published. The prose below quotes the 24-year run.
 
 Two questions from an external review on 2026-08-08, both of which had to be answered from the
 code rather than from the write-up, plus four items left open the day before. This module exists
@@ -330,7 +340,8 @@ def _report(vs: pd.DataFrame, vr: pd.DataFrame, trace: pd.DataFrame, leads) -> N
     print("\n--- Q1b · year-block bootstrap, BOTH estimands, every lead ---")
     print("    B: resample years, recompute the pooled ratio inside each draw  <- matches the")
     print("       published intervals, and is the correct one for a pooled headline")
-    print("    A: resample the 24 precomputed annual scores  <- narrower; NOT the headline's CI")
+    print("    A: resample the precomputed annual scores, one per year in the store  <- narrower;")
+    print("       NOT the headline's CI")
     rows = []
     for lead in leads:
         b = year_block_bootstrap(annual_sums(vs, lead), np.random.default_rng(SEED + lead))
@@ -356,7 +367,8 @@ def _report(vs: pd.DataFrame, vr: pd.DataFrame, trace: pd.DataFrame, leads) -> N
     print("    compare: OLCI β spans 0.266-0.324 across 9 folds (RESULTS.md §2.4)")
     print(beta_by_gap(trace).to_string())
 
-    print("\n--- Q2 · the β mixture each LEAD applies, spread across the 24 folds ---")
+    print("\n--- Q2 · the β mixture each LEAD applies, spread across the leave-one-year-out "
+          "folds ---")
     print(beta_by_lead(vs, trace, leads).to_string())
 
     print("\n--- lead-1 pool: no forecast may rest on the day it is graded against ---")
@@ -367,7 +379,9 @@ def _report(vs: pd.DataFrame, vr: pd.DataFrame, trace: pd.DataFrame, leads) -> N
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--zarr", default=str(FULL_STORE),
-                   help="gridded store (default: the 24-year backfilled store)")
+                   help="gridded store to score (default: the full backfilled store at "
+                        "data/processed/goa_gridded_full.zarr, whatever span it now holds; "
+                        "NUMBERS.md §1 was computed on its 24-year state)")
     p.add_argument("--min-pixels", type=int, default=MIN_PIXELS)
     args = p.parse_args(argv)
 

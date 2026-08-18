@@ -16,7 +16,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from . import config
+
+ROOT = config.PROJECT_ROOT
 NUMBERS = ROOT / "NUMBERS.md"
 FIGURES = ROOT / "reports" / "figs"
 DEFAULT_OUT = ROOT / "docs" / "mvp-demo.html"
@@ -259,13 +261,19 @@ code {{ color:var(--ink); }}
 <h1>Measurement before claims.</h1>
 <p class="summary">We originate hard-to-replace local records, cross-check them against an
 independent route, let quality control expose disagreement, and publish what remains trustworthy.
-This is not a chlorophyll forecast.</p>
+This page is the measurement layer, not the forecast: the 7-day chlorophyll nowcast that sits on
+top of it is documented in <code>NUMBERS.md</code> &sect;1 and <code>FINDINGS.md</code> &sect;2.</p>
 </header>
 {sections}
 <footer>
 <p>Generated offline on {html.escape(day)} from <code>NUMBERS.md</code> and
 <code>reports/figs/</code>.</p>
 <p>Command: <code>{html.escape(command)}</code></p>
+<p>This work uses data from the Israel National Monitoring Program in the Gulf of Eilat —
+&#1514;&#1493;&#1499;&#1504;&#1497;&#1514; &#1492;&#1504;&#1497;&#1496;&#1493;&#1512;
+&#1492;&#1500;&#1488;&#1493;&#1502;&#1497;&#1514; &#1513;&#1500; &#1497;&#1513;&#1512;&#1488;&#1500;
+&#1489;&#1502;&#1508;&#1512;&#1509; &#1488;&#1497;&#1500;&#1514;. Terms and the full data-source
+list are in <code>DATA-LICENSE.md</code>.</p>
 </footer>
 </main>
 </body>

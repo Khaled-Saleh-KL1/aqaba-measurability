@@ -225,7 +225,7 @@ def probe(*, refresh: bool = False) -> SourceRecord:
     if not MODEL_DIR.exists() or not available_constituents():
         return SourceRecord(
             name=NAME, role=Role.INGEST, status=Status.BLOCKED, url=URL, licence=LICENCE,
-            access=f"download {URL} and unzip ocean_tides/ into {MODEL_DIR}",
+            access=f"download {URL} and unzip ocean_tides/ into {config.rel(MODEL_DIR)}",
             unlocks=UNLOCKS,
             caveats=["model files absent — 2.3 GB, open, no registration"])
     try:
@@ -239,7 +239,7 @@ def probe(*, refresh: bool = False) -> SourceRecord:
     rng = float(sample.tide_m.max() - sample.tide_m.min())
     return SourceRecord(
         name=NAME, role=Role.INGEST, status=Status.OK, url=URL, licence=LICENCE,
-        access=f"EOT20 constituents on disk at {MODEL_DIR}, evaluated with pyTMD",
+        access=f"EOT20 constituents on disk at {config.rel(MODEL_DIR)}, evaluated with pyTMD",
         unlocks=UNLOCKS,
         span=("any instant", "any instant"),
         n_records=len(available_constituents()),

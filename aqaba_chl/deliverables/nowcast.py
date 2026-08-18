@@ -29,7 +29,16 @@ from . import Artefact, table, write
 SRC = config.PROCESSED / "verification_log_full.parquet"
 COMMAND = "python -m aqaba_chl.deliverables.nowcast --write"
 
-#: Published skill, estimand B (pooled), leads 1-7 — `python -m aqaba_chl.skill_estimand`.
+#: ⚠⚠ **QUOTED, NOT COMPUTED — and this module is the reason the artefact footer needs a caveat.**
+#: These are the published estimand-B figures from NUMBERS.md §1/§1b, transcribed by hand. They are
+#: NOT recomputed here: scoring them needs the 13 GB gridded store, which this deliverable does not
+#: open. `python -m aqaba_chl.skill_estimand --zarr data/processed/goa_gridded_full.zarr` is what
+#: prints them.
+#:
+#: This is the exact shape of the failure the canonical-number rule exists to catch — a headline
+#: living in a file rather than in a computation — sitting inside the deliverable for the headline
+#: product. It is named here rather than hidden, and the artefact says so in its own body. Fixing it
+#: properly means having this module call the estimand, which is open work.
 SKILL_B = (0.270, 0.210, 0.152, 0.104, 0.088, 0.086, 0.085)
 COPIED = (0.053, -0.110, -0.252, -0.398, -0.356, -0.318, -0.270)
 
@@ -43,9 +52,12 @@ def build() -> tuple[str, pd.DataFrame]:
              f"{SKILL_B[L - 1] - COPIED[L - 1]:+.3f}", f"{per_lead.get(L, 0):,}")
             for L in range(1, 8)]
     brows = [(str(k), f"{v:.1f}%") for k, v in basis.items()]
+    scored = int((d.lead_days >= 1).sum())
 
     body = f"""
-**{len(d):,} scored forecasts** in the verification log, leads 1–7.
+**{len(d):,} rows** in the verification log, leads **0–7**; the table below scores the
+**{scored:,}** of them at leads 1–7. Lead 0 is the leakage audit, not a forecast
+(NUMBERS.md §1d), which is why it is counted here and not scored below.
 
 ⚠ **This document is A-6a. The operational daily output (A-6b) is deferred** — it is a run loop
 with a scheduler and a forecast archive, tracked on the infrastructure track as `E3`. Nothing below
@@ -64,6 +76,12 @@ so is what makes the rest of the numbers believable.
 
 ## What the skill number means, exactly
 
+⚠ **The skill columns above are QUOTED from NUMBERS.md §1/§1b, not recomputed here** — this module
+does not open the gridded store. `python -m aqaba_chl.skill_estimand --zarr
+data/processed/goa_gridded_full.zarr` is what prints them, and NUMBERS.md §1 records that the store
+has since been extended, so a re-run today returns +0.266 at lead 1 rather than +0.270. Only the
+row counts and the basis table below are computed by this command.
+
 **MSE skill against day-of-year climatology, leave-one-year-out, on log chlorophyll**, pooled over
 24 years (estimand **B**). ⚠ All four qualifiers move the number:
 
@@ -73,11 +91,22 @@ so is what makes the rest of the numbers believable.
 
 ## Basis label on every day
 
-{table(brows, ("basis", "share of days"))}
+⚠⚠ **THIS TABLE IS NOT THE SHIPPED CONFIGURATION, AND THE SHARES BELOW ARE NOT THE DAY CENSUS.**
+It is computed from `data/processed/verification_log_full.parquet`, which NUMBERS.md §1 marks
+**PRE-shrinkage — never score from it**: it is the retired `cap = 3` run, where an observation
+older than three days was refused and the day fell back to climatology. That is why climatology
+dominates it. The shipped configuration uses `cap = 14`, and its census is
+**31.9% observation · 64.8% persistence · 3.3% climatology-only** (NUMBERS.md §1) — which is what
+the "roughly 3%" sentence below refers to.
+
+{table(brows, ("basis", "share of days — retired cap = 3 log, NOT the shipped system"))}
 
 ⚠ **A forecast that is climatology-only is labelled as such, every day.** Roughly 3% of days have
-no usable recent observation, and a system that hid those behind a single interval would be
-reporting confidence it does not have.
+no usable recent observation *under the shipped `cap = 14`*, and a system that hid those behind a
+single interval would be reporting confidence it does not have.
+
+⚠ **Open defect.** This section should read the shipped run rather than the retired log. Until it
+does, quote NUMBERS.md §1 for the day census, not the table above.
 
 ## Interval calibration
 

@@ -8,7 +8,7 @@
 WHY ``finish`` RAISES RATHER THAN DEFAULTS
 ------------------------------------------
 The rule this whole package exists to enforce is *a figure with no generating command is not a
-deliverable* (`docs/figure-spec.md`). A caveat that lives in the slide notes does not travel — the
+deliverable* (`docs/method/figure-spec.md`). A caveat that lives in the slide notes does not travel — the
 image is what gets screenshotted out of context — so the scope tag, the caveat and the source
 command go **on the image**. ``finish`` is the single choke point that puts them there, and it
 **raises** when any is missing rather than drawing a stampless figure, because a figure that
@@ -29,6 +29,8 @@ import matplotlib
 matplotlib.use("Agg")  # no display — these render to files in a headless CLI and in CI
 import matplotlib.pyplot as plt
 
+from .. import config
+
 #: The three Landsat thermal instruments, one Okabe–Ito colour each. The platform (4/5, 7, 8/9)
 #: never gets its own colour — the boundary that matters is the instrument, since that is where the
 #: resolution and the calibration change. Defined ONCE; imported, never re-typed.
@@ -42,9 +44,10 @@ INSTRUMENT_COLOURS: dict[str, str] = {
 #: naive/corrected contrast. Vermillion vs blue is colour-blind safe; callers add shape/position.
 CONTRAST_COLOURS: dict[str, str] = {"naive": "#D55E00", "corrected": "#0072B2"}
 
-#: The scope vocabulary from NUMBERS.md §0. A figure whose scope is not one of these is either
-#: mis-scoped or inventing a region, and both are caught here rather than on a slide.
-SCOPE_TAGS: frozenset[str] = frozenset({"RESERVE", "CORRIDOR", "BOX", "GULF"})
+#: The scope vocabulary from NUMBERS.md §0, re-exported so existing callers keep working. It is
+#: defined in :mod:`aqaba_chl.config` because it is a rule about claims rather than about drawing,
+#: and it must be importable without a plotting stack.
+SCOPE_TAGS = config.SCOPE_TAGS
 
 
 def finish(fig, *, scope: str, caveat: str, command: str):
@@ -60,7 +63,7 @@ def finish(fig, *, scope: str, caveat: str, command: str):
         if value is None or not str(value).strip():
             raise ValueError(
                 f"finish() requires a non-empty {label!s} — a figure without its {label} is a "
-                "claim with the provenance stripped off (docs/figure-spec.md). Do not omit it.")
+                "claim with the provenance stripped off (docs/method/figure-spec.md). Do not omit it.")
     if scope not in SCOPE_TAGS:
         raise ValueError(
             f"scope {scope!r} is not one of {sorted(SCOPE_TAGS)} — the NUMBERS.md §0 vocabulary. "

@@ -49,6 +49,7 @@ def test_the_reserve_vertices_are_read_as_jordan_transverse_mercator_not_utm():
     Read as UTM 36N a northing of ~255,000 is 3,000 km from Aqaba. Read as EPSG:3066 they land on
     the Jordanian coast. This asserts the transform still puts them there.
     """
+    pytest.importorskip("pyproj")  # ships with the [geo] extra, not with [dev]
     lon0, lat0, lon1, lat1 = reserve.bbox_wgs84()
     assert 34.9 < lon0 < 35.1 and 34.9 < lon1 < 35.1
     assert 29.35 < lat0 < 29.55 and 29.35 < lat1 < 29.55

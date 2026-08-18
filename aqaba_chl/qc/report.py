@@ -4,6 +4,11 @@
     python -m aqaba_chl.qc.report --stream crw       # one stream, or any key prefix
     python -m aqaba_chl.qc.report --write            # ... and write docs/qc/*.md
 
+⚠ All three need the ``qc`` extra (``pip install -e ".[qc]"``). ``ioos_qc`` is imported lazily
+inside :func:`qartod.run`, so a base install does not fail at import — it fails part-way through
+the first stream with ``ModuleNotFoundError: No module named 'ioos_qc'``, after the run has
+already looked like it started.
+
 WHY A PAGE PER STREAM IS THE PRODUCT AND THE NUMBERS ARE NOT
 --------------------------------------------------------------
 The foundation brief calls this artefact "the product" and it means it commercially. Anyone can
@@ -32,7 +37,7 @@ sits inside its gross range while the record contains at least two undisclosed d
 The flag table is block 2 of four for that reason, and blocks 3 and 4 are where those three are
 caught.
 
-⚠ **Generated, never hand-edited.** Same rule as ``docs/source-inventory.md``: if a page is wrong,
+⚠ **Generated, never hand-edited.** Same rule as ``docs/method/source-inventory.md``: if a page is wrong,
 the stream loader or the config is wrong. A hand-written verdict would outlive the fact it
 describes and would be indistinguishable in the rendered page.
 
@@ -77,6 +82,15 @@ HEADLINE = {
 #: two verdicts are separate answers that are allowed to disagree — ERA5's do — and a reader who
 #: sees the same ✅ twice on one page has been told one thing where the page says two.
 FITNESS_MARK = {streams.FIT: "✅", streams.NOT_FIT: "⚠️", streams.UNKNOWN: "❓"}
+
+#: Stamped under every ``Reproduce`` block this module writes. ``ioos_qc`` is imported lazily
+#: inside :func:`qartod.run`, so a base install does not fail at import — it fails part-way
+#: through the first stream, after the run has already looked like it started. The reader is told
+#: how to install it beside the command that needs it, not three documents away.
+_QC_EXTRA_NOTE = (
+    "⚠ `ioos_qc` is an optional extra. Install it first — `pip install -e \".[qc]\"` — or the "
+    "run stops part-way with `ModuleNotFoundError: No module named 'ioos_qc'`."
+)
 
 
 @dataclass(slots=True)
@@ -360,8 +374,8 @@ def render_page(rep: StreamReport, *, when: dt.datetime) -> str:
     add(f"> **Last verified:** {when:%Y-%m-%d}, by `python -m aqaba_chl.qc.report --write`  ")
     add("> **Owns:** whether this stream's values can be trusted, and which tests were not run  ")
     add("> **Does not own:** what the stream *is* "
-        "([../source-inventory.md](../source-inventory.md)) · what may be claimed from it "
-        "([../gate1-new-variables.md](../gate1-new-variables.md)) · our own results "
+        "([../method/source-inventory.md](../method/source-inventory.md)) · what may be claimed from it "
+        "([../record/gate1-new-variables.md](../record/gate1-new-variables.md)) · our own results "
         "([../../RESULTS.md](../../RESULTS.md))  ")
     add("> **Read when:** before consuming this stream in any gate, and before quoting a number "
         "derived from it")
@@ -524,6 +538,8 @@ def render_page(rep: StreamReport, *, when: dt.datetime) -> str:
     add(f"python -m aqaba_chl.qc.report --stream {s.key} --write")
     add("```")
     add("")
+    add(_QC_EXTRA_NOTE)
+    add("")
     return "\n".join(L) + "\n"
 
 
@@ -555,7 +571,7 @@ def _what_it_is(s: streams.Stream, rep: StreamReport) -> str:
                    f"{len(rep.variables)} variable(s) |")]
     if s.inventory_row:
         lines.append(f"| **Inventory row** | "
-                     f"[`{s.inventory_row}`](../source-inventory.md) |")
+                     f"[`{s.inventory_row}`](../method/source-inventory.md) |")
     return "\n".join(lines) + "\n"
 
 
@@ -599,8 +615,8 @@ def render_index(reps: list[StreamReport], *, when: dt.datetime) -> str:
     add("> **Status:** GENERATED — do not hand-edit; fix the loader or the config and re-run  ")
     add(f"> **Last verified:** {when:%Y-%m-%d}, by `python -m aqaba_chl.qc.report --write`  ")
     add("> **Owns:** the index of every stream this project quality-controls, and its headline  ")
-    add("> **Does not own:** what each source *is* ([../source-inventory.md]"
-        "(../source-inventory.md)) · the QC layer's design "
+    add("> **Does not own:** what each source *is* ([../method/source-inventory.md]"
+        "(../method/source-inventory.md)) · the QC layer's design "
         "([`aqaba_chl/qc/__init__.py`](../../aqaba_chl/qc/__init__.py))  ")
     add("> **Read when:** choosing a stream to build on, or asked whether one can be trusted")
     add("")
@@ -634,10 +650,10 @@ def render_index(reps: list[StreamReport], *, when: dt.datetime) -> str:
     add("")
     add(f"⚠ **{ka['guarding_repo_code']} of {ka['cases']} cases reach repo code; "
         f"{ka['invariants_only']} encode an invariant whose enforcement point did not**")
-    add("**survive as a callable.** Those four are executable documentation and will not catch a "
-        "regression")
-    add("in code they cannot reach. A green suite is not 21 guarded call sites, and the count is "
-        "published")
+    add(f"**survive as a callable.** Those {ka['invariants_only']} are executable documentation and "
+        "will not catch a regression")
+    add(f"in code they cannot reach. A green suite is not {ka['guarding_repo_code']} guarded call "
+        "sites, and the count is published")
     add("here rather than left to be assumed.")
     add("")
     add("⚠ The suite carries its own negative control: each case reintroduces the *specific* "
@@ -694,6 +710,8 @@ def render_index(reps: list[StreamReport], *, when: dt.datetime) -> str:
     add("python -m aqaba_chl.qc.report --write")
     add("```")
     add("")
+    add(_QC_EXTRA_NOTE)
+    add("")
     return "\n".join(L) + "\n"
 
 
@@ -730,7 +748,7 @@ def render_summary(reps: list[StreamReport], *, when: dt.datetime) -> str:
     add("> **Owns:** how many streams are fit for the purpose they are scoped to, and how many "
         "are clean and still unusable  ")
     add("> **Does not own:** any single stream's evidence (its own page) · what each source *is* "
-        "([../source-inventory.md](../source-inventory.md))  ")
+        "([../method/source-inventory.md](../method/source-inventory.md))  ")
     add("> **Read when:** deciding what this project can claim, or auditing whether its QC layer "
         "says anything a flag table does not")
     add("")
@@ -822,6 +840,8 @@ def render_summary(reps: list[StreamReport], *, when: dt.datetime) -> str:
     add("```bash")
     add("python -m aqaba_chl.qc.report --write")
     add("```")
+    add("")
+    add(_QC_EXTRA_NOTE)
     add("")
     return "\n".join(L) + "\n"
 

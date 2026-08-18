@@ -3,7 +3,7 @@
 > **Status:** GENERATED — do not hand-edit; fix the loader or the config and re-run  
 > **Last verified:** 2026-08-10, by `python -m aqaba_chl.qc.report --write`  
 > **Owns:** whether this stream's values can be trusted, and which tests were not run  
-> **Does not own:** what the stream *is* ([../source-inventory.md](../source-inventory.md)) · what may be claimed from it ([../gate1-new-variables.md](../gate1-new-variables.md)) · our own results ([../../RESULTS.md](../../RESULTS.md))  
+> **Does not own:** what the stream *is* ([../method/source-inventory.md](../method/source-inventory.md)) · what may be claimed from it ([../record/gate1-new-variables.md](../record/gate1-new-variables.md)) · our own results ([../../RESULTS.md](../../RESULTS.md))  
 > **Read when:** before consuming this stream in any gate, and before quoting a number derived from it
 
 ## ❌ FAILING VALUES PRESENT — do not consume this stream without excluding them
@@ -122,7 +122,7 @@ says why; **`NOT APPLICABLE` is not a pass.**
 
 **❌ FAIL** — 2 boundary/ies × 2 statistics — 2004-2007 → 2009-2011: step (median) +9.361 between 2004-2007 and 2009-2011, but a within-era slope exists — consistent with a trend, NOT established as an artefact ‖ 2009-2011 → 2012-: step (median) +0.183 between 2009-2011 and 2012-, but a within-era slope exists — consistent with a trend, NOT established as an artefact
 
-- **eras** — the documented fluorometer discontinuity — see docs/nmp-fluorometer-discontinuity.md
+- **eras** — the documented fluorometer discontinuity — see docs/findings/nmp-fluorometer-discontinuity.md
 - **variable** — fluorescence
 - **scored on** — raw values
 - **2004-2007 → 2009-2011 [mean]** — ✅ no LEVEL SHIFT detected (mean) between 2004-2007 and 2009-2011 — this test compares era AVERAGES and cannot see a boundary reset; see checks.era_boundary  ·  95% CI [-3.522, +9.001]
@@ -189,4 +189,6 @@ to see the answer without reading this far.
 data/processed/nmp_ctd_binned.parquet  (ingest: aqaba_chl.insitu)
 python -m aqaba_chl.qc.report --stream nmp_ctd --write
 ```
+
+⚠ `ioos_qc` is an optional extra. Install it first — `pip install -e ".[qc]"` — or the run stops part-way with `ModuleNotFoundError: No module named 'ioos_qc'`.
 

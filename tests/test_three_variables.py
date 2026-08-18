@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from aqaba_chl import pc
+from aqaba_chl import planetary
 from aqaba_chl.coastal import composites as C
 from aqaba_chl.coastal import gate_d1 as D1
 from aqaba_chl.coastal import gate_d2 as D2
@@ -153,7 +153,7 @@ def test_the_floor_excludes_scenes_around_a_confirmed_spill():
 def test_the_water_mask_is_not_derived_from_the_radar_itself():
     """Deriving water from backscatter classifies every calm patch and every slick as land."""
     src = inspect.getsource(C2.build_water_mask)
-    assert 'pc.search("s2"' in src
+    assert 'planetary.search("s2"' in src
     assert "vv" not in src.replace("MASK_YEARS", "")
 
 
@@ -221,6 +221,7 @@ def test_persistence_never_backfills_the_opening_years():
 
 def test_the_flipflop_floor_counts_a_reclamation_as_zero_noise():
     """A pixel that turns to land and stays land is signal; one that oscillates is the floor."""
+    pytest.importorskip("pyproj")  # ships with the [geo] extra, not with [dev]
     n = 6
     ndwi = np.zeros((n, 4, 8), dtype="float32")
     ndwi[:, :, :4] = 0.3                       # left half water in the baseline
@@ -409,8 +410,8 @@ def test_variable_e_never_presents_itself_as_a_forecast():
 def test_the_sentinel2_baseline_offset_is_applied_from_baseline_04():
     """Baseline 04.00 added a −1000 BOA offset and Planetary Computer serves the raw DN."""
     dn = np.array([1224.0], dtype="float32")
-    old = pc.to_reflectance("s2", dn, "02.12")
-    new = pc.to_reflectance("s2", dn, "05.10")
+    old = planetary.to_reflectance("s2", dn, "02.12")
+    new = planetary.to_reflectance("s2", dn, "05.10")
     assert np.isclose(old[0], 0.1224)
     assert np.isclose(new[0], 0.0224)
 
@@ -427,12 +428,12 @@ def test_the_offset_cannot_flip_the_ndwi_water_threshold():
 def test_landsat_reflectance_applies_the_offset_as_well_as_the_scale():
     """The scale cancels in a normalised difference; the offset does not, and it moves the shore."""
     dn = np.array([10000.0], dtype="float32")
-    assert np.isclose(pc.to_reflectance("landsat", dn)[0], 10000 * pc.L2_SCALE + pc.L2_OFFSET)
+    assert np.isclose(planetary.to_reflectance("landsat", dn)[0], 10000 * planetary.L2_SCALE + planetary.L2_OFFSET)
 
 
 def test_scene_cloud_cover_is_never_used_as_the_pixel_mask():
     src = inspect.getsource(C._scene_indices)
-    assert "pc.valid_mask" in src
+    assert "planetary.valid_mask" in src
     assert "eo:cloud_cover" not in src
 
 

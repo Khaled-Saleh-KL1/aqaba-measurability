@@ -1,4 +1,4 @@
-# The pre-registration archive — four kills, one reversal, nothing edited
+# The pre-registration archive — five kills, one reversal, nothing edited
 
 > **Status:** GENERATED — do not hand-edit; fix the command and re-run  
 > **Regenerate with:** `python -m aqaba_chl.deliverables.preregistrations --write`  
@@ -6,9 +6,9 @@
 > **Provenance tier:** ORIGINATE — we measured it  
 > **Fitness:** FIT for auditing whether this project's criteria were fixed in advance; NOT FIT as a results summary — several rows here are hypotheses that did not survive  
 > **Audience:** any reviewer deciding how much to trust the rest of these artefacts  
-> **Generated:** 2026-08-10
+> **Generated:** 2026-08-17
 
-**6 registrations · 5 hypotheses killed under criteria written before the
+**8 registrations · 5 hypotheses killed under criteria written before the
 run · 1 kill reversed when the implementation was at fault.**
 
 ⚠ An archive in which everything succeeded would be worth nothing. The kills are the evidence that
@@ -16,12 +16,14 @@ the criteria were real, and the reversal is the evidence that the kills were the
 
 | registration | subject | outcome | what happened | on disk |
 |---|---|---|---|---|
-| [`thermal-pixel-noise-preregistration.md`](../../docs/thermal-pixel-noise-preregistration.md) | Per-pixel spatial noise floor | ✅ **HELD** | 0.112 K — the number every spatial product rests on | ✅ |
-| [`three-variables-preregistration.md`](../../docs/three-variables-preregistration.md) | Turbidity · underwater light · oil | ⛔ **ALL THREE KILLED** | each under criteria written before the run: 1.16–1.60× noise with August blind; Kd error bar equal to the signal; the 2022 spill 143× below the SAR floor | ✅ |
-| [`kd-trend-preregistration.md`](../../docs/kd-trend-preregistration.md) | Kd as an independent check on the Secchi trend | ⛔ **KILLED — and now SUPERSEDED** | Kd cannot corroborate at any effort. ⚠ The trend it was to corroborate has since been retired: the Secchi record is a sawtooth with a −1.97 m reset at the 2011 observer change | ✅ |
-| [`benthic-preregistration.md`](../../docs/benthic-preregistration.md) | Benthic change detection in the Reserve | ⛔ **KILLED** | detection limit 11.2% per winter step over the 29.7% that is optically visible | ✅ |
-| [`marine-heatwave-preregistration.md`](../../docs/marine-heatwave-preregistration.md) | Marine heatwave metrics from our record | 🟡 **KILLED, THEN SPLIT** | Hobday's metrics are integrals over consecutive days and we observe 7.34% of them. The variable survives as a PAIR — CRW says when, we say where | ✅ |
-| [`thermal-refugia-preregistration.md`](../../docs/thermal-refugia-preregistration.md) | Persistent cool refugia inside the Reserve | ⛔ **KILLED BY ITS OWN §6** | a 0.620 K pattern reproducing at r = 0.999, killed by the land-adjacency confound the registration required testing: −0.578 K per 100 m, p = 1.2e-22 | ✅ |
+| [`thermal-pixel-noise-preregistration.md`](../../docs/preregistrations/thermal-pixel-noise-preregistration.md) | Per-pixel spatial noise floor | ✅ **HELD** | 0.112 K — the number every spatial product rests on | ✅ |
+| [`three-variables-preregistration.md`](../../docs/preregistrations/three-variables-preregistration.md) | Turbidity · underwater light · oil | ⛔ **ALL THREE KILLED** | each under criteria written before the run: 1.16–1.60× noise with August blind; Kd error bar equal to the signal; the 2022 spill 143× below the SAR floor | ✅ |
+| [`kd-trend-preregistration.md`](../../docs/preregistrations/kd-trend-preregistration.md) | Kd as an independent check on the Secchi trend | ⛔ **KILLED — and now SUPERSEDED** | Kd cannot corroborate at any effort. ⚠ The trend it was to corroborate has since been retired: the Secchi record is a sawtooth with a −1.97 m reset at the 2011 observer change | ✅ |
+| [`benthic-preregistration.md`](../../docs/preregistrations/benthic-preregistration.md) | Benthic change detection in the Reserve | ⛔ **KILLED** | detection limit 11.2% per winter step over the 29.7% that is optically visible | ✅ |
+| [`marine-heatwave-preregistration.md`](../../docs/preregistrations/marine-heatwave-preregistration.md) | Marine heatwave metrics from our record | 🟡 **KILLED, THEN SPLIT** | Hobday's metrics are integrals over consecutive days and we observe 7.34% of them. The variable survives as a PAIR — CRW says when, we say where | ✅ |
+| [`thermal-refugia-preregistration.md`](../../docs/preregistrations/thermal-refugia-preregistration.md) | Persistent cool refugia inside the Reserve | ⛔ **KILLED BY ITS OWN §6** | a 0.620 K pattern reproducing at r = 0.999, killed by the land-adjacency confound the registration required testing: −0.578 K per 100 m, p = 1.2e-22 | ✅ |
+| [`mld-nitrate-preregistration.md`](../../docs/scarcity/mld-nitrate-preregistration.md) | Winter mixing depth → winter surface nitrate | ✅ **HELD** | run 2026-08-06 unmodified: Spearman +0.882, p = 1.4e-5. The mechanism the bloom registration below could not find in the chlorophyll is present in the nutrient | ✅ |
+| [`winter-mixing-bloom-preregistration.md`](../../docs/scarcity/winter-mixing-bloom-preregistration.md) | Winter mixing depth → the spring bloom | ⛔ **NULL** | run 2026-08-06 unmodified on the full 509-cast record. The registration named the sign and the power before the run, and the run did not deliver them | ✅ |
 
 ## ⚠⚠ The kill that was reversed — and why it is the most important row here
 
@@ -58,4 +60,4 @@ before it, including for the results that did not survive.
 
 ---
 
-Generated 2026-08-10 by `python -m aqaba_chl.deliverables.preregistrations --write`. Every figure above comes from that command; none is typed in here.
+Generated 2026-08-17 by `python -m aqaba_chl.deliverables.preregistrations --write`. Every figure above comes from that command; none is typed in here.

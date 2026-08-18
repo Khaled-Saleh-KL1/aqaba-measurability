@@ -64,7 +64,15 @@ sources = [
 #                    heatwaves._detect() applies three textual fixes at runtime and explains
 #                    each. Delete that function if upstream ever ships a NumPy 2 release.
 qc = [
-    "ioos_qc>=2.3",
+    # ⚠⚠ UPPER BOUND IS LOAD-BEARING, added 2026-08-17. ioos_qc 3.0 removed the `bbox` argument
+    # from `qartod.location_test` — it now takes `range_max`/`range_method` and offers no
+    # bounding-box test at all. `aqaba_chl/qc/qartod.py:589` passes `bbox`, so on 3.x every
+    # stream raises `TypeError: location_test() got an unexpected keyword argument 'bbox'` and
+    # `python -m aqaba_chl.qc.report --write` — the command stamped on all 17 generated pages as
+    # the way to rebuild them — exits 1 without writing a file. The unpinned `>=2.3` silently
+    # became broken the day 3.0 shipped. Lifting this bound means implementing the box test here,
+    # which changes what the flag MEANS, so it is a decision and not a bump.
+    "ioos_qc>=2.3,<3",
     "scikit-learn>=1.4",            # a transitive requirement of ioos_qc's config layer
     "marineHeatWaves @ git+https://github.com/ecjoliver/marineHeatWaves.git",
 ]

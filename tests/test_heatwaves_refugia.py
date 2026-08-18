@@ -137,6 +137,7 @@ def test_land_adjacency_is_detected_as_a_confound_rather_than_read_as_a_refugium
 
 def test_the_reserve_band_is_the_gazetted_polygon_and_not_the_stretch_box():
     """Every earlier thermal gate used an 84.9 km² box against a 2.7 km² property."""
+    pytest.importorskip("pyproj")  # ships with the [geo] extra, not with [dev]
     from aqaba_chl.benthic import reserve
 
     lon0, lat0, lon1, lat1 = reserve.bbox_wgs84(pad_deg=R.PAD_DEG)

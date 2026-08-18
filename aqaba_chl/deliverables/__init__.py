@@ -5,7 +5,7 @@
                    command="python -m …", scope="GULF", tier=Role.INGEST,
                    fitness="FIT for …, NOT FIT for …"), body)
 
-⚠⚠ **WHY THIS EXISTS AND WHY IT RAISES.** `docs/deliverables-checklist.md` §0 says every artefact
+⚠⚠ **WHY THIS EXISTS AND WHY IT RAISES.** `docs/method/deliverables-checklist.md` §0 says every artefact
 carries four things **on the artefact itself, not in a side note**: the command that regenerates
 it, its scope, its provenance tier, and a **fitness verdict separate from any flag verdict**. That
 rule was written after a clean flag table was read as a statement of fitness, and after a pixel
@@ -36,7 +36,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .. import config
-from ..figures._style import SCOPE_TAGS
+from ..config import SCOPE_TAGS
 from ..sources.record import Role
 
 #: Where artefacts land. ⚠ Tracked, unlike ``data/`` — these are the things a person opens, and an
