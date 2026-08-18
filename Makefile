@@ -28,5 +28,6 @@ fixture:  ## Print a summary of the synthetic fixture
 	print('days with no data:', int((d.n_valid == 0).sum()))"
 
 clean:  ## Remove build and cache artifacts
-	rm -rf build dist *.egg-info .pytest_cache .ruff_cache
+	rm -rf build dist *.egg-info .pytest_cache .ruff_cache .benchmarks .deepeval
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +
+	find . -name '.DS_Store' -not -path './.git/*' -delete

@@ -1,15 +1,16 @@
 
 # Data — large, re-downloadable, credential-gated. Keep the folder structure only.
-# The `!# 6.9 GB of satellite netCDF, all re-downloadable from the public endpoints the ingest
-# scripts document. Analysis OUTPUTS under data/processed are tracked instead (8 MB) --
+# 6.9 GB of satellite netCDF, all re-downloadable from the public endpoints the ingest
+# scripts document. Analysis OUTPUTS under data/processed are tracked instead --
+# 21 files, 9,098,693 bytes (8.7 MiB); see data/README.md --
 # git cannot re-include a path whose parent is excluded, so those are added with -f.
-data/raw/**
-data/interim/**
-data/fixtures/**/` line is load-bearing: git cannot re-include a file whose parent
+#
+# The `!data/**/` line is load-bearing: git cannot re-include a file whose parent
 # directory is excluded, so the directories must be un-excluded before .gitkeep can be.
 data/**
 !data/**/
 !data/**/.gitkeep
+!data/README.md
 
 # ⚠ NARROW EXCEPTION, added 2026-08-09. The thermal series are DERIVED artefacts, not raw data:
 # 860 KB total across seven files, each the output of a command in this repo rather than someone
@@ -30,13 +31,17 @@ data/**
 # this hides the directory entry itself.
 data/Ocean_Hackathon/
 
-# Model artifacts and run output
+# Model artifacts and run output. Each folder keeps a README so a visitor who clicks
+# into it learns why it is empty rather than meeting a bare .gitkeep.
 models/**
 !models/.gitkeep
+!models/README.md
 logs/**
 !logs/.gitkeep
+!logs/README.md
 reports/figs/**
 !reports/figs/.gitkeep
+!reports/figs/README.md
 
 # Credentials — never commit these. NASA Earthdata and Copernicus both write to $HOME.
 .netrc
@@ -61,24 +66,29 @@ dist/
 .vscode/
 .idea/
 
+# Tooling that writes into the repo root but is not part of the project. Each of these
+# appeared in a working tree during development; none is ever committed. `.remember/`
+# self-ignores with its own `*` rule, but relying on a tool to keep ignoring itself is
+# fragile, so it is named here too.
+.benchmarks/
+.deepeval/
+.remember/
+
 
 # Playwright MCP session artifacts (page snapshots, console logs). Written into the repo
 # root by the browser tooling; never part of the project. Added by C1, which used a real
 # browser to establish that the NMP download host blocks automated clients.
 .playwright-mcp/
 
-# >>> planning-flow tasks handoff >>>
-# Task files stay local until assigned; per-person folders are tracked, so the
-# team sees who holds what without committing an unassigned backlog.
-# `docs/tasks/*` excludes direct children INCLUDING the folders themselves, so each
-# folder is re-included by name — git will not descend into a directory whose parent
-# pattern excluded it, and a negation under an excluded parent silently does nothing.
-docs/tasks/*
-!docs/tasks/Ezz/
-!docs/tasks/Hamzeh/
-!docs/tasks/Khaled/
-!docs/tasks/Mahmoud/
-!docs/tasks/Yaman/
+# >>> planning-flow tasks handoff — RETIRED 2026-08-17 >>>
+# While the team was running, `docs/tasks/` held one file per handoff task and was
+# gitignored except for the per-person subfolders, so an unassigned backlog never
+# reached the repo. Those folders are now closed and archived under
+# `docs/archive/tasks/`, which is tracked normally, so the exclusion is gone. The
+# rule it encoded is worth keeping if the pattern is ever revived: `docs/tasks/*`
+# excludes direct children INCLUDING the folders themselves, so each folder had to be
+# re-included by name — git will not descend into a directory whose parent pattern
+# excluded it, and a negation under an excluded parent silently does nothing.
 # <<< planning-flow tasks handoff <<<
 
 # >>> generated site >>>
