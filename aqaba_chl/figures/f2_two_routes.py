@@ -18,7 +18,7 @@ The figure spec names ``python -m aqaba_chl.sources.crw``, but that command runs
 ``__main__`` guard). This figure calls that function directly and is itself the command that prints
 the number, so the figure command is what is stamped. The function fits **both** climatologies on
 their shared overlap — the like-for-like comparison; fitting each on its own span turned a fuller
-CRW cache into a spurious ~−0.46 K "disagreement" (``docs/decisions.md`` 2026-08-09).
+CRW cache into a spurious ~−0.46 K "disagreement" (``docs/record/decisions.md`` 2026-08-09).
 """
 
 from __future__ import annotations

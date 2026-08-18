@@ -51,7 +51,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from aqaba_chl.derived import profile_metrics
+from aqaba_chl import config
+from aqaba_chl.insitu.derived import profile_metrics
 
 #: Predictors an operational system could actually obtain. Satellite + reanalysis only.
 SURFACE_PREDICTORS = [
@@ -73,8 +74,7 @@ def build_training_set(daily_path: str | None = None, sat_window_days: int = 4
     the exact cast day is often cloud-masked; the nearest valid composite within a few days
     is the same water. SST and wind are daily and gap-free, so they are matched exactly.
     """
-    root = "/Users/khaled_saleh_kl1/MyStuff/All_Programming_Files/Ocean_Hackathon"
-    d = pd.read_parquet(daily_path or f"{root}/data/processed/daily_analysis.parquet")
+    d = pd.read_parquet(daily_path or config.PROCESSED / "daily_analysis.parquet")
     d.index = pd.to_datetime(d.index)
 
     pm = profile_metrics()

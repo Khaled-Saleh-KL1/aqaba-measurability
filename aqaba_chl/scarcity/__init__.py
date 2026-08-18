@@ -1,6 +1,6 @@
 """Testing "scarcity sets the sign" — does the limiting resource come from below?
 
-Implements ``docs/scarcity-hypothesis-workorder.md``. The claim under test is that the sign
+Implements ``docs/briefs/scarcity-hypothesis-workorder.md``. The claim under test is that the sign
 of the between-year temperature-chlorophyll correlation is set by WHERE the limiting resource
 comes from: if it arrives from below by mixing (nitrate, phosphate, silicate) stratification
 cuts supply and the sign is negative; if it arrives from above or sideways (light, dust iron,

@@ -47,10 +47,12 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from aqaba_chl.cross_region import _anomaly, _daily, _stack
+from aqaba_chl.basins.battery import _anomaly, _daily, _stack
 from aqaba_chl.regions import REGIONS
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .. import config
+
+ROOT = str(config.PROJECT_ROOT)
 RAW = os.path.join(ROOT, "data", "raw")
 COVAR_CSV = os.path.join(ROOT, "reports", "basin_covariates.csv")
 

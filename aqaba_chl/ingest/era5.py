@@ -38,7 +38,7 @@ a mixed-layer budget in a desert gulf.
 J m-2 over the hour, positive **downward** (into the surface). So a *negative* net flux is the
 ocean losing heat, and cumulative winter heat loss is the negative integral. Getting this backwards
 inverts the entire Component B predictor while leaving every array finite and plausible — the
-exact shape of failure ``docs/findings-log.md`` §4 says is the expensive kind. :func:`net_heat_flux`
+exact shape of failure ``docs/record/findings-log.md`` §4 says is the expensive kind. :func:`net_heat_flux`
 therefore asserts the seasonal cycle comes out the right way round and refuses to return a series
 that says the northern Red Sea gains heat in January.
 

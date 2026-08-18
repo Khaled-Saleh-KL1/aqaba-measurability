@@ -1,7 +1,7 @@
 """Guards for the four supporting figures — the claim-ledger rules, made executable.
 
 Kept separate from ``test_figures.py`` so the engine's own guards and these do not collide while
-both task branches are open. What is asserted here is what ``docs/mvp-demo-brief.md`` §3 forbids:
+both task branches are open. What is asserted here is what ``docs/briefs/mvp-demo-brief.md`` §3 forbids:
 
   * F4 may never show 566 as a bare result — struck through AND marked do-not-quote.
   * F6 may never call the tide measured — it is modelled and extrapolated 11.1 km.

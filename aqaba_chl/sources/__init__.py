@@ -1,6 +1,6 @@
 """The multi-source measurement layer — everything this project ingests that it did not measure.
 
-    python -m aqaba_chl.sources.inventory          # every probe, then write docs/source-inventory.md
+    python -m aqaba_chl.sources.inventory          # every probe, then write docs/method/source-inventory.md
     python -m aqaba_chl.sources.obis               # any single probe, on its own
 
 WHY THIS IS NOT ``aqaba_chl.ingest``

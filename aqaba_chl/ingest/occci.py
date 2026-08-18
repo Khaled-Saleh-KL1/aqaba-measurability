@@ -59,6 +59,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from .. import config
 from ..regions import REGIONS
 
 log = logging.getLogger(__name__)
@@ -83,7 +84,7 @@ TIMEOUT_S = 180
 #: able to kill a 6-hour download, so the tail of this schedule waits minutes, not seconds.
 BACKOFF_S = (5, 15, 45, 120, 300, 300)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = config.PROJECT_ROOT
 RAW = ROOT / "data" / "raw"
 CTX = ssl.create_default_context()
 

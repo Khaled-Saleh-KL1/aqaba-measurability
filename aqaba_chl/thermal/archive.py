@@ -10,7 +10,7 @@ existed as temperatures on disk was ``thermal_pixel_noise.csv``: **2013-04-08 to
 Landsat 8 and 9 only**. This module processes the other 29 years.
 
 ⚠ **This is a NEW module rather than a widening of** :mod:`aqaba_chl.thermal.pixel_noise`.
-That module is pre-registered in ``docs/thermal-pixel-noise-preregistration.md`` with
+That module is pre-registered in ``docs/preregistrations/thermal-pixel-noise-preregistration.md`` with
 ``AGG_M = 100`` and ``PLATFORMS = (landsat-8, landsat-9)``, and its published per-pixel noise
 figure rests on both. Editing it to admit TM and ETM+ would silently change a registered
 measurement. It is left untouched and its numbers stand.
@@ -52,7 +52,7 @@ WHAT IS DELIBERATELY UNCHANGED FROM THE REGISTERED PATCH
 ---------------------------------------------------------
 The open-water patch, the 1 km land-distance buffer, the QA bits, the 0.99 clean-fraction rule and
 the 200-cell minimum are copied verbatim from
-``docs/thermal-pixel-noise-preregistration.md`` §2 via :mod:`aqaba_chl.thermal.pixel_noise`. Only
+``docs/preregistrations/thermal-pixel-noise-preregistration.md`` §2 via :mod:`aqaba_chl.thermal.pixel_noise`. Only
 the sensor set, the asset name and the aggregation scale change, and all three are forced by the
 instruments rather than chosen.
 

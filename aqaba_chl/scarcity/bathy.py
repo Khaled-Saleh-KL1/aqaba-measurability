@@ -27,9 +27,10 @@ import numpy as np
 import requests
 import xarray as xr
 
+from .. import config
 from . import basins as B
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = str(config.PROJECT_ROOT)
 OUT_DIR = os.path.join(ROOT, "data", "raw", "bathymetry")
 
 ERDDAP = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc"

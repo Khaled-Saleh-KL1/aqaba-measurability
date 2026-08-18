@@ -1,6 +1,6 @@
 """Classification rule v2 — limitation regime from the ANNUAL MINIMUM surface nitrate.
 
-Supersedes the rule in :mod:`aqaba_chl.covariates`, which is retained unchanged so both
+Supersedes the rule in :mod:`aqaba_chl.basins.regimes_v1`, which is retained unchanged so both
 versions can be published side by side. The revision and its justification are recorded in
 ``reports/rule_amendment_v2_2026-08-05.md``, written before this module was applied.
 

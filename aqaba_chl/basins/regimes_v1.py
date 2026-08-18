@@ -25,9 +25,9 @@ a single per-basin exception.
 
 from __future__ import annotations
 
-import os
-
 import numpy as np
+
+from .. import config
 
 # --------------------------------------------------------------------------- the rule
 #: Clause 1: nitrate abundant year-round means something other than N limits production.
@@ -129,4 +129,4 @@ def box_mean(da, lat_name, lon_name, box, weights_lat=None):
     return float(sel.weighted(w.fillna(0)).mean(skipna=True).values), valid, total
 
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = str(config.PROJECT_ROOT)

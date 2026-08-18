@@ -3,7 +3,7 @@
     python -m aqaba_chl.thermal.heatwaves            # the gate report
     python -m aqaba_chl.thermal.heatwaves --write    # ... and the event tables
 
-REGISTERED BEFORE IT WAS RUN — 2026-08-09, ``docs/marine-heatwave-preregistration.md``.
+REGISTERED BEFORE IT WAS RUN — 2026-08-09, ``docs/preregistrations/marine-heatwave-preregistration.md``.
 
 WHAT THE BRIEF ASKED FOR, AND THE ONE THING IT DID NOT ANTICIPATE
 ------------------------------------------------------------------

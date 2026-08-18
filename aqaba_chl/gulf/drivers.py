@@ -42,7 +42,9 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .. import config
+
+ROOT = str(config.PROJECT_ROOT)
 PROC = os.path.join(ROOT, "data", "processed")
 
 #: Station cohort used as the basin target. The deep cruise network, NOT the shore pier:

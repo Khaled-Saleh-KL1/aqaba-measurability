@@ -3,7 +3,7 @@
     from aqaba_chl.qc import streams
     streams.load("crw_gridded")          # -> StreamData, or raises NotHeld
 
-A **stream** is not the same object as a **source**. ``docs/source-inventory.md`` has one row per
+A **stream** is not the same object as a **source**. ``docs/method/source-inventory.md`` has one row per
 provider and answers *does this cover our box*; a stream is a series of values with a time axis
 that quality control can actually be run against. The two lists differ in both directions and the
 difference is load-bearing:
@@ -101,7 +101,7 @@ class Fitness:
     ⚠⚠ **A flag table is a statement about VALUES, not about fitness for a purpose.** ERA5 flags
     CLEAN and every one of its cells over this water is part land: well-behaved, and wrong for
     fine coastal work. The two verdicts are different objects, and collapsing them is banned by
-    ``docs/deliverables-checklist.md`` §0.
+    ``docs/method/deliverables-checklist.md`` §0.
 
     ⚠ **A verdict with no purpose attached is not a verdict, and a blank one reads as a pass.**
     Both are refused in :meth:`__post_init__` rather than at render time, because the registry
@@ -662,7 +662,7 @@ def _load_nmp() -> StreamData:
                                  qartod.FLUORESCENCE, "0-1 m bin — the record with the "
                                  "documented undisclosed discontinuity"),
     }
-    # ⚠ The documented breaks, from docs/nmp-fluorometer-discontinuity.md §1. 2008 belongs to
+    # ⚠ The documented breaks, from docs/findings/nmp-fluorometer-discontinuity.md §1. 2008 belongs to
     # NEITHER era on purpose: the first break rolled out station by station across eleven months
     # of 2008-09, so assigning that year to either side manufactures a clean cutover that did not
     # happen and would make the step look sharper than the record supports.
@@ -674,7 +674,7 @@ def _load_nmp() -> StreamData:
     return StreamData(
         variables=variables, era=era, era_var="fluorescence",
         era_what="the documented fluorometer discontinuity — see "
-                 "docs/nmp-fluorometer-discontinuity.md",
+                 "docs/findings/nmp-fluorometer-discontinuity.md",
         facts={"surface samples": f"{len(d):,}",
                "stations": f"{d.station.nunique()} — {', '.join(sorted(d.station.unique()))}",
                 "span": f"{idx.min().date()} → {idx.max().date()}",
@@ -1058,12 +1058,12 @@ STREAMS: dict[str, Stream] = {
                 "BEFORE ANY REPUBLICATION",
         load=_blocked("A SNAPSHOT, NOT A TIME SERIES. QARTOD screens values through time and "
                       "there is no time axis here. What this product needs instead is the "
-                      "coverage audit already written up in docs/seagrass-mapping-gap.md."),
+                      "coverage audit already written up in docs/findings/seagrass-mapping-gap.md."),
         fitness=Fitness(
             UNKNOWN, "any change-through-time claim about habitat",
             "a 5 m SNAPSHOT, not a series. QARTOD screens values through time and there is no "
             "time axis here, so no flag table can be produced either way. What this product needs "
-            "instead is the coverage audit in docs/seagrass-mapping-gap.md",
+            "instead is the coverage audit in docs/findings/seagrass-mapping-gap.md",
             absence="no time axis"),
         inventory_row="aca"),
 

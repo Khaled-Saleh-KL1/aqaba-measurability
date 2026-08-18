@@ -14,7 +14,7 @@ One median composite per calendar year per sensor, on a fixed grid, carrying thr
     ndbi   (swir1 - nir) / (swir1 + nir)   surface-change proxy
     n_obs  scenes contributing to that pixel
 
-Registered in ``docs/three-variables-preregistration.md`` §2.1 and §2.2a.
+Registered in ``docs/preregistrations/three-variables-preregistration.md`` §2.1 and §2.2a.
 
 ⚠ **Sentinel-2 and Landsat composites are never merged.** A 30 m pixel straddling the waterline
 covers 9× the mixed-pixel area of a 10 m one, so splicing the two records would put a resolution
@@ -38,7 +38,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from .. import config, pc
+from .. import config, planetary
 
 log = logging.getLogger(__name__)
 
@@ -64,8 +64,8 @@ MIN_SCENES_PER_YEAR = 4
 CLOUD_MAX = 20.0
 
 #: Band names, per-pixel masks, reflectance scaling and SAS signing all live in
-#: :mod:`aqaba_chl.pc`, shared with :mod:`aqaba_chl.flood.catalogue` and :mod:`aqaba_chl.sar`.
-BANDS = pc.BANDS
+#: :mod:`aqaba_chl.planetary`, shared with :mod:`aqaba_chl.flood.catalogue` and :mod:`aqaba_chl.sar`.
+BANDS = planetary.BANDS
 
 START_YEAR = {"s2": 2015, "landsat": 1984}
 
@@ -74,7 +74,7 @@ CACHE = config.PROCESSED / "coastal_composites"
 
 def search(sensor: str, start: str, end: str, cloud_max: float = CLOUD_MAX) -> pd.DataFrame:
     """Every qualifying scene over the AOI, with its cloud cover and tile."""
-    return pc.search(sensor, AOI, start, end, cloud_max)
+    return planetary.search(sensor, AOI, start, end, cloud_max)
 
 
 def target_grid(sensor: str) -> tuple[np.ndarray, np.ndarray]:
@@ -100,7 +100,7 @@ def _read_onto(href: str, x: np.ndarray, y: np.ndarray) -> np.ndarray:
     import rioxarray  # noqa: F401  — registers the .rio accessor
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        da = xr.open_dataarray(pc.sign(href), engine="rasterio", mask_and_scale=False)
+        da = xr.open_dataarray(planetary.sign(href), engine="rasterio", mask_and_scale=False)
         da = da.squeeze(drop=True)
         pad = max(abs(x[1] - x[0]), 1.0) * 2
         da = da.sel(x=slice(x.min() - pad, x.max() + pad),
@@ -116,10 +116,10 @@ def _scene_indices(sensor: str, assets: dict, x, y,
     b = BANDS[sensor]
     if not all(k in assets for k in b.values()):
         return None
-    green = pc.to_reflectance(sensor, _read_onto(assets[b["green"]], x, y), baseline)
-    nir = pc.to_reflectance(sensor, _read_onto(assets[b["nir"]], x, y), baseline)
-    swir = pc.to_reflectance(sensor, _read_onto(assets[b["swir1"]], x, y), baseline)
-    ok = pc.valid_mask(sensor, _read_onto(assets[b["mask"]], x, y))
+    green = planetary.to_reflectance(sensor, _read_onto(assets[b["green"]], x, y), baseline)
+    nir = planetary.to_reflectance(sensor, _read_onto(assets[b["nir"]], x, y), baseline)
+    swir = planetary.to_reflectance(sensor, _read_onto(assets[b["swir1"]], x, y), baseline)
+    ok = planetary.valid_mask(sensor, _read_onto(assets[b["mask"]], x, y))
     with np.errstate(divide="ignore", invalid="ignore"):
         ndwi = (green - nir) / (green + nir)
         ndbi = (swir - nir) / (swir + nir)

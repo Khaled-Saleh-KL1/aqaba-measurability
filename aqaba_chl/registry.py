@@ -1,6 +1,6 @@
 """The forecast registry — every forecast this system issues, kept exactly as it was issued.
 
-Task ``E1`` of workstream ``E`` (``docs/tasks/Hamzeh/README.md``). Built before the dashboard
+Task ``E1`` of workstream ``E`` (``docs/archive/tasks/Hamzeh/README.md``). Built before the dashboard
 (``E2``) and before the scheduled loop (``E3``), and that ordering is the whole reason it is a
 separate task: **skill is only measurable after the fact.** What the system said on 1 March,
 placed next to what actually happened on 15 March, is the only evidence that it forecasts *well*

@@ -4,7 +4,7 @@
 
 **This is a scene census, not a download.** It answers one question before any imagery is
 fetched: *how often is there a usable look at this water?* Per
-``docs/variable-agnostic-scoping.md`` §3, nothing is built until this passes, and the same check
+``docs/briefs/variable-agnostic-scoping.md`` §3, nothing is built until this passes, and the same check
 has been skipped twice in this project and bitten twice.
 
 WHAT IT MEASURES

@@ -6,7 +6,7 @@ the bottom, which skips itself. The verdict is declared on the ``Stream`` and re
 ``[dev,geo]`` only, and a suite that skipped itself wholesale on the lean install would leave the
 four rules this file exists to enforce unguarded on every pull request.
 
-The rules, all four from ``docs/deliverables-checklist.md`` §0:
+The rules, all four from ``docs/method/deliverables-checklist.md`` §0:
 
 ```text
   a verdict is never blank          a missing verdict reads as a pass

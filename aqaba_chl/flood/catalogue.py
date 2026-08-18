@@ -3,7 +3,7 @@ r"""Variable E — the flood-event catalogue, and whether floods leave an optica
     python -m aqaba_chl.flood.catalogue --events-only     # the catalogue, seconds
     python -m aqaba_chl.flood.catalogue                   # + the optical test, hours
 
-Registered in ``docs/three-variables-preregistration.md`` §3, §3.3a. Commits ``069c863`` (§3) and
+Registered in ``docs/preregistrations/three-variables-preregistration.md`` §3, §3.3a. Commits ``069c863`` (§3) and
 the §3.3a amendment, both before any scene was opened.
 
 ⚠⚠ **THIS IS NOT A PRODUCT AND NO OUTCOME MAKES IT ONE.** Rainfall forecasting for Aqaba exists and
@@ -52,7 +52,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from .. import config, pc
+from .. import config, planetary
 
 log = logging.getLogger(__name__)
 
@@ -151,12 +151,12 @@ def _polygon_excess(sensor: str, assets: dict, box, baseline=None) -> tuple[floa
     persistence. The within-scene spatial excess cancels glint offset, aerosol and the static
     bottom, because all three move the whole polygon together (``decisions.md`` 2026-08-07).
     """
-    b = pc.BANDS[sensor]
+    b = planetary.BANDS[sensor]
     if not all(k in assets for k in (b["green"], b["nir"], b["mask"])):
         return float("nan"), 0
-    g = pc.read_box(assets[b["green"]], box)
-    n = pc.read_box(assets[b["nir"]], box)
-    m = pc.read_box(assets[b["mask"]], box)
+    g = planetary.read_box(assets[b["green"]], box)
+    n = planetary.read_box(assets[b["nir"]], box)
+    m = planetary.read_box(assets[b["mask"]], box)
     if g is None or n is None or m is None:
         return float("nan"), 0
     try:
@@ -165,9 +165,9 @@ def _polygon_excess(sensor: str, assets: dict, box, baseline=None) -> tuple[floa
     except Exception:  # noqa: BLE001 — mismatched grids mean this asset cannot be scored
         return float("nan"), 0
 
-    green = pc.to_reflectance(sensor, g.values.astype("float32"), baseline)
-    nir = pc.to_reflectance(sensor, n.values.astype("float32"), baseline)
-    ok = pc.valid_mask(sensor, m.values)
+    green = planetary.to_reflectance(sensor, g.values.astype("float32"), baseline)
+    nir = planetary.to_reflectance(sensor, n.values.astype("float32"), baseline)
+    ok = planetary.valid_mask(sensor, m.values)
     with np.errstate(divide="ignore", invalid="ignore"):
         ndwi = (green - nir) / (green + nir)
     water = ok & np.isfinite(ndwi) & (ndwi > NDWI_WATER) & (green > 0)
@@ -238,7 +238,7 @@ def build_stats(ev: pd.DataFrame, ctrl: pd.DatetimeIndex, sensors=("landsat", "s
             max(MOUTH[2], REFERENCE[2]), max(MOUTH[3], REFERENCE[3]))
     out = []
     for sensor in sensors:
-        all_scenes = pc.search(sensor, bbox, "1984-01-01T00:00:00Z",
+        all_scenes = planetary.search(sensor, bbox, "1984-01-01T00:00:00Z",
                                f"{pd.Timestamp.now().year}-12-31T23:59:59Z")
         if all_scenes.empty:
             log.warning("%s: no scenes", sensor)
@@ -393,7 +393,7 @@ def main(argv: list[str] | None = None) -> int:
     print("=" * 96)
     print("VARIABLE E — flood-event catalogue and the hyperpycnal test")
     print("=" * 96)
-    print("⚠ NOT a product, NOT a flood forecast. Registered docs/three-variables-preregistration.md §3")
+    print("⚠ NOT a product, NOT a flood forecast. Registered docs/preregistrations/three-variables-preregistration.md §3")
     print(f"CHIRPS v2.0 p05 catchment-mean rainfall (registered §3.1a), "
           f"{precip.index.min().date()} .. {precip.index.max().date()}, {len(precip):,} days")
     print(f"  mean {precip.mean():.3f} mm/d   max {precip.max():.2f} mm/d   "

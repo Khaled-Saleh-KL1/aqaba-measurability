@@ -16,7 +16,7 @@ no JSON output, and no commit in the history of any script**. By this project's 
 — *a number is only real if the file names the command that prints it* — it was never eligible to
 be quoted.
 
-⚠ **Its attribution is also wrong.** ``docs/aqaba-forecast-system-brief.md`` §3 records it as
+⚠ **Its attribution is also wrong.** ``docs/briefs/aqaba-forecast-system-brief.md`` §3 records it as
 "OOS skill -11.4% across 23 basins". The 23-basin artefact is ``cross_region.json``, and that file
 contains **no skill field of any kind** — only correlations (``pooled_r``, ``between_r``,
 ``within_r``). The 23-basin run never computed a skill score. ``reports/aqaba_analysis.md`` and

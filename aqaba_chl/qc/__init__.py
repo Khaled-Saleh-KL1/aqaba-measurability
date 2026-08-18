@@ -4,6 +4,9 @@
     python -m aqaba_chl.qc.report --write      # a measurement-reliability page per stream
     python -m aqaba_chl.qc.report --stream crw # ... or one of them
 
+⚠ Every command above needs the ``qc`` extra (``pip install -e ".[qc]"``); without ``ioos_qc``
+the run stops part-way with ``ModuleNotFoundError``.
+
 THE PRODUCT IS ``docs/qc/``, ONE PAGE PER STREAM
 -------------------------------------------------
 :mod:`aqaba_chl.qc.report` is the foundation brief's §6 deliverable — *"a one-page

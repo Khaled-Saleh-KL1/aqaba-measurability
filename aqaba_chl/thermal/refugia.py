@@ -3,7 +3,7 @@
     python -m aqaba_chl.thermal.refugia --census        # H1 only: is there anything to map?
     python -m aqaba_chl.thermal.refugia --write         # the whole run, and the per-cell map
 
-REGISTERED BEFORE ANY SCENE WAS READ — ``docs/thermal-refugia-preregistration.md``, 2026-08-09.
+REGISTERED BEFORE ANY SCENE WAS READ — ``docs/preregistrations/thermal-refugia-preregistration.md``, 2026-08-09.
 Every parameter below is copied from that file and must not be tuned after seeing a result.
 
 THE SHAPE OF THE PROBLEM, IN ONE BLOCK
@@ -54,7 +54,7 @@ log = logging.getLogger(__name__)
 OUT_CELLS = config.PROCESSED / "thermal_refugia_cells.csv"
 OUT_SCENES = config.PROCESSED / "thermal_refugia_scenes.csv"
 
-# --- registered parameters, docs/thermal-refugia-preregistration.md §2 and §4 ---
+# --- registered parameters, docs/preregistrations/thermal-refugia-preregistration.md §2 and §4 ---
 AGG_M = 120.0                       # never finer than the 100 m TIRS footprint
 GRID_M = 30.0                       # the delivered Collection 2 grid
 PLATFORMS = ("landsat-8", "landsat-9")

@@ -2,7 +2,7 @@
 
     python -m aqaba_chl.thermal.pixel_noise
 
-Registered in ``docs/thermal-pixel-noise-preregistration.md`` (commit bcd5c32) **before** any
+Registered in ``docs/preregistrations/thermal-pixel-noise-preregistration.md`` (commit bcd5c32) **before** any
 patch variance was computed. Every parameter below is copied from §2 of that file and must not be
 tuned after seeing a result.
 
@@ -40,7 +40,7 @@ import pandas as pd
 
 log = logging.getLogger(__name__)
 
-# --- registered patch definition, docs/thermal-pixel-noise-preregistration.md §2 ---
+# --- registered patch definition, docs/preregistrations/thermal-pixel-noise-preregistration.md §2 ---
 PATCH_LAT = (29.42, 29.50)
 PATCH_LON = (34.93, 35.00)
 MIN_DIST_FROM_LAND_M = 1000.0

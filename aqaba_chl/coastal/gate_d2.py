@@ -3,7 +3,7 @@
     python -m aqaba_chl.coastal.gate_d2                 # feasibility + before-after
     python -m aqaba_chl.coastal.gate_d2 --sensor landsat
 
-Registered in ``docs/three-variables-preregistration.md`` §2.3, amended §2.3a (``bf40181``),
+Registered in ``docs/preregistrations/three-variables-preregistration.md`` §2.3, amended §2.3a (``bf40181``),
 §2.3b (``b8aefa8``) and **§2.3c (``9570da6``)**, each before the statistic it governs.
 
 TWO PARTS, AND THE FIRST IS A RESULT RATHER THAN A METHOD
@@ -336,7 +336,7 @@ def main(argv: list[str] | None = None) -> int:
     print("=" * 104)
     print("GATE D2 — coastal works: can the change be controlled, and is it detected?")
     print("=" * 104)
-    print("Registered docs/three-variables-preregistration.md §2.3c (9570da6), before any statistic")
+    print("Registered docs/preregistrations/three-variables-preregistration.md §2.3c (9570da6), before any statistic")
     print("\n--- known works, dated from public sources BEFORE any change map was opened ---")
     for _, w in KNOWN_WORKS.iterrows():
         alt = "" if w["start_year_alt"] == w["start_year"] else f"  (sensitivity start {w['start_year_alt']})"

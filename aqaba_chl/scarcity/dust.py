@@ -44,6 +44,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+from .. import config
 from ..ingest.gridded import ensure_ca_bundle
 from . import basins as B
 
@@ -51,7 +52,7 @@ ensure_ca_bundle()
 
 log = logging.getLogger(__name__)
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = str(config.PROJECT_ROOT)
 OUT = os.path.join(ROOT, "data", "processed", "dust_by_basin.csv")
 
 SHORT_NAME = "M2TMNXADG"

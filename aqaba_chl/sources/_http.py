@@ -2,7 +2,7 @@
 
 Two rules this module exists to enforce, both learned elsewhere in this project:
 
-1. **The raw response is kept on disk, unparsed.** Every count in ``docs/source-inventory.md``
+1. **The raw response is kept on disk, unparsed.** Every count in ``docs/method/source-inventory.md``
    has to be re-derivable from a file rather than from a remembered API call. When a provider
    silently changes a field, the cached bytes are what makes that diagnosable instead of
    mysterious.
@@ -38,7 +38,7 @@ DEFAULT_TIMEOUT_S = 120
 #: anonymous default user-agent is a good way to have a probe fail for a reason nobody guesses.
 USER_AGENT = (
     "aqaba-chl/0.1 (Gulf of Aqaba ocean-observation research; "
-    "https://github.com/ezzham1/Ocean_Hakathon_The_Core)"
+    "https://github.com/Khaled-Saleh-KL1/aqaba-measurability)"
 )
 
 

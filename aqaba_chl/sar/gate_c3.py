@@ -3,7 +3,7 @@
     python -m aqaba_chl.sar.gate_c3
     python -m aqaba_chl.sar.gate_c3 --no-pixels     # the record and the looks, no downloads
 
-Registered in ``docs/three-variables-preregistration.md`` §1.3 as commit ``069c863``.
+Registered in ``docs/preregistrations/three-variables-preregistration.md`` §1.3 as commit ``069c863``.
 
 WHAT THIS GATE IS ALLOWED TO DO, AND THE ONE THING IT IS NOT
 ------------------------------------------------------------
@@ -38,7 +38,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from .. import pc
+from .. import planetary
 from . import gate_c1, gate_c2
 from .events import CONFIRMED_EVENTS, WINDOW_D
 
@@ -88,7 +88,7 @@ def scan_event(event_date: pd.Timestamp, mask: dict, window_d: int = WINDOW_D) -
     hi = (event_date + pd.Timedelta(days=window_d)).strftime("%Y-%m-%dT23:59:59Z")
     body = {"collections": [gate_c2.COLLECTION], "bbox": list(gate_c2.AOI),
             "datetime": f"{lo}/{hi}", "limit": 100}
-    feats = requests.post(pc.STAC, json=body, timeout=300).json().get("features", [])
+    feats = requests.post(planetary.STAC, json=body, timeout=300).json().get("features", [])
     rows = []
     for it in sorted(feats, key=lambda f: f["properties"]["datetime"]):
         t = pd.to_datetime(it["properties"]["datetime"], format="ISO8601").tz_localize(None)

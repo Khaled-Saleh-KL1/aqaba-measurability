@@ -34,7 +34,7 @@ fraction" computed from a coarse mask is a property of the mask, not of the data
 
 **The consequence for Variable J**: the marine species count is *bounded*, not point-estimated —
 the taxonomic route and the fine-geometry route bracket it, and the coarse-geometry route is
-outside the bracket and must not be quoted. See ``docs/gate1-new-variables.md``.
+outside the bracket and must not be quoted. See ``docs/record/gate1-new-variables.md``.
 """
 
 from __future__ import annotations

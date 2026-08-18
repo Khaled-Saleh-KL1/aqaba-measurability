@@ -46,10 +46,12 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from aqaba_chl.cross_region import RAW, _anomaly, _daily, _stack
+from aqaba_chl.basins.battery import RAW, _anomaly, _daily, _stack
 from aqaba_chl.regions import REGIONS
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .. import config
+
+ROOT = str(config.PROJECT_ROOT)
 PROC = os.path.join(ROOT, "data", "processed")
 
 MIN_PIXELS = 5          # valid ocean-colour pixels for a day to count

@@ -24,11 +24,12 @@ import sys
 
 import copernicusmarine as cm
 
+from .. import config
 from . import basins as B
 
 log = logging.getLogger(__name__)
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = str(config.PROJECT_ROOT)
 OUT_DIR = os.path.join(ROOT, "data", "raw", "glorys_mld")
 
 DATASET_ID = "cmems_mod_glo_phy_my_0.083deg_P1M-m"

@@ -4,7 +4,7 @@
 
 The Atlas is the world's reference shallow-reef habitat map: benthic and geomorphic classes at
 5 m, global. This project holds the Aqaba tile and has already published one result from it —
-``docs/seagrass-mapping-gap.md``.
+``docs/findings/seagrass-mapping-gap.md``.
 
 ⚠⚠ **THE SEAGRASS NUMBER IS A STATEMENT ABOUT THE ATLAS, NOT ABOUT JORDAN'S SEAGRASS.** Over the
 Jordanian coast the Atlas's seagrass class is **two polygons totalling 800 m²**, against the one
@@ -102,7 +102,7 @@ def probe(*, refresh: bool = False) -> SourceRecord:
         caveats=[
             (f"SEAGRASS IS {seagrass[0]} POLYGONS, {seagrass[1] * 1e6:.0f} m² IN THE HELD TILE "
              "(800 m² over the Jordanian coast alone). THIS IS A FINDING ABOUT THE ATLAS, NOT A "
-             "MEASUREMENT OF JORDAN'S SEAGRASS — see docs/seagrass-mapping-gap.md, which gives "
+             "MEASUREMENT OF JORDAN'S SEAGRASS — see docs/findings/seagrass-mapping-gap.md, which gives "
              "three independent reasons to read it as under-representation."),
             ("LICENCE UNVERIFIED. Nobody has read the Atlas's terms. In a table that looks like "
              "a licence; it is not one. Check before republishing any polygon."),

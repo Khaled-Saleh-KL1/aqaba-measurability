@@ -11,7 +11,7 @@ that constraint is invisible in every other view of this inventory.
 
 ⚠⚠ **UNVERIFIED IS ITS OWN COLOUR, AND IT IS NOT "OPEN".** PSMSL's terms were never located —
 ``/data/obtaining/``, ``/data/``, ``/about_us/`` and the site root were all searched. Our own
-``docs/source-inventory.md`` claimed "free for research and non-commercial use" and the audit
+``docs/method/source-inventory.md`` claimed "free for research and non-commercial use" and the audit
 marks that claim **UNSOURCED**. Colouring PSMSL open would be this project repeating its own
 unevidenced sentence back to a viewer as though checking it had confirmed it.
 
@@ -20,7 +20,7 @@ have no licence finding at all. "We looked and found no terms" and "we never loo
 states and collapsing them is the same error the PSMSL row exists to prevent.
 
 ⚠ **A COUNT HERE IS OCCURRENCE RECORDS, NEVER SPECIES.** GBIF's in-box count is 222,136 and
-``docs/mvp-demo-brief.md`` §3 lists that number on the never-say list — because quoted as
+``docs/briefs/mvp-demo-brief.md`` §3 lists that number on the never-say list — because quoted as
 biodiversity it is wrong by two orders of magnitude. The honest species claim is the bracket
 **1,057-1,629** over the north stretch, which this figure states on the image so the two cannot be
 confused by a reader who only sees the picture.
@@ -45,7 +45,7 @@ _COMMAND = "python -m aqaba_chl.sources.inventory + python -m aqaba_chl.sources.
 _SPECIES_BRACKET = "marine species is the bracket 1,057–1,629 — never a record count"
 
 #: One colour and one hatch per verdict. Colour alone never carries the pass/fail, per the house
-#: style in docs/figure-spec.md — a viewer who cannot separate the oranges reads the hatch.
+#: style in docs/method/figure-spec.md — a viewer who cannot separate the oranges reads the hatch.
 _VERDICT_STYLE: dict[str, tuple[str, str, str]] = {
     # verdict                  colour     hatch  legend label
     "VERIFIED_OPEN":       ("#009E73", "",     "VERIFIED_OPEN — usable as-is"),
@@ -102,7 +102,7 @@ def load() -> dict:
     except Exception as exc:  # a dead inventory is BLOCKED, not a broken figure
         raise InputMissing(
             f"the source probes could not run ({type(exc).__name__}: {exc}) — F7 needs "
-            "data/raw/sources/ or network; see docs/figure-spec.md § Before you start") from exc
+            "data/raw/sources/ or network; see docs/method/figure-spec.md § Before you start") from exc
 
     rows = []
     for r in records:

@@ -1,7 +1,7 @@
 """Variable F — benthic change over the Aqaba Marine Reserve.
 
-Scoped in ``docs/benthic-change-brief.md``; pre-registered in
-``docs/benthic-preregistration.md``. Module map::
+Scoped in ``docs/briefs/benthic-change-brief.md``; pre-registered in
+``docs/preregistrations/benthic-preregistration.md``. Module map::
 
     reserve.py   the gazetted Aqaba Marine Reserve boundary, and the 350 m marine band
     gate_f1.py   what already exists — Allen Coral Atlas coverage, classes, dates

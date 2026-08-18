@@ -30,7 +30,7 @@ exactly ONE YEAR per request over this box.** Probed against the live API on 202
      1 year    ACCEPTED
 
 That makes 1984-2026 **43 separately queued server-side requests**, which is why
-``docs/three-variables-preregistration.md`` §3.1a moves the rainfall series to CHIRPS. Note this
+``docs/preregistrations/three-variables-preregistration.md`` §3.1a moves the rainfall series to CHIRPS. Note this
 limit is far stricter than the ~19,440-field ceiling on ``reanalysis-era5-single-levels``
 (:data:`aqaba_chl.ingest.era5.CDS_MAX_FIELDS_ACCEPTED`) — the derived services are budgeted
 separately, so a size that works on one says nothing about the other.

@@ -15,11 +15,12 @@ from datetime import UTC, datetime
 
 import pandas as pd
 
+from .. import config
 from . import basins as B
 from . import bathy, dust, mld, woa
 from . import classify as C
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = str(config.PROJECT_ROOT)
 OUT = os.path.join(ROOT, "data", "processed", "basin_covariates.csv")
 OUT_MLD_YEARS = os.path.join(ROOT, "data", "processed", "mld_winter_max_by_year.csv")
 

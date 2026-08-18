@@ -52,7 +52,7 @@ class InputMissing(FileNotFoundError):
     """The gitignored input a figure reads is not on this machine — blocked, not broken.
 
     Raised by a figure's loader, caught by the CLI, and reported with the rebuild command rather
-    than allowed to render a partial figure. See ``docs/figure-spec.md`` § *Before you start*.
+    than allowed to render a partial figure. See ``docs/method/figure-spec.md`` § *Before you start*.
     """
 
 

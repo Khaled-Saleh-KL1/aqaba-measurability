@@ -36,7 +36,7 @@ grid is a measurement rather than an interpolation; ``SCL`` is 20 m and is resam
 read**, never by array slicing — the turbidity work measured that slicing walks off the shoreline
 by ~2 pixels because the two clipped grids are not an exact 2x.
 
-⚠ **The Sentinel-2 baseline 04.00 offset is applied** through :func:`aqaba_chl.pc.to_reflectance`,
+⚠ **The Sentinel-2 baseline 04.00 offset is applied** through :func:`aqaba_chl.planetary.to_reflectance`,
 which is why ``baseline`` is carried out of the STAC search and passed down. Uncorrected it puts
 a ~1,000 DN step into January 2022 — the middle of this series — that looks exactly like an
 ecosystem change.
@@ -53,7 +53,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pandas as pd
 
-from .. import config, pc
+from .. import config, planetary
 from . import gate_f1, reserve
 
 log = logging.getLogger(__name__)
@@ -207,7 +207,7 @@ def _read(href: str, transform, shape, resampling) -> np.ndarray:
 
     west, north = transform * (0, 0)
     east, south = transform * (shape[1], shape[0])
-    with rasterio.open(pc.sign(href)) as ds:
+    with rasterio.open(planetary.sign(href)) as ds:
         win = from_bounds(west, south, east, north, transform=ds.transform)
         return ds.read(1, window=win, out_shape=shape,
                        resampling=resampling, boundless=True, fill_value=0).astype("float32")
@@ -229,11 +229,11 @@ def read_scene(row, m: dict) -> dict | None:
         a = row["assets"]
         with rasterio.Env(**GDAL_ENV):
             scl = _read(a[BANDS["mask"]], transform, shape, Resampling.nearest)
-            ok = pc.valid_mask("s2", scl)
+            ok = planetary.valid_mask("s2", scl)
             out = {}
             for name in ("blue", "green", "nir"):
                 raw = _read(a[BANDS[name]], transform, shape, Resampling.nearest)
-                v = pc.to_reflectance("s2", raw, row.get("baseline"))
+                v = planetary.to_reflectance("s2", raw, row.get("baseline"))
                 v[(raw <= 0) | ~ok] = np.nan       # L2A nodata is 0, before the offset
                 out[name] = v
 
@@ -316,7 +316,7 @@ def build(*, refresh: bool = False, workers: int = 8,
              shape[1], shape[0], RES_M, m["gulf"].sum(), m["deep"].sum(), m["band"].sum(),
              sand.sum())
 
-    scenes = pc.search("s2", AOI, START, END, CLOUD_MAX)
+    scenes = planetary.search("s2", AOI, START, END, CLOUD_MAX)
     scenes["wy"] = winter_year(scenes["datetime"])
     scenes = scenes[scenes["datetime"].dt.month.isin(WINTER_MONTHS)].reset_index(drop=True)
     log.info("%d winter scenes, cloud < %.0f%%", len(scenes), CLOUD_MAX)

@@ -4,7 +4,7 @@
     python -m aqaba_chl.coastal.gate_d1 --sensor landsat --refresh
 
 **The cheap kill-check for Variable D.** Registered in
-``docs/three-variables-preregistration.md`` §2.2 and §2.2a, committed as ``069c863`` / ``2860b4d``
+``docs/preregistrations/three-variables-preregistration.md`` §2.2 and §2.2a, committed as ``069c863`` / ``2860b4d``
 before any change statistic was computed.
 
 THE LESSON THIS GATE EXISTS TO OBEY
@@ -262,7 +262,7 @@ def main(argv: list[str] | None = None) -> int:
     print("=" * 100)
     print("GATE D1 — is the Jordanian coast changing, or is there nothing to monitor?")
     print("=" * 100)
-    print(f"AOI {C.AOI}   registered docs/three-variables-preregistration.md §2.2, §2.2a")
+    print(f"AOI {C.AOI}   registered docs/preregistrations/three-variables-preregistration.md §2.2, §2.2a")
     print("⚠ Sentinel-2 and Landsat are separate records on separate grids and are never pooled.")
 
     for sensor in sensors:

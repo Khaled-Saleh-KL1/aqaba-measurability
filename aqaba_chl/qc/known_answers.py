@@ -33,8 +33,8 @@ code they cannot reach. **Do not read a green suite as 21 guarded call sites.** 
 ``sum(1 for c in CATALOGUE if c.exercises != "invariant")`` guarded call sites and the rest written
 down where they can at least be run.
 
-Provenance for every case is in :doc:`docs/decisions.md`, :doc:`docs/findings-log.md` §4 and
-:doc:`docs/closing-brief.md` §"The record".
+Provenance for every case is in :doc:`docs/record/decisions.md`, :doc:`docs/record/findings-log.md` §4 and
+:doc:`docs/briefs/closing-brief.md` §"The record".
 """
 
 from __future__ import annotations
@@ -339,7 +339,7 @@ def _k10_check() -> None:
     Averaging over the finite cells alone inflated every basin's ice fraction and made
     SouthernOcean_Indian "ice-covered" on the strength of ONE finite sample out of 60.
     """
-    from .. import covariates
+    from ..basins import regimes_v1 as covariates
 
     ice = np.full(60, np.nan)
     ice[0] = 0.9                                    # one genuinely icy cell in a 60-cell basin
@@ -393,7 +393,7 @@ def _k09_mutate(monkeypatch) -> None:
 
 def _k10_mutate(monkeypatch) -> None:
     """The bug: the ice edge treated as a threshold on the mean of the cells that reported."""
-    from .. import covariates
+    from ..basins import regimes_v1 as covariates
 
     monkeypatch.setattr(covariates, "ICE_AREA_THRESHOLD", 0.0, raising=True)
 

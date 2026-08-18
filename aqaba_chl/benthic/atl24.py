@@ -32,7 +32,7 @@ WHAT THIS COSTS GATE F2
 Gate F2 reports its optical limit as an **area** and a **cross-shore distance**, both measured,
 and **not in metres**, which nothing available can support. GEBCO is 15 arc-sec — one cell spans
 the whole 350 m width of the Reserve — and is deliberately unused rather than used badly. See
-``docs/benthic-preregistration.md`` §1.5, registered before Gate F2 ran.
+``docs/preregistrations/benthic-preregistration.md`` §1.5, registered before Gate F2 ran.
 """
 
 from __future__ import annotations

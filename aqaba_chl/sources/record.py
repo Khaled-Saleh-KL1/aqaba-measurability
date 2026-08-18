@@ -57,7 +57,7 @@ class Status(StrEnum):
 
 @dataclass(slots=True)
 class SourceRecord:
-    """One row of ``docs/source-inventory.md``.
+    """One row of ``docs/method/source-inventory.md``.
 
     ``span`` is the temporal extent **of what is in the box**, not of the product. A global
     product running 1985-present whose local coverage stops in 1990 has a span of 1985-1990 here,

@@ -42,7 +42,9 @@ import re
 import numpy as np
 import pandas as pd
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .. import config
+
+ROOT = str(config.PROJECT_ROOT)
 PROC = os.path.join(ROOT, "data", "processed")
 
 #: Redfield N:P. Deviations identify which nutrient limits production.

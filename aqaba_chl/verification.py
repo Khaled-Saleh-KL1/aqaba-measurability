@@ -1,6 +1,6 @@
 """The verification log — every forecast this project makes, and what actually happened.
 
-Task A3 of ``docs/aqaba-forecast-system-brief.md``. This is deliberately the first thing built
+Task A3 of ``docs/briefs/aqaba-forecast-system-brief.md``. This is deliberately the first thing built
 after the data contract, because it is the only artefact that compounds: after one season it is
 a labelled dataset of *forecast conditions → forecast error*, which is what tells you **when**
 the system is trustworthy rather than how accurate it is on average.

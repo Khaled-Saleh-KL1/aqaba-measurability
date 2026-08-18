@@ -9,7 +9,7 @@ refactoring by someone who does not know why it is there.
 TWO CONVENTIONS, AND THE WORK-ORDER TABLE MIXES THEM
 ----------------------------------------------------
 The session record contains two different statistics both called "r", and the table in
-``docs/scarcity-hypothesis-workorder.md`` section 1 draws from both. They are not comparable
+``docs/briefs/scarcity-hypothesis-workorder.md`` section 1 draws from both. They are not comparable
 and the difference is not small:
 
     MONTH_SELECTED   best-of-twelve monthly between-year correlations, per basin. This is a

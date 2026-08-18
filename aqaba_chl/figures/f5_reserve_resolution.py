@@ -19,7 +19,7 @@ WHERE THE NUMBERS COME FROM, AND WHY TWO COMMANDS ARE STAMPED
 The polygon is :mod:`aqaba_chl.benthic.reserve` (12 gazetted vertices, EPSG:3066, identified by
 transformation rather than assumed). The cell census is
 :func:`aqaba_chl.sources.crw.reserve_cell_census`. Neither command prints the other's half, so the
-stamp names both — the same two-command convention ``docs/figure-spec.md`` uses for F7.
+stamp names both — the same two-command convention ``docs/method/figure-spec.md`` uses for F7.
 
 ⚠ **The denominator is the PUBLISHED 2.8 km², deliberately.** Three Reserve areas are in
 circulation — published 2.8, 12-vertex shoelace 2.577, constructed 350 m marine band 2.713 — and

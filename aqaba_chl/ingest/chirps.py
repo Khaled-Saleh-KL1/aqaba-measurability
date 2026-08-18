@@ -3,7 +3,7 @@
     python -m aqaba_chl.ingest.chirps                 # 1984-2026, ~90 s per year
     python -m aqaba_chl.ingest.chirps --years 2018 2018
 
-Registered in ``docs/three-variables-preregistration.md`` §3.1a as commit ``6da3f82``.
+Registered in ``docs/preregistrations/three-variables-preregistration.md`` §3.1a as commit ``6da3f82``.
 
 WHY NOT ERA5, WHICH §3.1 ORIGINALLY REGISTERED
 -----------------------------------------------
@@ -147,7 +147,7 @@ def load(out: Path = OUT, *, require_complete: bool = True,
     promotes ten other days into the top 20 — a catalogue that looks complete and is not.
 
     This is the same guard, for the same reason, as ``scripts/merge_backfill.py``'s refusal to
-    write when a year on the merged axis has zero observed days. Per ``docs/findings-log.md`` §4,
+    write when a year on the merged axis has zero observed days. Per ``docs/record/findings-log.md`` §4,
     every expensive failure in this project's ingest history was a silent one.
     """
     if not out.exists():

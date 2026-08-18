@@ -155,7 +155,7 @@ def spring_bloom(df: pd.DataFrame) -> pd.DataFrame:
     Integrated fluorescence over the top 150 m of every spring cast, averaged across the casts of
     that spring. 150 m because the deep chlorophyll maximum sits near 80 m and the integral has to
     contain it; a surface-only response would reproduce the satellite's own blind spot, which is
-    the bias [findings-log §2.3](../../docs/findings-log.md) exists to warn about.
+    the bias [findings-log §2.3](../../docs/record/findings-log.md) exists to warn about.
 
     ⚠ Fluorescence is uncalibrated between casts and the instrument has known drift, so this is an
     **index**, not mg m-3. It is used only in rank and anomaly terms.

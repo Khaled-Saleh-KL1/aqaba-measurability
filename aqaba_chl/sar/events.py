@@ -1,7 +1,7 @@
 """Confirmed, dated oil spills in the Gulf of Aqaba — the only events allowed to validate anything.
 
 **Dates in this table come from outside the imagery.** That is the whole point of it. Registered
-``docs/three-variables-preregistration.md`` §1.3 forbids validating the detector against a dark
+``docs/preregistrations/three-variables-preregistration.md`` §1.3 forbids validating the detector against a dark
 feature that looks like oil, so a spill enters this table only when an authority or the press dated
 it independently.
 

@@ -4,7 +4,7 @@
     python -m aqaba_chl.sar.gate_c1 --refresh-catalogue
 
 **The cheap kill-check for Variable C.** A catalogue census joined to ERA5 wind — no SAR pixels
-are downloaded. Registered in ``docs/three-variables-preregistration.md`` §1.1 as commit
+are downloaded. Registered in ``docs/preregistrations/three-variables-preregistration.md`` §1.1 as commit
 ``069c863``, before any fraction was computed.
 
 WHY A WIND WINDOW EXISTS AT ALL
@@ -274,7 +274,7 @@ def main(argv: list[str] | None = None) -> int:
     print("\n" + "=" * 96)
     print("GATE C1 — the Sentinel-1 wind window over the Jordanian coast")
     print("=" * 96)
-    print(f"AOI point {AOI_POINT}   registered {Path('docs/three-variables-preregistration.md')} §1.1")
+    print(f"AOI point {AOI_POINT}   registered {Path('docs/preregistrations/three-variables-preregistration.md')} §1.1")
     print(f"{len(df)} distinct acquisitions, {df['acq'].min().date()} .. {df['acq'].max().date()}")
     print(f"platforms {dict(df['platform'].value_counts())}   "
           f"relative orbits {sorted(pd.to_numeric(df['rel_orbit'], errors='coerce').dropna().unique().astype(int))}")

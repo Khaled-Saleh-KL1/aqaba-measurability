@@ -48,9 +48,10 @@ from dataclasses import dataclass, field
 import numpy as np
 import xarray as xr
 
+from .. import config
 from . import basins as B
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = str(config.PROJECT_ROOT)
 WOA_DIR = os.path.join(ROOT, "data", "raw", "woa23")
 
 #: WOA23 file-name and variable prefixes per nutrient.

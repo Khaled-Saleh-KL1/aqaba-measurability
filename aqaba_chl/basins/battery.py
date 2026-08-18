@@ -45,7 +45,9 @@ from scipy import stats
 
 from aqaba_chl.regions import REGIONS, width_km
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .. import config
+
+ROOT = str(config.PROJECT_ROOT)
 RAW = os.path.join(ROOT, "data", "raw")
 
 #: Degree Heating Weeks is built on a tropical coral climatology. Outside roughly +/-35 deg

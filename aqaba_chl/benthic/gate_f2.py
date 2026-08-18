@@ -3,7 +3,7 @@
     python -m aqaba_chl.benthic.gate_f2
     python -m aqaba_chl.benthic.gate_f2 --sensitivity   # also recompute with the AC gate off
 
-Registered in ``docs/benthic-preregistration.md`` §1, before any of these numbers existed.
+Registered in ``docs/preregistrations/benthic-preregistration.md`` §1, before any of these numbers existed.
 
 WHAT IS BEING MEASURED
 ----------------------

@@ -26,10 +26,12 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from aqaba_chl.derived import bottle_derived, profile_metrics
 from aqaba_chl.ingest.wind import load_wind
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from .. import config
+from .derived import bottle_derived, profile_metrics
+
+ROOT = str(config.PROJECT_ROOT)
 RAW = os.path.join(ROOT, "data", "raw")
 
 #: Each study region lives in its own folder under data/raw/, so the same pipeline runs

@@ -2,7 +2,7 @@
 
     python -m aqaba_chl.light.kd_trend
 
-Registered in ``docs/kd-trend-preregistration.md`` (commit f0bdefb) **before** any slope or annual
+Registered in ``docs/preregistrations/kd-trend-preregistration.md`` (commit f0bdefb) **before** any slope or annual
 mean was computed. Every parameter below is copied from that file and must not be tuned after
 seeing a result.
 
@@ -32,7 +32,7 @@ log = logging.getLogger(__name__)
 
 KD_STORE = "data/processed/goa_kd490.zarr"
 
-# --- registered constants, docs/kd-trend-preregistration.md §2/§3/§4 ---
+# --- registered constants, docs/preregistrations/kd-trend-preregistration.md §2/§3/§4 ---
 EXPECTED_SLOPE = -2.87e-4        # m^-1/yr implied by +0.25 m/yr Secchi via C = 0.820
 AGREEMENT_FACTOR = 3.0           # within a factor of 3 counts as magnitude agreement
 FITTED_C = 0.820

@@ -22,7 +22,7 @@ almost every composite are treated as land, and every ocean cell touching one is
 
 Run it::
 
-    python -m aqaba_chl.occci_headline
+    python -m aqaba_chl.gulf.headline
 """
 
 from __future__ import annotations
@@ -37,9 +37,11 @@ import pandas as pd
 import xarray as xr
 from scipy import stats
 
+from .. import config
+
 log = logging.getLogger(__name__)
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = str(config.PROJECT_ROOT)
 PROC = os.path.join(ROOT, "data", "processed")
 
 #: A composite needs this many clean ocean pixels to be used at all. The project measured

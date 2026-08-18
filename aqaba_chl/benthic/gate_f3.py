@@ -2,7 +2,7 @@
 
     python -m aqaba_chl.benthic.gate_f3
 
-Registered in ``docs/benthic-preregistration.md`` §2, before any variance was computed. Runs only
+Registered in ``docs/preregistrations/benthic-preregistration.md`` §2, before any variance was computed. Runs only
 because Gate F2 passed at 29.7%.
 
 **This is the gate that killed turbidity, in the same shape.** A measured signal against a

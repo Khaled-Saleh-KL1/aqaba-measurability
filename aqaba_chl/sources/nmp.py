@@ -46,7 +46,7 @@ UNLOCKS = ("the longest continuous ecological record for this water · an indepe
 
 HELD = config.PROCESSED / "nmp_ctd_binned.parquet"
 
-#: The eras from ``docs/nmp-fluorometer-discontinuity.md`` §1. ⚠ 2008 is deliberately absent from
+#: The eras from ``docs/findings/nmp-fluorometer-discontinuity.md`` §1. ⚠ 2008 is deliberately absent from
 #: all three: the first break rolled out station by station across eleven months of 2008-09, so
 #: that year is neither era and pooling it into either one manufactures a clean cutover that did
 #: not happen.
@@ -115,7 +115,7 @@ def probe(*, refresh: bool = False) -> SourceRecord:
              "may be sourced here — foundation brief §9."),
             ("AT LEAST TWO UNDISCLOSED DISCONTINUITIES in the fluorescence channel, one rolling "
              "out station by station over eleven months. THE ERA-SPLIT CHECK IS MANDATORY before "
-             "any variable uses this record. See docs/nmp-fluorometer-discontinuity.md."),
+             "any variable uses this record. See docs/findings/nmp-fluorometer-discontinuity.md."),
             ("Exact zeros are recorded as measurements in this record. They are inside every "
              "plausible range and pass every gross-range test."),
             ("Ten stations inside 6.4 x 6.6 km, nine of them coastal by their own descriptions. "

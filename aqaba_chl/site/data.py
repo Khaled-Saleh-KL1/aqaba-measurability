@@ -97,7 +97,7 @@ def artefact_pages() -> list[dict]:
         for p in sorted(root.rglob("*.md")):
             out.append({"section": section, "path": p,
                         "rel": p.relative_to(config.PROJECT_ROOT).as_posix()})
-    for name, rel in (("Sources", "docs/source-inventory.md"),):
+    for name, rel in (("Sources", "docs/method/source-inventory.md"),):
         p = config.PROJECT_ROOT / rel
         if p.exists():
             out.append({"section": name, "path": p, "rel": rel})

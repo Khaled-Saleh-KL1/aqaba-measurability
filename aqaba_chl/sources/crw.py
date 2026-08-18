@@ -262,7 +262,7 @@ def fetch_gridded_year(var: str, year: int, *, refresh: bool = False):
 
     ⚠ **Pulled by YEAR because the PacIOOS ERDDAP takes ~1-2 minutes per variable-year even for a
     single cell**, and a whole-record request times out rather than being slow. The chunking is a
-    property of the server, not a preference; see ``docs/rebuild-log.md``.
+    property of the server, not a preference; see ``docs/record/rebuild-log.md``.
 
     ⚠ The griddap subset syntax indexes by COORDINATE VALUE in parentheses, not by array index.
     ``[(29.425)]`` is the cell containing that latitude; ``[29]`` would be the 30th row of the
@@ -305,7 +305,7 @@ def gridded_series(var: str = "CRW_SST"):
     """Whatever year-chunks of the gridded product are cached, concatenated. No network.
 
     Pulled by year because the PacIOOS ERDDAP takes ~2 minutes per variable-year for a
-    single-cell time series; see ``docs/rebuild-log.md``.
+    single-cell time series; see ``docs/record/rebuild-log.md``.
     """
     import pandas as pd
 
@@ -351,7 +351,7 @@ def cross_check_against_landsat() -> dict:
     # of anomalies measures the gap between two baselines, not between two products. A CRW cache
     # reaching back to 1986 sits below a recent Landsat mean over a warming basin, so fitting each
     # on its own span returned a spurious ~−0.46 K "disagreement"; restricted to the overlap it is
-    # ~−0.045 K, agreeing with the published −0.043 K. See docs/decisions.md 2026-08-09 — this is
+    # ~−0.045 K, agreeing with the published −0.043 K. See docs/record/decisions.md 2026-08-09 — this is
     # the failure mode that rule was written for, and it reappeared here on a fuller cache.
     lo = max(crw.time.min(), ls.day.min())
     hi = min(crw.time.max(), ls.day.max())

@@ -29,9 +29,10 @@ import os
 import numpy as np
 import xarray as xr
 
+from .. import config
 from . import basins as B
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = str(config.PROJECT_ROOT)
 #: ⚠ **Two vintages ship under one DOI with near-identical names**, and picking different ones
 #: is how two implementations of this analysis silently disagreed by 18% on Ireland
 #: (86.6 m vs 73.1 m) while agreeing to within 1% everywhere else. The 5 m/10 m variant the work

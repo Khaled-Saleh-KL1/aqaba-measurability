@@ -130,7 +130,9 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from . import config
+
+ROOT = str(config.PROJECT_ROOT)
 ZARR = os.path.join(ROOT, "data", "processed", "goa_gridded.zarr")
 
 #: Valid ocean-colour pixels before a day's basin mean is trusted. The basin is 5-25 km wide

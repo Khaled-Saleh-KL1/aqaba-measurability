@@ -3,7 +3,7 @@
     python -m aqaba_chl.sar.gate_c2
     python -m aqaba_chl.sar.gate_c2 --n-scenes 60
 
-Registered in ``docs/three-variables-preregistration.md`` §1.2 as commit ``069c863``, before any
+Registered in ``docs/preregistrations/three-variables-preregistration.md`` §1.2 as commit ``069c863``, before any
 dark feature was counted.
 
 **This is the number that decides whether Variable C is a capability or a curiosity.** SAR oil
@@ -46,7 +46,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from .. import config, pc
+from .. import config, planetary
 from . import events, gate_c1
 
 log = logging.getLogger(__name__)
@@ -99,18 +99,18 @@ def build_water_mask(res_m: float = 20.0, *, refresh: bool = False) -> dict:
 
     ndwis = []
     for year in MASK_YEARS:
-        sc = pc.search("s2", AOI, f"{year}-01-01T00:00:00Z", f"{year}-12-31T23:59:59Z")
+        sc = planetary.search("s2", AOI, f"{year}-01-01T00:00:00Z", f"{year}-12-31T23:59:59Z")
         if sc.empty:
             continue
         keep = sc.groupby("date")["cloud"].mean().sort_values().index[:6]
         for _, r in sc[sc["date"].isin(keep)].iterrows():
-            g = pc.read_box(r["assets"]["B03"], AOI)
-            n = pc.read_box(r["assets"]["B08"], AOI)
+            g = planetary.read_box(r["assets"]["B03"], AOI)
+            n = planetary.read_box(r["assets"]["B08"], AOI)
             if g is None or n is None:
                 continue
-            gg = pc.to_reflectance("s2", g.interp(x=x, y=y, method="nearest").values.astype("float32"),
+            gg = planetary.to_reflectance("s2", g.interp(x=x, y=y, method="nearest").values.astype("float32"),
                                    r.get("baseline"))
-            nn = pc.to_reflectance("s2", n.interp(x=x, y=y, method="nearest").values.astype("float32"),
+            nn = planetary.to_reflectance("s2", n.interp(x=x, y=y, method="nearest").values.astype("float32"),
                                    r.get("baseline"))
             with np.errstate(divide="ignore", invalid="ignore"):
                 ndwis.append((gg - nn) / (gg + nn))
@@ -174,7 +174,7 @@ def score_scene(item: dict, mask: dict) -> dict:
     href = item["assets"].get(POL)
     if href is None:
         return {"n_features": np.nan, "water_px": 0}
-    da = pc.read_box(href, AOI)
+    da = planetary.read_box(href, AOI)
     if da is None:
         return {"n_features": np.nan, "water_px": 0}
     arr = da.interp(x=mask["x"], y=mask["y"], method="nearest").values.astype("float32")
@@ -254,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
             body = {"collections": [COLLECTION], "bbox": list(AOI), "limit": 5,
                     "datetime": f"{(t - pd.Timedelta(minutes=5)).isoformat()}Z/"
                                 f"{(t + pd.Timedelta(minutes=5)).isoformat()}Z"}
-            js = requests.post(pc.STAC, json=body, timeout=180).json().get("features", [])
+            js = requests.post(planetary.STAC, json=body, timeout=180).json().get("features", [])
             if not js:
                 log.warning("  %s: no RTC item", t)
                 continue

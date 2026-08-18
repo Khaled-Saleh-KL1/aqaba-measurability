@@ -20,7 +20,7 @@ the command printed on 2026-08-10.
 ⚠⚠ **The comparison is only defined where BOTH masks have an opinion.** ~5% of in-box records sit
 outside the 20 m composite's footprint, and ``classify`` clamps those to the nearest edge cell
 rather than returning NaN — including them swung the fine-mask species count by 226. See
-``sources.water.mask_resolution_experiment`` and `docs/decisions.md` 2026-08-10.
+``sources.water.mask_resolution_experiment`` and `docs/record/decisions.md` 2026-08-10.
 
 ```text
 CORRECT:  the coarse count struck through, beside the fine one, with the bracket stated
@@ -32,7 +32,7 @@ northern coastal stretch — roughly lon 34.90–35.14, lat 29.35–29.55. That 
 the ``NUMBERS.md`` §0 vocabulary (``RESERVE`` / ``CORRIDOR`` / ``BOX`` / ``GULF``), and ``BOX`` is
 a *different* 84.9 km² object, so claiming it would be a mis-scope. ``GULF`` is the vocabulary's
 non-property tag and the caveat states the footprint exactly. See the docs note in
-``docs/figure-spec.md`` F4.
+``docs/method/figure-spec.md`` F4.
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ def load() -> dict:
 
     ⚠ Raises :class:`InputMissing` naming *which* of the three inputs is absent. All three are
     gitignored or unpulled, and a figure that rendered from two of them would show a mask
-    comparison with one mask — which is the failure mode ``docs/figure-spec.md`` names by date.
+    comparison with one mask — which is the failure mode ``docs/method/figure-spec.md`` names by date.
     """
     from ..sources import water
 
@@ -76,7 +76,7 @@ def load() -> dict:
                           (water.S2_COMPOSITE, "an earlier workstream's coastal-composite ingest")):
         if not path.exists():
             raise InputMissing(f"{path} — held by {rebuild}; gitignored, so absent on a fresh "
-                               "machine. See docs/figure-spec.md § Before you start")
+                               "machine. See docs/method/figure-spec.md § Before you start")
 
     try:
         from ..sources import obis

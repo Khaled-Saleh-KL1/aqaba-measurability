@@ -14,7 +14,7 @@ systematically different stage.
 Reserve — the nearest is 29.375 N, 34.875 E, 11.1 km away — so every value here is the model
 evaluated off-site and carried in. With extrapolation off the model returns a masked value at
 every single timestep, which is why the alternative to extrapolating is not a worse number but no
-number. ``docs/mvp-demo-brief.md`` §3 fixes the wording: *"modelled at every overpass,
+number. ``docs/briefs/mvp-demo-brief.md`` §3 fixes the wording: *"modelled at every overpass,
 extrapolated 11 km"*.
 
 ⚠ **The Landsat rows are 2013-onward only.** They come from the thermal scene census, which is
@@ -58,7 +58,7 @@ def load():
         raise InputMissing(
             f"{tides.OUT_CSV} — rebuild with `python -m aqaba_chl.sources.tides --write`, which "
             f"needs the EOT20 ocean_tides/ download (~2.3 GB) unzipped into {tides.MODEL_DIR} "
-            "first; see docs/figure-spec.md § Before you start")
+            "first; see docs/method/figure-spec.md § Before you start")
 
     d = pd.read_csv(tides.OUT_CSV)
     missing = {"sensor", "time_utc", "tide_m"} - set(d.columns)

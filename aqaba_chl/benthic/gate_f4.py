@@ -4,7 +4,7 @@
 
 ⚠⚠ **THIS IS NOT A CHANGE PRODUCT AND MUST NEVER BE QUOTED AS ONE.** Gate F3 failed at 0.94x
 against a registered 2.0x bar: reef-band pixels vary no more, winter to winter, than bare rock
-and sand that should not vary at all. The brief and ``docs/benthic-preregistration.md`` §3 both
+and sand that should not vary at all. The brief and ``docs/preregistrations/benthic-preregistration.md`` §3 both
 make F4 conditional on F3 passing, so **no benthic change is claimed for the Aqaba Marine
 Reserve, in any direction, over 2016-2026.**
 
