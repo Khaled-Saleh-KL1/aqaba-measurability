@@ -289,8 +289,8 @@ The 18 skips are not failures: they are the tests that need an optional extra �
 on an optional import instead of skipping, that is a bug in the test; the fix is
 `pytest.importorskip("...")` at the top of the module.
 
-[.github/workflows/ci.yml](.github/workflows/ci.yml) runs exactly `ruff check` + `pytest` on every
-push to `main` and every PR, installing `[dev,geo]` — the ingest/model/app extras are heavy and
+[.github/workflows/ci.yml](.github/workflows/ci.yml) runs exactly `ruff check` + `pytest`, and only
+when someone starts it (Actions tab, Run workflow). It installs `[dev,geo]` — the ingest/model/app extras are heavy and
 none of them are needed to prove the data contract holds, but `pyproj` is one fast wheel and
 without it the Reserve CRS tests skip, which is the same as not having them when a mislabelled CRS
 puts the polygon 3,000 km from Aqaba. Two consequences:
